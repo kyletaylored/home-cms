@@ -37,7 +37,7 @@ This is a pnpm + Turborepo monorepo:
 | `.github/workflows/` | CI, tagged-release, and docs-deploy pipelines                             |
 
 Each app has its own `CLAUDE.md` describing its conventions; the root `CLAUDE.md` and
-`.claude/commands/*.md` define the specialist agent context this project was built with. See
+`.claude/agents/*.md` define the specialist subagents this project was built with. See
 [`apps/site/src/content/docs/reference/prd.md`](apps/site/src/content/docs/reference/prd.md) (also
 published on the [docs site](https://kyletaylored.github.io/home-cms/reference/prd/)) for the
 full engineering spec this project was built from, including every place the shipped build

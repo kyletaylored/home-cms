@@ -165,21 +165,30 @@ pnpm turbo build
 
 ## Available specialist agents
 
-Use these slash commands to invoke specialist context:
+Subagents defined in `.claude/agents/`. Each one runs in its own context and returns a report. Start
+one with the Agent tool using the name below.
 
-- `/project:db` — Database, schema, migrations, seed data
-- `/project:api` — REST API routes, middleware, validation
-- `/project:web` — Next.js web UI, shadcn/ui components
-- `/project:mobile` — Expo/React Native, Gluestack components
-- `/project:seed` — Seed data: ingredient catalog and example recipes
-- `/project:test` — Tests: unit, integration, component
-- `/project:docs` — Astro/Starlight site content and structure
-- `/project:review` — Security, performance, type-safety review
+| Agent | Model | Tools | Domain |
+| --- | --- | --- | --- |
+| `db` | Sonnet | Read, Edit, Write, Grep, Glob, Bash | Schema, migrations, foreign keys, matching shared Zod schemas |
+| `api` | Sonnet | Read, Edit, Write, Grep, Glob, Bash | REST route handlers, validation, the OpenAPI spec |
+| `web` | Sonnet | Read, Edit, Write, Grep, Glob | Next.js web UI, shadcn/ui components |
+| `mobile` | Sonnet | Read, Edit, Write, Grep, Glob | Expo/React Native screens, NativeWind |
+| `docs` | Sonnet | Read, Edit, Write, Grep, Glob | Astro/Starlight site content and structure |
+| `seed` | Haiku | Read, Edit, Write, Grep, Glob | Seed data: ingredient catalog, example recipes |
+| `test` | Haiku | Read, Edit, Write, Grep, Glob, Bash | Unit, integration and component tests |
+| `review` | Opus | Read, Grep, Glob, Bash | Read-only security, performance and type-safety review |
 
 ## When to invoke agents
 
-- Starting a new feature that touches the DB → invoke `/project:db` first
-- Implementing a new API route → invoke `/project:api`
-- Adding a web UI screen → invoke `/project:web`
-- Adding a mobile screen → invoke `/project:mobile`
-- Before committing → invoke `/project:review`
+- Starting a new feature that touches the DB → `db` first
+- Implementing or changing an API route → `api`
+- Adding or changing a web UI screen → `web`
+- Adding or changing a mobile screen → `mobile`
+- Adding or fixing seed data → `seed`
+- Writing or running tests → `test`
+- Writing or updating docs or site content → `docs`
+- Before committing → `review`. **In this repo, `review` replaces the shared `reviewer` agent**: use
+  it for every pre-commit review, and don't also run `reviewer`.
+- Running checks (type check, lint, tests, builds) still goes to the shared `verifier`. Broad searches
+  still go to `Explore`. No project agent covers either job.
