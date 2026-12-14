@@ -79,7 +79,7 @@ export default async function PlannerPage(
             <ChevronRight className="h-4 w-4" />
           </Link>
         </div>
-        <PlannerActions planId={plan!.id} weekStart={weekStart} />
+        <PlannerActions planId={plan!.id} weekStart={weekStart} entries={entries} />
       </div>
 
       <NutritionPanel weekStart={weekStart} />
