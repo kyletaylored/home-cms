@@ -95,7 +95,13 @@ These are listed in the order they would bite during a TrueNAS install.
       kiosk, `lib/crypto.ts`, settings and secrets, chore completion and reward redemption, factory reset.
 - [ ] Surface Google Calendar sync conflicts and errors in the UI. They are a known gap
       (`openapi/paths/calendar-tasks.ts:33`).
-- [ ] Decide on the mobile app (see the decision below).
+- [x] Decide on the mobile app: web-first 1.0 with a PWA, native app in 1.x (see
+      [App strategy](#app-strategy)).
+- [ ] Research licensing and monetization, and pick a licence before tagging 1.0 (see
+      [Licensing and monetization](#research-task-licensing-and-monetization)). Relicensing is easiest
+      now, while there is a single author and no outside contributions.
+- [ ] Start the shared data layer: move the API client and data-fetching hooks into a workspace package
+      so the web and mobile UIs stay thin (see [App strategy](#app-strategy)).
 
 ### Phase 3: release hygiene
 - [ ] Clean up the PRD: mark shipped phases, drop the 161 dead checkboxes, move "Planned/Out of scope" into
@@ -109,19 +115,125 @@ These are listed in the order they would bite during a TrueNAS install.
 - [ ] Repoint TrueNAS from the beta tag to `:1` (major tag), so `latest`-style surprises don't hit the
       family install.
 
+### Phase 4 (1.x): portable server and the Cloudflare deploy
+See [Deployment targets](#deployment-targets).
+- [ ] Add a database adapter: `better-sqlite3` on Node, D1 on Workers, with the same Drizzle schema.
+      `lib/db/client.ts` also sets SQLite pragmas and creates the data folder, which D1 doesn't need.
+- [ ] Add a storage adapter for uploads: disk on Node, R2 on Workers. Route `lib/images/uploads.ts` and
+      the upload cleanup in `lib/db/factory-reset.ts` through it.
+- [ ] Move migrations out of startup-only: keep the startup run for Docker, and add
+      `wrangler d1 migrations apply` as a deploy step for Workers.
+- [ ] Spike Next 16 on Workers with the OpenNext adapter (`@opennextjs/cloudflare`). Check that the
+      token-refresh proxy runs there, and measure the bundle against the Worker size limit.
+- [ ] Make OpenTelemetry optional per target. The Node SDK doesn't run on Workers.
+- [ ] Add a "Deploy to Cloudflare" button with a `wrangler` config that provisions D1 and R2, and document
+      the `ENCRYPTION_KEY` and auth secrets the deploy needs.
+- [ ] Run the test suite against both targets in CI.
+
+### Phase 5 (1.x): native app
+See [App strategy](#app-strategy).
+- [ ] Upgrade Expo SDK 51 → current. That puts mobile on React 19 and removes the mixed-React
+      `packageExtensions` workaround.
+- [ ] Build the native-only features first: push notifications, home-screen widgets, offline use, camera
+      (recipe and receipt capture). These are what the app offers beyond the free web UI.
+- [ ] Then work on parity: dashboard, calendar, lists, notifications, family management.
+- [ ] Store builds (EAS), store listings, and whatever monetization the licensing research settles on.
+
 ### Post-1.0 backlog
-- Mobile parity: dashboard, calendar, lists, notifications, family management.
-- Expo SDK 51 → current. It is 7 majors behind and will block store or dev-client builds.
-- More notification sources (calendar reminders, meal-plan reminders) and push notifications.
+- More notification sources (calendar reminders, meal-plan reminders). Push notifications are in Phase 5.
 - A design pass per `docs/design-brief.md`.
 - Major dependency bumps on the server (better-sqlite3 13, vitest 5, eslint 10, nodemailer 10,
   zod-to-openapi 9).
 - Out-of-scope v1 items from the PRD: URL recipe import, nutrition, PDF export.
 
-## Decision needed: what "1.0" includes for mobile
+## Decided: what "1.0" includes for mobile
 
 The mobile app is the farthest behind: it is on Expo 51 (current is 58) and missing about half the web
 features. Getting it onto family phones also means building and side-loading it, or going through the
 stores. **Recommendation:** ship 1.0 as **web-first**. Use the responsive web UI on phones (add a PWA
 manifest so it installs to the home screen) plus the kiosk display. Treat the native app as 1.x work
 that starts with the Expo upgrade.
+
+## Product direction
+
+### Deployment targets
+
+Home CMS should run in two places from the same code:
+
+1. **Homelab (Docker).** The primary target and the 1.0 target: TrueNAS, Unraid, a Pi, any Docker host.
+   SQLite on a volume, uploads on disk next to it.
+2. **Cloudflare Workers, from a "Deploy to Cloudflare" button.** For households without a homelab. It
+   still runs in the household's own Cloudflare account, so the "no vendor cloud holding your data"
+   promise mostly holds. Say plainly in the docs that the data then lives on Cloudflare.
+
+The server is in good shape for this. Every Drizzle call is already `await`ed and there are no
+`db.transaction()` calls, which matters because D1 is async-only and has no interactive transactions.
+What blocks it today:
+
+| Area | Docker today | Needed for Workers |
+|---|---|---|
+| Database | `better-sqlite3` (native module) | D1 through Drizzle's D1 driver |
+| Uploads | Disk (`lib/images/uploads.ts`, `lib/db/factory-reset.ts`) | R2 |
+| Migrations | Run at startup in `instrumentation.ts` | `wrangler d1 migrations apply` at deploy |
+| Token refresh | Node-runtime proxy using `better-sqlite3` | Confirm it runs under OpenNext |
+| Telemetry | OTel Node SDK | Off, or a Workers-compatible exporter |
+| Plan | Free | Likely the $5/month Workers plan: a Next app usually exceeds the free size limit |
+
+Until Phase 4, new server code should go through `lib/db` and the uploads helpers rather than importing
+`better-sqlite3` or `fs` directly, so the adapter work doesn't grow.
+
+### App strategy
+
+**Decision: keep two front ends, and make them share everything below the UI.**
+
+- **Web (Next.js, open source, free):** the full product, including admin, the dashboard and the kiosk
+  display. It holds about 10,000 lines of UI across 106 files, against about 2,200 lines across 24 files
+  in mobile.
+- **Native app (Expo):** the companion app. It earns its place with things only a phone does well: push
+  notifications, home-screen widgets, offline use, the camera.
+
+A single React Native codebase (Expo for web, iOS and Android) was considered and rejected for now:
+
+- It means rewriting the web UI, which is most of the UI, in React Native for the browser, and dropping
+  the Radix/shadcn components and the browser-only dashboard grid.
+- The web is where the product competes on polish (the wall display and the dashboards), and React Native
+  on the web is weakest at dense desktop layouts like those.
+- If the free web build and the app share one UI, the app has little to offer beyond what is free.
+
+The benefit a single codebase would bring (one place to change a feature) comes more cheaply from a shared
+data layer: the API client, data-fetching hooks and caching live in a workspace package, and each UI stays
+a thin layer over it. Revisit the single-codebase question if mobile becomes the main surface.
+
+### Research task: licensing and monetization
+
+**Goal:** the app stays free and useful for anyone who self-hosts, and there are a few honest ways to earn
+money from it. Pick the licence before tagging 1.0. Changing it later needs every contributor's agreement,
+and today there is one author.
+
+**Licence questions to answer**
+- [ ] Should the server and web stay MIT, or move to a licence that stops someone from selling a hosted
+      copy without giving back? Compare MIT and Apache-2.0 (permissive), AGPL-3.0 (copyleft that covers
+      network use) and source-available licences that become open after a delay (FSL, BSL).
+- [ ] Should the native app live in the same repo under the same licence? Under MIT anyone can build it
+      and publish it to the stores. Options: the same open licence plus a trademark policy on the name and
+      icon, a different licence for `apps/mobile`, or a separate repo.
+- [ ] Do copyleft licences work with the App Store and Google Play? This matters only if someone other
+      than the copyright holder publishes the build, but check it.
+- [ ] Contributor terms: a CLA, or DCO sign-off. A CLA keeps the option to dual-license or relicense later.
+- [ ] A trademark policy for the name and logo, whatever the code licence.
+- [ ] Have a lawyer check the final choice. This list is a starting point, not legal advice.
+
+**Monetization angles to evaluate.** None of these should take away from the free, self-hosted product.
+
+| Angle | How it works | Notes |
+|---|---|---|
+| Paid native app or in-app "Plus" unlock | The app is free to install; native-only features (widgets, offline, advanced notifications) unlock with a one-off purchase or subscription | Store rules require in-app purchase for unlocking digital features |
+| Push notification relay | A store-published app's pushes have to go through the publisher's Apple and Google credentials, so self-hosted servers need a relay. Free with limits, paid above them | Needed anyway once the app has push, so it's a natural subscription |
+| Remote access without setup | A paid relay or tunnel so the app reaches a home server without Tailscale or port forwarding | The model behind Home Assistant's Nabu Casa |
+| Managed AI | Bring your own key stays free; a paid plan includes AI recipe and meal-plan credits | Needs usage metering and cost controls |
+| Hosted plan | A fully managed instance for households that don't want to run anything | The biggest support burden, and it competes with the free Cloudflare deploy |
+| Hardware bundle | A ready-to-use wall display or tablet with Home CMS preinstalled | Competes head-on with Skylight and Hearth; inventory and support cost |
+| Sponsorship | GitHub Sponsors or Open Collective, with sponsor perks such as early builds | Low effort, low income; works alongside the others |
+
+**Output:** a short decision note in `docs/` with the licence choice, which angles to pursue first, and what
+each needs in the codebase (for example, feature flags for "Plus" features or a relay endpoint).

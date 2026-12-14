@@ -3,8 +3,10 @@ node_modules
 *.db
 *.db-shm
 *.db-wal
-.env
-.env.local
+# Env files at any depth (apps/server/.env holds the ShadCN Studio license key)
+**/.env
+**/.env.*
+!**/.env.example
 apps/mobile
 apps/site
 .next

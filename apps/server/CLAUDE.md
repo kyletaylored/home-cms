@@ -37,7 +37,9 @@ Next.js 16 (React 19) App Router server: web UI + REST API + SQLite/Drizzle data
 - Every API response uses the `{ data, error }` envelope
 - Server Components by default; `'use client'` only when interactivity requires it
 - Import all shared types/constants/schemas from `@home-cms/shared`, never redefine them locally
-- Prefer shadcn/ui components (`src/components/ui/`) over hand-rolled markup — check the ShadCN
-  Studio MCP tools for an existing pattern before writing new JSX from scratch
+- Prefer shadcn/ui components (`src/components/ui/`) over hand-rolled markup — look for an existing
+  ShadCN Studio component (MCP tools or `npx shadcn@latest view`) before writing new JSX from scratch,
+  and install it with the shadcn CLI per `components.json` (see root `CLAUDE.md` rule 8 and the `web`
+  agent)
 - Adding/changing a route means updating its `openapi/paths/*.ts` entry in the same change and
   regenerating (`pnpm --filter server openapi:generate`) — see root `CLAUDE.md` rule 9

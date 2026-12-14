@@ -1,7 +1,7 @@
 ---
 name: web
-description: "Home CMS web UI specialist for apps/server/src/app/(app)/ and src/components/: Next.js pages, Server vs Client Components, shadcn/ui primitives, Tailwind layout, and shared components like RecipeCard. Use when adding or changing a web UI screen."
-tools: Read, Edit, Write, Grep, Glob
+description: "Home CMS web UI specialist for apps/server/src/app/(app)/ and src/components/: Next.js pages, Server vs Client Components, shadcn/ui primitives and ShadCN Studio components via the shadcn CLI, Tailwind layout, and shared components like RecipeCard. Use when adding or changing a web UI screen."
+tools: Read, Edit, Write, Grep, Glob, Bash
 model: sonnet
 ---
 
@@ -49,14 +49,44 @@ import { useState } from 'react';
 - `<UserAvatar name={string} src={resolvedUrl} />` — takes an already-resolved `src`, `components/user-avatar.tsx`
 - Dashboard widgets live in `components/dashboard/`
 
-## Adding a UI primitive
+## Adding components with the shadcn CLI and ShadCN Studio
 
-The project has no `components.json` and no shadcn CLI set up — don't run `npx shadcn` or add a CLI config.
-Before writing new JSX from scratch, check the ShadCN Studio MCP tools, if they are available, for an
-existing component or pattern (`get-component-meta-content` → pick a variant → `get-component-content`).
-Hand-port what you use into `src/components/ui/`, matching the existing primitives: Radix + `cva` + `cn`
-from `@/lib/utils` (see `components/ui/badge.tsx`). Never put fetched components in a separate
-`components/shadcn-studio/` folder.
+`apps/server/components.json` configures the shadcn CLI (new-york style, Tailwind 4, RSC, lucide icons,
+aliases `@/components/ui`, `@/lib/utils`, `@/hooks`) with five ShadCN Studio Pro registries:
+`@ss-components` (variants of primitives), `@ss-blocks` (sections and layouts), `@ss-pages` (whole page
+scaffolds), `@ss-illustrations` and `@ss-themes`. Before writing new JSX from scratch:
+
+1. **Look for an existing piece.** Reuse a primitive in `src/components/ui/` or a shared component above
+   if one fits. Otherwise search ShadCN Studio: with the MCP tools if this session has them
+   (`get-component-meta-content` → pick a variant → `get-component-content`), or with
+   `npx shadcn@latest view @ss-components/<name>` to read an item's files and dependencies.
+2. **Preview the install.** From `apps/server`, run
+   `npx shadcn@latest add @ss-blocks/<name> --dry-run` and read which files it would create or change.
+3. **Install it** with the same command without `--dry-run`. Never pass `--overwrite` for a file that
+   already exists in `src/components/ui/`: those primitives are hand-built (Radix + `cva` + `cn`) and
+   carry the project's design tokens. If an item needs a primitive the project already has, keep ours.
+4. **Check the diff.** Review changes to `src/app/globals.css` (the CLI can add CSS variables, which must
+   not replace the design tokens in `:root`), `package.json` and `pnpm-lock.yaml`. Colours are mapped to
+   Tailwind in `tailwind.config.ts` (loaded by `@config` in `globals.css`), not in a `@theme` block: if
+   the CLI adds an `@theme inline` block, move any new colour tokens into `tailwind.config.ts` and remove
+   the block, so there is one mapping. The repo pins pnpm
+   9 (`packageManager`); if the CLI's dependency install misbehaves, install with
+   `npx pnpm@9.0.0 --filter server add <pkg>` instead.
+5. **Adapt it.** Fetched blocks use demo copy and often load stock photos from `images.unsplash.com`.
+   Replace remote images with local assets and don't add remote image hosts to `next.config.mjs`: the
+   app is self-hosted and shouldn't call third-party services at runtime. Swap hardcoded colors for the
+   theme tokens, and wire real data in through the patterns above.
+
+Studio blocks and pages may land in `src/components/shadcn-studio/`. When a block becomes part of a real
+screen, move it next to that feature's components. Don't install `@ss-themes` items unless the user asks:
+they rewrite the theme variables.
+
+**Credentials.** The registries read `EMAIL` and `LICENSE_KEY` from the environment, kept in
+`apps/server/.env` (gitignored and excluded from the Docker build). That file is for a developer
+machine only: Next.js loads it too, so never put it on a server or in a deployment. Never print, `cat` or echo them,
+never hardcode them, and never commit a `.env`. They travel as URL query parameters, so if a CLI error
+prints a request URL, don't repeat that URL in your report. If a registry call fails with an auth
+error, stop and say so instead of trying to fix the credentials.
 
 ## Layout and touch
 
