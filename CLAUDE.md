@@ -53,12 +53,17 @@ let schema design fall out of the UI as an afterthought:
 5. API keys and tokens NEVER logged, never included in API responses
 6. Every new DB column requires a Drizzle migration — never mutate schema.ts without running `drizzle-kit generate`
 7. `packages/shared` has zero platform-specific imports
-8. For `apps/server` UI work, prefer shadcn/ui components over hand-rolled markup. Check the
-   ShadCN Studio MCP tools (`get-component-meta-content` → pick a variant → `get-component-content`)
-   for an existing component/pattern before writing new JSX from scratch — the project has no
-   `components.json`/shadcn CLI set up, so fetched components get hand-ported into
-   `src/components/ui/` matching the existing hand-built-primitive convention (Radix + `cva` + `cn`),
-   not dropped into a separate `components/shadcn-studio/` folder
+8. For `apps/server` UI work, prefer shadcn/ui and ShadCN Studio components over hand-rolled
+   markup. `apps/server/components.json` configures the shadcn CLI with the ShadCN Studio Pro
+   registries (`@ss-components`, `@ss-blocks`, `@ss-pages`, `@ss-illustrations`, `@ss-themes`):
+   find a component with the ShadCN Studio MCP tools or `npx shadcn@latest view`, then install it
+   from `apps/server` with `npx shadcn@latest add @ss-components/<name>`. The registries read
+   `EMAIL` and `LICENSE_KEY` from the environment (`apps/server/.env`, gitignored) — never hardcode,
+   print or commit them. Run every `add` with `--dry-run` first and never pass `--overwrite` for a
+   file that already exists in `src/components/ui/`: those primitives are hand-built and carry the
+   design tokens. Don't install `@ss-themes` items unless asked (they rewrite the theme variables in
+   `globals.css`), and replace remote stock images (Unsplash) in fetched blocks with local assets —
+   don't add remote image hosts to `next.config.mjs`. The `web` agent has the full workflow
 9. **The OpenAPI spec (`apps/server/openapi/`) is the authoritative source of truth for the REST
    API — both directions:**
    - **Reading**: before writing code that calls an existing endpoint (mobile client, integration,
@@ -165,21 +170,30 @@ pnpm turbo build
 
 ## Available specialist agents
 
-Use these slash commands to invoke specialist context:
+Subagents defined in `.claude/agents/`. Each one runs in its own context and returns a report. Start
+one with the Agent tool using the name below.
 
-- `/project:db` — Database, schema, migrations, seed data
-- `/project:api` — REST API routes, middleware, validation
-- `/project:web` — Next.js web UI, shadcn/ui components
-- `/project:mobile` — Expo/React Native, Gluestack components
-- `/project:seed` — Seed data: ingredient catalog and example recipes
-- `/project:test` — Tests: unit, integration, component
-- `/project:docs` — Astro/Starlight site content and structure
-- `/project:review` — Security, performance, type-safety review
+| Agent | Model | Tools | Domain |
+| --- | --- | --- | --- |
+| `db` | Sonnet | Read, Edit, Write, Grep, Glob, Bash | Schema, migrations, foreign keys, matching shared Zod schemas |
+| `api` | Sonnet | Read, Edit, Write, Grep, Glob, Bash | REST route handlers, validation, the OpenAPI spec |
+| `web` | Sonnet | Read, Edit, Write, Grep, Glob, Bash | Next.js web UI, shadcn/ui and ShadCN Studio components (shadcn CLI) |
+| `mobile` | Sonnet | Read, Edit, Write, Grep, Glob | Expo/React Native screens, NativeWind |
+| `docs` | Sonnet | Read, Edit, Write, Grep, Glob | Astro/Starlight site content and structure |
+| `seed` | Haiku | Read, Edit, Write, Grep, Glob | Seed data: ingredient catalog, example recipes |
+| `test` | Haiku | Read, Edit, Write, Grep, Glob, Bash | Unit, integration and component tests |
+| `review` | Opus | Read, Grep, Glob, Bash | Read-only security, performance and type-safety review |
 
 ## When to invoke agents
 
-- Starting a new feature that touches the DB → invoke `/project:db` first
-- Implementing a new API route → invoke `/project:api`
-- Adding a web UI screen → invoke `/project:web`
-- Adding a mobile screen → invoke `/project:mobile`
-- Before committing → invoke `/project:review`
+- Starting a new feature that touches the DB → `db` first
+- Implementing or changing an API route → `api`
+- Adding or changing a web UI screen → `web`
+- Adding or changing a mobile screen → `mobile`
+- Adding or fixing seed data → `seed`
+- Writing or running tests → `test`
+- Writing or updating docs or site content → `docs`
+- Before committing → `review`. **In this repo, `review` replaces the shared `reviewer` agent**: use
+  it for every pre-commit review, and don't also run `reviewer`.
+- Running checks (type check, lint, tests, builds) still goes to the shared `verifier`. Broad searches
+  still go to `Explore`. No project agent covers either job.

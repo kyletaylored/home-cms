@@ -4,13 +4,13 @@ Next.js 16 (React 19) App Router server: web UI + REST API + SQLite/Drizzle data
 
 ## Structure
 
-- `src/app/api/**` — REST API route handlers (see `/project:api`)
+- `src/app/api/**` — REST API route handlers (see the `api` agent)
 - `src/app/(setup)`, `src/app/(auth)`, `src/app/(app)` — page route groups
-- `src/lib/db/**` — Drizzle schema, client, migrations, seed data (see `/project:db`)
+- `src/lib/db/**` — Drizzle schema, client, migrations, seed data (see the `db` agent)
 - `src/lib/auth/**` — JWT, password hashing, auth middleware
 - `src/lib/api/**` — response envelope helpers, error codes
 - `src/lib/planner/`, `src/lib/shopping/`, `src/lib/recipes/`, `src/lib/ai/`, `src/lib/calendar/` — business logic
-- `src/components/**` — shared React components (see `/project:web`)
+- `src/components/**` — shared React components (see the `web` agent)
 - `openapi/**` — OpenAPI 3.1 spec, generated from the same `@home-cms/shared` Zod schemas the
   routes validate against; the project's authoritative API contract (see root `CLAUDE.md` rule 9).
   `openapi/common.ts` has the shared helpers (envelope wrapper, auth security scheme, error
@@ -37,7 +37,9 @@ Next.js 16 (React 19) App Router server: web UI + REST API + SQLite/Drizzle data
 - Every API response uses the `{ data, error }` envelope
 - Server Components by default; `'use client'` only when interactivity requires it
 - Import all shared types/constants/schemas from `@home-cms/shared`, never redefine them locally
-- Prefer shadcn/ui components (`src/components/ui/`) over hand-rolled markup — check the ShadCN
-  Studio MCP tools for an existing pattern before writing new JSX from scratch
+- Prefer shadcn/ui components (`src/components/ui/`) over hand-rolled markup — look for an existing
+  ShadCN Studio component (MCP tools or `npx shadcn@latest view`) before writing new JSX from scratch,
+  and install it with the shadcn CLI per `components.json` (see root `CLAUDE.md` rule 8 and the `web`
+  agent)
 - Adding/changing a route means updating its `openapi/paths/*.ts` entry in the same change and
   regenerating (`pnpm --filter server openapi:generate`) — see root `CLAUDE.md` rule 9
