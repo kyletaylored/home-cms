@@ -10,6 +10,7 @@ export const ErrorCodes = {
   IMAGES_NOT_CONFIGURED: "IMAGES_NOT_CONFIGURED",
   CALENDAR_ERROR: "CALENDAR_ERROR",
   SETUP_REQUIRED: "SETUP_REQUIRED",
+  PIN_LOCKED: "PIN_LOCKED",
 } as const;
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];

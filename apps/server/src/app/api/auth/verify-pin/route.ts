@@ -1,7 +1,7 @@
 import { type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAuth } from "@/lib/auth/middleware";
-import { verifyKidsModePin } from "@/lib/auth/kids-pin";
+import { checkKidsModePin, pinAttemptKey, pinLockedResponse } from "@/lib/auth/kids-pin";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -17,6 +17,7 @@ export async function POST(request: NextRequest) {
     return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
   }
 
-  const valid = await verifyKidsModePin(parsed.data.pin);
-  return ok({ valid });
+  const result = await checkKidsModePin(parsed.data.pin, pinAttemptKey(authResult.user.id, request.headers));
+  if (result.status === "locked") return pinLockedResponse(result.retryAfterSeconds);
+  return ok({ valid: result.status === "ok" });
 }

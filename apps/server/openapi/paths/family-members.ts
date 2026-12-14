@@ -6,7 +6,7 @@ import {
   CreateAvoidanceSchema,
   CreatePayoutRequestSchema,
 } from "@home-cms/shared";
-import { bearerAuth, commonErrors, jsonBody, jsonResponse, notFound } from "../common";
+import { bearerAuth, commonErrors, jsonBody, jsonResponse, notFound, pinLocked } from "../common";
 import { Schemas } from "../components";
 
 // The shape every family-members list/create/update endpoint actually
@@ -174,6 +174,7 @@ export function registerFamilyMemberPaths(registry: OpenAPIRegistry) {
       401: commonErrors[401],
       403: jsonResponse(z.null(), "Incorrect PIN"),
       404: notFound,
+      429: pinLocked,
     },
   });
 }

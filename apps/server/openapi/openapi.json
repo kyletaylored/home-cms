@@ -4626,7 +4626,7 @@
           "Auth"
         ],
         "summary": "Verify the household's shared Kids Mode PIN",
-        "description": "Used to gate PIN-protected actions (reward redemption, payouts) — see POST /settings/kids-pin to set it.",
+        "description": "Used to gate PIN-protected actions (reward redemption, payouts) — see POST /settings/kids-pin to set it. Wrong attempts are rate limited and shared with every other PIN-gated route (see the 429 response).",
         "security": [
           {
             "bearerAuth": []
@@ -4741,6 +4741,52 @@
           },
           "401": {
             "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "PIN_LOCKED — too many incorrect Kids Mode PIN attempts. Five wrong attempts within 15 minutes from one device (login + client address) lock that device for 5 minutes; twenty across the household lock every device for 15 minutes. Repeated lockouts double, up to 1 hour per device and 24 hours household-wide. A correct PIN clears that device's count and the household's recent failures; setting a new PIN (POST /settings/kids-pin) clears everything. While locked, even the correct PIN is rejected.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until PIN checks are accepted again",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -7515,6 +7561,52 @@
           },
           "404": {
             "description": "No resource exists with the given id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "PIN_LOCKED — too many incorrect Kids Mode PIN attempts. Five wrong attempts within 15 minutes from one device (login + client address) lock that device for 5 minutes; twenty across the household lock every device for 15 minutes. Repeated lockouts double, up to 1 hour per device and 24 hours household-wide. A correct PIN clears that device's count and the household's recent failures; setting a new PIN (POST /settings/kids-pin) clears everything. While locked, even the correct PIN is rejected.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until PIN checks are accepted again",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -14691,7 +14783,7 @@
           "Rewards"
         ],
         "summary": "Redeem a reward from a family member's balance",
-        "description": "Always PIN-gated (verifyKidsModePin against the household's shared Kids Mode PIN, set via POST /settings/kids-pin) — even a points-only reward still needs a parent to actually hand over the treat/movie night, unlike POST /chores/{id}/complete which is self-service. The reward must be active, and the target member's computed balance (GET /family-members/{id}/balance) in the reward's costType currency must cover its cost. On success, inserts a negative-amount bank_transactions row (transactionType: \"redemption\", linked to this reward and the recording user's family_members id) — this is the side effect that actually debits the member's balance, since balances are always a computed aggregate over bank_transactions + chore_completions, never stored directly.",
+        "description": "Always PIN-gated (checkKidsModePin against the household's shared Kids Mode PIN, set via POST /settings/kids-pin) — even a points-only reward still needs a parent to actually hand over the treat/movie night, unlike POST /chores/{id}/complete which is self-service. The reward must be active, and the target member's computed balance (GET /family-members/{id}/balance) in the reward's costType currency must cover its cost. On success, inserts a negative-amount bank_transactions row (transactionType: \"redemption\", linked to this reward and the recording user's family_members id) — this is the side effect that actually debits the member's balance, since balances are always a computed aggregate over bank_transactions + chore_completions, never stored directly.",
         "security": [
           {
             "bearerAuth": []
@@ -14896,6 +14988,52 @@
           },
           "404": {
             "description": "Reward not found, or memberId doesn't reference an existing family member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "PIN_LOCKED — too many incorrect Kids Mode PIN attempts. Five wrong attempts within 15 minutes from one device (login + client address) lock that device for 5 minutes; twenty across the household lock every device for 15 minutes. Repeated lockouts double, up to 1 hour per device and 24 hours household-wide. A correct PIN clears that device's count and the household's recent failures; setting a new PIN (POST /settings/kids-pin) clears everything. While locked, even the correct PIN is rejected.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until PIN checks are accepted again",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {

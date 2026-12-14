@@ -9,7 +9,7 @@ import {
   CreateUserSchema,
   AdminUpdateUserSchema,
 } from "@home-cms/shared";
-import { bearerAuth, commonErrors, jsonBody, jsonResponse, notFound, conflict } from "../common";
+import { bearerAuth, commonErrors, jsonBody, jsonResponse, notFound, conflict, pinLocked } from "../common";
 import { Schemas } from "../components";
 
 const LogoutRequestSchema = z.object({ refreshToken: z.string() });
@@ -143,13 +143,16 @@ export function registerAuthPaths(registry: OpenAPIRegistry) {
     path: "/auth/verify-pin",
     tags: ["Auth"],
     summary: "Verify the household's shared Kids Mode PIN",
-    description: "Used to gate PIN-protected actions (reward redemption, payouts) — see POST /settings/kids-pin to set it.",
+    description:
+      "Used to gate PIN-protected actions (reward redemption, payouts) — see POST /settings/kids-pin to set it. " +
+      "Wrong attempts are rate limited and shared with every other PIN-gated route (see the 429 response).",
     security: bearerAuth,
     request: { body: jsonBody(VerifyPinRequestSchema) },
     responses: {
       200: jsonResponse(VerifyPinResponseSchema, "Verification result (valid: false, not an error, if the PIN is wrong)"),
       400: commonErrors[400],
       401: commonErrors[401],
+      429: pinLocked,
     },
   });
 
