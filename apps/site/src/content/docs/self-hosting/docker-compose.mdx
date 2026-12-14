@@ -50,6 +50,7 @@ volumes:
 | `JWT_REFRESH_EXPIRY`     | No       | Refresh token lifetime when "Remember me" is unchecked (default `7d`) |
 | `JWT_REMEMBER_EXPIRY`    | No       | Refresh token lifetime when "Remember me" is checked, and for mobile logins (default `90d`) |
 | `NEXTAUTH_URL`           | No       | The full URL the server is reachable at (default `http://localhost:3000`) |
+| `COOKIE_SECURE`          | No       | `true`/`false` forces the Secure flag on login cookies. Unset auto-detects from the request (`http://` LAN installs work; `https` or `X-Forwarded-Proto: https` gets Secure) |
 | `GOOGLE_CLIENT_ID`       | No       | Only needed for Google Calendar sync                                 |
 | `GOOGLE_CLIENT_SECRET`   | No       | Only needed for Google Calendar sync                                 |
 | `OTEL_ENABLED`           | No       | Set to `1` to export telemetry — see [Observability](/self-hosting/observability/) |

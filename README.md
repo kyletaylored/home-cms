@@ -54,7 +54,8 @@ docker compose -f docker/docker-compose.yml up -d
 
 Then open `http://localhost:3000` and complete the setup wizard. See the
 [self-hosting docs](https://kyletaylored.github.io/home-cms/self-hosting/docker-compose/) for
-the full environment variable reference, NAS-specific guides (Synology, Unraid, TrueNAS SCALE), and
+the full environment variable reference (including `COOKIE_SECURE`, which is auto-detected from the
+request scheme so plain `http://` LAN installs can log in), NAS-specific guides (Synology, Unraid, TrueNAS SCALE), and
 backup instructions.
 
 ## Local development

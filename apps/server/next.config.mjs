@@ -1,13 +1,17 @@
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
+import { readFileSync } from "node:fs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // The e2e server sets NEXT_DIST_DIR so it can run next to a regular dev server (Next locks <distDir>/dev).
   distDir: process.env.NEXT_DIST_DIR || ".next",
   output: "standalone",
+  // Single version source: package.json, overridable at build time via APP_VERSION (Docker release stamps the tag).
+  env: { APP_VERSION: process.env.APP_VERSION || pkg.version },
   turbopack: {
     // Next 16's Turbopack root auto-detection walks up looking for
     // lockfiles and can land on an unrelated one outside this repo entirely

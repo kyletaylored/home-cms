@@ -30,10 +30,9 @@ const ALLOWLIST: RegExp[] = [];
  * needs a comment naming the bug; remove it when the bug is fixed.
  */
 const ROUTE_ALLOWLIST: Record<string, RegExp[]> = {
-  // The member-balance card <button> wraps the "Record payout" <Button>, so React sometimes logs a
-  // nested-button hydration error (1 run in 4 locally). Phase A browser pass, finding 1.
-  // Console errors only. React logs the format string, so match its fixed text.
-  "/rewards": [/^In HTML, %s cannot be a descendant of <%s>/, /^<%s> cannot contain a nested %s/],
+  // Currently empty. /rewards used to have an entry for the nested-button hydration error (member-balance card
+  // <button> wrapping the "Record payout" <Button>; Phase A browser pass, finding 1). React only logs that in its
+  // dev build and the e2e server is now a production build, so it no longer fails. The bug is still real.
 };
 
 const EMPTY_STORAGE = { cookies: [], origins: [] };
@@ -88,12 +87,13 @@ async function expectHealthyPage(page: Page, origin: string, path: string, known
 /**
  * Known app bugs that only show once React hydrates, so they fail on the Chromium projects but not on
  * Obscura (which doesn't hydrate). Each is a `test.fail` there, so the suite stays green while the bug is
- * open. Remove the entry when fixed.
+ * open. Remove the entry when fixed. Currently empty.
+ *
+ * The e2e server is a production build, where React no longer logs its dev-only nesting warnings, so the
+ * entries that used to live here pass: /shopping's nested <button> (InfoTooltip inside a section header
+ * <button>) is still in the code, it is just not visible in prod. docs/qa/passes/2026-12-13-phase-a.md.
  */
-const HYDRATION_BUGS: Partial<Record<(typeof ROUTES)[number], string>> = {
-  // A section-header <button> wraps the InfoTooltip <button>, so React logs a nested-button hydration error.
-  "/shopping": "Nested <button> on /shopping causes a hydration error.",
-};
+const HYDRATION_BUGS: Partial<Record<(typeof ROUTES)[number], string>> = {};
 
 test.describe("signed-in routes", () => {
   for (const route of ROUTES) {
@@ -143,6 +143,13 @@ test.describe("login and logout journey", () => {
     await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
+
+    // B1: the server runs a production build over plain http://. Session cookies must not be Secure there, or the
+    // browser drops them and login silently fails (the URL assertion above would already have caught that).
+    const cookies = await page.context().cookies();
+    for (const name of ["accessToken", "refreshToken"]) {
+      expect(cookies.find((c) => c.name === name)?.secure, `${name} secure flag over http`).toBe(false);
+    }
 
     // The "Log out" button lives in the desktop/tablet header (md:flex). At phone width the header is hidden
     // and the bottom bar has no sign-out entry, so there is no way to log out at 375px. Known app bug.

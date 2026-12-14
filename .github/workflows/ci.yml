@@ -159,10 +159,10 @@ jobs:
   e2e:
     name: E2E (Playwright + Obscura)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30 # includes the production build
     env:
       CI: "true"
-      # The e2e dev server runs on :3100 (apps/server/playwright.config.ts). DATABASE_PATH,
+      # The e2e server (a production build) runs on :3100 (apps/server/playwright.config.ts). DATABASE_PATH,
       # JWT_SECRET, NEXTAUTH_SECRET and ENCRYPTION_KEY are set explicitly by the `e2e:server`
       # script via cross-env, which overrides the workflow-level values above.
       NEXTAUTH_URL: http://localhost:3100
