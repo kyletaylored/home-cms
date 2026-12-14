@@ -96,6 +96,10 @@ async function fillWeek(page: Page) {
 }
 
 test.describe("meal planner journey", () => {
+  // Each mutation can fall into settle()'s wait-then-reload path (finding 20) under load, several times per
+  // journey, which can outlast the default 30s budget.
+  test.slow();
+
   test("fills an empty week, moves a meal to another day, then checks off the shopping list", async ({
     page,
   }, testInfo: TestInfo) => {

@@ -71,6 +71,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <p className="flex items-center gap-2 font-semibold">
               <Leaf className="h-4 w-4 text-primary" aria-hidden /> {householdName}
             </p>
+            <div className="flex items-center gap-1">
+              <Link
+                href="/profile"
+                className="flex h-11 w-11 items-center justify-center"
+                aria-label="View profile"
+              >
+                <UserAvatar name={user.name} src={avatarSrc} size="sm" />
+              </Link>
+              <LogoutButton />
+            </div>
           </header>
           <header className="hidden h-14 items-center justify-between gap-3 border-b bg-card px-6 md:flex">
             <p className="flex items-center gap-2 text-[15px] font-bold">

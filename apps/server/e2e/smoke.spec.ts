@@ -43,7 +43,7 @@ function originOf(baseURL: string | undefined): string {
 }
 
 /**
- * Collects browser-side problems for one page: console errors, failed requests, and responses
+ * Collects browser-side problems for one page: console errors, uncaught page errors, failed requests, and responses
  * with status >= 400 from the app's own origin. Attach before navigating.
  */
 function collectProblems(page: Page, origin: string, path: string): string[] {
@@ -53,6 +53,12 @@ function collectProblems(page: Page, origin: string, path: string): string[] {
     if (msg.type() !== "error") return;
     const text = msg.text();
     if (!patterns.some((pattern) => pattern.test(text))) problems.push(`console error: ${text}`);
+  });
+  // Uncaught exceptions (e.g. React's minified hydration error #418 in a production build) arrive as page
+  // errors, not console messages.
+  page.on("pageerror", (error) => {
+    const text = error.message;
+    if (!patterns.some((pattern) => pattern.test(text))) problems.push(`page error: ${text}`);
   });
   page.on("requestfailed", (req) => {
     // Next cancels in-flight RSC prefetches and navigations; an aborted request isn't a failure.
@@ -89,9 +95,8 @@ async function expectHealthyPage(page: Page, origin: string, path: string, known
  * Obscura (which doesn't hydrate). Each is a `test.fail` there, so the suite stays green while the bug is
  * open. Remove the entry when fixed. Currently empty.
  *
- * The e2e server is a production build, where React no longer logs its dev-only nesting warnings, so the
- * entries that used to live here pass: /shopping's nested <button> (InfoTooltip inside a section header
- * <button>) is still in the code, it is just not visible in prod. docs/qa/passes/2026-12-13-phase-a.md.
+ * The e2e server is a production build. React doesn't log its dev-only nesting warnings there, but a real
+ * hydration failure still throws (minified error #418), which `collectProblems` records as a page error.
  */
 const HYDRATION_BUGS: Partial<Record<(typeof ROUTES)[number], string>> = {};
 
@@ -134,7 +139,7 @@ test.describe("signed out", () => {
 test.describe("login and logout journey", () => {
   test.use({ storageState: EMPTY_STORAGE });
 
-  test("signs in, signs out through the UI, and gates the dashboard again", async ({ page }, testInfo) => {
+  test("signs in, signs out through the UI, and gates the dashboard again", async ({ page }) => {
     await page.goto("/login");
     // Typing before React hydrates the form loses the input (or submits the plain HTML form), which shows up
     // when the dev server is busy. Wait for the page to settle first.
@@ -151,12 +156,6 @@ test.describe("login and logout journey", () => {
       expect(cookies.find((c) => c.name === name)?.secure, `${name} secure flag over http`).toBe(false);
     }
 
-    // The "Log out" button lives in the desktop/tablet header (md:flex). At phone width the header is hidden
-    // and the bottom bar has no sign-out entry, so there is no way to log out at 375px. Known app bug.
-    test.fail(
-      testInfo.project.name === "chromium-phone",
-      "No logout control at phone width: the header Log out button is md:flex only and the bottom bar has no sign-out.",
-    );
     const logout = page.getByRole("button", { name: "Log out", exact: true });
     await expect(logout).toBeVisible();
     await logout.click();

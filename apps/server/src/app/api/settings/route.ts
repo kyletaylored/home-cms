@@ -3,7 +3,7 @@ import { UpdateSettingsSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
-import { settings } from "@/lib/db/schema";
+import { settings, SETTING_KEYS } from "@/lib/db/schema";
 import { setSetting } from "@/lib/db/settings";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
@@ -25,6 +25,16 @@ function publicSettings(rows: { key: string; value: string | null }[]): Record<s
     result[row.key] = row.value ?? "";
   }
   return result;
+}
+
+function isValidTimeZone(value: string): boolean {
+  if (!value) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function GET(request: NextRequest) {
@@ -56,6 +66,11 @@ export async function PATCH(request: NextRequest) {
         400,
       );
     }
+  }
+
+  const timezone = parsed.data[SETTING_KEYS.HOUSEHOLD_TIMEZONE];
+  if (timezone !== undefined && !isValidTimeZone(timezone)) {
+    return err(ErrorCodes.VALIDATION_ERROR, "household_timezone must be an IANA time zone, like America/Chicago", 400);
   }
 
   for (const [key, value] of Object.entries(parsed.data)) {

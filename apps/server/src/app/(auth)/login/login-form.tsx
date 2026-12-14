@@ -20,7 +20,14 @@ export function LoginForm({ initialError }: { initialError?: string }) {
     formData.set("username", username);
     formData.set("password", password);
     formData.set("rememberMe", rememberMe ? "1" : "");
-    const result = await loginAction(formData);
+    let result: Awaited<ReturnType<typeof loginAction>>;
+    try {
+      result = await loginAction(formData);
+    } catch {
+      setSubmitting(false);
+      setError("Something went wrong signing in. Please try again.");
+      return;
+    }
     setSubmitting(false);
     if ("error" in result) {
       setError(result.error);

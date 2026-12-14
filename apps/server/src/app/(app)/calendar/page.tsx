@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth/session";
+import { householdToday } from "@/lib/date-household";
 import { getUnifiedRange } from "@/lib/calendar/getUnifiedRange";
 import { addDays } from "@/lib/calendar/dateRange";
 import { db } from "@/lib/db/client";
@@ -39,7 +40,8 @@ export default async function CalendarPage(props: {
   const view: CalendarViewKind = VALID_VIEWS.includes(searchParams.view as CalendarViewKind)
     ? (searchParams.view as CalendarViewKind)
     : "week";
-  const date = searchParams.date ?? new Date().toISOString().slice(0, 10);
+  const today = await householdToday();
+  const date = searchParams.date ?? today;
 
   const { start, end } = rangeForView(view, date);
   const [items, members] = await Promise.all([
@@ -56,6 +58,7 @@ export default async function CalendarPage(props: {
         initialItems={items}
         members={members}
         hasExplicitViewParam={searchParams.view !== undefined}
+        today={today}
       />
     </div>
   );

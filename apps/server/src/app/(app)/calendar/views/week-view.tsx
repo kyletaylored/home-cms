@@ -11,12 +11,14 @@ export function WeekView({
   members,
   today,
   onAddEvent,
+  onSelectEvent,
 }: {
   weekStart: string;
   items: UnifiedCalendarItem[];
   members: CalendarMember[];
   today: string;
   onAddEvent: (date: string) => void;
+  onSelectEvent?: (eventId: string) => void;
 }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   return (
@@ -26,6 +28,7 @@ export function WeekView({
       members={members}
       today={today}
       onAddEvent={onAddEvent}
+      onSelectEvent={onSelectEvent}
       className="grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7"
     />
   );

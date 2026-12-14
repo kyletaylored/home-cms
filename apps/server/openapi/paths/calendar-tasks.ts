@@ -7,12 +7,19 @@ import {
   UpdateTaskSchema,
   UpdateCalendarViewPreferenceSchema,
 } from "@home-cms/shared";
-import { bearerAuth, commonErrors, jsonBody, jsonResponse, notFound } from "../common";
+import { bearerAuth, commonErrors, errorResponse, jsonBody, jsonResponse, notFound } from "../common";
 import { Schemas } from "../components";
 
 const DateRangeQuery = z.object({
   start: z.string().optional().openapi({ example: "2026-07-01", description: "Inclusive ISO start bound" }),
   end: z.string().optional().openapi({ example: "2026-07-31", description: "Inclusive ISO end bound" }),
+});
+
+const IsoDateParam = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+const ExportDateRangeQuery = z.object({
+  start: IsoDateParam.optional().openapi({ example: "2026-07-01", description: "Inclusive start date (YYYY-MM-DD)" }),
+  end: IsoDateParam.optional().openapi({ example: "2026-07-31", description: "Inclusive end date (YYYY-MM-DD)" }),
 });
 
 const RequiredDateRangeQuery = z.object({
@@ -129,6 +136,28 @@ export function registerCalendarAndTaskPaths(registry: OpenAPIRegistry) {
       200: jsonResponse(z.object({}), "Deleted"),
       401: commonErrors[401],
       404: notFound,
+    },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/calendar-events/export",
+    tags: ["Calendar Events"],
+    summary: "Export the household's calendar events as an .ics file",
+    description:
+      "Not a JSON envelope response - success returns raw text/calendar content (RFC 5545), one VEVENT " +
+      "per live standalone event (sourceType null, not soft-deleted), ordered by start. All-day events " +
+      "are written as DATE values. Optional start/end (YYYY-MM-DD) bound events by start date. Cookie " +
+      "or bearer auth, so a plain browser link works. Error responses (400, 401) use the normal { data, error } envelope.",
+    security: bearerAuth,
+    request: { query: ExportDateRangeQuery },
+    responses: {
+      200: {
+        description: "An .ics calendar file",
+        content: { "text/calendar": { schema: { type: "string", format: "binary" } } },
+      },
+      400: errorResponse("VALIDATION_ERROR - start/end must be YYYY-MM-DD"),
+      401: commonErrors[401],
     },
   });
 

@@ -78,6 +78,10 @@ async function deleteList(page: Page, name: string) {
 }
 
 test.describe("lists journey", () => {
+  // Each mutation can fall into settle()'s wait-then-reload path (finding 20) under load, several times per
+  // journey, which can outlast the default 30s budget.
+  test.slow();
+
   test("creates a list with an icon and shows it with no items", async ({ page }) => {
     const name = uniqueName("Packing");
     await openLists(page);

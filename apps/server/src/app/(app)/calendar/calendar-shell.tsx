@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Sparkles, MapPin } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles, MapPin, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -16,16 +16,13 @@ import { useToast } from "@/components/ui/use-toast";
 import type { UnifiedCalendarItem, DigitizedEvent } from "@home-cms/shared";
 import { addDays } from "@/lib/calendar/dateRange";
 import { resolveItemColor, ANYONE_COLOR } from "@/lib/calendar/item-color";
+import { EventDialog } from "./event-dialog";
 import { ViewSwitcher } from "./view-switcher";
 import { DayView } from "./views/day-view";
 import { WeekView } from "./views/week-view";
 import { MonthView } from "./views/month-view";
 import { AgendaView } from "./views/agenda-view";
 import { DEFAULT_FILTERS, type CalendarFilters, type CalendarMember, type CalendarViewKind } from "./types";
-
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 function mondayOnOrBefore(date: string): string {
   const isoWeekday = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
@@ -60,9 +57,12 @@ export function CalendarShell({
   initialItems,
   members,
   hasExplicitViewParam,
+  today,
 }: {
   initialView: CalendarViewKind;
   initialDate: string;
+  /** Today's date in the household timezone, from the server (so the highlight and Today button agree with it). */
+  today: string;
   initialItems: UnifiedCalendarItem[];
   members: CalendarMember[];
   hasExplicitViewParam: boolean;
@@ -76,6 +76,7 @@ export function CalendarShell({
   const [items, setItems] = useState<UnifiedCalendarItem[]>(initialItems);
   const [loading, setLoading] = useState(false);
 
+  const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [saving, setSaving] = useState(false);
@@ -85,7 +86,6 @@ export function CalendarShell({
   const [extracting, setExtracting] = useState(false);
   const [extracted, setExtracted] = useState<DigitizedEvent | null>(null);
 
-  const today = todayIso();
   const { start, end } = useMemo(() => rangeForView(view, anchorDate), [view, anchorDate]);
 
   // Keep the URL in sync so the view/date survives a refresh or a shared
@@ -314,20 +314,28 @@ export function CalendarShell({
           </Button>
           <p className="ml-2 text-sm font-semibold text-muted-foreground">{rangeLabel}</p>
         </div>
-        <Button variant="outline" size="sm" onClick={openDigitize}>
-          <Sparkles className="mr-2 h-4 w-4" />
-          Digitize a flyer/email
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <a href="/api/calendar-events/export" download>
+              <Download className="mr-2 h-4 w-4" />
+              Export .ics
+            </a>
+          </Button>
+          <Button variant="outline" size="sm" onClick={openDigitize}>
+            <Sparkles className="mr-2 h-4 w-4" />
+            Digitize a flyer/email
+          </Button>
+        </div>
       </div>
 
       <ViewSwitcher view={view} onViewChange={setView} filters={filters} onFiltersChange={setFilters} />
 
       <div className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
         {view === "day" && (
-          <DayView date={anchorDate} items={visibleItems} members={members} today={today} onAddEvent={openAdd} />
+          <DayView date={anchorDate} items={visibleItems} members={members} today={today} onAddEvent={openAdd} onSelectEvent={setEditingEventId} />
         )}
         {view === "week" && (
-          <WeekView weekStart={start} items={visibleItems} members={members} today={today} onAddEvent={openAdd} />
+          <WeekView weekStart={start} items={visibleItems} members={members} today={today} onAddEvent={openAdd} onSelectEvent={setEditingEventId} />
         )}
         {view === "month" && (
           <MonthView
@@ -335,6 +343,7 @@ export function CalendarShell({
             items={visibleItems}
             members={members}
             today={today}
+            onSelectEvent={setEditingEventId}
             onSelectDate={(date) => {
               setAnchorDate(date);
               setView("day");
@@ -347,6 +356,8 @@ export function CalendarShell({
             items={visibleItems}
             members={members}
             today={today}
+            onAddEvent={openAdd}
+            onSelectEvent={setEditingEventId}
           />
         )}
       </div>
@@ -371,6 +382,14 @@ export function CalendarShell({
           Unassigned
         </span>
       </div>
+
+      <EventDialog
+        key={editingEventId ?? "none"}
+        eventId={editingEventId}
+        members={members}
+        onClose={() => setEditingEventId(null)}
+        onChanged={refreshItems}
+      />
 
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent>

@@ -66,7 +66,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavButton({ link, active }: { link: NavLink; active: boolean }) {
+function NavButton({ link, active, kiosk }: { link: NavLink; active: boolean; kiosk: boolean }) {
   const Icon = link.icon;
   return (
     <Link
@@ -74,6 +74,7 @@ function NavButton({ link, active }: { link: NavLink; active: boolean }) {
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex min-h-[58px] w-full flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2 text-[10px] font-semibold transition-colors",
+        kiosk && "min-h-[64px] text-xs",
         active
           ? "bg-primary-light text-primary-text"
           : "text-muted-foreground hover:bg-secondary hover:text-foreground",
@@ -105,7 +106,7 @@ export function SidebarNav({ isAdmin = false, kiosk = false }: { isAdmin?: boole
         <div key={i} className="flex flex-col gap-1">
           {i > 0 && <hr className="mx-auto my-1.5 w-12 border-border" />}
           {group.map((link) => (
-            <NavButton key={link.href} link={link} active={isActive(pathname, link.href)} />
+            <NavButton key={link.href} link={link} active={isActive(pathname, link.href)} kiosk={kiosk} />
           ))}
         </div>
       ))}
@@ -149,10 +150,11 @@ export function BottomNavBar({
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex flex-col items-center gap-0.5 text-[10px] font-medium text-muted-foreground",
+              kiosk && "min-h-[56px] min-w-[72px] justify-center text-xs",
               active && "font-semibold text-primary",
             )}
           >
-            <Icon className="h-4 w-4" aria-hidden />
+            <Icon className={kiosk ? "h-5 w-5" : "h-4 w-4"} aria-hidden />
             {link.label}
           </Link>
         );

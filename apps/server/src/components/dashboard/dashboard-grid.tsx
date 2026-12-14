@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GridLayout, type Layout, type LayoutItem } from "react-grid-layout";
 import { Pencil, Check, X, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -133,17 +133,21 @@ function useContainerWidth() {
   return { ref, width };
 }
 
+// useSyncExternalStore with a server snapshot of `false`: hydration renders the same tree as the server (wide),
+// then React re-renders with the real media query. Reading matchMedia in a useState initializer made the first
+// client render differ from the server's on phones (React hydration error #418).
+const NARROW_QUERY = `(max-width: ${NARROW_BREAKPOINT_PX - 1}px)`;
+function subscribeNarrow(onChange: () => void) {
+  const mq = window.matchMedia(NARROW_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
 function useIsNarrowViewport() {
-  const [isNarrow, setIsNarrow] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(`(max-width: ${NARROW_BREAKPOINT_PX - 1}px)`).matches,
+  return useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(NARROW_QUERY).matches,
+    () => false,
   );
-  useEffect(() => {
-    const mq = window.matchMedia(`(max-width: ${NARROW_BREAKPOINT_PX - 1}px)`);
-    const listener = (e: MediaQueryListEvent) => setIsNarrow(e.matches);
-    mq.addEventListener("change", listener);
-    return () => mq.removeEventListener("change", listener);
-  }, []);
-  return isNarrow;
 }
 
 // Widgets added before react-grid-layout existed have null gridX/gridY/
@@ -216,6 +220,8 @@ export function DashboardGrid({
 
   useEffect(() => {
     if (neededHealOnMount.current) {
+      // Consume the flag so a remount/Strict Mode re-run can't write again.
+      neededHealOnMount.current = false;
       fetch("/api/dashboard/layout/reorder", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },

@@ -281,6 +281,7 @@ async function pushToGoogle(
         location: event.location,
         startAt: event.startAt,
         endAt: event.endAt,
+        allDay: event.allDay,
         timeZone,
       });
       await db
@@ -295,6 +296,7 @@ async function pushToGoogle(
         location: event.location,
         startAt: event.startAt,
         endAt: event.endAt,
+        allDay: event.allDay,
         timeZone,
       });
       await db

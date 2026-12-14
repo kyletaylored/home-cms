@@ -79,9 +79,6 @@ test.describe("kiosk mode", () => {
       }
     }
 
-    // Known app bug, QA finding 4 (docs/qa/passes/2026-12-13-phase-a.md): the kiosk nav links are about 33px tall
-    // and 28-43px wide with 10px labels. Remove test.fail when the targets are fixed.
-    test.fail(true, "Known bug (QA finding 4): kiosk nav tap targets are about 33px tall, below 56px.");
     expect(undersized, "kiosk nav links under 56px").toEqual([]);
   });
 

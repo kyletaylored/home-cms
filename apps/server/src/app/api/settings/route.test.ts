@@ -109,4 +109,17 @@ describe("admin-only settings routes: admin passes the role check", () => {
     expect(res.status).toBe(400);
     expect((await res.json()).error.code).toBe("VALIDATION_ERROR");
   });
+
+  it("rejects a household_timezone that is not an IANA zone, before writing anything", async () => {
+    const token = await tokenFor("admin");
+    const res = await settingsRoute.PATCH(
+      new NextRequest("http://localhost/api/settings", {
+        method: "PATCH",
+        headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+        body: JSON.stringify({ household_timezone: "Mars/Olympus_Mons" }),
+      }),
+    );
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe("VALIDATION_ERROR");
+  });
 });
