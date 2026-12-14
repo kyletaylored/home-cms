@@ -1,0 +1,137 @@
+import { randomUUID } from "node:crypto";
+import type { Page, Response } from "@playwright/test";
+import { test, expect } from "./fixtures";
+
+/**
+ * Sends a mutation through the UI and waits for its response. The page is then reloaded and settled before the
+ * assertions run. Reason: after a successful mutation the in-page router.refresh() has been seen to leave the
+ * list stale (the server state is right, the DOM is not) on some runs, so the spec checks the persisted state
+ * rather than depending on that refresh. The stale-refresh behaviour itself is reported separately.
+ */
+async function mutateThenReload(page: Page, act: () => Promise<void>, method: string, path: string): Promise<Response> {
+  const mutation = page.waitForResponse((res) => res.request().method() === method && res.url().includes(path));
+  await act();
+  const response = await mutation;
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  return response;
+}
+
+/** Removes a family member by name through the API. Cleanup only, used when the journey fails part way. */
+async function removeMemberByName(page: Page, name: string) {
+  const list = await page.request.get("/api/family-members").catch(() => null);
+  const json = (await list?.json().catch(() => null)) as { data?: Array<{ id: string; name: string }> } | null;
+  const match = json?.data?.find((m) => m.name === name);
+  if (match) await page.request.delete(`/api/family-members/${match.id}`).catch(() => undefined);
+}
+
+test.describe("family journey", () => {
+  test("add a member with an icon, colour and avoidances, see the colour on the calendar, then remove them", async ({
+    page,
+  }) => {
+    const uid = randomUUID().slice(0, 8);
+    const name = `E2E Member ${uid}`;
+    const avoidance = `olive-${uid}`;
+    const keep = `tofu-${uid}`;
+    const colour = "#db2777"; // a preset swatch in the ColorPicker
+    const colourRgb = "rgb(219, 39, 119)";
+    const icon = "🎨"; // a preset in the IconPicker
+
+    // The card is the nearest ancestor of the member's heading that holds its avoidance input.
+    const cardOf = (page: Page) =>
+      page
+        .getByRole("heading", { name, exact: true })
+        .locator("xpath=ancestor::div[.//input[@placeholder='Add avoidance']][1]");
+
+    try {
+      await page.goto("/family");
+      await page.waitForLoadState("networkidle");
+
+      // 1. Add the member through the dialog: name, icon, colour.
+      await page.getByRole("button", { name: "Add family member", exact: true }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByLabel("Name", { exact: true }).fill(name);
+      await dialog.getByRole("button", { name: "Choose an icon" }).click();
+      await dialog.getByRole("button", { name: icon, exact: true }).click();
+      await dialog.getByRole("button", { name: "Choose a color" }).click();
+      await dialog.getByRole("button", { name: colour, exact: true }).click();
+      const created = await mutateThenReload(
+        page,
+        () => dialog.getByRole("button", { name: "Save", exact: true }).click(),
+        "POST",
+        "/api/family-members",
+      );
+      expect(created.ok(), "POST /api/family-members").toBe(true);
+      await expect(dialog).toBeHidden();
+
+      const card = cardOf(page);
+      await expect(card).toBeVisible();
+
+      // 2. Avoidances: added from the card, shown as severity-coloured chips (the UI only creates "avoid").
+      await card.getByPlaceholder("Add avoidance").fill(avoidance);
+      const addedAvoid = await mutateThenReload(
+        page,
+        () => card.getByRole("button", { name: "Add", exact: true }).click(),
+        "POST",
+        "/avoidances",
+      );
+      expect(addedAvoid.ok(), "POST avoidance").toBe(true);
+      const avoidanceChip = card.getByRole("listitem").filter({ hasText: avoidance });
+      await expect(avoidanceChip).toBeVisible();
+      await expect(avoidanceChip).toHaveClass(/bg-red-100/);
+
+      await card.getByPlaceholder("Add avoidance").fill(keep);
+      const addedKeep = await mutateThenReload(
+        page,
+        () => card.getByRole("button", { name: "Add", exact: true }).click(),
+        "POST",
+        "/avoidances",
+      );
+      expect(addedKeep.ok(), "POST avoidance").toBe(true);
+      await expect(card.getByRole("listitem").filter({ hasText: keep })).toBeVisible();
+
+      // Remove one avoidance; the other stays.
+      const removed = await mutateThenReload(
+        page,
+        () => card.getByRole("button", { name: `Remove ${avoidance} avoidance for ${name}` }).click(),
+        "DELETE",
+        "/avoidances/",
+      );
+      expect(removed.ok(), "DELETE avoidance").toBe(true);
+      await expect(avoidanceChip).toBeHidden();
+      await expect(card.getByRole("listitem").filter({ hasText: keep })).toBeVisible();
+
+      // 3. The saved icon and colour come back in the edit dialog.
+      await card.getByRole("button", { name: `Edit ${name}` }).click();
+      await expect(dialog.getByRole("button", { name: "Choose a color" })).toHaveCSS(
+        "background-color",
+        colourRgb,
+      );
+      await expect(dialog.getByRole("button", { name: "Choose an icon" })).toHaveText(icon);
+      await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+      await expect(dialog).toBeHidden();
+
+      // 4. The member's colour carries onto calendar items: the calendar legend keys each member's colour.
+      await page.goto("/calendar");
+      await page.waitForLoadState("networkidle");
+      const legend = page.getByText("Unassigned", { exact: true }).locator("xpath=..");
+      const chip = legend.locator("span").filter({ hasText: name }).first();
+      await expect(chip).toBeVisible();
+      await expect(chip.locator("span").first()).toHaveCSS("background-color", colourRgb);
+
+      // 5. Delete the member from the family page to clean up.
+      await page.goto("/family");
+      await page.waitForLoadState("networkidle");
+      const deleted = await mutateThenReload(
+        page,
+        () => cardOf(page).getByRole("button", { name: `Remove ${name}` }).click(),
+        "DELETE",
+        "/api/family-members/",
+      );
+      expect(deleted.ok(), "DELETE /api/family-members/[id]").toBe(true);
+      await expect(page.getByRole("heading", { name, exact: true })).toBeHidden();
+    } finally {
+      await removeMemberByName(page, name);
+    }
+  });
+});

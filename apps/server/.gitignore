@@ -4,4 +4,6 @@ test-results/
 playwright-report/
 e2e/.auth/
 data/e2e.db*
+data/empty/
+data/uploads/
 .next-e2e/

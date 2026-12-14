@@ -31,9 +31,15 @@ const projectArgs = process.argv.flatMap((arg, i, all) => {
   return [];
 });
 const needsObscura = projectArgs.length === 0 || projectArgs.includes("obscura");
+const needsEmptyServer = projectArgs.length === 0 || projectArgs.includes("setup");
+
+// The setup wizard only runs once per database, so its spec has its own project and server on an empty database.
+const EMPTY_PORT = 3101;
+const SETUP_SPEC = /setup\.spec\.ts$/;
 
 const chromium = (name: string, width: number, height: number) => ({
   name,
+  testIgnore: SETUP_SPEC,
   use: { ...devices["Desktop Chrome"], viewport: { width, height }, storageState },
 });
 
@@ -51,11 +57,18 @@ export default defineConfig<object, WorkerOptions>({
     {
       name: "obscura",
       grep: /@obscura/,
+      testIgnore: SETUP_SPEC,
       use: { storageState, cdpUrl },
     },
     chromium("chromium-desktop", 1280, 800),
     chromium("chromium-tablet", 768, 1024),
     chromium("chromium-phone", 375, 812),
+    {
+      // C1: the setup wizard, on its own server with an empty database and no session.
+      name: "setup",
+      testMatch: SETUP_SPEC,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, baseURL: `http://localhost:${EMPTY_PORT}` },
+    },
   ],
   webServer: [
     {
@@ -66,6 +79,20 @@ export default defineConfig<object, WorkerOptions>({
       stdout: "ignore",
       stderr: "pipe",
     },
+    // Reuses the build from e2e:server above (web servers start in order) with an empty, migrated database that
+    // is recreated on every start. Never reused: setup can only run once per database.
+    ...(needsEmptyServer
+      ? [
+          {
+            command: "npm run e2e:start:empty",
+            url: `http://localhost:${EMPTY_PORT}/setup`,
+            reuseExistingServer: false,
+            timeout: 120_000,
+            stdout: "ignore" as const,
+            stderr: "pipe" as const,
+          },
+        ]
+      : []),
     ...(needsObscura
       ? [
           {
