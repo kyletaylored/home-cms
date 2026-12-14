@@ -44,11 +44,30 @@ Three layers, each catching what the one below can't:
 | Layer | Tool | Runs | Catches |
 |---|---|---|---|
 | Unit and route tests | Vitest (exists: server 56, mobile 20) | Every commit, CI | Logic, validation, auth rules, the API envelope |
-| End-to-end browser tests | Playwright in `apps/server/e2e/` (new) | Every PR, CI, headless Chromium | Broken journeys: login, cookies, forms, navigation |
+| End-to-end browser tests | Playwright test runner in `apps/server/e2e/` (new), driving **Obscura** by default and **Chromium** for layout-sensitive specs | Every PR, CI | Broken journeys: login, cookies, forms, navigation |
 | Browser-agent passes | `visual-check` agent with the built-in browser, against the demo server | End of every UI task and every phase | Layout, overflow, contrast, console errors, kiosk and phone sizing — what assertions don't see |
 
 The demo seed (`src/lib/db/seed-demo.ts`) provides a known admin login and a populated household. Both
 the Playwright suite and the browser agents run against a fresh demo database, never a real one.
+
+### Obscura
+
+[Obscura](https://github.com/h4ckf0r0day/obscura) (Apache-2.0) is a lightweight headless browser written
+in Rust: one binary of about 80 MB, with no Chromium download and no Node.js needed. Playwright drives it
+over the Chrome DevTools Protocol with `chromium.connectOverCDP()`. It's the default e2e browser because
+it starts fast and keeps CI light.
+
+- **Install:** pinned to **v0.2.9**. On Kyle's Windows machine it's in
+  `%LOCALAPPDATA%\Programs\obscura` (on the user PATH). In CI, download the Linux release tarball and
+  check it against the release's `SHA256SUMS` before use.
+- **Localhost:** Obscura blocks private-network addresses by default. Start it with
+  `obscura serve --port 9222 --allow-private-network` so it can reach the dev server.
+- **Limits:** it's its own engine, not Chromium. Its README says long-tail CSS, some Web APIs and font
+  rendering can differ, and its CDP support is a subset of Chromium's. So viewport layout, tap-target
+  sizes, screenshots and the docs-site screenshots run on Chromium, and a spec that fails only on
+  Obscura is checked on Chromium before it's treated as an app bug.
+- **For agents:** `obscura mcp` is an MCP server with browser tools, a lighter option than the built-in
+  browser for quick text and DOM checks (task A8).
 
 ---
 
@@ -60,10 +79,12 @@ Comes first, so that every later phase is verified the same way.
 |---|---|---|---|
 | A1 | Make the `demo:*` scripts work on Windows and Linux. They use POSIX `DATABASE_PATH=... cmd` syntax, which fails in PowerShell. Use `cross-env` or read the path inside the scripts. Add one `demo:reset` script that deletes, migrates and seeds `data/demo.db`. | api | `pnpm --filter server demo:reset && pnpm --filter server demo:dev` works in PowerShell and bash |
 | A2 | Add `.claude/launch.json` with a `server-demo` configuration (runs `demo:reset` then `demo:dev`, port 3000), so browser agents can start the app with `preview_start`. | test | `preview_start server-demo` opens the logged-out home page |
-| A3 | Add Playwright to `apps/server`: `playwright.config.ts` with `webServer` on a fresh demo database, a global setup that logs in once and saves `storageState`, and projects for desktop (1280×800), tablet (768×1024) and phone (375×812). Add `test:e2e` scripts. | test | `pnpm --filter server test:e2e` runs locally and is green with one placeholder spec |
-| A4 | Smoke spec: log in, visit every route in the [checklist](#browser-checklist), assert a heading renders and no console errors or failed requests occur, then log out. | test | Green on all three projects |
-| A5 | CI: add an `e2e` job to `ci.yml` (build shared, install Chromium, run the suite), uploading the Playwright report and traces on failure. | test | The job runs on a PR and fails when a smoke check is broken on purpose |
-| A6 | Write `docs/qa/browser-checklist.md` from the [checklist](#browser-checklist) below: the route, what must be visible, and what to look at per viewport. This is the script the `visual-check` agent follows. | test | Exists; a `visual-check` run against it returns a per-route report |
+| A3 | Spike Obscura against the app: start the demo server and `obscura serve --allow-private-network`, connect with `playwright-core`, then log in and load `/dashboard`. Record what works (React 19 hydration, the login cookie, client navigation) and what doesn't, in a short note in `docs/qa/`. | test | The note exists, and says which specs can run on Obscura |
+| A4 | Add the Playwright test runner to `apps/server`: `playwright.config.ts` with `webServer` entries for the demo server and Obscura, and a global setup that logs in once and saves `storageState`. Two projects: `obscura` (fixture using `connectOverCDP`, the default) and `chromium` (desktop 1280×800, tablet 768×1024, phone 375×812). Add `test:e2e` and `test:e2e:chromium` scripts. | test | `pnpm --filter server test:e2e` runs locally and is green with one placeholder spec on each project |
+| A5 | Smoke spec: log in, visit every route in the [checklist](#browser-checklist), assert a heading renders and no console errors or failed requests occur, then log out. It runs on Obscura; the viewport checks run on Chromium. | test | Green on both projects |
+| A6 | CI: add an `e2e` job to `ci.yml`: build shared, download the pinned Obscura tarball and check its SHA256, install Chromium only for the `chromium` project, run the suite, and upload the Playwright report and traces on failure. | test | The job runs on a PR and fails when a smoke check is broken on purpose |
+| A7 | Write `docs/qa/browser-checklist.md` from the [checklist](#browser-checklist) below: the route, what must be visible, and what to look at per viewport. This is the script the `visual-check` agent follows. | test | Exists; a `visual-check` run against it returns a per-route report |
+| A8 👤 | Optional: register Obscura's MCP server so agents can use it for quick DOM checks: `claude mcp add obscura --scope user -- obscura mcp --allow-private-network` (Kyle runs it; it changes Claude Code's config). Add a line to the `test` agent on when to use it versus the built-in browser. | Kyle, test | `/mcp` lists `obscura` in a new session |
 
 **Exit criteria:** the e2e job is green in CI, and one full `visual-check` pass has been recorded, with its
 findings filed as issues labelled `1.0`.
@@ -98,7 +119,7 @@ C2–C9 can run in parallel.
 | C6 ∥ | Tasks and lists | test, web | |
 | C7 ∥ | Family: add a member with avoidances, an icon and a colour; check the colour carries onto their items | test, web | |
 | C8 ∥ | Roles: a `household_member` can't reach admin settings or users, in the UI or through the API | test, api | Add route tests for `requireRole` on admin routes |
-| C9 ∥ | Kiosk mode: enter, check the touch targets are at least 56px at tablet size, exit | test, web | Add route tests for `kiosk/route.ts` |
+| C9 ∥ | Kiosk mode: enter, check the touch targets are at least 56px at tablet size, exit | test, web | Runs on the `chromium` project (layout). Add route tests for `kiosk/route.ts` |
 | C10 | Route tests the plan lists as missing: login, refresh and the proxy, `lib/crypto.ts`, encrypted settings, factory reset | test | Unit level, not e2e |
 
 **Exit criteria:** every journey is green in CI, and the full `visual-check` checklist passes with no
@@ -153,7 +174,7 @@ here once 1.0 ships.
 
 ## Browser checklist
 
-Seed of `docs/qa/browser-checklist.md` (task A6). Check every route at desktop 1280×800, tablet
+Seed of `docs/qa/browser-checklist.md` (task A7). Check every route at desktop 1280×800, tablet
 768×1024 and phone 375×812, logged in as the demo admin unless marked otherwise.
 
 | Route | Must show | Look for |
