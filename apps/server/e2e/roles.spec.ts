@@ -111,6 +111,28 @@ test.describe("household_member cannot reach admin pages", () => {
     });
   });
 
+  test("the calendar hides Export .ics and the export API returns 403 for a household_member @obscura", async ({
+    page,
+    context,
+    request,
+    baseURL,
+  }) => {
+    await withHouseholdMember(request, async (member) => {
+      await context.addCookies(sessionCookies(baseURL!, member.tokens));
+      await page.goto("/calendar");
+      await page.waitForLoadState("networkidle");
+      // The toolbar has rendered, so a missing link means canExport=false, not a page that hasn't loaded yet.
+      await expect(page.getByRole("button", { name: "Next", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Export .ics", exact: true })).toHaveCount(0);
+
+      const res = await request.get("/api/calendar-events/export", { headers: bearer(member.tokens) });
+      expect(res.status()).toBe(403);
+      const body = (await res.json()) as { data: unknown; error: { code: string } };
+      expect(body.data).toBeNull();
+      expect(body.error.code).toBe("FORBIDDEN");
+    });
+  });
+
   test("admin API endpoints return the 403 envelope for a household_member @obscura", async ({ request, baseURL }) => {
     await withHouseholdMember(request, async (member, admin) => {
       const headers = bearer(member.tokens);

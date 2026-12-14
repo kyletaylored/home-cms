@@ -3658,10 +3658,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -3806,10 +3803,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -3960,14 +3954,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -4091,10 +4082,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -4167,14 +4155,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "CONFLICT"
                         },
                         "message": {
                           "type": "string"
@@ -4288,10 +4273,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -4437,10 +4419,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -4553,10 +4532,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -4713,10 +4689,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -4751,14 +4724,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -4870,14 +4840,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -4908,14 +4875,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -5072,10 +5036,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -5110,14 +5071,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -5148,14 +5106,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -5387,10 +5342,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -5425,14 +5377,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -5463,14 +5412,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -5501,14 +5447,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -5643,14 +5586,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -5681,14 +5621,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -5719,14 +5656,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -5873,14 +5807,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -6027,10 +5958,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -6065,14 +5993,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -6103,14 +6028,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -6266,10 +6188,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -6304,14 +6223,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -6342,14 +6258,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -6380,14 +6293,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -6484,14 +6394,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -6522,14 +6429,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -6560,14 +6464,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -6667,14 +6568,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -6807,10 +6705,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -6845,14 +6740,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -6883,14 +6775,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -6921,14 +6810,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -7034,14 +6920,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -7072,14 +6955,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -7110,14 +6990,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -7222,14 +7099,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -7260,14 +7134,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -7411,10 +7282,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -7449,14 +7317,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -7525,14 +7390,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -7723,14 +7585,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -7973,10 +7832,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -8011,14 +7867,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -8049,14 +7902,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -8185,14 +8035,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -8223,14 +8070,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -8344,10 +8188,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -8382,14 +8223,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -8420,14 +8258,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -8458,14 +8293,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -8561,14 +8393,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -8599,14 +8428,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -8637,14 +8463,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -8771,10 +8594,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -8809,14 +8629,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -8847,14 +8664,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -8885,14 +8699,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -8992,14 +8803,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -9176,10 +8984,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -9214,14 +9019,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -9252,14 +9054,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -9379,10 +9178,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -9417,14 +9213,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -9599,10 +9392,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -9637,14 +9427,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -9675,14 +9462,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -9783,10 +9567,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -9821,14 +9602,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -10022,10 +9800,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -10060,14 +9835,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -10166,14 +9938,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -10204,14 +9973,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -10368,14 +10134,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -10498,10 +10261,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -10536,14 +10296,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -10574,14 +10331,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -10697,10 +10451,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -10735,14 +10486,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -10904,10 +10652,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -10942,14 +10687,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -11092,14 +10834,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -11258,10 +10997,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -11296,14 +11032,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -11334,14 +11067,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -11447,14 +11177,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -11485,14 +11212,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -11638,14 +11362,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -11753,14 +11474,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -11895,10 +11613,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -11933,14 +11648,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -11971,14 +11683,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -12093,14 +11802,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -12131,14 +11837,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -12278,10 +11981,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -12316,14 +12016,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -12354,14 +12051,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -12392,14 +12086,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -12496,14 +12187,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -12534,14 +12222,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -12572,14 +12257,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -12679,14 +12361,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -12825,10 +12504,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -12863,14 +12539,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -12901,14 +12574,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -13131,10 +12801,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -13169,14 +12836,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -13207,14 +12871,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -13245,14 +12906,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -13356,14 +13014,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -13394,14 +13049,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -13432,14 +13084,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -13567,10 +13216,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -13605,14 +13251,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -13756,14 +13399,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -13853,14 +13493,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -13992,10 +13629,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -14030,14 +13664,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -14068,14 +13699,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -14179,14 +13807,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -14217,14 +13842,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -14363,10 +13985,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -14401,14 +14020,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -14439,14 +14055,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -14477,14 +14090,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -14581,14 +14191,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -14619,14 +14226,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -14657,14 +14261,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -14693,7 +14294,7 @@
           "Rewards"
         ],
         "summary": "Redeem a reward from a family member's balance",
-        "description": "Always PIN-gated (verifyKidsModePin against the household's shared Kids Mode PIN, set via POST /settings/kids-pin) — even a points-only reward still needs a parent to actually hand over the treat/movie night, unlike POST /chores/{id}/complete which is self-service. The reward must be active, and the target member's computed balance (GET /family-members/{id}/balance) in the reward's costType currency must cover its cost. On success, inserts a negative-amount bank_transactions row (transactionType: \"redemption\", linked to this reward and the recording user's family_members id) — this is the side effect that actually debits the member's balance, since balances are always a computed aggregate over bank_transactions + chore_completions, never stored directly.",
+        "description": "Always PIN-gated (verifyKidsModePin against the household's shared Kids Mode PIN, set via POST /settings/kids-pin) — even a points-only reward still needs a parent to actually hand over the treat/movie night, unlike POST /chores/{id}/complete which is self-service. The PIN is checked right after the body is validated and before the reward or member is looked up, so a wrong PIN always returns 403, even for a reward id that doesn't exist or is retired. The reward must be active, and the target member's computed balance (GET /family-members/{id}/balance) in the reward's costType currency must cover its cost. On success, inserts a negative-amount bank_transactions row (transactionType: \"redemption\", linked to this reward and the recording user's family_members id) — this is the side effect that actually debits the member's balance, since balances are always a computed aggregate over bank_transactions + chore_completions, never stored directly.",
         "security": [
           {
             "bearerAuth": []
@@ -14783,7 +14384,7 @@
             }
           },
           "400": {
-            "description": "Validation failed — see error.message for the Zod issue",
+            "description": "Body failed validation, the reward is retired, or the member's balance doesn't cover the cost",
             "content": {
               "application/json": {
                 "schema": {
@@ -14793,10 +14394,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -14831,14 +14429,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -14859,7 +14454,7 @@
             }
           },
           "403": {
-            "description": "Incorrect PIN",
+            "description": "Incorrect PIN (checked before any reward or member lookup)",
             "content": {
               "application/json": {
                 "schema": {
@@ -14869,14 +14464,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -14907,14 +14499,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -15029,14 +14618,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -15171,10 +14757,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -15209,14 +14792,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -15320,14 +14900,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -15358,14 +14935,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -15505,10 +15079,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -15543,14 +15114,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -15581,14 +15149,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -15685,14 +15250,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -15723,14 +15285,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -15814,10 +15373,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -15852,14 +15408,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -15890,14 +15443,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -16042,14 +15592,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -16208,14 +15755,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -16246,14 +15790,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -16402,14 +15943,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -16504,14 +16042,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -16638,10 +16173,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -16676,14 +16208,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -16811,14 +16340,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -16939,10 +16465,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -16977,14 +16500,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -17088,14 +16608,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -17126,14 +16643,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -17274,10 +16788,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -17312,14 +16823,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -17350,14 +16858,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -17454,14 +16959,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -17492,14 +16994,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -17800,7 +17299,7 @@
             }
           },
           "400": {
-            "description": "Validation failed (VALIDATION_ERROR), or no Gemini API key is configured (AI_NOT_CONFIGURED — see POST /settings/gemini-key)",
+            "description": "Validation failed (VALIDATION_ERROR), or no AI provider is configured or the provider request failed or returned no text (AI_NOT_CONFIGURED — see POST /settings/gemini-key)",
             "content": {
               "application/json": {
                 "schema": {
@@ -17810,10 +17309,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -17848,14 +17344,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -17895,44 +17388,6 @@
                       "required": [
                         "raw"
                       ]
-                    },
-                    "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "code": {
-                          "type": "string",
-                          "example": "VALIDATION_ERROR"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "data",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The Gemini API request itself failed or returned no text (AI_PARSE_FAILED)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "null"
                     },
                     "error": {
                       "type": [
@@ -18043,7 +17498,7 @@
             }
           },
           "400": {
-            "description": "Validation failed (VALIDATION_ERROR — e.g. neither text nor an image was provided), or no Gemini API key is configured (AI_NOT_CONFIGURED)",
+            "description": "Validation failed (VALIDATION_ERROR — e.g. neither text nor an image was provided), or no AI provider is configured or the provider request failed or returned no text (AI_NOT_CONFIGURED)",
             "content": {
               "application/json": {
                 "schema": {
@@ -18053,10 +17508,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -18091,14 +17543,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -18138,44 +17587,6 @@
                       "required": [
                         "raw"
                       ]
-                    },
-                    "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "code": {
-                          "type": "string",
-                          "example": "VALIDATION_ERROR"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "data",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The Gemini API request itself failed or returned no text (AI_PARSE_FAILED)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "null"
                     },
                     "error": {
                       "type": [
@@ -18286,10 +17697,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -18324,14 +17732,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -18421,14 +17826,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -18558,10 +17960,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -18596,14 +17995,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -18707,14 +18103,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -18745,14 +18138,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -18865,10 +18255,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -18903,14 +18290,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -18941,14 +18325,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -19045,14 +18426,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -19083,14 +18461,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -19226,10 +18601,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -19264,14 +18636,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -19302,14 +18671,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -19432,10 +18798,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -19470,14 +18833,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -19508,14 +18868,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -19619,14 +18976,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -19657,14 +19011,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -19780,10 +19131,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -19818,14 +19166,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -19911,14 +19256,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -20079,14 +19421,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -20117,14 +19456,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -20224,10 +19560,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -20262,14 +19595,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -20300,14 +19630,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -20414,10 +19741,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -20452,14 +19776,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -20490,14 +19811,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -20583,14 +19901,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -20621,14 +19936,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -20735,10 +20047,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -20773,14 +20082,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -20811,14 +20117,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -20904,14 +20207,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -20942,14 +20242,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -21056,10 +20353,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -21094,14 +20388,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -21132,14 +20423,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -21225,14 +20513,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -21263,14 +20548,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -21371,14 +20653,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -21488,10 +20767,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -21526,14 +20802,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -21564,14 +20837,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -21666,14 +20936,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -21777,10 +21044,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -21815,14 +21079,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -21967,10 +21228,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -22005,14 +21263,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -22043,14 +21298,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -22136,14 +21388,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -22174,14 +21423,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -22277,14 +21523,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -22315,14 +21558,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -22444,10 +21684,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -22482,14 +21719,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -22520,14 +21754,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -22620,14 +21851,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -22658,14 +21886,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -22783,10 +22008,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -22821,14 +22043,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -22859,14 +22078,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -22962,14 +22178,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -23000,14 +22213,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -23115,10 +22325,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -23153,14 +22360,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -23191,14 +22395,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -23294,14 +22495,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -23332,14 +22530,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -23438,10 +22633,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -23476,14 +22668,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -23514,14 +22703,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -23651,10 +22837,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -23689,14 +22872,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -23727,14 +22907,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -23918,14 +23095,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -24029,14 +23203,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -24176,10 +23347,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -24214,14 +23382,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -24252,14 +23417,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -24407,10 +23569,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -24445,14 +23604,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -24483,14 +23639,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -24625,10 +23778,7 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
@@ -24663,14 +23813,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -24701,14 +23848,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -24805,14 +23949,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -24843,14 +23984,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -24941,14 +24079,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -25047,14 +24182,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"
@@ -25142,14 +24274,11 @@
                       "type": "null"
                     },
                     "error": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "code": {
                           "type": "string",
-                          "example": "VALIDATION_ERROR"
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"

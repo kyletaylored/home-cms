@@ -40,9 +40,12 @@ export async function GET(request: NextRequest) {
   if (start) conditions.push(gte(calendarEvents.startAt, start));
   if (end) conditions.push(lte(calendarEvents.startAt, `${end}T23:59:59`));
 
+  // Single-household app: the calendar is shared by the whole household, so there is no per-user filter.
+  // Access is gated by requireRole(family_manager) above.
   const rows = await db
     .select()
     .from(calendarEvents)
+    // no-dd-sa:datadog/typescript-accesscontrol
     .where(and(...conditions))
     .orderBy(asc(calendarEvents.startAt));
 

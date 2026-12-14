@@ -58,6 +58,9 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
       note: null,
       recordedByMemberId: recordedByMember?.id ?? null,
     };
+    // Single-household app: every member's balance belongs to the one household, and the Kids Mode PIN
+    // (checked above, before any lookup) is the gate for spending it, not a per-user filter.
+    // no-dd-sa:datadog/typescript-accesscontrol
     await db.insert(bankTransactions).values(row);
     return row;
   });
