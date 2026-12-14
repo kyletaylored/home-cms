@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
@@ -43,6 +43,28 @@ const AI_PROVIDER_META: Record<AiProvider, { label: string; emoji: string; endpo
   anthropic: { label: "Anthropic", emoji: "✨", endpoint: "anthropic-key" },
 };
 
+const NO_TIMEZONES: string[] = [];
+let cachedTimezones: string[] | null = null;
+const noSubscribe = () => () => {};
+function browserTimezones(): string[] {
+  // supportedValuesOf is missing on older kiosk browsers (Safari < 15.4); the list is only suggestions.
+  cachedTimezones ??= typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : NO_TIMEZONES;
+  return cachedTimezones;
+}
+// Same test as the server: aliases like US/Central are valid even though supportedValuesOf doesn't list them.
+function isValidTimeZone(value: string): boolean {
+  if (!value) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+function browserTimezone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
 export function SettingsForm({
   initial,
   googleOAuthSource,
@@ -62,6 +84,12 @@ export function SettingsForm({
   const { toast } = useToast();
   const [householdName, setHouseholdName] = useState(initial.household_name ?? "");
   const [householdLocation, setHouseholdLocation] = useState(initial.household_location ?? "");
+  const [householdTimezone, setHouseholdTimezone] = useState(initial.household_timezone || "UTC");
+  // Empty on the server and during hydration: the browser's zone list and its own zone can differ from the
+  // server's, so rendering them in SSR would cause a hydration mismatch.
+  const timezones = useSyncExternalStore(noSubscribe, browserTimezones, () => NO_TIMEZONES);
+  const deviceTimezone = useSyncExternalStore(noSubscribe, browserTimezone, () => "");
+  const timezoneInvalid = !isValidTimeZone(householdTimezone);
   const [weekdayMax, setWeekdayMax] = useState(initial.complexity_weekday_max ?? "2");
   const [weekendMax, setWeekendMax] = useState(initial.complexity_weekend_max ?? "4");
   const [unitTemperature, setUnitTemperature] = useState(initial.unit_temperature || "fahrenheit");
@@ -117,6 +145,7 @@ export function SettingsForm({
       body: JSON.stringify({
         household_name: householdName,
         household_location: householdLocation,
+        household_timezone: householdTimezone,
         complexity_weekday_max: weekdayMax,
         complexity_weekend_max: weekendMax,
       }),
@@ -446,6 +475,35 @@ export function SettingsForm({
                 onChange={(e) => setHouseholdLocation(e.target.value.replace(/\D/g, "").slice(0, 5))}
               />
             </label>
+            <label className="block text-sm">
+              Time zone{" "}
+              <span className="font-normal text-muted-foreground">
+                (decides what &quot;today&quot; is on the calendar, planner and shopping list)
+              </span>
+              <Input
+                list="household-timezones"
+                placeholder="America/Chicago"
+                value={householdTimezone}
+                onChange={(e) => setHouseholdTimezone(e.target.value.trim())}
+                aria-invalid={timezoneInvalid}
+                aria-describedby={timezoneInvalid ? "household-timezone-error" : undefined}
+              />
+              <datalist id="household-timezones">
+                {timezones.map((tz) => (
+                  <option key={tz} value={tz} />
+                ))}
+              </datalist>
+            </label>
+            {timezoneInvalid && (
+              <p id="household-timezone-error" role="alert" className="text-xs text-destructive">
+                Pick a time zone from the list, like America/Chicago.
+              </p>
+            )}
+            {deviceTimezone && deviceTimezone !== householdTimezone && (
+              <Button type="button" variant="outline" size="sm" onClick={() => setHouseholdTimezone(deviceTimezone)}>
+                Use this device&apos;s time zone ({deviceTimezone})
+              </Button>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <label className="block text-sm">
                 Weekday complexity max
@@ -468,7 +526,7 @@ export function SettingsForm({
                 />
               </label>
             </div>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving || timezoneInvalid}>
               {saving ? "Saving..." : "Save settings"}
             </Button>
           </form>

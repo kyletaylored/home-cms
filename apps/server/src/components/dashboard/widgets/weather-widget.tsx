@@ -7,7 +7,7 @@ import { celsiusToFahrenheit } from "@/lib/units/convert";
 import { useUnits } from "@/lib/units/units-context";
 import type { Forecast } from "@/lib/weather/getForecast";
 
-export function WeatherWidget({ forecast }: { forecast: Forecast | null }) {
+export function WeatherWidget({ forecast, isAdmin }: { forecast: Forecast | null; isAdmin: boolean }) {
   const { temperatureUnit } = useUnits();
 
   return (
@@ -39,11 +39,17 @@ export function WeatherWidget({ forecast }: { forecast: Forecast | null }) {
           })()
         ) : (
           <p className="text-sm text-muted-foreground">
-            Add a household location in{" "}
-            <Link href="/settings" className="underline">
-              Settings
-            </Link>{" "}
-            to see the forecast here.
+            {isAdmin ? (
+              <>
+                Add a household location in{" "}
+                <Link href="/settings" className="underline">
+                  Settings
+                </Link>{" "}
+                to see the forecast here.
+              </>
+            ) : (
+              "Ask an admin to add a household location to see the forecast here."
+            )}
           </p>
         )}
       </CardContent>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowUp, Gift, Banknote } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -17,6 +16,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { PinPad } from "@/components/pin-pad";
 import { initials } from "@/lib/avatar-shared";
 import type { MemberBalance } from "@home-cms/shared";
+import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
 interface MemberWithAvoidances {
   id: string;
@@ -65,7 +65,7 @@ export function FamilyBalancesSection({
   nextRewardCost: number | null;
   history: HistoryEntry[];
 }) {
-  const router = useRouter();
+  const refresh = useReliableRefresh(balances);
   const { toast } = useToast();
   const [payoutMemberId, setPayoutMemberId] = useState<string | null>(null);
   const [payoutAmount, setPayoutAmount] = useState("");
@@ -100,7 +100,7 @@ export function FamilyBalancesSection({
     setPayoutNote("");
     setPayoutPin("");
     toast({ title: "Payout recorded" });
-    router.refresh();
+    refresh();
   }
 
   const groups = new Map<string, HistoryEntry[]>();

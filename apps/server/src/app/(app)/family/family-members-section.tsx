@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus, Pencil, Trash2, KeyRound } from "lucide-react";
 import type { CatalogItem } from "@home-cms/shared";
 import { Input } from "@/components/ui/input";
@@ -25,6 +24,7 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { IconPicker } from "@/components/ui/icon-picker";
 import { ColorPicker } from "@/components/ui/color-picker";
+import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
 type Role = "admin" | "family_manager" | "household_member";
 const ROLE_LABELS: Record<Role, string> = {
@@ -164,7 +164,7 @@ export function FamilyMembersSection({
   members: MemberWithAvoidances[];
   canManageLogins?: boolean;
 }) {
-  const router = useRouter();
+  const refresh = useReliableRefresh(members);
   const { toast } = useToast();
   const [avoidanceDrafts, setAvoidanceDrafts] = useState<Record<string, string>>({});
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -217,7 +217,7 @@ export function FamilyMembersSection({
       return;
     }
     closeDialog();
-    router.refresh();
+    refresh();
   }
 
   async function saveEdit() {
@@ -240,29 +240,41 @@ export function FamilyMembersSection({
       return;
     }
     closeDialog();
-    router.refresh();
+    refresh();
   }
 
   async function removeMember(id: string) {
-    await fetch(`/api/family-members/${id}`, { method: "DELETE" });
-    router.refresh();
+    const res = await fetch(`/api/family-members/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      toast({ title: "Failed to remove member", variant: "destructive" });
+      return;
+    }
+    refresh();
   }
 
   async function addAvoidance(memberId: string) {
     const value = avoidanceDrafts[memberId]?.trim();
     if (!value) return;
-    await fetch(`/api/family-members/${memberId}/avoidances`, {
+    const res = await fetch(`/api/family-members/${memberId}/avoidances`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ avoidanceValue: value, severity: "avoid" }),
     });
+    if (!res.ok) {
+      toast({ title: "Failed to add avoidance", variant: "destructive" });
+      return;
+    }
     setAvoidanceDrafts((d) => ({ ...d, [memberId]: "" }));
-    router.refresh();
+    refresh();
   }
 
   async function removeAvoidance(memberId: string, avoidanceId: string) {
-    await fetch(`/api/family-members/${memberId}/avoidances/${avoidanceId}`, { method: "DELETE" });
-    router.refresh();
+    const res = await fetch(`/api/family-members/${memberId}/avoidances/${avoidanceId}`, { method: "DELETE" });
+    if (!res.ok) {
+      toast({ title: "Failed to remove avoidance", variant: "destructive" });
+      return;
+    }
+    refresh();
   }
 
   async function saveGrantLogin() {
@@ -289,7 +301,7 @@ export function FamilyMembersSection({
     }
     setGrantingLoginId(null);
     setLoginDraft(EMPTY_LOGIN_DRAFT);
-    router.refresh();
+    refresh();
   }
 
   const dialogOpen = adding || editingId !== null;

@@ -3,7 +3,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PlannerGrid } from "@/components/planner-grid";
 import { NutritionPanel } from "@/components/nutrition-panel";
 import { PlannerActions } from "./planner-actions";
-import { currentWeekStart, addWeeks, formatWeekRange } from "@/lib/date";
+import { addWeeks, formatWeekRange } from "@/lib/date";
+import { householdWeekStart } from "@/lib/date-household";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import { mealPlans, mealPlanEntries, recipes } from "@/lib/db/schema";
@@ -19,7 +20,7 @@ export default async function PlannerPage(
 ) {
   const searchParams = await props.searchParams;
   const user = await requireUser();
-  const weekStart = searchParams.week ?? currentWeekStart();
+  const weekStart = searchParams.week ?? (await householdWeekStart());
 
   let plan = await db.query.mealPlans.findFirst({ where: eq(mealPlans.weekStart, weekStart) });
   if (!plan) {
@@ -78,7 +79,7 @@ export default async function PlannerPage(
             <ChevronRight className="h-4 w-4" />
           </Link>
         </div>
-        <PlannerActions planId={plan!.id} weekStart={weekStart} />
+        <PlannerActions planId={plan!.id} weekStart={weekStart} entries={entries} />
       </div>
 
       <NutritionPanel weekStart={weekStart} />

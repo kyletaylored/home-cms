@@ -1,12 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
+import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
-export function PlannerActions({ planId, weekStart }: { planId: string; weekStart: string }) {
-  const router = useRouter();
+export function PlannerActions({
+  planId,
+  weekStart,
+  entries,
+}: {
+  planId: string;
+  weekStart: string;
+  /** The server-rendered week entries; only used to tell when a refresh has landed. */
+  entries: unknown[];
+}) {
+  const refresh = useReliableRefresh(entries);
   const { toast } = useToast();
   const [filling, setFilling] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -24,7 +33,7 @@ export function PlannerActions({ planId, weekStart }: { planId: string; weekStar
         toast({ title: json.error?.message ?? "Failed to fill week", variant: "destructive" });
       } else {
         toast({ title: `Added ${json.data.length} meals to your plan` });
-        router.refresh();
+        refresh();
       }
     } finally {
       setFilling(false);

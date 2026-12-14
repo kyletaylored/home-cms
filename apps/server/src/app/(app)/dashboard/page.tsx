@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth/session";
+import { hasRole } from "@/lib/auth/rbac";
 import { getDashboardData } from "@/lib/dashboard/getDashboardData";
 import { DashboardGrid } from "@/components/dashboard/dashboard-grid";
 
@@ -9,7 +10,7 @@ export default async function DashboardPage() {
   return (
     <div className="mx-auto max-w-[1140px] space-y-6">
       <h1 className="text-2xl font-bold">Home</h1>
-      <DashboardGrid {...data} />
+      <DashboardGrid {...data} isAdmin={hasRole(user, "admin")} />
     </div>
   );
 }

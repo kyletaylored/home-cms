@@ -111,16 +111,16 @@ C2–C9 can run in parallel.
 
 | # | Journey | Owner | Notes |
 |---|---|---|---|
-| C1 | Setup wizard on an empty database: create the admin, the household and the first family member | test | Needs an empty-database Playwright project |
-| C2 ∥ | Meal planner: auto-fill a week, swap a meal, then generate the shopping list and check items off | test, web | |
-| C3 ∥ | Recipes: create with an image upload, edit, rate, delete; check avoidance flags show for family members | test, web | Check the upload is served from `/api/uploads` |
-| C4 ∥ | Chores and rewards: assign, complete, approve, earn points, redeem | test, web | Add route tests for completion and redemption |
-| C5 ∥ | Calendar: create, edit and delete an event in each view; export `.ics` | test, web | Google sync is out of scope for e2e |
-| C6 ∥ | Tasks and lists | test, web | |
-| C7 ∥ | Family: add a member with avoidances, an icon and a colour; check the colour carries onto their items | test, web | |
-| C8 ∥ | Roles: a `household_member` can't reach admin settings or users, in the UI or through the API | test, api | Add route tests for `requireRole` on admin routes |
-| C9 ∥ | Kiosk mode: enter, check the touch targets are at least 56px at tablet size, exit | test, web | Runs on the `chromium` project (layout). Add route tests for `kiosk/route.ts` |
-| C10 | Route tests the plan lists as missing: login, refresh and the proxy, `lib/crypto.ts`, encrypted settings, factory reset | test | Unit level, not e2e |
+| C1 ✅ | Setup wizard on an empty database: create the admin, the household and the first family member | test | Needs an empty-database Playwright project |
+| C2 ✅ ∥ | Meal planner: auto-fill a week, swap a meal, then generate the shopping list and check items off | test, web | |
+| C3 ✅ ∥ | Recipes: create with an image upload, edit, rate, delete; check avoidance flags show for family members | test, web | Check the upload is served from `/api/uploads` |
+| C4 ✅ ∥ | Chores and rewards: assign, complete, approve, earn points, redeem | test, web | Add route tests for completion and redemption |
+| C5 ✅ ∥ | Calendar: create, edit and delete an event in each view; export `.ics` | test, web | Google sync is out of scope for e2e |
+| C6 ✅ ∥ | Tasks and lists | test, web | |
+| C7 ✅ ∥ | Family: add a member with avoidances, an icon and a colour; check the colour carries onto their items | test, web | |
+| C8 ✅ ∥ | Roles: a `household_member` can't reach admin settings or users, in the UI or through the API | test, api | Add route tests for `requireRole` on admin routes |
+| C9 ✅ ∥ | Kiosk mode: enter, check the touch targets are at least 56px at tablet size, exit | test, web | Runs on the `chromium` project (layout). Add route tests for `kiosk/route.ts` |
+| C10 ✅ | Route tests the plan lists as missing: login, refresh and the proxy, `lib/crypto.ts`, encrypted settings, factory reset | test | Unit level, not e2e |
 
 **Exit criteria:** every journey is green in CI, and the full `visual-check` checklist passes with no
 open findings above "cosmetic".

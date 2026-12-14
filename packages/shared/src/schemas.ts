@@ -356,7 +356,14 @@ export const ChoreCompletionSchema = z.object({
 });
 export const CreateChoreCompletionSchema = z.object({
   memberId: z.string(),
-  completedOn: z.string().optional(), // ISO date, defaults to today server-side
+  // ISO calendar date (YYYY-MM-DD) that exists; defaults to today server-side.
+  completedOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "completedOn must be YYYY-MM-DD")
+    .refine((v) => !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v), {
+      message: "completedOn must be a real date",
+    })
+    .optional(),
 });
 
 // Rewards — the redeemable catalog.

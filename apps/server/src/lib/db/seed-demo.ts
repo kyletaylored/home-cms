@@ -24,6 +24,7 @@ import { setSetting } from "@/lib/db/settings";
 import { emitNotification } from "@/lib/notifications/emit";
 import { seedCatalog, seedDashboardWidgetDefinitions } from "./seed-catalog";
 import { seedRecipes } from "./seed-recipes";
+import { seedDemoMembers } from "./seed-demo-members";
 import { provisionDefaultLayouts } from "@/lib/dashboard/provisionDefaultLayout";
 import { currentWeekStart } from "@/lib/date";
 import { DEMO_USERNAME, DEMO_PASSWORD } from "./demo-credentials";
@@ -36,8 +37,8 @@ function addDays(dateStr: string, days: number): string {
 }
 
 // Builds a realistic, click-around-able household on top of the existing
-// seedCatalog()/seedRecipes() baseline (ingredient catalog, 15 recipes, the
-// generic Parent/Kid 1/Kid 2 family members + avoidances) rather than
+// seedCatalog()/seedRecipes() baseline (ingredient catalog, 15 recipes)
+// plus seedDemoMembers() (the generic Parent/Kid 1/Kid 2 members + avoidances) rather than
 // duplicating that data — this only adds the pieces that baseline doesn't
 // cover: a login, chores/completions, rewards/a payout, a meal plan,
 // calendar events, tasks, and a couple of notifications. Meant to run
@@ -46,6 +47,7 @@ function addDays(dateStr: string, days: number): string {
 export async function seedDemo() {
   await seedCatalog();
   await seedRecipes();
+  await seedDemoMembers();
   await seedDashboardWidgetDefinitions();
 
   await setSetting(SETTING_KEYS.HOUSEHOLD_NAME, "The Demo Family");
@@ -62,7 +64,7 @@ export async function seedDemo() {
   const kids = members.filter((m) => m.isKid);
   const [kid1, kid2] = kids;
   if (!parent || !kid1 || !kid2) {
-    console.log("Expected seedRecipes() to have created Parent/Kid 1/Kid 2 — skipping demo seed.");
+    console.log("Expected seedDemoMembers() to have created Parent/Kid 1/Kid 2 — skipping demo seed.");
     return;
   }
 

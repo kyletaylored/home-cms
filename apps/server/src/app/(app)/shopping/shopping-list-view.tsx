@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import type { ShoppingList, ShoppingItem } from "@home-cms/shared";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { cn } from "@/lib/utils";
@@ -26,24 +25,32 @@ function Section({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 border-b border-border px-[18px] py-3.5"
-      >
-        <span className="flex items-center gap-2 text-[15px] font-bold">
+      <div className="flex items-center gap-2 border-b border-border px-[18px] py-3.5">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="flex items-center gap-2 text-[15px] font-bold"
+        >
           {title}
           <Badge className="border-none bg-secondary text-foreground hover:bg-secondary">
             {items.length}
           </Badge>
-          {help && <InfoTooltip>{help}</InfoTooltip>}
-        </span>
-        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+          {/* The visible count sits in the aria-hidden toggle beside the tooltip; say it here for screen readers. */}
+          <span className="sr-only">, {pickedUp} picked up</span>
+        </button>
+        {help && <InfoTooltip>{help}</InfoTooltip>}
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          tabIndex={-1}
+          aria-hidden
+          className="flex flex-1 items-center justify-end gap-2 self-stretch text-xs text-muted-foreground"
+        >
           {pickedUp} picked up
           {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-        </span>
-      </button>
+        </button>
+      </div>
       {open && (
         <ul>
           {items.map((item, i) => {
@@ -56,12 +63,17 @@ function Section({
                   aria-pressed={isChecked}
                   className="flex min-h-14 w-full items-center gap-3.5 px-[18px] py-[15px] text-left hover:bg-secondary/50"
                 >
-                  <Checkbox
-                    checked={isChecked}
-                    className="size-6 rounded-md"
-                    tabIndex={-1}
-                    aria-label={`Mark ${item.name} as picked up`}
-                  />
+                  {/* A drawn checkbox, not a Radix Checkbox: that renders a <button>, and a button inside the row
+                      button is invalid HTML and broke hydration (React #418). The row's aria-pressed carries the state. */}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "flex size-6 shrink-0 items-center justify-center rounded-md border border-primary shadow",
+                      isChecked && "bg-primary text-primary-foreground",
+                    )}
+                  >
+                    {isChecked && <Check className="h-3.5 w-3.5" />}
+                  </span>
                   <span
                     className={cn(
                       "flex-1 text-[15px]",

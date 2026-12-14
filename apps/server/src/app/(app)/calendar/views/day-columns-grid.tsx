@@ -21,6 +21,7 @@ export function DayColumnsGrid({
   members,
   today,
   onAddEvent,
+  onSelectEvent,
   className = "grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7",
 }: {
   days: string[];
@@ -28,6 +29,7 @@ export function DayColumnsGrid({
   members: CalendarMember[];
   today: string;
   onAddEvent: (date: string) => void;
+  onSelectEvent?: (eventId: string) => void;
   className?: string;
 }) {
   const membersById = Object.fromEntries(members.map((m) => [m.id, m]));
@@ -68,12 +70,8 @@ export function DayColumnsGrid({
                 const itemColor = resolveItemColor(item, membersById);
                 const memberId = item.kind === "meal" ? null : item.memberId;
                 const member = memberId ? membersById[memberId] : undefined;
-                return (
-                  <div
-                    key={`${item.kind}-${item.id}`}
-                    className="rounded-[7px] border-l-[3px] px-2 py-1.5"
-                    style={{ backgroundColor: itemColor.bg, borderLeftColor: itemColor.color }}
-                  >
+                const chip = (
+                  <>
                     <p className="text-[9px] font-bold uppercase" style={{ color: itemColor.color }}>
                       {itemColor.label}
                       {member ? ` · ${member.name}` : ""}
@@ -88,6 +86,24 @@ export function DayColumnsGrid({
                     {item.kind === "chore" && item.done && (
                       <p className="text-[10px] text-muted-foreground">Done</p>
                     )}
+                  </>
+                );
+                const chipClass = "rounded-[7px] border-l-[3px] px-2 py-1.5";
+                const chipStyle = { backgroundColor: itemColor.bg, borderLeftColor: itemColor.color };
+                // Only calendar_events rows are editable; meals, tasks and chores aren't.
+                return item.kind === "event" && onSelectEvent ? (
+                  <button
+                    type="button"
+                    key={`${item.kind}-${item.id}`}
+                    onClick={() => onSelectEvent(item.id)}
+                    className={`${chipClass} w-full text-left hover:brightness-95`}
+                    style={chipStyle}
+                  >
+                    {chip}
+                  </button>
+                ) : (
+                  <div key={`${item.kind}-${item.id}`} className={chipClass} style={chipStyle}>
+                    {chip}
                   </div>
                 );
               })}

@@ -76,6 +76,15 @@ export async function invalidateRefreshToken(token: string): Promise<void> {
   await db.delete(refreshTokens).where(eq(refreshTokens.token, token));
 }
 
+/**
+ * SQLite's `datetime('now')` stores UTC as "YYYY-MM-DD HH:MM:SS" with no zone, which `new Date()` reads as local
+ * time. Parse it as UTC; strings that already carry a zone (ISO with `Z` or an offset) pass through unchanged.
+ */
+function parseSqliteUtc(value: string): number {
+  const bare = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(value);
+  return new Date(bare ? `${value.replace(" ", "T")}Z` : value).getTime();
+}
+
 export async function rotateRefreshToken(
   oldToken: string,
 ): Promise<{ accessToken: string; refreshToken: string; refreshExpiresAt: string } | null> {
@@ -94,7 +103,7 @@ export async function rotateRefreshToken(
   // Slide the same original session length forward on each rotation, so a
   // "Remember me" login stays remembered indefinitely across silent
   // refreshes instead of collapsing to the short default duration.
-  const createdAtMs = existing.createdAt ? new Date(existing.createdAt).getTime() : Date.now();
+  const createdAtMs = existing.createdAt ? parseSqliteUtc(existing.createdAt) : Date.now();
   const originalDurationMs = Math.max(new Date(existing.expiresAt).getTime() - createdAtMs, 0);
 
   await invalidateRefreshToken(oldToken);

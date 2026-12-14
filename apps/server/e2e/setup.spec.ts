@@ -1,0 +1,60 @@
+import { randomUUID } from "node:crypto";
+import { test, expect } from "./fixtures";
+
+/**
+ * C1: the first-run setup wizard on an empty database. Runs only in the `setup` project, against its own server
+ * (:3101) whose database is recreated on every start, because setup can only be completed once per database.
+ */
+test.describe.configure({ mode: "serial" });
+
+const suffix = randomUUID().slice(0, 8);
+const household = `E2E Household ${suffix}`;
+const adminName = `E2E Admin ${suffix}`;
+const username = `admin_${suffix}`;
+// A throwaway password for a throwaway database; never a real credential.
+const password = `e2e-${randomUUID()}`;
+
+test("a fresh install redirects to the setup wizard", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/setup$/);
+  await expect(page.getByRole("heading", { name: /Welcome to Home CMS/ })).toBeVisible();
+});
+
+test("the wizard creates the household and the admin, who can then sign in", async ({ page }) => {
+  await page.goto("/setup");
+  await page.waitForLoadState("networkidle");
+
+  await expect(page.getByText("Step 1 of 3")).toBeVisible();
+  const next = page.getByRole("button", { name: "Next" });
+  await expect(next).toBeDisabled();
+  await page.getByLabel("What should we call your household?").fill(household);
+  await next.click();
+
+  await expect(page.getByText("Step 2 of 3")).toBeVisible();
+  await page.getByLabel("Your name").fill(adminName);
+  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Password", { exact: true }).fill("short");
+  await expect(page.getByRole("button", { name: "Next" })).toBeDisabled(); // under 8 characters
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Next" }).click();
+
+  await expect(page.getByText("Step 3 of 3")).toBeVisible();
+  await expect(page.getByText(household)).toBeVisible();
+  await page.getByRole("button", { name: "Finish setup" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+
+  // Setup is one-shot: the wizard is gone once an admin exists.
+  await page.goto("/setup");
+  await expect(page).not.toHaveURL(/\/setup$/);
+
+  await page.goto("/login");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Username or email").fill(username);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+
+  // The admin is the household's first family member.
+  await page.goto("/family");
+  await expect(page.getByText(adminName).first()).toBeVisible();
+});

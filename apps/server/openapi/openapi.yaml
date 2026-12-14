@@ -644,6 +644,7 @@ components:
           type: string
         completedOn:
           type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
       required:
         - memberId
     CreateChore:
@@ -2583,9 +2584,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -2681,9 +2680,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -2779,13 +2776,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -2863,9 +2858,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -2913,13 +2906,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: CONFLICT
                       message:
                         type: string
                     required:
@@ -2992,9 +2983,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -3092,9 +3081,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -3170,9 +3157,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -3274,9 +3259,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -3299,13 +3282,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -3369,13 +3350,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -3394,13 +3373,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -3498,9 +3475,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -3523,13 +3498,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -3548,13 +3521,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -3698,9 +3669,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -3723,13 +3692,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -3748,13 +3715,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -3773,13 +3738,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -3866,13 +3829,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -3891,13 +3852,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -3916,13 +3875,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -4012,13 +3969,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -4109,9 +4064,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -4134,13 +4087,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -4159,13 +4110,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -4261,9 +4210,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -4286,13 +4233,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -4311,13 +4256,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -4336,13 +4279,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -4405,13 +4346,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -4430,13 +4369,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -4455,13 +4392,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -4522,13 +4457,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -4609,9 +4542,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -4634,13 +4565,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -4659,13 +4588,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -4684,13 +4611,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -4755,13 +4680,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -4780,13 +4703,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -4805,13 +4726,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -4875,13 +4794,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -4900,13 +4817,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -5002,9 +4917,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -5027,13 +4940,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -5077,13 +4988,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -5211,13 +5120,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -5379,9 +5286,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -5404,13 +5309,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -5429,13 +5332,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -5513,13 +5414,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -5538,13 +5437,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -5613,9 +5510,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -5638,13 +5533,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -5663,13 +5556,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -5688,13 +5579,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -5753,13 +5642,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -5778,13 +5665,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -5803,13 +5688,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -5892,9 +5775,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -5917,13 +5798,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -5942,13 +5821,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -5967,13 +5844,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -6034,13 +5909,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -6159,9 +6032,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -6184,13 +6055,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -6209,13 +6078,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -6291,9 +6158,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -6316,13 +6181,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -6434,9 +6297,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -6459,13 +6320,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -6484,13 +6343,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -6552,9 +6409,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -6577,13 +6432,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -6712,9 +6565,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -6737,13 +6588,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -6804,13 +6653,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -6829,13 +6676,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -6935,13 +6780,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -7014,9 +6857,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -7039,13 +6880,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -7064,13 +6903,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -7141,9 +6978,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -7166,13 +7001,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -7272,9 +7105,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -7297,13 +7128,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -7395,13 +7224,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -7518,9 +7345,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -7543,13 +7368,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -7568,13 +7391,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -7647,13 +7468,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -7672,13 +7491,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -7775,13 +7592,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -7845,13 +7660,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -7936,9 +7749,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -7961,13 +7772,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -7986,13 +7795,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -8060,13 +7867,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -8085,13 +7890,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -8180,9 +7983,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -8205,13 +8006,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -8230,13 +8029,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -8255,13 +8052,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -8322,13 +8117,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -8347,13 +8140,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -8372,13 +8163,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -8439,13 +8228,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -8532,9 +8319,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -8557,13 +8342,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -8582,13 +8365,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -8729,9 +8510,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -8754,13 +8533,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -8779,13 +8556,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -8804,13 +8579,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -8874,13 +8647,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -8899,13 +8670,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -8924,13 +8693,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -8972,6 +8739,7 @@ paths:
                   type: string
                 completedOn:
                   type: string
+                  pattern: ^\d{4}-\d{2}-\d{2}$
               required:
                 - memberId
       responses:
@@ -9014,9 +8782,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -9039,13 +8805,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -9144,13 +8908,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -9205,13 +8967,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -9293,9 +9053,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -9318,13 +9076,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -9343,13 +9099,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -9410,13 +9164,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -9435,13 +9187,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -9526,9 +9276,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -9551,13 +9299,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -9576,13 +9322,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -9601,13 +9345,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -9670,13 +9412,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -9695,13 +9435,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -9720,13 +9458,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -9743,8 +9479,11 @@ paths:
       description: "Always PIN-gated (verifyKidsModePin against the household's shared
         Kids Mode PIN, set via POST /settings/kids-pin) — even a points-only
         reward still needs a parent to actually hand over the treat/movie night,
-        unlike POST /chores/{id}/complete which is self-service. The reward must
-        be active, and the target member's computed balance (GET
+        unlike POST /chores/{id}/complete which is self-service. The PIN is
+        checked right after the body is validated and before the reward or
+        member is looked up, so a wrong PIN always returns 403, even for a
+        reward id that doesn't exist or is retired. The reward must be active,
+        and the target member's computed balance (GET
         /family-members/{id}/balance) in the reward's costType currency must
         cover its cost. On success, inserts a negative-amount bank_transactions
         row (transactionType: \"redemption\", linked to this reward and the
@@ -9806,7 +9545,8 @@ paths:
                   - data
                   - error
         "400":
-          description: Validation failed — see error.message for the Zod issue
+          description: Body failed validation, the reward is retired, or the member's
+            balance doesn't cover the cost
           content:
             application/json:
               schema:
@@ -9815,9 +9555,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -9840,13 +9578,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -9856,7 +9592,7 @@ paths:
                   - data
                   - error
         "403":
-          description: Incorrect PIN
+          description: Incorrect PIN (checked before any reward or member lookup)
           content:
             application/json:
               schema:
@@ -9865,13 +9601,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -9891,13 +9625,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -9974,13 +9706,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -10063,9 +9793,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -10088,13 +9816,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -10155,13 +9881,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -10180,13 +9904,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -10271,9 +9993,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -10296,13 +10016,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -10321,13 +10039,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -10391,13 +10107,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -10416,13 +10130,120 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: NOT_FOUND
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /calendar-events/export:
+    get:
+      tags:
+        - Calendar Events
+      summary: Export the household's calendar events as an .ics file
+      description: Not a JSON envelope response - success returns raw text/calendar
+        content (RFC 5545), one VEVENT per live standalone event (sourceType
+        null, not soft-deleted), ordered by start. All-day events are written as
+        DATE values. Optional start/end (YYYY-MM-DD) bound events by start date.
+        Cookie or bearer auth, so a plain browser link works. Requires
+        family_manager or admin. Error responses (400, 401, 403) use the normal
+        { data, error } envelope.
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+            example: 2026-07-01
+            description: Inclusive start date (YYYY-MM-DD)
+          required: false
+          description: Inclusive start date (YYYY-MM-DD)
+          name: start
+          in: query
+        - schema:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+            example: 2026-07-31
+            description: Inclusive end date (YYYY-MM-DD)
+          required: false
+          description: Inclusive end date (YYYY-MM-DD)
+          name: end
+          in: query
+      responses:
+        "200":
+          description: An .ics calendar file
+          content:
+            text/calendar:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: VALIDATION_ERROR - start/end must be YYYY-MM-DD
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
                     properties:
                       code:
                         type: string
                         example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -10519,13 +10340,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -10638,13 +10457,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -10663,13 +10480,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -10774,13 +10589,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -10840,13 +10653,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -10926,9 +10737,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -10951,13 +10760,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -11037,13 +10844,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -11116,9 +10921,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -11141,13 +10944,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -11208,13 +11009,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -11233,13 +11032,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -11326,9 +11123,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -11351,13 +11146,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -11376,13 +11169,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -11443,13 +11234,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -11468,13 +11257,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -11685,8 +11472,9 @@ paths:
                   - data
                   - error
         "400":
-          description: Validation failed (VALIDATION_ERROR), or no Gemini API key is
-            configured (AI_NOT_CONFIGURED — see POST /settings/gemini-key)
+          description: Validation failed (VALIDATION_ERROR), or no AI provider is
+            configured or the provider request failed or returned no text
+            (AI_NOT_CONFIGURED — see POST /settings/gemini-key)
           content:
             application/json:
               schema:
@@ -11695,9 +11483,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -11720,13 +11506,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -11753,32 +11537,6 @@ paths:
                         type: string
                     required:
                       - raw
-                  error:
-                    type:
-                      - object
-                      - "null"
-                    properties:
-                      code:
-                        type: string
-                        example: VALIDATION_ERROR
-                      message:
-                        type: string
-                    required:
-                      - code
-                      - message
-                required:
-                  - data
-                  - error
-        "502":
-          description: The Gemini API request itself failed or returned no text
-            (AI_PARSE_FAILED)
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: "null"
                   error:
                     type:
                       - object
@@ -11851,8 +11609,8 @@ paths:
                   - error
         "400":
           description: Validation failed (VALIDATION_ERROR — e.g. neither text nor an
-            image was provided), or no Gemini API key is configured
-            (AI_NOT_CONFIGURED)
+            image was provided), or no AI provider is configured or the provider
+            request failed or returned no text (AI_NOT_CONFIGURED)
           content:
             application/json:
               schema:
@@ -11861,9 +11619,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -11886,13 +11642,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -11918,32 +11672,6 @@ paths:
                         type: string
                     required:
                       - raw
-                  error:
-                    type:
-                      - object
-                      - "null"
-                    properties:
-                      code:
-                        type: string
-                        example: VALIDATION_ERROR
-                      message:
-                        type: string
-                    required:
-                      - code
-                      - message
-                required:
-                  - data
-                  - error
-        "502":
-          description: The Gemini API request itself failed or returned no text
-            (AI_PARSE_FAILED)
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: "null"
                   error:
                     type:
                       - object
@@ -12014,9 +11742,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -12039,13 +11765,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -12100,13 +11824,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -12189,9 +11911,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -12214,13 +11934,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -12281,13 +11999,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -12306,13 +12022,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -12379,9 +12093,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -12404,13 +12116,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -12429,13 +12139,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -12495,13 +12203,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -12520,13 +12226,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -12613,9 +12317,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -12638,13 +12340,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -12663,13 +12363,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -12742,9 +12440,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -12767,13 +12463,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -12792,13 +12486,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -12862,13 +12554,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -12887,13 +12577,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -12968,9 +12656,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -12993,13 +12679,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -13052,13 +12736,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -13121,10 +12803,11 @@ paths:
       tags:
         - Settings
       summary: Get all non-sensitive settings (admin only)
-      description: Filters out sensitive keys (kids-mode PIN hash, encrypted
-        Gemini/Google OAuth key material) before returning — those are only ever
-        exposed indirectly, e.g. as a boolean "is it set" via the dedicated
-        key-management endpoints below.
+      description: 'Filters out every sensitive key: any key ending in `_encrypted`,
+        `_iv` or `_hash` (the kids-mode PIN hash and all encrypted key material:
+        AI providers, Pexels, Google OAuth, SMTP password) before returning —
+        those are only ever exposed indirectly, e.g. as a boolean "is it set"
+        via the dedicated key-management endpoints below.'
       security: *a1
       responses:
         "200":
@@ -13166,13 +12849,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -13191,13 +12872,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -13211,9 +12890,11 @@ paths:
         - Settings
       summary: Update non-sensitive settings (admin only)
       description: Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key
-        through this generic endpoint — those have their own POST/DELETE
-        endpoints (gemini-key, pexels-key, google-oauth, kids-pin) so they can
-        be encrypted/hashed rather than stored as plain text.
+        (ending in `_encrypted`, `_iv` or `_hash`) through this generic endpoint
+        — those have their own POST/DELETE endpoints (gemini-key, openai-key,
+        anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be
+        encrypted/hashed rather than stored as plain text. Also 400 when
+        `household_timezone` is not a valid IANA time zone name.
       security: *a1
       requestBody:
         description: Request body
@@ -13262,9 +12943,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -13287,13 +12966,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -13312,13 +12989,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -13387,9 +13062,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -13412,13 +13085,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -13437,13 +13108,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -13496,13 +13165,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -13521,13 +13188,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -13596,9 +13261,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -13621,13 +13284,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -13646,13 +13307,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -13705,13 +13364,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -13730,13 +13387,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -13805,9 +13460,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -13830,13 +13483,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -13855,13 +13506,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -13914,13 +13563,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -13939,13 +13586,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -14012,13 +13657,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -14090,9 +13733,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -14115,13 +13756,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -14140,13 +13779,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -14206,13 +13843,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -14275,9 +13910,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -14300,13 +13933,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -14399,9 +14030,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -14424,13 +14053,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -14449,13 +14076,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -14508,13 +14133,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -14533,13 +14156,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -14600,13 +14221,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -14625,13 +14244,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -14709,9 +14326,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -14734,13 +14349,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -14759,13 +14372,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -14823,13 +14434,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -14848,13 +14457,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -14929,9 +14536,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -14954,13 +14559,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -14979,13 +14582,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -15044,13 +14645,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -15069,13 +14668,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -15142,9 +14739,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -15167,13 +14762,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -15192,13 +14785,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -15257,13 +14848,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -15282,13 +14871,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -15351,9 +14938,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -15376,13 +14961,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -15401,13 +14984,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -15500,9 +15081,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -15525,13 +15104,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -15550,13 +15127,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -15684,13 +15259,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -15760,13 +15333,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -15863,9 +15434,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -15888,13 +15457,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -15913,13 +15480,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -16019,9 +15584,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -16044,13 +15607,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -16069,13 +15630,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -16163,9 +15722,7 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
@@ -16188,13 +15745,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -16213,13 +15768,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -16283,13 +15836,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -16308,13 +15859,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -16374,13 +15923,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -16442,13 +15989,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:
@@ -16502,13 +16047,11 @@ paths:
                   data:
                     type: "null"
                   error:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       code:
                         type: string
-                        example: VALIDATION_ERROR
+                        example: UNAUTHORIZED
                       message:
                         type: string
                     required:

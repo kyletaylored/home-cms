@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Check, Home, Sparkles, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -18,6 +17,7 @@ import { hexToRgba, cn } from "@/lib/utils";
 import { formatCents, formatPoints } from "@/lib/format-currency";
 import { useUnits } from "@/lib/units/units-context";
 import type { Chore, FamilyMember } from "@/lib/db/schema";
+import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
 interface ChoreItem {
   chore: Chore;
@@ -107,7 +107,7 @@ function ChoreCard({
 }
 
 export function ChoresView({ items, members }: { items: ChoreItem[]; members: FamilyMember[] }) {
-  const router = useRouter();
+  const refresh = useReliableRefresh(items);
   const { toast } = useToast();
   const [pending, setPending] = useState<ChoreItem | null>(null); // "Anyone" chore awaiting a who-did-this pick
   const [saving, setSaving] = useState(false);
@@ -144,7 +144,7 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
     }
     setTimeout(() => {
       setCelebratingKey(null);
-      router.refresh();
+      refresh();
     }, 720);
   }
 
