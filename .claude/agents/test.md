@@ -66,3 +66,11 @@ describe('getAvoidanceFlags', () => {
   it('returns empty array when no avoidances match', ...)
 });
 ```
+
+## End-to-end browser tests
+- Playwright specs live in `apps/server/e2e/` (`*.spec.ts`, import `test`/`expect` from `./fixtures`). Vitest ignores them.
+- `playwright.config.ts` starts an isolated dev server on :3100 with its own `data/e2e.db` (reset and seeded with the demo data on every start) and Obscura on :9222 (`OBSCURA_BIN` overrides the binary).
+- `e2e/global-setup.ts` logs in once through `POST /api/auth/login` and writes `e2e/.auth/admin.json` with the `accessToken`/`refreshToken` cookies; every project loads it, so specs never touch the login UI unless they test it.
+- Projects: `obscura` runs only tests with `@obscura` in the title (server-rendered checks). Obscura does not hydrate React, so anything needing hydration (forms, dialogs, client navigation, layout) is untagged and runs on `chromium-desktop`/`-tablet`/`-phone` (1280x800, 768x1024, 375x812). Chromium projects run tagged tests too. An Obscura-only failure is unconfirmed until it reproduces on Chromium.
+- Commands (from the repo root): `npx pnpm@9.0.0 --filter server test:e2e` (all), `test:e2e:chromium`, `test:e2e:obscura`. First time: `npx playwright install chromium` in `apps/server`.
+- Use the `obscura` MCP server for quick DOM/text checks and the built-in browser (or visual-check) for anything visual or needing hydration.

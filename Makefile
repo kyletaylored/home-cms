@@ -16,9 +16,9 @@ demo:
 	pnpm --filter server demo:seed
 	pnpm --filter server demo:dev
 
-# Deletes the demo database so the next `make demo` starts from a fresh seed.
+# Recreates the demo database from scratch: delete, migrate, seed.
 demo-reset:
-	rm -f apps/server/data/demo.db apps/server/data/demo.db-shm apps/server/data/demo.db-wal
+	pnpm --filter server demo:reset
 
 # Maildev — catches every email the app sends (password reset, magic
 # links) instead of needing real SMTP creds during local dev. Web UI at

@@ -1,3 +1,5 @@
+// Must stay the first import: refuses any database but demo.db/e2e.db before ./client opens it.
+import "./demo-guard-env";
 import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { eq } from "drizzle-orm";
@@ -24,9 +26,8 @@ import { seedCatalog, seedDashboardWidgetDefinitions } from "./seed-catalog";
 import { seedRecipes } from "./seed-recipes";
 import { provisionDefaultLayouts } from "@/lib/dashboard/provisionDefaultLayout";
 import { currentWeekStart } from "@/lib/date";
+import { DEMO_USERNAME, DEMO_PASSWORD } from "./demo-credentials";
 
-const DEMO_USERNAME = "demo";
-const DEMO_PASSWORD = "demo1234";
 
 function addDays(dateStr: string, days: number): string {
   const d = new Date(`${dateStr}T00:00:00Z`);
