@@ -186,12 +186,12 @@ describe("rotateRefreshToken", () => {
     expect(remainingMs).toBeGreaterThan(durationToSeconds("89d") * 1000);
   });
 
-  // Known bug: createdAt is written by SQLite's datetime('now') (UTC, no zone
-  // suffix). rotateRefreshToken parses it with new Date(), which treats that
-  // string as local time, so the computed "original session length" is skewed
-  // by the host's UTC offset. The test pins TZ to a non-UTC zone so the bug
-  // reproduces on every host. Remove .fails once the parse is made UTC-explicit.
-  it.fails("computes the original session length exactly in a non-UTC timezone (known bug)", async () => {
+  // Finding 18: createdAt is written by SQLite's datetime('now') (UTC, no zone
+  // suffix). rotateRefreshToken used to parse it with new Date(), which treats that
+  // string as local time, so the computed "original session length" was skewed
+  // by the host's UTC offset. It's now parsed as UTC. The test pins TZ to a non-UTC zone so a
+  // regression would show on every host.
+  it("computes the original session length exactly in a non-UTC timezone", async () => {
     const previousTz = process.env.TZ;
     process.env.TZ = "America/Chicago";
     try {

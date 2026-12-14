@@ -205,9 +205,8 @@ describe("POST /api/chores/[id]/complete", () => {
       expect(status).toBe(400);
     });
 
-    // Known gap: completedOn is z.string() in packages/shared, not an ISO date, so the
-    // handler stores whatever string it is given. Expected 400, actual 201.
-    it.fails("rejects a completedOn that is not an ISO date", async () => {
+    // Finding 23: completedOn used to be any string.
+    it("rejects a completedOn that is not an ISO date", async () => {
       const login = await createLogin("household_member");
       const kid = await createFamilyMember(`Kid ${suffix()}`, 1);
       const choreId = await createChore();
@@ -217,6 +216,16 @@ describe("POST /api/chores/[id]/complete", () => {
         { memberId: kid, completedOn: "not-a-date" },
         login.token,
       );
+
+      expect(status).toBe(400);
+    });
+
+    it("rejects a well-formed but impossible completedOn", async () => {
+      const login = await createLogin("household_member");
+      const kid = await createFamilyMember(`Kid ${suffix()}`, 1);
+      const choreId = await createChore();
+
+      const { status } = await complete(choreId, { memberId: kid, completedOn: "2026-02-30" }, login.token);
 
       expect(status).toBe(400);
     });

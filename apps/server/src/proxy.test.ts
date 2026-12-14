@@ -119,11 +119,11 @@ describe("proxy: silent refresh", () => {
     expect(refreshMaxAge).toBeLessThanOrEqual(durationToSeconds("7d") + 60);
   });
 
-  // Known bug, same root cause as jwt.test.ts: rotateRefreshToken parses the
-  // SQLite UTC createdAt as local time, so the refresh cookie maxAge comes out
-  // short by the host's UTC offset. Pinned to a non-UTC zone so it reproduces
-  // on every host. Remove .fails once fixed.
-  it.fails("refresh cookie maxAge equals the full 7d session in a non-UTC timezone (known bug)", async () => {
+  // Was a bug (finding 18), same root cause as jwt.test.ts: rotateRefreshToken parsed the
+  // SQLite UTC createdAt as local time, so the refresh cookie maxAge came out
+  // short by the host's UTC offset. Pinned to a non-UTC zone so a regression
+  // would show on every host.
+  it("refresh cookie maxAge equals the full 7d session in a non-UTC timezone", async () => {
     const previousTz = process.env.TZ;
     process.env.TZ = "America/Chicago";
     try {

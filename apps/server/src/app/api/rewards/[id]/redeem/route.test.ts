@@ -205,6 +205,25 @@ describe("POST /api/rewards/[id]/redeem", () => {
     });
   });
 
+  describe("concurrency", () => {
+    // Finding 24. A smoke test only: in one test process the two requests don't interleave between the balance
+    // check and the insert, so this passed before the fix too. lib/chores/balance-lock.test.ts proves the lock.
+    it("lets only one of two simultaneous redemptions through when the balance covers one", async () => {
+      const login = await createLogin("admin");
+      const kid = await createFamilyMember(`Kid ${suffix()}`, 1);
+      await earn(kid, "points", 10);
+      const rewardId = await createReward({ cost: 10, costType: "points" });
+
+      const results = await Promise.all([
+        redeem(rewardId, { memberId: kid, pin: PIN }, login.token),
+        redeem(rewardId, { memberId: kid, pin: PIN }, login.token),
+      ]);
+
+      expect(results.map((r) => r.status).sort()).toEqual([201, 400]);
+      expect((await getBalance(kid)).points).toBe(0);
+    });
+  });
+
   describe("validation", () => {
     it("rejects a body without a pin with 400 and writes nothing", async () => {
       const login = await createLogin("admin");

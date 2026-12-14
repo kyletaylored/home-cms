@@ -7,6 +7,7 @@ import { verifyKidsModePin } from "@/lib/auth/kids-pin";
 import { db } from "@/lib/db/client";
 import { rewards, familyMembers, bankTransactions } from "@/lib/db/schema";
 import { getBalance } from "@/lib/chores/getBalance";
+import { withBalanceLock } from "@/lib/chores/balance-lock";
 import { emitNotification } from "@/lib/notifications/emit";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
@@ -37,27 +38,32 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   });
   if (!member) return err(ErrorCodes.NOT_FOUND, "Family member not found", 404);
 
-  const balance = await getBalance(member.id);
-  const available = reward.costType === "points" ? balance.points : balance.currencyCents;
-  if (available < reward.cost) {
-    return err(ErrorCodes.VALIDATION_ERROR, "Not enough balance for this reward", 400);
-  }
-
   const recordedByMember = await db.query.familyMembers.findFirst({
     where: eq(familyMembers.userId, authResult.user.id),
   });
 
-  const transaction = {
-    id: randomUUID(),
-    memberId: member.id,
-    currency: reward.costType,
-    amount: -reward.cost,
-    transactionType: "redemption" as const,
-    rewardId: reward.id,
-    note: null,
-    recordedByMemberId: recordedByMember?.id ?? null,
-  };
-  await db.insert(bankTransactions).values(transaction);
+  // Check and spend under one lock per member, so two redemptions sent at once can't both pass the check.
+  const transaction = await withBalanceLock(member.id, async () => {
+    const balance = await getBalance(member.id);
+    const available = reward.costType === "points" ? balance.points : balance.currencyCents;
+    if (available < reward.cost) return null;
+
+    const row = {
+      id: randomUUID(),
+      memberId: member.id,
+      currency: reward.costType,
+      amount: -reward.cost,
+      transactionType: "redemption" as const,
+      rewardId: reward.id,
+      note: null,
+      recordedByMemberId: recordedByMember?.id ?? null,
+    };
+    await db.insert(bankTransactions).values(row);
+    return row;
+  });
+  if (!transaction) {
+    return err(ErrorCodes.VALIDATION_ERROR, "Not enough balance for this reward", 400);
+  }
 
   await emitNotification({
     memberId: member.id,

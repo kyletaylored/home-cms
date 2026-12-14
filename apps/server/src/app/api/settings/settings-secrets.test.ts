@@ -84,11 +84,9 @@ describe("GET /api/settings secret redaction", () => {
     expect(body.data[SETTING_KEYS.HOUSEHOLD_NAME]).toBe(marker);
   });
 
-  // Known gap: the GET blocklist (SENSITIVE_KEYS in route.ts) omits the
-  // Pexels, OpenAI, Anthropic and SMTP ciphertext/IV rows, so the encrypted
-  // material is returned to the admin client. Plaintext is never stored, but
-  // the rule is "secrets never appear in API responses".
-  it.fails("never returns the Pexels key ciphertext (known gap: not in SENSITIVE_KEYS)", async () => {
+  // Every *_encrypted, *_iv and *_hash row is withheld (finding 17 in the
+  // Phase A pass doc: these used to leak because route.ts kept a hand list).
+  it("never returns the Pexels key ciphertext", async () => {
     const admin = await createUser("admin");
     await storePexelsKey(`pex-${randomUUID()}`);
     const body = await (await GET(getReq(admin.token))).json();
@@ -96,7 +94,7 @@ describe("GET /api/settings secret redaction", () => {
     expect(body.data).not.toHaveProperty(SETTING_KEYS.PEXELS_API_KEY_IV);
   });
 
-  it.fails("never returns the OpenAI key ciphertext (known gap: not in SENSITIVE_KEYS)", async () => {
+  it("never returns the OpenAI key ciphertext", async () => {
     const admin = await createUser("admin");
     await storeOpenAIKey(`oai-${randomUUID()}`);
     const body = await (await GET(getReq(admin.token))).json();
@@ -104,7 +102,7 @@ describe("GET /api/settings secret redaction", () => {
     expect(body.data).not.toHaveProperty(SETTING_KEYS.OPENAI_API_KEY_IV);
   });
 
-  it.fails("never returns the Anthropic key ciphertext (known gap: not in SENSITIVE_KEYS)", async () => {
+  it("never returns the Anthropic key ciphertext", async () => {
     const admin = await createUser("admin");
     await storeAnthropicKey(`ant-${randomUUID()}`);
     const body = await (await GET(getReq(admin.token))).json();
@@ -112,7 +110,7 @@ describe("GET /api/settings secret redaction", () => {
     expect(body.data).not.toHaveProperty(SETTING_KEYS.ANTHROPIC_API_KEY_IV);
   });
 
-  it.fails("never returns the SMTP password ciphertext (known gap: not in SENSITIVE_KEYS)", async () => {
+  it("never returns the SMTP password ciphertext", async () => {
     const admin = await createUser("admin");
     await setSettingRaw(SETTING_KEYS.SMTP_PASSWORD_ENC, "deadbeefcafe");
     await setSettingRaw(SETTING_KEYS.SMTP_PASSWORD_IV, "001122334455667788990011");
@@ -169,10 +167,9 @@ describe("PATCH /api/settings", () => {
     expect(res.status).toBe(401);
   });
 
-  // Known gap: the PATCH guard only checks SENSITIVE_KEYS, so the encrypted
-  // Pexels key row can be overwritten through this generic endpoint, bypassing
-  // storePexelsKey's validation and leaving an undecryptable value behind.
-  it.fails("rejects writes to the encrypted Pexels key row (known gap)", async () => {
+  // Writing a raw encrypted row would bypass storePexelsKey's validation and
+  // leave an undecryptable value behind.
+  it("rejects writes to the encrypted Pexels key row", async () => {
     const admin = await createUser("admin");
     const res = await PATCH(patchReq({ [SETTING_KEYS.PEXELS_API_KEY_ENC]: "00" }, admin.token));
     expect(res.status).toBe(400);

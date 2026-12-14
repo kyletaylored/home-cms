@@ -89,7 +89,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
           </header>
           <main className="flex-1 bg-background p-4 md:p-7">{children}</main>
-          <BottomNavBar className={bottomBarClass} kiosk={isKiosk} />
+          <BottomNavBar className={bottomBarClass} isAdmin={isAdmin} kiosk={isKiosk} />
         </div>
       </div>
     </UnitsProvider>

@@ -3,20 +3,29 @@ import { UpdateSettingsSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
-import { settings, SETTING_KEYS } from "@/lib/db/schema";
+import { settings } from "@/lib/db/schema";
 import { setSetting } from "@/lib/db/settings";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
-const SENSITIVE_KEYS: string[] = [
-  SETTING_KEYS.KIDS_MODE_PIN_HASH,
-  SETTING_KEYS.GEMINI_API_KEY_ENC,
-  SETTING_KEYS.GEMINI_API_KEY_IV,
-  SETTING_KEYS.GOOGLE_OAUTH_CLIENT_ID_ENC,
-  SETTING_KEYS.GOOGLE_OAUTH_CLIENT_ID_IV,
-  SETTING_KEYS.GOOGLE_OAUTH_CLIENT_SECRET_ENC,
-  SETTING_KEYS.GOOGLE_OAUTH_CLIENT_SECRET_IV,
-];
+/**
+ * Settings that must never leave the server or be written raw through this route: every encrypted secret
+ * (`*_encrypted` plus its `*_iv`) and every hash (`*_hash`). Matched by suffix so a new secret is covered
+ * as soon as it follows the key naming in the settings schema, with no list to keep in step. Secrets are
+ * set through their own routes, which validate and encrypt them.
+ */
+function isSensitiveKey(key: string): boolean {
+  return key.endsWith("_encrypted") || key.endsWith("_iv") || key.endsWith("_hash");
+}
+
+function publicSettings(rows: { key: string; value: string | null }[]): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const row of rows) {
+    if (isSensitiveKey(row.key)) continue;
+    result[row.key] = row.value ?? "";
+  }
+  return result;
+}
 
 export async function GET(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -24,14 +33,7 @@ export async function GET(request: NextRequest) {
   const roleCheck = requireRole(authResult, "admin");
   if (roleCheck) return roleCheck;
 
-  const rows = await db.select().from(settings);
-  const result: Record<string, string> = {};
-  for (const row of rows) {
-    if (SENSITIVE_KEYS.includes(row.key)) continue;
-    result[row.key] = row.value ?? "";
-  }
-
-  return ok(result);
+  return ok(publicSettings(await db.select().from(settings)));
 }
 
 export async function PATCH(request: NextRequest) {
@@ -47,7 +49,7 @@ export async function PATCH(request: NextRequest) {
   }
 
   for (const key of Object.keys(parsed.data)) {
-    if (SENSITIVE_KEYS.includes(key)) {
+    if (isSensitiveKey(key)) {
       return err(
         ErrorCodes.VALIDATION_ERROR,
         `Cannot set "${key}" via this endpoint`,
@@ -60,12 +62,5 @@ export async function PATCH(request: NextRequest) {
     await setSetting(key, value);
   }
 
-  const rows = await db.select().from(settings);
-  const result: Record<string, string> = {};
-  for (const row of rows) {
-    if (SENSITIVE_KEYS.includes(row.key)) continue;
-    result[row.key] = row.value ?? "";
-  }
-
-  return ok(result);
+  return ok(publicSettings(await db.select().from(settings)));
 }

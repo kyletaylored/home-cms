@@ -50,6 +50,8 @@ interface DashboardData {
   balances: MemberBalance[];
   lists: Awaited<ReturnType<typeof getActiveListsWithItems>>;
   birthdays: UpcomingBirthday[];
+  /** Whether the viewer can open admin pages such as /settings. */
+  isAdmin?: boolean;
 }
 
 // The seam a dynamic layout snaps into: adding a widget type is a registry
@@ -60,7 +62,7 @@ const WIDGET_REGISTRY: Record<string, (data: DashboardData, row: DashboardWidget
   calendar_summary: (data) => <CalendarSummaryWidget items={data.calendarItems} today={data.today} />,
   upcoming_chores: (data) => <UpcomingChoresWidget board={data.choreBoard} />,
   clock: () => <ClockWidget />,
-  weather: (data) => <WeatherWidget forecast={data.forecast} />,
+  weather: (data) => <WeatherWidget forecast={data.forecast} isAdmin={data.isAdmin ?? false} />,
   meal_preview: (data) => <MealPreviewWidget items={data.calendarItems} today={data.today} />,
   family_balances: (data) => <FamilyBalancesWidget members={data.members} balances={data.balances} />,
   calendar_month: (data) => (

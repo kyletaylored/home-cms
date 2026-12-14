@@ -106,9 +106,7 @@ test.describe("household_member cannot reach admin pages", () => {
       await context.addCookies(sessionCookies(baseURL!, member.tokens));
       await page.goto("/planner");
       await page.waitForLoadState("networkidle");
-      // Known app bug: the nav (app/(app)/nav-links.tsx) lists Settings unconditionally and ignores the isAdmin prop,
-      // so the sidebar and bottom bar both link to /settings for a household_member.
-      test.fail(true, "Known bug: nav-links.tsx always shows Settings; isAdmin is unused, so household members see the link.");
+      // Finding 16: the nav used to link to /settings for everyone.
       await expect(page.locator('a[href="/settings"]')).toHaveCount(0);
     });
   });
