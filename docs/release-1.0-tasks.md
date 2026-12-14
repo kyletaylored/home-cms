@@ -94,10 +94,10 @@ findings filed as issues labelled `1.0`.
 | # | Task | Owner | Done when |
 |---|---|---|---|
 | B1 ✅ | Fix the cookie `secure` flag: derive it from the request scheme or `NEXTAUTH_URL`, with a `COOKIE_SECURE` override (`login/actions.ts:37,44`, `proxy.ts:18`, `kiosk/route.ts:14`). Also move the e2e `webServer` from `next dev` to `next build && next start`: under `next dev`, on-demand compiles make parallel UI logins flaky (9 at once: 3–4 pass; the API handles 9 concurrent logins fine). | api | Unit tests cover both schemes, and an e2e test logs in against a production build over `http://` |
-| B2 ∥ | Fix Docker CI: amd64 on `ubuntu-latest`, arm64 on a native `ubuntu-24.04-arm` runner, `timeout-minutes: 60`. | api | `docker-dev.yml` finishes in under 30 minutes on both architectures |
+| B2 ∥ ✅ | Fix Docker CI: amd64 on `ubuntu-latest`, arm64 on a native `ubuntu-24.04-arm` runner, `timeout-minutes: 60`. | api | `docker-dev.yml` finishes in under 30 minutes on both architectures |
 | B3 ∥ ✅ | Inject the version at build time; drop the hardcoded `"1.0.0"` in `api/health/route.ts` and `app/startup.ts`. | api | `/api/health` reports the `package.json` version, with a test |
 | B4 ✅ | Build the Docker image locally and run it with a volume. This settles the Windows-only Turbopack failure. | verifier | The container starts, migrates and serves the login page |
-| B5 ∥ | Rewrite the TrueNAS guide: GHCR image, `NEXTAUTH_URL`, dataset ownership (uid 1001 or `568:568`), a Custom App YAML for TrueNAS 24.10+, and backups. | docs | The guide is reviewed and the site builds |
+| B5 ∥ ✅ | Rewrite the TrueNAS guide: GHCR image, `NEXTAUTH_URL`, dataset ownership (uid 1001 or `568:568`), a Custom App YAML for TrueNAS 24.10+, and backups. | docs | The guide is reviewed and the site builds |
 | B6 👤 | Make the GHCR package public and tag `v0.9.0-beta.1`. | Kyle | `release.yml` publishes the image |
 
 **Exit criteria:** the beta image pulls without credentials and logs in over plain HTTP in a local
