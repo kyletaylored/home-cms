@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { cookieOptions } from "@/lib/auth/cookie-secure";
 import { verifyAccessToken, rotateRefreshToken, accessTokenExpiry, durationToSeconds } from "@/lib/auth/jwt";
 
 // Proxy (the renamed "middleware" file convention, Next.js 16+) always runs
@@ -10,16 +11,6 @@ import { verifyAccessToken, rotateRefreshToken, accessTokenExpiry, durationToSec
 export const config = {
   matcher: ["/((?!api|_next/static|_next/image|favicon.ico|login|setup).*)"],
 };
-
-function cookieOptions(maxAge: number) {
-  return {
-    httpOnly: true as const,
-    sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge,
-  };
-}
 
 // Silently refreshes an expired-or-missing access token from a still-valid
 // refresh token, so a page load never bounces to /login just because the
@@ -63,7 +54,7 @@ export async function proxy(request: NextRequest) {
     Math.round((new Date(rotated.refreshExpiresAt).getTime() - Date.now()) / 1000),
     0,
   );
-  response.cookies.set("accessToken", rotated.accessToken, cookieOptions(durationToSeconds(accessTokenExpiry())));
-  response.cookies.set("refreshToken", rotated.refreshToken, cookieOptions(refreshMaxAge));
+  response.cookies.set("accessToken", rotated.accessToken, cookieOptions(durationToSeconds(accessTokenExpiry()), request));
+  response.cookies.set("refreshToken", rotated.refreshToken, cookieOptions(refreshMaxAge, request));
   return response;
 }

@@ -1,6 +1,7 @@
 import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { cookieOptions } from "./cookie-secure";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
@@ -20,21 +21,9 @@ async function startAppSession(userId: string): Promise<void> {
   await storeRefreshToken(refreshToken, userId);
 
   const cookieStore = await cookies();
-  const secure = process.env.NODE_ENV === "production";
-  cookieStore.set("accessToken", accessToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure,
-    path: "/",
-    maxAge: 60 * 15,
-  });
-  cookieStore.set("refreshToken", refreshToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure,
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
+  const source = { headers: await headers() };
+  cookieStore.set("accessToken", accessToken, cookieOptions(60 * 15, source));
+  cookieStore.set("refreshToken", refreshToken, cookieOptions(60 * 60 * 24 * 30, source));
 }
 
 // Two distinct Google OAuth flows share one Cloud OAuth client (same
