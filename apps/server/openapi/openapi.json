@@ -15759,7 +15759,7 @@
           "Calendar Events"
         ],
         "summary": "Export the household's calendar events as an .ics file",
-        "description": "Not a JSON envelope response - success returns raw text/calendar content (RFC 5545), one VEVENT per live standalone event (sourceType null, not soft-deleted), ordered by start. All-day events are written as DATE values. Optional start/end (YYYY-MM-DD) bound events by start date. Cookie or bearer auth, so a plain browser link works. Error responses (400, 401) use the normal { data, error } envelope.",
+        "description": "Not a JSON envelope response - success returns raw text/calendar content (RFC 5545), one VEVENT per live standalone event (sourceType null, not soft-deleted), ordered by start. All-day events are written as DATE values. Optional start/end (YYYY-MM-DD) bound events by start date. Cookie or bearer auth, so a plain browser link works. Requires family_manager or admin. Error responses (400, 401, 403) use the normal { data, error } envelope.",
         "security": [
           {
             "bearerAuth": []
@@ -15843,6 +15843,44 @@
           },
           "401": {
             "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account's role doesn't permit this action",
             "content": {
               "application/json": {
                 "schema": {

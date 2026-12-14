@@ -20,10 +20,6 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
 
-  const reward = await db.query.rewards.findFirst({ where: eq(rewards.id, params.id) });
-  if (!reward) return err(ErrorCodes.NOT_FOUND, "Reward not found", 404);
-  if (!reward.active) return err(ErrorCodes.VALIDATION_ERROR, "This reward is retired", 400);
-
   const body = await request.json().catch(() => null);
   const parsed = RedeemRewardRequestSchema.safeParse(body);
   if (!parsed.success) {
@@ -32,6 +28,10 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
 
   const pinValid = await verifyKidsModePin(parsed.data.pin);
   if (!pinValid) return err(ErrorCodes.FORBIDDEN, "Incorrect PIN", 403);
+
+  const reward = await db.query.rewards.findFirst({ where: eq(rewards.id, params.id) });
+  if (!reward) return err(ErrorCodes.NOT_FOUND, "Reward not found", 404);
+  if (!reward.active) return err(ErrorCodes.VALIDATION_ERROR, "This reward is retired", 400);
 
   const member = await db.query.familyMembers.findFirst({
     where: eq(familyMembers.id, parsed.data.memberId),

@@ -38,8 +38,22 @@ describe("GET /api/calendar-events/export", () => {
     expect(res.status).toBe(401);
   });
 
+  it("rejects a household_member with 403 FORBIDDEN", async () => {
+    authMock.mockResolvedValue({ user: { id: "u1", role: "household_member" } });
+    const res = await GET(req());
+    expect(res.status).toBe(403);
+    expect((await res.json()).error.code).toBe("FORBIDDEN");
+  });
+
+  it("lets an admin download the file", async () => {
+    authMock.mockResolvedValue({ user: { id: "u1", role: "admin" } });
+    const res = await GET(req("?start=2042-03-05&end=2042-03-05"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/calendar");
+  });
+
   it("returns a text/calendar file with a VEVENT per live standalone event", async () => {
-    authMock.mockResolvedValue({ user: { id: "u1" } });
+    authMock.mockResolvedValue({ user: { id: "u1", role: "family_manager" } });
     const tag = randomUUID().slice(0, 8);
     const liveId = await insertEvent({ title: `Dentist, ${tag}`, location: "Main St\; Suite 2" });
     await insertEvent({ title: `Deleted ${tag}`, deletedAt: "2042-03-01T00:00:00Z" });
@@ -66,13 +80,13 @@ describe("GET /api/calendar-events/export", () => {
   });
 
   it("sets no-store caching", async () => {
-    authMock.mockResolvedValue({ user: { id: "u1" } });
+    authMock.mockResolvedValue({ user: { id: "u1", role: "family_manager" } });
     const res = await GET(req("?start=2042-03-05&end=2042-03-05"));
     expect(res.headers.get("cache-control")).toBe("private, no-store");
   });
 
   it("rejects malformed start/end with a 400 envelope", async () => {
-    authMock.mockResolvedValue({ user: { id: "u1" } });
+    authMock.mockResolvedValue({ user: { id: "u1", role: "family_manager" } });
     const res = await GET(req("?start=tomorrow"));
     expect(res.status).toBe(400);
     const json = await res.json();
@@ -82,7 +96,7 @@ describe("GET /api/calendar-events/export", () => {
   });
 
   it("exports Google-shaped rows: offset times as UTC, bare-date all-day with exclusive end", async () => {
-    authMock.mockResolvedValue({ user: { id: "u1" } });
+    authMock.mockResolvedValue({ user: { id: "u1", role: "family_manager" } });
     const tag = randomUUID().slice(0, 8);
     await insertEvent({
       title: `Timed ${tag}`,

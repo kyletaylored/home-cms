@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth/session";
+import { hasRole } from "@/lib/auth/rbac";
 import { householdToday } from "@/lib/date-household";
 import { getUnifiedRange } from "@/lib/calendar/getUnifiedRange";
 import { addDays } from "@/lib/calendar/dateRange";
@@ -35,7 +36,7 @@ export default async function CalendarPage(props: {
   searchParams: Promise<{ view?: string; date?: string }>;
 }) {
   const searchParams = await props.searchParams;
-  await requireUser();
+  const user = await requireUser();
 
   const view: CalendarViewKind = VALID_VIEWS.includes(searchParams.view as CalendarViewKind)
     ? (searchParams.view as CalendarViewKind)
@@ -59,6 +60,7 @@ export default async function CalendarPage(props: {
         members={members}
         hasExplicitViewParam={searchParams.view !== undefined}
         today={today}
+        canExport={hasRole(user, "family_manager")}
       />
     </div>
   );

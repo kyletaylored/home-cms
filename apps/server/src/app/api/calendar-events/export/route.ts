@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { and, asc, gte, isNull, lte } from "drizzle-orm";
 import { z } from "zod";
 import { requireAuth } from "@/lib/auth/middleware";
+import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { calendarEvents } from "@/lib/db/schema";
 import { err } from "@/lib/api/response";
@@ -21,6 +22,8 @@ const ExportQuerySchema = z.object({
 export async function GET(request: NextRequest) {
   const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
+  const roleCheck = requireRole(authResult, "family_manager");
+  if (roleCheck) return roleCheck;
 
   const url = new URL(request.url);
   const parsed = ExportQuerySchema.safeParse({

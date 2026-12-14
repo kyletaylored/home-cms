@@ -148,7 +148,7 @@ export function registerCalendarAndTaskPaths(registry: OpenAPIRegistry) {
       "Not a JSON envelope response - success returns raw text/calendar content (RFC 5545), one VEVENT " +
       "per live standalone event (sourceType null, not soft-deleted), ordered by start. All-day events " +
       "are written as DATE values. Optional start/end (YYYY-MM-DD) bound events by start date. Cookie " +
-      "or bearer auth, so a plain browser link works. Error responses (400, 401) use the normal { data, error } envelope.",
+      "or bearer auth, so a plain browser link works. Requires family_manager or admin. Error responses (400, 401, 403) use the normal { data, error } envelope.",
     security: bearerAuth,
     request: { query: ExportDateRangeQuery },
     responses: {
@@ -158,6 +158,7 @@ export function registerCalendarAndTaskPaths(registry: OpenAPIRegistry) {
       },
       400: errorResponse("VALIDATION_ERROR - start/end must be YYYY-MM-DD"),
       401: commonErrors[401],
+      403: commonErrors[403],
     },
   });
 

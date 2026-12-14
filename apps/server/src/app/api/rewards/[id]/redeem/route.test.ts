@@ -334,6 +334,23 @@ describe("POST /api/rewards/[id]/redeem", () => {
     });
   });
 
+  describe("PIN before lookup", () => {
+    it("returns 403, not 404, for a wrong PIN on a nonexistent reward id", async () => {
+      const login = await createLogin("admin");
+      const { status, json } = await redeem(randomUUID(), { memberId: randomUUID(), pin: WRONG_PIN }, login.token);
+      expect(status).toBe(403);
+      expect(json.error.message).toBe("Incorrect PIN");
+    });
+
+    it("returns 403, not 400, for a wrong PIN on a retired reward", async () => {
+      const login = await createLogin("admin");
+      const kid = await createFamilyMember(`Kid ${suffix()}`, 1);
+      const rewardId = await createReward({ active: 0 });
+      const { status } = await redeem(rewardId, { memberId: kid, pin: WRONG_PIN }, login.token);
+      expect(status).toBe(403);
+    });
+  });
+
   describe("not found", () => {
     it("returns 404 for an unknown reward id", async () => {
       const login = await createLogin("admin");

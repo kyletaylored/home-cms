@@ -58,6 +58,7 @@ export function CalendarShell({
   members,
   hasExplicitViewParam,
   today,
+  canExport,
 }: {
   initialView: CalendarViewKind;
   initialDate: string;
@@ -66,6 +67,8 @@ export function CalendarShell({
   initialItems: UnifiedCalendarItem[];
   members: CalendarMember[];
   hasExplicitViewParam: boolean;
+  /** family_manager or above, computed server-side; the export route enforces it too. */
+  canExport: boolean;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -315,12 +318,14 @@ export function CalendarShell({
           <p className="ml-2 text-sm font-semibold text-muted-foreground">{rangeLabel}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" asChild>
-            <a href="/api/calendar-events/export" download>
-              <Download className="mr-2 h-4 w-4" />
-              Export .ics
-            </a>
-          </Button>
+          {canExport && (
+            <Button variant="outline" size="sm" asChild>
+              <a href="/api/calendar-events/export" download>
+                <Download className="mr-2 h-4 w-4" />
+                Export .ics
+              </a>
+            </Button>
+          )}
           <Button variant="outline" size="sm" onClick={openDigitize}>
             <Sparkles className="mr-2 h-4 w-4" />
             Digitize a flyer/email
