@@ -1,5 +1,5 @@
-import { headers } from "next/headers";
 import { type NextRequest } from "next/server";
+import { appBaseUrl } from "@/lib/app-url";
 import { ForgotPasswordRequestSchema } from "@home-cms/shared";
 import { findUserByLoginIdentifier } from "@/lib/auth/user-lookup";
 import { createPasswordResetToken } from "@/lib/auth/password-reset";
@@ -22,10 +22,15 @@ export async function POST(request: NextRequest) {
   // SMTP is configured — never let this endpoint reveal account existence.
   const user = await findUserByLoginIdentifier(parsed.data.identifier);
   if (user?.email && (await isSmtpConfigured())) {
-    const requestHeaders = await headers();
-    const host = requestHeaders.get("host") ?? "localhost";
-    const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
-    const resetUrl = `${protocol}://${host}/reset-password?token=${await createPasswordResetToken(user.id)}`;
+    // The link base comes from NEXTAUTH_URL only — never the Host header, which would let anyone mint a
+    // victim's reset token pointing at an attacker's domain. If it's unset we send nothing (and create no
+    // token) but still return the generic success response, so behaviour can't enumerate accounts.
+    const baseUrl = appBaseUrl();
+    if (!baseUrl) {
+      console.warn("[forgot-password] NEXTAUTH_URL is not set; password reset email not sent. Set NEXTAUTH_URL to the URL your household uses.");
+      return ok({});
+    }
+    const resetUrl = `${baseUrl}/reset-password?token=${await createPasswordResetToken(user.id)}`;
     const householdName = (await getSetting(SETTING_KEYS.HOUSEHOLD_NAME)) ?? "Home CMS";
     const { subject, html, text } = buildPasswordResetEmail(householdName, resetUrl);
 

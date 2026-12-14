@@ -4,6 +4,7 @@ import { seedRecipes } from "@/lib/db/seed-recipes";
 import { backfillAdminFamilyMembers } from "@/lib/db/backfill";
 import { provisionDefaultLayouts } from "@/lib/dashboard/provisionDefaultLayout";
 import { startSyncTimer } from "@/lib/calendar/syncEngine";
+import { APP_VERSION } from "@/lib/version";
 
 export async function runStartup() {
   runMigrations();
@@ -16,5 +17,5 @@ export async function runStartup() {
   // Google Calendar yet — cheap to always start, not worth conditioning on
   // settings that can change at runtime via the Settings page.
   startSyncTimer();
-  console.log("Home CMS server ready — version 1.0.0");
+  console.log(`Home CMS server ready — version ${APP_VERSION}`);
 }

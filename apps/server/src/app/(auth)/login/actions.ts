@@ -1,6 +1,7 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { cookieOptions } from "@/lib/auth/cookie-secure";
 import { findUserByLoginIdentifier } from "@/lib/auth/user-lookup";
 import { verifyPassword } from "@/lib/auth/password";
 import {
@@ -31,20 +32,9 @@ export async function loginAction(
   await storeRefreshToken(refreshToken, user.id, refreshDuration);
 
   const cookieStore = await cookies();
-  cookieStore.set("accessToken", accessToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: durationToSeconds(accessTokenExpiry()),
-  });
-  cookieStore.set("refreshToken", refreshToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: durationToSeconds(refreshDuration),
-  });
+  const source = { headers: await headers() };
+  cookieStore.set("accessToken", accessToken, cookieOptions(durationToSeconds(accessTokenExpiry()), source));
+  cookieStore.set("refreshToken", refreshToken, cookieOptions(durationToSeconds(refreshDuration), source));
 
   return { success: true };
 }
