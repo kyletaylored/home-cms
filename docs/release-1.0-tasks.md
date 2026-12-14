@@ -44,7 +44,7 @@ Three layers, each catching what the one below can't:
 | Layer | Tool | Runs | Catches |
 |---|---|---|---|
 | Unit and route tests | Vitest (exists: server 56, mobile 20) | Every commit, CI | Logic, validation, auth rules, the API envelope |
-| End-to-end browser tests | Playwright test runner in `apps/server/e2e/` (new), driving **Obscura** by default and **Chromium** for layout-sensitive specs | Every PR, CI | Broken journeys: login, cookies, forms, navigation |
+| End-to-end browser tests | Playwright test runner in `apps/server/e2e/` (new), on **Chromium** (desktop, tablet, phone), plus **Obscura** for the server-rendered route checks tagged `@obscura` | Every PR, CI | Broken journeys: login, cookies, forms, navigation |
 | Browser-agent passes | `visual-check` agent with the built-in browser, against the demo server | End of every UI task and every phase | Layout, overflow, contrast, console errors, kiosk and phone sizing — what assertions don't see |
 
 The demo seed (`src/lib/db/seed-demo.ts`) provides a known admin login and a populated household. Both
@@ -55,7 +55,7 @@ the Playwright suite and the browser agents run against a fresh demo database, n
 [Obscura](https://github.com/h4ckf0r0day/obscura) (Apache-2.0) is a lightweight headless browser written
 in Rust: one binary of about 80 MB, with no Chromium download and no Node.js needed. Playwright drives it
 over the Chrome DevTools Protocol with `chromium.connectOverCDP()`. It's the default e2e browser because
-it starts fast and keeps CI light.
+it starts fast and keeps CI light. The [A3 spike](qa/obscura-spike.md) found that it doesn't hydrate React 19, so it's limited to server-rendered checks with an injected session; anything that needs hydration runs on Chromium.
 
 - **Install:** pinned to **v0.2.9**. On Kyle's Windows machine it's in
   `%LOCALAPPDATA%\Programs\obscura` (on the user PATH). In CI, download the Linux release tarball and
@@ -77,14 +77,14 @@ Comes first, so that every later phase is verified the same way.
 
 | # | Task | Owner | Done when |
 |---|---|---|---|
-| A1 | Make the `demo:*` scripts work on Windows and Linux. They use POSIX `DATABASE_PATH=... cmd` syntax, which fails in PowerShell. Use `cross-env` or read the path inside the scripts. Add one `demo:reset` script that deletes, migrates and seeds `data/demo.db`. | api | `pnpm --filter server demo:reset && pnpm --filter server demo:dev` works in PowerShell and bash |
-| A2 | Add `.claude/launch.json` with a `server-demo` configuration (runs `demo:reset` then `demo:dev`, port 3000), so browser agents can start the app with `preview_start`. | test | `preview_start server-demo` opens the logged-out home page |
-| A3 | Spike Obscura against the app: start the demo server and `obscura serve --allow-private-network`, connect with `playwright-core`, then log in and load `/dashboard`. Record what works (React 19 hydration, the login cookie, client navigation) and what doesn't, in a short note in `docs/qa/`. | test | The note exists, and says which specs can run on Obscura |
-| A4 | Add the Playwright test runner to `apps/server`: `playwright.config.ts` with `webServer` entries for the demo server and Obscura, and a global setup that logs in once and saves `storageState`. Two projects: `obscura` (fixture using `connectOverCDP`, the default) and `chromium` (desktop 1280×800, tablet 768×1024, phone 375×812). Add `test:e2e` and `test:e2e:chromium` scripts. | test | `pnpm --filter server test:e2e` runs locally and is green with one placeholder spec on each project |
-| A5 | Smoke spec: log in, visit every route in the [checklist](#browser-checklist), assert a heading renders and no console errors or failed requests occur, then log out. It runs on Obscura; the viewport checks run on Chromium. | test | Green on both projects |
+| A1 ✅ | Make the `demo:*` scripts work on Windows and Linux. They use POSIX `DATABASE_PATH=... cmd` syntax, which fails in PowerShell. Use `cross-env` or read the path inside the scripts. Add one `demo:reset` script that deletes, migrates and seeds `data/demo.db`. | api | `pnpm --filter server demo:reset && pnpm --filter server demo:dev` works in PowerShell and bash |
+| A2 ✅ | Add `.claude/launch.json` with a `server-demo` configuration (runs `demo:reset` then `demo:dev`, port 3000), so browser agents can start the app with `preview_start`. | test | `preview_start server-demo` opens the logged-out home page |
+| A3 ✅ | Spike Obscura against the app: start the demo server and `obscura serve --allow-private-network`, connect with `playwright-core`, then log in and load `/dashboard`. Record what works (React 19 hydration, the login cookie, client navigation) and what doesn't, in a short note in `docs/qa/`. | test | The note exists, and says which specs can run on Obscura |
+| A4 ✅ | Add the Playwright test runner to `apps/server`: `playwright.config.ts` with `webServer` entries for the demo server and Obscura, and a global setup that logs in once and saves `storageState`. Two projects: `obscura` (fixture using `connectOverCDP`, the default) and `chromium` (desktop 1280×800, tablet 768×1024, phone 375×812). Add `test:e2e` and `test:e2e:chromium` scripts. | test | `pnpm --filter server test:e2e` runs locally and is green with one placeholder spec on each project |
+| A5 ✅ | Smoke spec: log in, visit every route in the [checklist](#browser-checklist), assert a heading renders and no console errors or failed requests occur, then log out. It runs on Obscura; the viewport checks run on Chromium. | test | Green on both projects |
 | A6 | CI: add an `e2e` job to `ci.yml`: build shared, download the pinned Obscura tarball and check its SHA256, install Chromium only for the `chromium` project, run the suite, and upload the Playwright report and traces on failure. | test | The job runs on a PR and fails when a smoke check is broken on purpose |
-| A7 | Write `docs/qa/browser-checklist.md` from the [checklist](#browser-checklist) below: the route, what must be visible, and what to look at per viewport. This is the script the `visual-check` agent follows. | test | Exists; a `visual-check` run against it returns a per-route report |
-| A8 👤 | Optional: register Obscura's MCP server so agents can use it for quick DOM checks: `claude mcp add obscura --scope user -- obscura mcp --allow-private-network` (Kyle runs it; it changes Claude Code's config). Add a line to the `test` agent on when to use it versus the built-in browser. | Kyle, test | `/mcp` lists `obscura` in a new session |
+| A7 ✅ | Write `docs/qa/browser-checklist.md` from the [checklist](#browser-checklist) below: the route, what must be visible, and what to look at per viewport. This is the script the `visual-check` agent follows. | test | Exists; a `visual-check` run against it returns a per-route report |
+| A8 👤 ✅ | Optional: register Obscura's MCP server so agents can use it for quick DOM checks: `claude mcp add obscura --scope user -- obscura mcp --allow-private-network` (Kyle runs it; it changes Claude Code's config). Add a line to the `test` agent on when to use it versus the built-in browser. | Kyle, test | `/mcp` lists `obscura` in a new session |
 
 **Exit criteria:** the e2e job is green in CI, and one full `visual-check` pass has been recorded, with its
 findings filed as issues labelled `1.0`.
@@ -93,7 +93,7 @@ findings filed as issues labelled `1.0`.
 
 | # | Task | Owner | Done when |
 |---|---|---|---|
-| B1 | Fix the cookie `secure` flag: derive it from the request scheme or `NEXTAUTH_URL`, with a `COOKIE_SECURE` override (`login/actions.ts:37,44`, `proxy.ts:18`, `kiosk/route.ts:14`). | api | Unit tests cover both schemes, and an e2e test logs in against a production build over `http://` |
+| B1 | Fix the cookie `secure` flag: derive it from the request scheme or `NEXTAUTH_URL`, with a `COOKIE_SECURE` override (`login/actions.ts:37,44`, `proxy.ts:18`, `kiosk/route.ts:14`). Also move the e2e `webServer` from `next dev` to `next build && next start`: under `next dev`, on-demand compiles make parallel UI logins flaky (9 at once: 3–4 pass; the API handles 9 concurrent logins fine). | api | Unit tests cover both schemes, and an e2e test logs in against a production build over `http://` |
 | B2 ∥ | Fix Docker CI: amd64 on `ubuntu-latest`, arm64 on a native `ubuntu-24.04-arm` runner, `timeout-minutes: 60`. | api | `docker-dev.yml` finishes in under 30 minutes on both architectures |
 | B3 ∥ | Inject the version at build time; drop the hardcoded `"1.0.0"` in `api/health/route.ts` and `app/startup.ts`. | api | `/api/health` reports the `package.json` version, with a test |
 | B4 | Build the Docker image locally and run it with a volume. This settles the Windows-only Turbopack failure. | verifier | The container starts, migrates and serves the login page |
@@ -193,7 +193,7 @@ Seed of `docs/qa/browser-checklist.md` (task A7). Check every route at desktop 1
 | `/profile` | Avatar (Gravatar or initials), name, email | |
 | `/settings` (every section) | AI providers, notifications, units, kiosk, integrations | Secrets never shown in plain text |
 | `/users` | The user list with roles | Hidden from `household_member` |
-| `/kiosk` | The kiosk display | Tap targets at least 56px; readable from across a room at tablet size |
+| `/kiosk` | Not a page: sets the kiosk cookie and redirects to `/dashboard` with the trimmed nav; `/kiosk/exit` clears it | Tap targets at least 56px; readable from across a room at tablet size |
 
 Every route: no console errors, no failed network requests, no horizontal scroll at phone size, and
 visible focus states when tabbing through.

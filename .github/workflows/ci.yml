@@ -155,3 +155,81 @@ jobs:
         # resolution/babel-config regressions on every push.
         working-directory: apps/mobile
         run: npx expo export --platform web
+
+  e2e:
+    name: E2E (Playwright + Obscura)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      # The e2e dev server runs on :3100 (apps/server/playwright.config.ts). DATABASE_PATH,
+      # JWT_SECRET, NEXTAUTH_SECRET and ENCRYPTION_KEY are set explicitly by the `e2e:server`
+      # script via cross-env, which overrides the workflow-level values above.
+      NEXTAUTH_URL: http://localhost:3100
+      OBSCURA_VERSION: v0.2.9
+      # SHA256 of obscura-x86_64-linux.tar.gz from the v0.2.9 release (matches the release's SHA256SUMS).
+      OBSCURA_SHA256: c96b3997f6a9993b113d3f680d4c0799583dace51bc6329803b34d9ec9c71b25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared package
+        run: pnpm --filter @home-cms/shared build
+
+      - name: Install Obscura (pinned, checksum-verified)
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/obscura"
+          mkdir -p "$dir"
+          curl -fsSL --retry 3 -o "$dir/obscura.tar.gz" \
+            "https://github.com/h4ckf0r0day/obscura/releases/download/${OBSCURA_VERSION}/obscura-x86_64-linux.tar.gz"
+          echo "${OBSCURA_SHA256}  $dir/obscura.tar.gz" | sha256sum --check --strict
+          tar -xzf "$dir/obscura.tar.gz" -C "$dir"
+          chmod +x "$dir/obscura"
+          echo "OBSCURA_BIN=$dir/obscura" >> "$GITHUB_ENV"
+
+      - name: Get Playwright version
+        id: playwright-version
+        working-directory: apps/server
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}-chromium
+
+      - name: Install Chromium (with system deps)
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter server exec playwright install --with-deps chromium
+
+      - name: Install Chromium system deps only (cache hit)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter server exec playwright install-deps chromium
+
+      - name: Run e2e tests
+        run: pnpm --filter server test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            apps/server/playwright-report
+            apps/server/test-results
+          retention-days: 7
+          if-no-files-found: ignore

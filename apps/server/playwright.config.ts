@@ -1,0 +1,79 @@
+/**
+ * Playwright config for the end-to-end browser tests (specs live in e2e/).
+ *
+ * Project / tag convention
+ * - `obscura` (default): drives the Obscura headless browser over CDP. It does NOT hydrate React, so it only runs
+ *   specs whose title contains the `@obscura` tag, i.e. server-rendered checks. Name tests like
+ *   `test("dashboard renders @obscura", ...)`.
+ * - `chromium-desktop` (1280x800), `chromium-tablet` (768x1024), `chromium-phone` (375x812): real Chromium. They run
+ *   EVERY spec, tagged or not. Anything that needs hydration (forms, dialogs, client navigation, layout) must be
+ *   untagged so it runs on Chromium only.
+ * - All projects start logged in via e2e/.auth/admin.json (written by e2e/global-setup.ts).
+ *
+ * Servers: an isolated Next dev server on :3100 with its own database (data/e2e.db), plus Obscura on :9222
+ * (started only when the obscura project is selected). Set OBSCURA_BIN to override the obscura binary.
+ */
+import { defineConfig, devices } from "@playwright/test";
+import type { WorkerOptions } from "./e2e/fixtures";
+
+const E2E_PORT = 3100;
+const OBSCURA_PORT = 9222;
+const baseURL = `http://localhost:${E2E_PORT}`;
+const cdpUrl = `http://127.0.0.1:${OBSCURA_PORT}`;
+const storageState = "e2e/.auth/admin.json";
+
+// Only start Obscura when the obscura project can run: no --project filter, or one that names it.
+const projectArgs = process.argv.flatMap((arg, i, all) => {
+  if (arg.startsWith("--project=")) return [arg.slice("--project=".length)];
+  if (arg === "--project") return all[i + 1] ? [all[i + 1]] : [];
+  return [];
+});
+const needsObscura = projectArgs.length === 0 || projectArgs.includes("obscura");
+
+const chromium = (name: string, width: number, height: number) => ({
+  name,
+  use: { ...devices["Desktop Chrome"], viewport: { width, height }, storageState },
+});
+
+export default defineConfig<object, WorkerOptions>({
+  testDir: "./e2e",
+  testMatch: "**/*.spec.ts",
+  globalSetup: "./e2e/global-setup.ts",
+  // The e2e server is `next dev`, which compiles routes on first hit and slows down under parallel logins
+  // (bcrypt), so give assertions more than the default 5s.
+  expect: { timeout: 10_000 },
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: [["list"], ["html", { open: "never" }]],
+  use: { baseURL, trace: "retain-on-failure" },
+  projects: [
+    {
+      name: "obscura",
+      grep: /@obscura/,
+      use: { storageState, cdpUrl },
+    },
+    chromium("chromium-desktop", 1280, 800),
+    chromium("chromium-tablet", 768, 1024),
+    chromium("chromium-phone", 375, 812),
+  ],
+  webServer: [
+    {
+      command: "npm run e2e:server",
+      url: `${baseURL}/login`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+      stdout: "ignore",
+      stderr: "pipe",
+    },
+    ...(needsObscura
+      ? [
+          {
+            command: `"${process.env.OBSCURA_BIN ?? "obscura"}" serve --port ${OBSCURA_PORT} --allow-private-network`,
+            url: `${cdpUrl}/json/version`,
+            reuseExistingServer: !process.env.CI,
+            timeout: 30_000,
+          },
+        ]
+      : []),
+  ],
+});

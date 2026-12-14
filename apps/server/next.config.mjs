@@ -5,6 +5,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The e2e server sets NEXT_DIST_DIR so it can run next to a regular dev server (Next locks <distDir>/dev).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   output: "standalone",
   turbopack: {
     // Next 16's Turbopack root auto-detection walks up looking for

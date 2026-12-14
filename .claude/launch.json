@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "server-demo",
+      "runtimeExecutable": "fnm",
+      "runtimeArgs": ["exec", "--using=default", "--", "npx.cmd", "pnpm@9.0.0", "--filter", "server", "demo"],
+      "port": 3000
+    }
+  ]
+}

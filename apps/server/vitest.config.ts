@@ -10,7 +10,7 @@ export default defineConfig({
     // Next's `output: "standalone"` build copies the whole traced source
     // tree — including *.test.ts files — into .next/standalone/. Without
     // this, a local .next/ build artifact makes every test run twice.
-    exclude: [...configDefaults.exclude, "**/.next/**"],
+    exclude: [...configDefaults.exclude, "**/.next/**", "e2e/**"],
   },
   resolve: {
     alias: {

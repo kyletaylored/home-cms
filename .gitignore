@@ -45,3 +45,6 @@ yarn-error.log*
 
 # Local design reference material, not part of the shipped app
 /_reference/
+
+# Playwright login state (live session tokens), wherever Playwright is run from
+**/e2e/.auth/

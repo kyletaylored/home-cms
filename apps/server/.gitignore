@@ -1,0 +1,7 @@
+
+# Playwright e2e
+test-results/
+playwright-report/
+e2e/.auth/
+data/e2e.db*
+.next-e2e/
