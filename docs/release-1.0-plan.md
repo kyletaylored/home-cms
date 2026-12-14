@@ -3,6 +3,9 @@
 Review date: 2026-12-13. Last commit on `main`: 2026-07-16 (`38fa7ce`). There are no tags, releases, open
 issues or open PRs.
 
+The ordered, session-sized task list that carries this plan out, including automated browser testing, is
+[`release-1.0-tasks.md`](release-1.0-tasks.md).
+
 ## Where the project stands
 
 **Intent.** Home CMS is a self-hosted alternative to Skylight, Hearth and Cozyla: a shared household
