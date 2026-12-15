@@ -10,6 +10,7 @@ import { getActiveListsWithItems } from "@/lib/lists/getListsWithItems";
 import { computeUpcomingBirthdays } from "@/lib/family/getUpcomingBirthdays";
 import type { MemberBalance } from "@home-cms/shared";
 import type { DashboardWidgetRow, DashboardCatalogEntry } from "@/components/dashboard/dashboard-grid";
+import { householdToday } from "@/lib/date-household";
 
 export interface DashboardData {
   widgets: DashboardWidgetRow[];
@@ -54,7 +55,7 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
 
   const allMembers = await db.select().from(familyMembers);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = await householdToday();
   // The month-calendar widget needs a full 6-week grid's worth of items —
   // only fetch that wider range when the widget is actually on the layout,
   // so members without it don't pay for the extra query.

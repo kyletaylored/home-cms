@@ -1,4 +1,11 @@
-node_modules
+# Host installs and builds at any depth: a Windows node_modules copied over the Linux install breaks the build
+**/node_modules
+**/dist
+**/.next-e2e
+**/test-results
+**/playwright-report
+# Playwright login state (live session tokens)
+**/e2e/.auth
 .git
 *.db
 *.db-shm
@@ -9,5 +16,5 @@ node_modules
 !**/.env.example
 apps/mobile
 apps/site
-.next
-.turbo
+**/.next
+**/.turbo

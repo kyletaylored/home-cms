@@ -93,11 +93,11 @@ findings filed as issues labelled `1.0`.
 
 | # | Task | Owner | Done when |
 |---|---|---|---|
-| B1 | Fix the cookie `secure` flag: derive it from the request scheme or `NEXTAUTH_URL`, with a `COOKIE_SECURE` override (`login/actions.ts:37,44`, `proxy.ts:18`, `kiosk/route.ts:14`). Also move the e2e `webServer` from `next dev` to `next build && next start`: under `next dev`, on-demand compiles make parallel UI logins flaky (9 at once: 3–4 pass; the API handles 9 concurrent logins fine). | api | Unit tests cover both schemes, and an e2e test logs in against a production build over `http://` |
-| B2 ∥ | Fix Docker CI: amd64 on `ubuntu-latest`, arm64 on a native `ubuntu-24.04-arm` runner, `timeout-minutes: 60`. | api | `docker-dev.yml` finishes in under 30 minutes on both architectures |
-| B3 ∥ | Inject the version at build time; drop the hardcoded `"1.0.0"` in `api/health/route.ts` and `app/startup.ts`. | api | `/api/health` reports the `package.json` version, with a test |
-| B4 | Build the Docker image locally and run it with a volume. This settles the Windows-only Turbopack failure. | verifier | The container starts, migrates and serves the login page |
-| B5 ∥ | Rewrite the TrueNAS guide: GHCR image, `NEXTAUTH_URL`, dataset ownership (uid 1001 or `568:568`), a Custom App YAML for TrueNAS 24.10+, and backups. | docs | The guide is reviewed and the site builds |
+| B1 ✅ | Fix the cookie `secure` flag: derive it from the request scheme or `NEXTAUTH_URL`, with a `COOKIE_SECURE` override (`login/actions.ts:37,44`, `proxy.ts:18`, `kiosk/route.ts:14`). Also move the e2e `webServer` from `next dev` to `next build && next start`: under `next dev`, on-demand compiles make parallel UI logins flaky (9 at once: 3–4 pass; the API handles 9 concurrent logins fine). | api | Unit tests cover both schemes, and an e2e test logs in against a production build over `http://` |
+| B2 ∥ ✅ | Fix Docker CI: amd64 on `ubuntu-latest`, arm64 on a native `ubuntu-24.04-arm` runner, `timeout-minutes: 60`. | api | `docker-dev.yml` finishes in under 30 minutes on both architectures |
+| B3 ∥ ✅ | Inject the version at build time; drop the hardcoded `"1.0.0"` in `api/health/route.ts` and `app/startup.ts`. | api | `/api/health` reports the `package.json` version, with a test |
+| B4 ✅ | Build the Docker image locally and run it with a volume. This settles the Windows-only Turbopack failure. | verifier | The container starts, migrates and serves the login page |
+| B5 ∥ ✅ | Rewrite the TrueNAS guide: GHCR image, `NEXTAUTH_URL`, dataset ownership (uid 1001 or `568:568`), a Custom App YAML for TrueNAS 24.10+, and backups. | docs | The guide is reviewed and the site builds |
 | B6 👤 | Make the GHCR package public and tag `v0.9.0-beta.1`. | Kyle | `release.yml` publishes the image |
 
 **Exit criteria:** the beta image pulls without credentials and logs in over plain HTTP in a local
@@ -111,16 +111,16 @@ C2–C9 can run in parallel.
 
 | # | Journey | Owner | Notes |
 |---|---|---|---|
-| C1 | Setup wizard on an empty database: create the admin, the household and the first family member | test | Needs an empty-database Playwright project |
-| C2 ∥ | Meal planner: auto-fill a week, swap a meal, then generate the shopping list and check items off | test, web | |
-| C3 ∥ | Recipes: create with an image upload, edit, rate, delete; check avoidance flags show for family members | test, web | Check the upload is served from `/api/uploads` |
-| C4 ∥ | Chores and rewards: assign, complete, approve, earn points, redeem | test, web | Add route tests for completion and redemption |
-| C5 ∥ | Calendar: create, edit and delete an event in each view; export `.ics` | test, web | Google sync is out of scope for e2e |
-| C6 ∥ | Tasks and lists | test, web | |
-| C7 ∥ | Family: add a member with avoidances, an icon and a colour; check the colour carries onto their items | test, web | |
-| C8 ∥ | Roles: a `household_member` can't reach admin settings or users, in the UI or through the API | test, api | Add route tests for `requireRole` on admin routes |
-| C9 ∥ | Kiosk mode: enter, check the touch targets are at least 56px at tablet size, exit | test, web | Runs on the `chromium` project (layout). Add route tests for `kiosk/route.ts` |
-| C10 | Route tests the plan lists as missing: login, refresh and the proxy, `lib/crypto.ts`, encrypted settings, factory reset | test | Unit level, not e2e |
+| C1 ✅ | Setup wizard on an empty database: create the admin, the household and the first family member | test | Needs an empty-database Playwright project |
+| C2 ✅ ∥ | Meal planner: auto-fill a week, swap a meal, then generate the shopping list and check items off | test, web | |
+| C3 ✅ ∥ | Recipes: create with an image upload, edit, rate, delete; check avoidance flags show for family members | test, web | Check the upload is served from `/api/uploads` |
+| C4 ✅ ∥ | Chores and rewards: assign, complete, approve, earn points, redeem | test, web | Add route tests for completion and redemption |
+| C5 ✅ ∥ | Calendar: create, edit and delete an event in each view; export `.ics` | test, web | Google sync is out of scope for e2e |
+| C6 ✅ ∥ | Tasks and lists | test, web | |
+| C7 ✅ ∥ | Family: add a member with avoidances, an icon and a colour; check the colour carries onto their items | test, web | |
+| C8 ✅ ∥ | Roles: a `household_member` can't reach admin settings or users, in the UI or through the API | test, api | Add route tests for `requireRole` on admin routes |
+| C9 ✅ ∥ | Kiosk mode: enter, check the touch targets are at least 56px at tablet size, exit | test, web | Runs on the `chromium` project (layout). Add route tests for `kiosk/route.ts` |
+| C10 ✅ | Route tests the plan lists as missing: login, refresh and the proxy, `lib/crypto.ts`, encrypted settings, factory reset | test | Unit level, not e2e |
 
 **Exit criteria:** every journey is green in CI, and the full `visual-check` checklist passes with no
 open findings above "cosmetic".

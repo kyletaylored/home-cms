@@ -144,10 +144,8 @@ export function RewardsView({
             const balance = balanceFor(member.id, balances);
             const selected = viewingMemberId === member.id;
             return (
-              <button
+              <div
                 key={member.id}
-                type="button"
-                onClick={() => setViewingMemberId(member.id)}
                 style={
                   selected
                     ? { borderColor: member.avatarColor ?? "#6366f1", boxShadow: `0 0 0 3px ${member.avatarColor ?? "#6366f1"}22` }
@@ -158,6 +156,12 @@ export function RewardsView({
                   !selected && "border-border",
                 )}
               >
+                <button
+                  type="button"
+                  onClick={() => setViewingMemberId(member.id)}
+                  aria-pressed={selected}
+                  className="flex w-full flex-col gap-2 text-left"
+                >
                 <div className="flex items-center gap-2">
                   <span
                     className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
@@ -180,12 +184,12 @@ export function RewardsView({
                     {formatCents(balance.currencyCents, currency)}
                   </Badge>
                 </div>
+                </button>
                 {canManage && (
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
+                    onClick={() => {
                       setPayoutMemberId(member.id);
                       setPayoutAmount("");
                       setPayoutNote("");
@@ -196,7 +200,7 @@ export function RewardsView({
                     Record payout
                   </Button>
                 )}
-              </button>
+              </div>
             );
           })}
         </div>

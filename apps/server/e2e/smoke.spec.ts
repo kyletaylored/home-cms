@@ -30,10 +30,9 @@ const ALLOWLIST: RegExp[] = [];
  * needs a comment naming the bug; remove it when the bug is fixed.
  */
 const ROUTE_ALLOWLIST: Record<string, RegExp[]> = {
-  // The member-balance card <button> wraps the "Record payout" <Button>, so React sometimes logs a
-  // nested-button hydration error (1 run in 4 locally). Phase A browser pass, finding 1.
-  // Console errors only. React logs the format string, so match its fixed text.
-  "/rewards": [/^In HTML, %s cannot be a descendant of <%s>/, /^<%s> cannot contain a nested %s/],
+  // Currently empty. /rewards used to have an entry for the nested-button hydration error (member-balance card
+  // <button> wrapping the "Record payout" <Button>; Phase A browser pass, finding 1). React only logs that in its
+  // dev build and the e2e server is now a production build, so it no longer fails. The bug is still real.
 };
 
 const EMPTY_STORAGE = { cookies: [], origins: [] };
@@ -44,7 +43,7 @@ function originOf(baseURL: string | undefined): string {
 }
 
 /**
- * Collects browser-side problems for one page: console errors, failed requests, and responses
+ * Collects browser-side problems for one page: console errors, uncaught page errors, failed requests, and responses
  * with status >= 400 from the app's own origin. Attach before navigating.
  */
 function collectProblems(page: Page, origin: string, path: string): string[] {
@@ -54,6 +53,12 @@ function collectProblems(page: Page, origin: string, path: string): string[] {
     if (msg.type() !== "error") return;
     const text = msg.text();
     if (!patterns.some((pattern) => pattern.test(text))) problems.push(`console error: ${text}`);
+  });
+  // Uncaught exceptions (e.g. React's minified hydration error #418 in a production build) arrive as page
+  // errors, not console messages.
+  page.on("pageerror", (error) => {
+    const text = error.message;
+    if (!patterns.some((pattern) => pattern.test(text))) problems.push(`page error: ${text}`);
   });
   page.on("requestfailed", (req) => {
     // Next cancels in-flight RSC prefetches and navigations; an aborted request isn't a failure.
@@ -88,12 +93,12 @@ async function expectHealthyPage(page: Page, origin: string, path: string, known
 /**
  * Known app bugs that only show once React hydrates, so they fail on the Chromium projects but not on
  * Obscura (which doesn't hydrate). Each is a `test.fail` there, so the suite stays green while the bug is
- * open. Remove the entry when fixed.
+ * open. Remove the entry when fixed. Currently empty.
+ *
+ * The e2e server is a production build. React doesn't log its dev-only nesting warnings there, but a real
+ * hydration failure still throws (minified error #418), which `collectProblems` records as a page error.
  */
-const HYDRATION_BUGS: Partial<Record<(typeof ROUTES)[number], string>> = {
-  // A section-header <button> wraps the InfoTooltip <button>, so React logs a nested-button hydration error.
-  "/shopping": "Nested <button> on /shopping causes a hydration error.",
-};
+const HYDRATION_BUGS: Partial<Record<(typeof ROUTES)[number], string>> = {};
 
 test.describe("signed-in routes", () => {
   for (const route of ROUTES) {
@@ -134,7 +139,7 @@ test.describe("signed out", () => {
 test.describe("login and logout journey", () => {
   test.use({ storageState: EMPTY_STORAGE });
 
-  test("signs in, signs out through the UI, and gates the dashboard again", async ({ page }, testInfo) => {
+  test("signs in, signs out through the UI, and gates the dashboard again", async ({ page }) => {
     await page.goto("/login");
     // Typing before React hydrates the form loses the input (or submits the plain HTML form), which shows up
     // when the dev server is busy. Wait for the page to settle first.
@@ -144,12 +149,13 @@ test.describe("login and logout journey", () => {
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
 
-    // The "Log out" button lives in the desktop/tablet header (md:flex). At phone width the header is hidden
-    // and the bottom bar has no sign-out entry, so there is no way to log out at 375px. Known app bug.
-    test.fail(
-      testInfo.project.name === "chromium-phone",
-      "No logout control at phone width: the header Log out button is md:flex only and the bottom bar has no sign-out.",
-    );
+    // B1: the server runs a production build over plain http://. Session cookies must not be Secure there, or the
+    // browser drops them and login silently fails (the URL assertion above would already have caught that).
+    const cookies = await page.context().cookies();
+    for (const name of ["accessToken", "refreshToken"]) {
+      expect(cookies.find((c) => c.name === name)?.secure, `${name} secure flag over http`).toBe(false);
+    }
+
     const logout = page.getByRole("button", { name: "Log out", exact: true });
     await expect(logout).toBeVisible();
     await logout.click();

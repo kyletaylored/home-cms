@@ -21,6 +21,9 @@ COPY --from=deps /app/packages/shared/node_modules ./packages/shared/node_module
 COPY . .
 RUN pnpm --filter @home-cms/shared build
 ENV NEXT_TELEMETRY_DISABLED=1
+# Stamped by CI with the release version (see release.yml); empty falls back to package.json.
+ARG APP_VERSION=""
+ENV APP_VERSION=$APP_VERSION
 # `next build` statically prerenders "/" and "/setup", which query the
 # settings table — the DB must have its schema (no seed data needed)
 # before the build runs, or those pages fail to prerender. Build-time-only

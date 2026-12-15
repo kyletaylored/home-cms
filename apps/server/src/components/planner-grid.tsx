@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Recycle, UtensilsCrossed, Plus } from "lucide-react";
 import { MEAL_SLOTS, type MealSlot, type MealPlanEntry, type Recipe } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
@@ -22,6 +21,7 @@ import {
 } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
+import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const SLOT_LABELS: Record<MealSlot, string> = {
@@ -67,7 +67,7 @@ export function PlannerGrid({
   weekStart: string;
   entries: MealPlanEntry[];
 }) {
-  const router = useRouter();
+  const refresh = useReliableRefresh(entries);
   const { toast } = useToast();
   const [pickerDay, setPickerDay] = useState<number | null>(null);
   const [pickerSlot, setPickerSlot] = useState<MealSlot>("dinner");
@@ -103,7 +103,7 @@ export function PlannerGrid({
       return;
     }
     setPickerDay(null);
-    router.refresh();
+    refresh();
   }
 
   async function handleDrop(day: number) {
@@ -117,7 +117,7 @@ export function PlannerGrid({
       toast({ title: "Failed to move meal", variant: "destructive" });
     }
     setDraggingId(null);
-    router.refresh();
+    refresh();
   }
 
   return (

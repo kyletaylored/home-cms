@@ -14,12 +14,14 @@ export function MonthView({
   members,
   today,
   onSelectDate,
+  onSelectEvent,
 }: {
   anchorDate: string;
   items: UnifiedCalendarItem[];
   members: CalendarMember[];
   today: string;
   onSelectDate: (date: string) => void;
+  onSelectEvent?: (eventId: string) => void;
 }) {
   const membersById = Object.fromEntries(members.map((m) => [m.id, m]));
   const days = monthGridDates(anchorDate);
@@ -47,28 +49,53 @@ export function MonthView({
             const visible = dayItems.slice(0, MAX_VISIBLE_PER_DAY);
             const hiddenCount = dayItems.length - visible.length;
             return (
-              <button
+              // The cell itself isn't a button: event chips are buttons too, and buttons can't nest.
+              // The day number is the keyboard-reachable control; clicking empty cell space also opens the day.
+              <div
                 key={date}
-                type="button"
                 onClick={() => onSelectDate(date)}
-                className={`flex min-h-[92px] flex-col items-stretch gap-1 border-b border-r border-border p-1.5 text-left last:border-r-0 hover:bg-secondary/50 ${
+                className={`flex min-h-[92px] cursor-pointer flex-col items-stretch gap-1 border-b border-r border-border p-1.5 text-left last:border-r-0 hover:bg-secondary/50 ${
                   inMonth ? "" : "opacity-40"
                 }`}
               >
-                <span
-                  className={`text-xs font-semibold ${isToday ? "flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectDate(date);
+                  }}
+                  aria-label={new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+                    weekday: "long",
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                    timeZone: "UTC",
+                  })}
+                  className={`flex min-h-8 min-w-8 items-center justify-center self-start rounded-full text-xs font-semibold ${isToday ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
                 >
                   {date.slice(8, 10)}
-                </span>
+                </button>
                 <div className="flex flex-col gap-0.5">
                   {visible.map((item) => {
                     const itemColor = resolveItemColor(item, membersById);
-                    return (
-                      <span
+                    const chipClass = "truncate rounded-sm px-1 text-left text-[10px] font-medium";
+                    const chipStyle = { backgroundColor: itemColor.bg, color: itemColor.color };
+                    // Only calendar_events rows are editable; meals, tasks and chores aren't.
+                    return item.kind === "event" && onSelectEvent ? (
+                      <button
+                        type="button"
                         key={`${item.kind}-${item.id}`}
-                        className="truncate rounded-sm px-1 text-[10px] font-medium"
-                        style={{ backgroundColor: itemColor.bg, color: itemColor.color }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectEvent(item.id);
+                        }}
+                        className={chipClass}
+                        style={chipStyle}
                       >
+                        {item.title}
+                      </button>
+                    ) : (
+                      <span key={`${item.kind}-${item.id}`} className={chipClass} style={chipStyle}>
                         {item.title}
                       </span>
                     );
@@ -77,7 +104,7 @@ export function MonthView({
                     <span className="text-[10px] text-muted-foreground">+{hiddenCount} more</span>
                   )}
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { aggregateShoppingList } from "@/lib/shopping/aggregate";
-import { currentWeekStart, addWeeks, formatWeekRange } from "@/lib/date";
+import { addWeeks, formatWeekRange } from "@/lib/date";
+import { householdWeekStart } from "@/lib/date-household";
 import { ShoppingListView } from "./shopping-list-view";
 
 export default async function ShoppingPage(
@@ -12,7 +13,7 @@ export default async function ShoppingPage(
 ) {
   const searchParams = await props.searchParams;
   await requireUser();
-  const weekStart = searchParams.week ?? currentWeekStart();
+  const weekStart = searchParams.week ?? (await householdWeekStart());
   const list = await aggregateShoppingList(weekStart);
 
   return (

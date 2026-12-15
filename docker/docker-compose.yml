@@ -18,6 +18,9 @@ services:
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
       NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      # Optional — "true"/"false" forces the Secure flag on login cookies. Unset = auto-detect from the
+      # request scheme (plain http:// LAN installs work; https / X-Forwarded-Proto https gets Secure).
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
       # Optional — can also be set/overridden later from Settings > Integrations
       # (admin-only, in-app) without editing this file or restarting.
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}

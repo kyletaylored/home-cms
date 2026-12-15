@@ -17,10 +17,14 @@ registry.registerComponent("securitySchemes", "bearerAuth", {
 
 export const bearerAuth = [{ bearerAuth: [] }];
 
-const ErrorSchema = z.object({
-  code: z.string().openapi({ example: "VALIDATION_ERROR" }),
-  message: z.string(),
-});
+// `exampleCode` only sets the example shown in the docs; the schema still
+// accepts any ErrorCodes value from lib/api/errors.ts.
+function errorSchema(exampleCode = "VALIDATION_ERROR") {
+  return z.object({
+    code: z.string().openapi({ example: exampleCode }),
+    message: z.string(),
+  });
+}
 
 // Every route in this codebase responds with the { data, error } envelope
 // from lib/api/response.ts — success responses null out `error`, failures
@@ -29,11 +33,9 @@ const ErrorSchema = z.object({
 export function envelope<T extends z.ZodType>(dataSchema: T) {
   return z.object({
     data: dataSchema.nullable(),
-    error: ErrorSchema.nullable(),
+    error: errorSchema().nullable(),
   });
 }
-
-const errorBody = envelope(z.null());
 
 export function jsonBody<T extends z.ZodType>(schema: T, description = "Request body") {
   return {
@@ -50,10 +52,11 @@ export function jsonResponse<T extends z.ZodType>(schema: T, description: string
   };
 }
 
-export function errorResponse(description: string) {
+export function errorResponse(description: string, exampleCode = "VALIDATION_ERROR") {
+  const schema = z.object({ data: z.null(), error: errorSchema(exampleCode) });
   return {
     description,
-    content: { "application/json": { schema: errorBody } },
+    content: { "application/json": { schema } },
   };
 }
 
@@ -62,8 +65,8 @@ export function errorResponse(description: string) {
 // 403. Routes with a Zod body can 400. Add 404/409 per-operation as needed.
 export const commonErrors = {
   400: errorResponse("Validation failed — see error.message for the Zod issue"),
-  401: errorResponse("Missing, expired, or invalid access token"),
-  403: errorResponse("Authenticated, but the account's role doesn't permit this action"),
+  401: errorResponse("Missing, expired, or invalid access token", "UNAUTHORIZED"),
+  403: errorResponse("Authenticated, but the account's role doesn't permit this action", "FORBIDDEN"),
 };
 
 // Every route that checks the Kids Mode PIN (lib/auth/kids-pin.ts) can 429.
@@ -75,6 +78,7 @@ export const pinLocked = {
       "and 24 hours household-wide. A correct PIN clears that device's count and the household's " +
       "recent failures; setting a new PIN (POST /settings/kids-pin) clears everything. While " +
       "locked, even the correct PIN is rejected.",
+    "PIN_LOCKED",
   ),
   headers: {
     "Retry-After": {
@@ -84,5 +88,5 @@ export const pinLocked = {
   },
 };
 
-export const notFound = errorResponse("No resource exists with the given id");
-export const conflict = errorResponse("The request conflicts with existing state");
+export const notFound = errorResponse("No resource exists with the given id", "NOT_FOUND");
+export const conflict = errorResponse("The request conflicts with existing state", "CONFLICT");

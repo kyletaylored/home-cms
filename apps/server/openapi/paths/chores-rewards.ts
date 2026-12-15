@@ -13,6 +13,7 @@ import {
 import {
   bearerAuth,
   commonErrors,
+  errorResponse,
   jsonBody,
   jsonResponse,
   notFound,
@@ -331,7 +332,10 @@ export function registerChoreAndRewardPaths(registry: OpenAPIRegistry) {
     description:
       "Always PIN-gated (checkKidsModePin against the household's shared Kids Mode PIN, set via " +
       "POST /settings/kids-pin) — even a points-only reward still needs a parent to actually hand over " +
-      "the treat/movie night, unlike POST /chores/{id}/complete which is self-service. The reward must " +
+      "the treat/movie night, unlike POST /chores/{id}/complete which is self-service. " +
+      "The PIN is checked right after the body is validated and before the reward or member is looked " +
+      "up, so a wrong PIN always returns 403, even for a reward id that doesn't exist or is retired. " +
+      "The reward must " +
       "be active, and the target member's computed balance (GET /family-members/{id}/balance) in the " +
       "reward's costType currency must cover its cost. On success, inserts a negative-amount " +
       "bank_transactions row (transactionType: \"redemption\", linked to this reward and the recording " +
@@ -345,10 +349,12 @@ export function registerChoreAndRewardPaths(registry: OpenAPIRegistry) {
     },
     responses: {
       201: jsonResponse(Schemas.BankTransaction, "Redemption recorded"),
-      400: commonErrors[400],
+      400: errorResponse(
+        "Body failed validation, the reward is retired, or the member's balance doesn't cover the cost",
+      ),
       401: commonErrors[401],
-      403: jsonResponse(z.null(), "Incorrect PIN"),
-      404: jsonResponse(z.null(), "Reward not found, or memberId doesn't reference an existing family member"),
+      403: errorResponse("Incorrect PIN (checked before any reward or member lookup)", "FORBIDDEN"),
+      404: errorResponse("Reward not found, or memberId doesn't reference an existing family member", "NOT_FOUND"),
       429: pinLocked,
     },
   });

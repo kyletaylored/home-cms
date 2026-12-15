@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus, Trash2, Pencil, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -28,6 +27,7 @@ import { formatCents, formatPoints, currencySymbol } from "@/lib/format-currency
 import { useUnits } from "@/lib/units/units-context";
 import { IconPicker } from "@/components/ui/icon-picker";
 import type { Chore, FamilyMember } from "@/lib/db/schema";
+import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
 const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -92,7 +92,7 @@ export function ManageChoresSection({
   chores: ChoreWithAssignments[];
   members: FamilyMember[];
 }) {
-  const router = useRouter();
+  const refresh = useReliableRefresh(chores);
   const { toast } = useToast();
   const { currency } = useUnits();
   const [adding, setAdding] = useState(false);
@@ -152,7 +152,7 @@ export function ManageChoresSection({
     setAdding(false);
     setEditingChoreId(null);
     setDraft(EMPTY_CHORE_DRAFT);
-    router.refresh();
+    refresh();
   }
 
   function toggleTemplate(key: string) {
@@ -189,12 +189,16 @@ export function ManageChoresSection({
     setImportingTemplates(false);
     setTemplateOpen(false);
     setSelectedTemplates(new Set());
-    router.refresh();
+    refresh();
   }
 
   async function deleteChore(choreId: string) {
-    await fetch(`/api/chores/${choreId}`, { method: "DELETE" });
-    router.refresh();
+    const res = await fetch(`/api/chores/${choreId}`, { method: "DELETE" });
+    if (!res.ok) {
+      toast({ title: "Failed to delete chore", variant: "destructive" });
+      return;
+    }
+    refresh();
   }
 
   async function addAssignment(choreId: string) {
@@ -215,12 +219,16 @@ export function ManageChoresSection({
       return;
     }
     setAssignDraft({ memberId: "", recurrence: "daily", recurrenceDays: [] });
-    router.refresh();
+    refresh();
   }
 
   async function removeAssignment(choreId: string, assignmentId: string) {
-    await fetch(`/api/chores/${choreId}/assignments/${assignmentId}`, { method: "DELETE" });
-    router.refresh();
+    const res = await fetch(`/api/chores/${choreId}/assignments/${assignmentId}`, { method: "DELETE" });
+    if (!res.ok) {
+      toast({ title: "Failed to remove assignment", variant: "destructive" });
+      return;
+    }
+    refresh();
   }
 
   return (

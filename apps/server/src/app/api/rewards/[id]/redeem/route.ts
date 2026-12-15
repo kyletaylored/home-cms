@@ -7,6 +7,7 @@ import { checkKidsModePin, pinAttemptKey, pinLockedResponse } from "@/lib/auth/k
 import { db } from "@/lib/db/client";
 import { rewards, familyMembers, bankTransactions } from "@/lib/db/schema";
 import { getBalance } from "@/lib/chores/getBalance";
+import { withBalanceLock } from "@/lib/chores/balance-lock";
 import { emitNotification } from "@/lib/notifications/emit";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
@@ -19,10 +20,6 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
 
-  const reward = await db.query.rewards.findFirst({ where: eq(rewards.id, params.id) });
-  if (!reward) return err(ErrorCodes.NOT_FOUND, "Reward not found", 404);
-  if (!reward.active) return err(ErrorCodes.VALIDATION_ERROR, "This reward is retired", 400);
-
   const body = await request.json().catch(() => null);
   const parsed = RedeemRewardRequestSchema.safeParse(body);
   if (!parsed.success) {
@@ -33,32 +30,44 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   if (pinCheck.status === "locked") return pinLockedResponse(pinCheck.retryAfterSeconds);
   if (pinCheck.status !== "ok") return err(ErrorCodes.FORBIDDEN, "Incorrect PIN", 403);
 
+  const reward = await db.query.rewards.findFirst({ where: eq(rewards.id, params.id) });
+  if (!reward) return err(ErrorCodes.NOT_FOUND, "Reward not found", 404);
+  if (!reward.active) return err(ErrorCodes.VALIDATION_ERROR, "This reward is retired", 400);
+
   const member = await db.query.familyMembers.findFirst({
     where: eq(familyMembers.id, parsed.data.memberId),
   });
   if (!member) return err(ErrorCodes.NOT_FOUND, "Family member not found", 404);
 
-  const balance = await getBalance(member.id);
-  const available = reward.costType === "points" ? balance.points : balance.currencyCents;
-  if (available < reward.cost) {
-    return err(ErrorCodes.VALIDATION_ERROR, "Not enough balance for this reward", 400);
-  }
-
   const recordedByMember = await db.query.familyMembers.findFirst({
     where: eq(familyMembers.userId, authResult.user.id),
   });
 
-  const transaction = {
-    id: randomUUID(),
-    memberId: member.id,
-    currency: reward.costType,
-    amount: -reward.cost,
-    transactionType: "redemption" as const,
-    rewardId: reward.id,
-    note: null,
-    recordedByMemberId: recordedByMember?.id ?? null,
-  };
-  await db.insert(bankTransactions).values(transaction);
+  // Check and spend under one lock per member, so two redemptions sent at once can't both pass the check.
+  const transaction = await withBalanceLock(member.id, async () => {
+    const balance = await getBalance(member.id);
+    const available = reward.costType === "points" ? balance.points : balance.currencyCents;
+    if (available < reward.cost) return null;
+
+    const row = {
+      id: randomUUID(),
+      memberId: member.id,
+      currency: reward.costType,
+      amount: -reward.cost,
+      transactionType: "redemption" as const,
+      rewardId: reward.id,
+      note: null,
+      recordedByMemberId: recordedByMember?.id ?? null,
+    };
+    // Single-household app: every member's balance belongs to the one household, and the Kids Mode PIN
+    // (checked above, before any lookup) is the gate for spending it, not a per-user filter.
+    // no-dd-sa:datadog/typescript-accesscontrol
+    await db.insert(bankTransactions).values(row);
+    return row;
+  });
+  if (!transaction) {
+    return err(ErrorCodes.VALIDATION_ERROR, "Not enough balance for this reward", 400);
+  }
 
   await emitNotification({
     memberId: member.id,

@@ -151,8 +151,8 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     responses: {
       200: jsonResponse(GeneratedRecipeResultSchema, "Generated and validated recipe, plus the raw Gemini text"),
       400: errorResponse(
-        "Validation failed (VALIDATION_ERROR), or no Gemini API key is configured " +
-          "(AI_NOT_CONFIGURED — see POST /settings/gemini-key)",
+        "Validation failed (VALIDATION_ERROR), or no AI provider is configured or the " +
+          "provider request failed or returned no text (AI_NOT_CONFIGURED — see POST /settings/gemini-key)",
       ),
       401: commonErrors[401],
       422: jsonResponse(
@@ -160,7 +160,6 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
         "Gemini responded, but its output wasn't valid JSON or didn't match the expected recipe " +
           "shape (AI_PARSE_FAILED) — `data.raw` carries Gemini's raw text so the client can show it",
       ),
-      502: errorResponse("The Gemini API request itself failed or returned no text (AI_PARSE_FAILED)"),
     },
   });
 
@@ -179,7 +178,8 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
       200: jsonResponse(DigitizedEventResultSchema, "Extracted event, plus the raw Gemini text"),
       400: errorResponse(
         "Validation failed (VALIDATION_ERROR — e.g. neither text nor an image was provided), or " +
-          "no Gemini API key is configured (AI_NOT_CONFIGURED)",
+          "no AI provider is configured or the provider request failed or returned no text " +
+          "(AI_NOT_CONFIGURED)",
       ),
       401: commonErrors[401],
       422: jsonResponse(
@@ -187,7 +187,6 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
         "Gemini responded, but its output wasn't valid JSON or didn't match the expected event " +
           "shape (AI_PARSE_FAILED)",
       ),
-      502: errorResponse("The Gemini API request itself failed or returned no text (AI_PARSE_FAILED)"),
     },
   });
 
@@ -304,7 +303,7 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
       201: jsonResponse(CreatedListItemSchema, "Created"),
       400: commonErrors[400],
       401: commonErrors[401],
-      404: errorResponse("List not found"),
+      404: errorResponse("List not found", "NOT_FOUND"),
     },
   });
 
@@ -322,7 +321,7 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
       200: jsonResponse(Schemas.ListItem, "Updated"),
       400: commonErrors[400],
       401: commonErrors[401],
-      404: errorResponse("Item not found (wrong id/itemId pair, or doesn't belong to that list)"),
+      404: errorResponse("Item not found (wrong id/itemId pair, or doesn't belong to that list)", "NOT_FOUND"),
     },
   });
 
@@ -336,7 +335,7 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     responses: {
       200: jsonResponse(z.object({}), "Deleted"),
       401: commonErrors[401],
-      404: errorResponse("Item not found (wrong id/itemId pair, or doesn't belong to that list)"),
+      404: errorResponse("Item not found (wrong id/itemId pair, or doesn't belong to that list)", "NOT_FOUND"),
     },
   });
 
@@ -434,7 +433,8 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     tags: ["Settings"],
     summary: "Get all non-sensitive settings (admin only)",
     description:
-      "Filters out sensitive keys (kids-mode PIN hash, encrypted Gemini/Google OAuth key material) " +
+      "Filters out every sensitive key: any key ending in `_encrypted`, `_iv` or `_hash` (the kids-mode " +
+      "PIN hash and all encrypted key material: AI providers, Pexels, Google OAuth, SMTP password) " +
       "before returning — those are only ever exposed indirectly, e.g. as a boolean \"is it set\" " +
       "via the dedicated key-management endpoints below.",
     security: bearerAuth,
@@ -451,9 +451,11 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     tags: ["Settings"],
     summary: "Update non-sensitive settings (admin only)",
     description:
-      "Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key through this generic " +
-      "endpoint — those have their own POST/DELETE endpoints (gemini-key, pexels-key, " +
-      "google-oauth, kids-pin) so they can be encrypted/hashed rather than stored as plain text.",
+      "Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key (ending in `_encrypted`, " +
+      "`_iv` or `_hash`) through this generic " +
+      "endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, " +
+      "pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a " +
+      "valid IANA time zone name.",
     security: bearerAuth,
     request: { body: jsonBody(Schemas.UpdateSettings) },
     responses: {

@@ -10,12 +10,14 @@ export function DayView({
   members,
   today,
   onAddEvent,
+  onSelectEvent,
 }: {
   date: string;
   items: UnifiedCalendarItem[];
   members: CalendarMember[];
   today: string;
   onAddEvent: (date: string) => void;
+  onSelectEvent?: (eventId: string) => void;
 }) {
   return (
     <DayColumnsGrid
@@ -24,6 +26,7 @@ export function DayView({
       members={members}
       today={today}
       onAddEvent={onAddEvent}
+      onSelectEvent={onSelectEvent}
       className="max-w-md grid-cols-1 gap-3"
     />
   );

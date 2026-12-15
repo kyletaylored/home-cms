@@ -7,8 +7,22 @@ export type WorkerOptions = { cdpUrl: string | undefined };
  * connects to that CDP endpoint once per worker instead of launching Chromium. Each test still gets a fresh context
  * (with the project's storageState) and the normal `page`.
  */
-export const test = base.extend<object, WorkerOptions>({
+export const test = base.extend<{ skipClientScripts: void }, WorkerOptions>({
   cdpUrl: [undefined, { option: true, scope: "worker" }],
+  // Obscura runs a production bundle only partly (React throws hydration error #418 and can blank server-rendered
+  // content), so on that project the Next client scripts are served empty: it stays a pure server-rendered check.
+  // Real hydration is covered by the Chromium projects.
+  skipClientScripts: [
+    async ({ context, cdpUrl }, use) => {
+      if (cdpUrl) {
+        await context.route(/\/_next\/static\/.*\.js(\?.*)?$/, (route) =>
+          route.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
+        );
+      }
+      await use();
+    },
+    { auto: true },
+  ],
   browser: [
     async ({ playwright, cdpUrl, headless, channel, launchOptions }, use) => {
       // Pass Playwright's own launch settings through, so --headed, --debug and launchOptions still apply.

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus, Trash2, ClipboardList, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -20,61 +19,94 @@ type ListWithItems = List & { items: ListItem[] };
 
 const EMPTY_DRAFT = { name: "", icon: "" };
 
-export function ListsView({ lists }: { lists: ListWithItems[] }) {
-  const router = useRouter();
+export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
   const { toast } = useToast();
+  // A local copy updated from each mutation's API response, so the page repaints without router.refresh()
+  // (which under load sometimes fetched the new payload but didn't re-render: QA finding 20). Not calling
+  // refresh also avoids a stale in-flight payload overwriting a newer local change. A new server payload
+  // (navigation, another component's refresh) still replaces the copy.
+  const [lists, setLists] = useState(serverLists);
+  const [seenServerLists, setSeenServerLists] = useState(serverLists);
+  if (serverLists !== seenServerLists) {
+    setSeenServerLists(serverLists);
+    setLists(serverLists);
+  }
+  const updateList = (listId: string, fn: (list: ListWithItems) => ListWithItems) =>
+    setLists((current) => current.map((list) => (list.id === listId ? fn(list) : list)));
+  const failed = (title: string) => toast({ title, variant: "destructive" });
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [saving, setSaving] = useState(false);
   const [itemDrafts, setItemDrafts] = useState<Record<string, string>>({});
 
+  /** fetch that resolves to null on a network error instead of throwing. */
+  async function send(url: string, init: RequestInit): Promise<Response | null> {
+    try {
+      return await fetch(url, init);
+    } catch {
+      return null;
+    }
+  }
+  const json = { "Content-Type": "application/json" };
+
   async function createList() {
     if (!draft.name.trim()) return;
     setSaving(true);
-    const res = await fetch("/api/lists", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: draft.name, icon: draft.icon || undefined }),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      toast({ title: "Failed to create list", variant: "destructive" });
-      return;
+    try {
+      const res = await send("/api/lists", {
+        method: "POST",
+        headers: json,
+        body: JSON.stringify({ name: draft.name, icon: draft.icon || undefined }),
+      });
+      if (!res?.ok) return failed("Failed to create list");
+      // The POST response omits `active` and `createdAt`; fill them so the local row has the full shape.
+      const { data } = (await res.json()) as { data: Omit<ListWithItems, "active" | "createdAt"> };
+      setLists((current) => [...current, { active: 1, createdAt: new Date().toISOString(), ...data }]);
+      setAdding(false);
+      setDraft(EMPTY_DRAFT);
+    } finally {
+      setSaving(false);
     }
-    setAdding(false);
-    setDraft(EMPTY_DRAFT);
-    router.refresh();
   }
 
   async function deleteList(id: string) {
-    await fetch(`/api/lists/${id}`, { method: "DELETE" });
-    router.refresh();
+    const res = await send(`/api/lists/${id}`, { method: "DELETE" });
+    // 404: already deleted elsewhere, which is the end state the user wanted.
+    if (!res || (!res.ok && res.status !== 404)) return failed("Failed to delete list");
+    setLists((current) => current.filter((list) => list.id !== id));
   }
 
   async function addItem(listId: string) {
     const label = itemDrafts[listId]?.trim();
     if (!label) return;
-    await fetch(`/api/lists/${listId}/items`, {
+    const res = await send(`/api/lists/${listId}/items`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: json,
       body: JSON.stringify({ label }),
     });
+    if (!res?.ok) return failed("Failed to add item");
+    // The POST response omits `checked` and `createdAt`; a new item starts unchecked.
+    const { data } = (await res.json()) as { data: Omit<ListItem, "checked" | "createdAt"> };
+    const item: ListItem = { checked: 0, createdAt: new Date().toISOString(), ...data };
+    updateList(listId, (list) => ({ ...list, items: [...list.items, item] }));
     setItemDrafts((d) => ({ ...d, [listId]: "" }));
-    router.refresh();
   }
 
   async function toggleItem(listId: string, item: ListItem) {
-    await fetch(`/api/lists/${listId}/items/${item.id}`, {
+    const res = await send(`/api/lists/${listId}/items/${item.id}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: json,
       body: JSON.stringify({ checked: item.checked ? 0 : 1 }),
     });
-    router.refresh();
+    if (!res?.ok) return failed("Failed to update item");
+    const { data } = (await res.json()) as { data: ListItem };
+    updateList(listId, (list) => ({ ...list, items: list.items.map((i) => (i.id === data.id ? data : i)) }));
   }
 
   async function removeItem(listId: string, itemId: string) {
-    await fetch(`/api/lists/${listId}/items/${itemId}`, { method: "DELETE" });
-    router.refresh();
+    const res = await send(`/api/lists/${listId}/items/${itemId}`, { method: "DELETE" });
+    if (!res || (!res.ok && res.status !== 404)) return failed("Failed to remove item");
+    updateList(listId, (list) => ({ ...list, items: list.items.filter((i) => i.id !== itemId) }));
   }
 
   return (

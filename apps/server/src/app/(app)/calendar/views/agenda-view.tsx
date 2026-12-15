@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
 import { resolveItemColor } from "@/lib/calendar/item-color";
 import type { CalendarMember } from "../types";
@@ -14,16 +15,30 @@ export function AgendaView({
   items,
   members,
   today,
+  onAddEvent,
+  onSelectEvent,
 }: {
   days: string[];
   items: UnifiedCalendarItem[];
   members: CalendarMember[];
   today: string;
+  onAddEvent: (date: string) => void;
+  onSelectEvent?: (eventId: string) => void;
 }) {
   const membersById = Object.fromEntries(members.map((m) => [m.id, m]));
 
   return (
     <div className="space-y-3">
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => onAddEvent(days.includes(today) ? today : days[0])}
+          className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium hover:bg-secondary"
+        >
+          <Plus className="h-4 w-4" />
+          Add event
+        </button>
+      </div>
       {days.map((date) => {
         const dayItems = items.filter((item) => item.date === date);
         if (!dayItems.length) return null;
@@ -41,12 +56,8 @@ export function AgendaView({
                 const itemColor = resolveItemColor(item, membersById);
                 const memberId = item.kind === "meal" ? null : item.memberId;
                 const member = memberId ? membersById[memberId] : undefined;
-                return (
-                  <div
-                    key={`${item.kind}-${item.id}`}
-                    className="flex items-center gap-2 rounded-[7px] border-l-[3px] px-2 py-1.5"
-                    style={{ backgroundColor: itemColor.bg, borderLeftColor: itemColor.color }}
-                  >
+                const row = (
+                  <>
                     <span className="text-[9px] font-bold uppercase" style={{ color: itemColor.color }}>
                       {itemColor.label}
                     </span>
@@ -55,6 +66,24 @@ export function AgendaView({
                     {((item.kind === "task" && item.completed) || (item.kind === "chore" && item.done)) && (
                       <span className="text-[10px] text-muted-foreground">Done</span>
                     )}
+                  </>
+                );
+                const rowClass = "flex items-center gap-2 rounded-[7px] border-l-[3px] px-2 py-1.5";
+                const rowStyle = { backgroundColor: itemColor.bg, borderLeftColor: itemColor.color };
+                // Only calendar_events rows are editable; meals, tasks and chores aren't.
+                return item.kind === "event" && onSelectEvent ? (
+                  <button
+                    type="button"
+                    key={`${item.kind}-${item.id}`}
+                    onClick={() => onSelectEvent(item.id)}
+                    className={`${rowClass} w-full text-left hover:brightness-95`}
+                    style={rowStyle}
+                  >
+                    {row}
+                  </button>
+                ) : (
+                  <div key={`${item.kind}-${item.id}`} className={rowClass} style={rowStyle}>
+                    {row}
                   </div>
                 );
               })}

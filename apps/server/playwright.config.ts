@@ -10,8 +10,10 @@
  *   untagged so it runs on Chromium only.
  * - All projects start logged in via e2e/.auth/admin.json (written by e2e/global-setup.ts).
  *
- * Servers: an isolated Next dev server on :3100 with its own database (data/e2e.db), plus Obscura on :9222
- * (started only when the obscura project is selected). Set OBSCURA_BIN to override the obscura binary.
+ * Servers: an isolated Next PRODUCTION build (`next build --webpack` into .next-e2e, then `next start`) on :3100 over
+ * plain http with its own database (data/e2e.db), so the suite proves login works over http:// with NODE_ENV=production.
+ * The first start takes a few minutes to build. Obscura runs on :9222 (started only when the obscura project is
+ * selected). Set OBSCURA_BIN to override the obscura binary.
  */
 import { defineConfig, devices } from "@playwright/test";
 import type { WorkerOptions } from "./e2e/fixtures";
@@ -29,9 +31,15 @@ const projectArgs = process.argv.flatMap((arg, i, all) => {
   return [];
 });
 const needsObscura = projectArgs.length === 0 || projectArgs.includes("obscura");
+const needsEmptyServer = projectArgs.length === 0 || projectArgs.includes("setup");
+
+// The setup wizard only runs once per database, so its spec has its own project and server on an empty database.
+const EMPTY_PORT = 3101;
+const SETUP_SPEC = /setup\.spec\.ts$/;
 
 const chromium = (name: string, width: number, height: number) => ({
   name,
+  testIgnore: SETUP_SPEC,
   use: { ...devices["Desktop Chrome"], viewport: { width, height }, storageState },
 });
 
@@ -39,8 +47,7 @@ export default defineConfig<object, WorkerOptions>({
   testDir: "./e2e",
   testMatch: "**/*.spec.ts",
   globalSetup: "./e2e/global-setup.ts",
-  // The e2e server is `next dev`, which compiles routes on first hit and slows down under parallel logins
-  // (bcrypt), so give assertions more than the default 5s.
+  // Parallel logins (bcrypt) can be slow on a busy machine, so give assertions more than the default 5s.
   expect: { timeout: 10_000 },
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -50,21 +57,42 @@ export default defineConfig<object, WorkerOptions>({
     {
       name: "obscura",
       grep: /@obscura/,
+      testIgnore: SETUP_SPEC,
       use: { storageState, cdpUrl },
     },
     chromium("chromium-desktop", 1280, 800),
     chromium("chromium-tablet", 768, 1024),
     chromium("chromium-phone", 375, 812),
+    {
+      // C1: the setup wizard, on its own server with an empty database and no session.
+      name: "setup",
+      testMatch: SETUP_SPEC,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, baseURL: `http://localhost:${EMPTY_PORT}` },
+    },
   ],
   webServer: [
     {
       command: "npm run e2e:server",
       url: `${baseURL}/login`,
       reuseExistingServer: !process.env.CI,
-      timeout: 180_000,
+      timeout: 600_000, // includes `next build`
       stdout: "ignore",
       stderr: "pipe",
     },
+    // Reuses the build from e2e:server above (web servers start in order) with an empty, migrated database that
+    // is recreated on every start. Never reused: setup can only run once per database.
+    ...(needsEmptyServer
+      ? [
+          {
+            command: "npm run e2e:start:empty",
+            url: `http://localhost:${EMPTY_PORT}/setup`,
+            reuseExistingServer: false,
+            timeout: 120_000,
+            stdout: "ignore" as const,
+            stderr: "pipe" as const,
+          },
+        ]
+      : []),
     ...(needsObscura
       ? [
           {
