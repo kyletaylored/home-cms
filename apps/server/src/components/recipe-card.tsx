@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TriangleAlert, Star } from "lucide-react";
+import { TriangleAlert, Star, Image as ImageIcon } from "lucide-react";
 import type { Recipe, AvoidanceFlag } from "@home-cms/shared";
 import { ComplexityBadge } from "@/components/complexity-badge";
 import { AvoidanceFlagList } from "@/components/avoidance-flag";
@@ -45,7 +45,13 @@ export function RecipeCard({
       {recipe.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- external Pexels URLs or locally-uploaded files, not optimizable Next assets
         <img src={recipe.imageUrl} alt={recipe.name} className="h-32 w-full object-cover" />
-      ) : null}
+      ) : (
+        // Keeps the photo slot so every card has the same shape; a photo added later drops straight in.
+        <div className="flex h-32 flex-col items-center justify-center gap-1 bg-secondary text-muted-foreground">
+          <ImageIcon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
+          <span className="text-xs">No photo yet</span>
+        </div>
+      )}
       <CardHeader>
         <CardTitle className="text-base">
           <Link href={`/recipes/${recipe.id}`} className="line-clamp-2 hover:underline">
