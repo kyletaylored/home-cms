@@ -9,13 +9,22 @@
     "check-types": "astro check"
   },
   "dependencies": {
+    "@astrojs/react": "^7.1.10",
     "@astrojs/starlight": "^0.41.3",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@home-cms/shared": "workspace:^",
     "@tailwindcss/vite": "4.3.2",
     "astro": "^7.0.6",
+    "lucide-react": "^1.23.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
     "tailwindcss": "^4.3.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "oxc-transform-react": ">=0.145.0 <0.157.0",
     "typescript": "5.9.2"
   }
 }

@@ -1,0 +1,296 @@
+import {
+  Calendar,
+  CheckSquare,
+  ChefHat,
+  ClipboardList,
+  LayoutDashboard,
+  ListChecks,
+  Settings,
+  ShoppingCart,
+  Star,
+  Users,
+} from "lucide-react";
+import {
+  DEFAULT_MEMBER_COLOR,
+  MEMBER_COLORS,
+  MOTION,
+  NEUTRAL_ITEM_COLOR,
+  RADIUS,
+  SPACING,
+  THEME,
+  TOUCH_TARGET,
+  TYPE_SCALE,
+  type ThemeRole,
+} from "@home-cms/shared";
+import { Button } from "@/components/ui/button";
+import { MemberDot } from "@/components/member-dot";
+import { initials } from "@/lib/avatar-shared";
+import { Code, Section, Specimen } from "./specimen";
+import { ReplayChore } from "./motion-demo";
+
+const ROLE_META: Record<ThemeRole, { vars: string[]; usage: string }> = {
+  background: { vars: ["--background", "--surface"], usage: "The page behind everything." },
+  foreground: {
+    vars: ["--foreground", "--card-foreground", "--popover-foreground", "--secondary-foreground", "--accent-foreground"],
+    usage: "Body text and titles.",
+  },
+  card: { vars: ["--card"], usage: "Cards and raised panels, one step lighter than the page." },
+  popover: { vars: ["--popover"], usage: "Menus, selects and tooltips." },
+  primary: { vars: ["--primary", "--ring"], usage: "The one accent: main button, focus ring, selected state." },
+  primaryForeground: { vars: ["--primary-foreground"], usage: "Text and icons on a primary fill." },
+  primaryLight: { vars: ["--primary-light"], usage: "Quiet green tint behind default badges." },
+  primaryText: { vars: ["--primary-text"], usage: "Green text on primary-light or on a plain surface." },
+  secondary: { vars: ["--secondary", "--muted", "--accent"], usage: "Hover fills, quiet panels, secondary buttons." },
+  mutedForeground: { vars: ["--muted-foreground"], usage: "Meta text, descriptions, inactive icons." },
+  destructive: { vars: ["--destructive"], usage: "Delete and real errors. Text or hairline, rarely a fill." },
+  destructiveForeground: { vars: ["--destructive-foreground"], usage: "Text on a destructive fill." },
+  border: { vars: ["--border"], usage: "Hairlines on cards, dividers, tables." },
+  input: { vars: ["--input"], usage: "Borders of form controls, slightly stronger than border." },
+};
+
+function Chip({ mode, role }: { mode: "light" | "dark"; role: ThemeRole }) {
+  const t = THEME[mode];
+  return (
+    <div className="rounded-md p-2" style={{ backgroundColor: t.background }}>
+      <div className="h-8 rounded-sm border" style={{ backgroundColor: t[role], borderColor: t.border }} />
+      <p className="mt-1.5 break-all font-mono text-xs" style={{ color: t.mutedForeground }}>
+        {mode} {t[role]}
+      </p>
+    </div>
+  );
+}
+
+export function ColourSection() {
+  return (
+    <Section
+      id="01-colour"
+      title="Colour"
+      description="Warm neutral chrome and one accent, the leaf green. Every other colour in the UI is a family member."
+    >
+      <div className="divide-y rounded-lg border bg-card">
+        {(Object.keys(ROLE_META) as ThemeRole[]).map((role) => (
+          <div key={role} className="grid gap-3 p-4 md:grid-cols-[200px_1fr_1fr_1fr] md:items-start">
+            <div className="min-w-0">
+              <p className="font-mono text-sm">{role}</p>
+              <p className="mt-1 break-words font-mono text-xs text-muted-foreground">{ROLE_META[role].vars.join(" ")}</p>
+            </div>
+            <Chip mode="light" role={role} />
+            <Chip mode="dark" role={role} />
+            <p className="text-sm text-muted-foreground">{ROLE_META[role].usage}</p>
+          </div>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        Source: <Code>packages/shared/src/design.ts</Code> (THEME), mirrored in <Code>app/globals.css</Code> and checked by a test.
+      </p>
+    </Section>
+  );
+}
+
+const NAMES = ["Parent", "Kid 1", "Kid 2", "Grandma", "Uncle Sam", "Sitter", "Cousin Pat", "Neighbour", "Coach", "Guest"];
+
+export function MemberColoursSection() {
+  return (
+    <Section
+      id="02-member-colours"
+      title="Member colours"
+      description="The only colour besides the green accent that means anything: it means a person."
+    >
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {MEMBER_COLORS.map((color, i) => (
+          <div key={color} className="min-w-0 space-y-1.5">
+            <div
+              className="flex h-14 items-center justify-center rounded-lg text-base font-medium text-white"
+              style={{ backgroundColor: color }}
+            >
+              {initials(NAMES[i])}
+            </div>
+            <p className="font-mono text-xs">{color}</p>
+            {color === DEFAULT_MEMBER_COLOR && <p className="text-xs text-muted-foreground">Default for a new member</p>}
+          </div>
+        ))}
+      </div>
+      <Specimen
+        label="MemberDot"
+        isNew
+        source="components/member-dot.tsx"
+        rule="Colour only ever means a person. Meals and unassigned items get the neutral dot, never a colour of their own."
+      >
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+          {MEMBER_COLORS.slice(0, 3).map((c, i) => (
+            <span key={c} className="flex items-center gap-2">
+              <MemberDot color={c} /> {NAMES[i]}
+            </span>
+          ))}
+          <span className="flex items-center gap-2">
+            <MemberDot color={null} /> Neutral
+            <span className="font-mono text-xs text-muted-foreground">{NEUTRAL_ITEM_COLOR}</span>
+          </span>
+        </div>
+      </Specimen>
+    </Section>
+  );
+}
+
+const TYPE_ROWS = [
+  { key: "meta", classes: "text-xs", cls: "text-xs", sample: "Mon 14 · Dinner at 6:00 pm" },
+  { key: "secondary", classes: "text-sm", cls: "text-sm", sample: "Added by Parent, two days ago" },
+  { key: "body", classes: "text-[15px] leading-[22px]", cls: "text-[15px] leading-[22px]", sample: "Roast the chicken until the juices run clear." },
+  { key: "cardTitle", classes: "text-base font-medium", cls: "text-base font-medium", sample: "Honey Garlic Chicken Bowls" },
+  { key: "pageTitle", classes: "text-2xl font-semibold tracking-tight", cls: "text-2xl font-semibold tracking-tight", sample: "This week's dinners" },
+  { key: "figure", classes: "text-[30px] leading-8 font-medium", cls: "text-[30px] leading-8 font-medium", sample: "42 points" },
+] as const;
+
+export function TypographySection() {
+  return (
+    <Section
+      id="03-typography"
+      title="Typography"
+      description="Sentence case everywhere. Weights are 400 and 500; 600 only for page titles. No uppercase tracked labels."
+    >
+      <div className="divide-y rounded-lg border bg-card">
+        {TYPE_ROWS.map((row) => {
+          const [size, line] = TYPE_SCALE[row.key];
+          return (
+            <div key={row.key} className="grid gap-2 p-4 md:grid-cols-[220px_1fr] md:items-baseline">
+              <div className="min-w-0">
+                <p className="font-mono text-xs">{row.key}</p>
+                <p className="mt-1 font-mono text-xs text-muted-foreground">
+                  {size}/{line}px
+                </p>
+                <p className="break-words font-mono text-xs text-muted-foreground">{row.classes}</p>
+              </div>
+              <p className={`min-w-0 break-words ${row.cls}`}>{row.sample}</p>
+            </div>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+
+export function SpacingSection() {
+  return (
+    <Section id="04-spacing" title="Spacing" description="A 4px grid. Pick a step; don't invent in-between values.">
+      <div className="space-y-2 rounded-lg border bg-card p-4">
+        {SPACING.map((px) => (
+          <div key={px} className="flex items-center gap-3">
+            <span className="w-24 shrink-0 font-mono text-xs">
+              {px}px · {px / 4}
+            </span>
+            <div className="h-3 rounded-sm bg-primary" style={{ width: px }} />
+          </div>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        The number after the pixels is the Tailwind step, so 16px is <Code>p-4</Code> or <Code>gap-4</Code>. Source: SPACING.
+      </p>
+    </Section>
+  );
+}
+
+export function RadiusSection() {
+  const rows = [
+    { name: "Tag", cls: "rounded-sm", px: RADIUS.tag, use: "Badges and chips" },
+    { name: "Control", cls: "rounded-md", px: RADIUS.control, use: "Buttons, inputs, selects" },
+    { name: "Card", cls: "rounded-lg", px: RADIUS.card, use: "Cards and panels" },
+  ];
+  const pad = 8;
+  const inner = Math.max(4, RADIUS.card - pad);
+  return (
+    <Section id="05-radius" title="Radius" description="Radius follows size: the bigger the box, the rounder the corner.">
+      <div className="grid gap-3 sm:grid-cols-3">
+        {rows.map((r) => (
+          <div key={r.name} className="space-y-2">
+            <div className={`flex h-20 items-center justify-center border bg-card ${r.cls}`} style={{ borderRadius: r.px }}>
+              <span className="font-mono text-xs">{r.px}px</span>
+            </div>
+            <p className="text-sm font-medium">{r.name}</p>
+            <p className="font-mono text-xs text-muted-foreground">{r.cls}</p>
+            <p className="text-sm text-muted-foreground">{r.use}</p>
+          </div>
+        ))}
+      </div>
+      <Specimen
+        label="Nested radius"
+        rule={`Inner radius is outer minus padding, never below 4: a ${RADIUS.card}px card with ${pad}px padding holds a ${inner}px child.`}
+      >
+        <div className="border bg-card p-2" style={{ borderRadius: RADIUS.card }}>
+          <div className="flex h-12 items-center px-3 text-sm bg-secondary" style={{ borderRadius: inner }}>
+            Inner {inner}px
+          </div>
+        </div>
+      </Specimen>
+    </Section>
+  );
+}
+
+export function MotionSection() {
+  return (
+    <Section
+      id="06-motion"
+      title="Motion"
+      description="One easing curve. Motion confirms something happened; it never decorates. Name the property that transitions."
+    >
+      <div className="grid gap-3 sm:grid-cols-4">
+        {(
+          [
+            ["ease", MOTION.ease, "var(--ease)"],
+            ["feedback", `${MOTION.feedback}ms`, "Hover, press, toggles"],
+            ["menu", `${MOTION.menu}ms`, "Menus and popovers"],
+            ["enter", `${MOTION.enter}ms`, "A new element arriving"],
+          ] as const
+        ).map(([name, value, use]) => (
+          <div key={name} className="min-w-0 rounded-lg border bg-card p-3">
+            <p className="font-mono text-xs">{name}</p>
+            <p className="mt-1 break-words text-sm font-medium">{value}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{use}</p>
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Specimen label="Hover and press" source="components/ui/button.tsx" rule="Colour changes only, over the feedback duration. Hover and press the button.">
+          <Button>Mark done</Button>
+        </Specimen>
+        <Specimen label="animate-chore-pop" source="tailwind.config.ts" rule="Plays once when a chore is completed. Replay it here.">
+          <ReplayChore />
+        </Specimen>
+      </div>
+    </Section>
+  );
+}
+
+const ICONS = [
+  { name: "LayoutDashboard", Icon: LayoutDashboard },
+  { name: "Calendar", Icon: Calendar },
+  { name: "ClipboardList", Icon: ClipboardList },
+  { name: "ChefHat", Icon: ChefHat },
+  { name: "ShoppingCart", Icon: ShoppingCart },
+  { name: "ListChecks", Icon: ListChecks },
+  { name: "CheckSquare", Icon: CheckSquare },
+  { name: "Star", Icon: Star },
+  { name: "Users", Icon: Users },
+  { name: "Settings", Icon: Settings },
+];
+
+export function IconsSection() {
+  return (
+    <Section id="07-icons" title="Icons" description="Lucide only. No emoji as interface decoration.">
+      <Specimen
+        label="h-4 w-4 and h-5 w-5, strokeWidth 1.5 to 1.75"
+        source="lucide-react"
+        rule={`Use h-4 beside text and h-5 on their own, in the text role's colour. Tap targets stay at ${TOUCH_TARGET.default}px, ${TOUCH_TARGET.kiosk}px in kiosk mode.`}
+      >
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+          {ICONS.map(({ name, Icon }) => (
+            <div key={name} className="flex min-w-0 items-center gap-2">
+              <Icon className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+              <span className="truncate font-mono text-xs">{name}</span>
+            </div>
+          ))}
+        </div>
+      </Specimen>
+    </Section>
+  );
+}
+

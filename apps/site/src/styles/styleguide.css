@@ -1,0 +1,9 @@
+/* The design system page uses the web app's own theme: its globals.css (theme variables, Tailwind
+ * config) plus the styleguide specimens in this site. */
+@import "@fontsource-variable/dm-sans";
+@import "../../../server/src/app/globals.css";
+@source "../components/styleguide";
+
+:root {
+  --font-dm-sans: "DM Sans Variable";
+}

@@ -1,0 +1,223 @@
+import { CalendarX, Check, ChefHat } from "lucide-react";
+import { MEMBER_COLORS } from "@home-cms/shared";
+import { Button } from "@/components/ui/button";
+import { MemberDot } from "@/components/member-dot";
+import { PageHeader } from "@/components/page-header";
+import { EmptyState } from "@/components/empty-state";
+import { UserAvatar } from "@/components/user-avatar";
+import { Code, Section, Specimen } from "./specimen";
+
+export function PatternsSection() {
+  return (
+    <Section id="12-patterns" title="Patterns" description="Small compositions that repeat across screens.">
+      <div className="grid gap-6 md:grid-cols-2">
+        <Specimen
+          label="PageHeader"
+          isNew
+          source="components/page-header.tsx"
+          rule="Every page starts with one. Sentence-case title, one-line description, at most two actions."
+          className="md:col-span-2"
+        >
+          <PageHeader
+            className="mb-0"
+            title="Dinner planner"
+            description="Plan the week, then build the shopping list."
+            actions={
+              <>
+                <Button variant="outline">Copy last week</Button>
+                <Button>Add dinner</Button>
+              </>
+            }
+          />
+        </Specimen>
+        <Specimen
+          label="EmptyState"
+          isNew
+          source="components/empty-state.tsx"
+          rule="Say what is empty and the next step, in plain words. One action at most."
+        >
+          <EmptyState
+            icon={CalendarX}
+            title="No chores due today"
+            description="Chores you assign to Kid 1 or Kid 2 show up here."
+            action={<Button variant="outline">Add a chore</Button>}
+          />
+        </Specimen>
+        <Specimen
+          label="MemberDot"
+          isNew
+          source="components/member-dot.tsx"
+          rule="8px, beside a name. Pass null for meals and unassigned items."
+        >
+          <div className="flex flex-wrap items-center gap-6 text-sm">
+            <span className="flex items-center gap-2"><MemberDot color={MEMBER_COLORS[0]} /> Parent</span>
+            <span className="flex items-center gap-2"><MemberDot color={MEMBER_COLORS[4]} /> Kid 1</span>
+            <span className="flex items-center gap-2"><MemberDot color={null} /> Dinner</span>
+          </div>
+        </Specimen>
+        <Specimen
+          label="Calendar entry"
+          source="lib/calendar/item-meta.ts"
+          rule="Dot, title, then a muted meta line: kind, a dot, who. Quiet fill and a hairline."
+        >
+          <div className="flex items-start gap-3 rounded-lg border bg-secondary/50 p-3">
+            <MemberDot color={MEMBER_COLORS[4]} className="mt-1.5" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">Swim lesson</p>
+              <p className="text-xs text-muted-foreground">Event · Kid 1</p>
+            </div>
+            <span className="ml-auto shrink-0 text-xs tabular-nums text-muted-foreground">4:30 pm</span>
+          </div>
+        </Specimen>
+        <Specimen
+          label="Chore card"
+          source="app/(app)/chores"
+          rule="At least 56px tall so a child can tap it. The person's dot sits at the end, the check is the action."
+        >
+          <div className="flex min-h-14 items-center gap-3 rounded-lg border bg-card px-3">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-input">
+              <Check className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">Feed the cat</p>
+              <p className="text-xs text-muted-foreground">Kid 2 · 5 points</p>
+            </div>
+            <MemberDot color={MEMBER_COLORS[1]} className="ml-auto" />
+          </div>
+        </Specimen>
+        <Specimen
+          label="UserAvatar"
+          source="components/user-avatar.tsx"
+          rule="Takes an already resolved src; falls back to initials. Resolve Gravatar on the server."
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <UserAvatar name="Parent" size="sm" />
+            <UserAvatar name="Kid 1" />
+            <UserAvatar name="Kid 2" size="lg" />
+            <UserAvatar name="Parent Person" size="xl" />
+          </div>
+        </Specimen>
+      </div>
+    </Section>
+  );
+}
+
+function Pair({
+  title,
+  doNode,
+  dontNode,
+  rule,
+}: {
+  title: string;
+  doNode: React.ReactNode;
+  dontNode: React.ReactNode;
+  rule: string;
+}) {
+  return (
+    <div className="min-w-0 space-y-2">
+      <p className="text-sm font-medium">{title}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="min-w-0 space-y-1.5">
+          <p className="text-xs text-muted-foreground">Do</p>
+          <div className="rounded-lg border bg-card p-3">{doNode}</div>
+        </div>
+        <div className="min-w-0 space-y-1.5">
+          <p className="text-xs text-muted-foreground">Don&apos;t</p>
+          <div className="rounded-lg border border-destructive/40 bg-card p-3">{dontNode}</div>
+        </div>
+      </div>
+      <p className="text-sm text-muted-foreground">{rule}</p>
+    </div>
+  );
+}
+
+export function DoDontSection() {
+  return (
+    <Section id="13-do-and-dont" title="Do and don't" description="The four habits this system exists to stop.">
+      <div className="space-y-8">
+        <Pair
+          title="Mark a person with a dot"
+          rule="A coloured left bar turns every card into a stripe of colour. A dot and a hairline say the same thing quietly."
+          doNode={
+            <div className="flex items-center gap-2 rounded-lg border bg-secondary/50 p-3 text-sm">
+              <MemberDot color={MEMBER_COLORS[4]} /> Swim lesson
+            </div>
+          }
+          dontNode={
+            <div
+              // eslint-disable-next-line no-restricted-syntax -- the don't specimen
+              className="rounded-md border-l-4 p-3 text-sm"
+              style={{ borderLeftColor: MEMBER_COLORS[4], backgroundColor: `${MEMBER_COLORS[4]}22` }}
+            >
+              Swim lesson
+            </div>
+          }
+        />
+        <Pair
+          title="Write labels in sentence case"
+          rule="Uppercase tracked labels read as shouting and are harder to scan. Say it the way you would say it."
+          doNode={<p className="text-sm text-muted-foreground">Mon 14 / Dinner</p>}
+          // eslint-disable-next-line no-restricted-syntax -- the don't specimen
+          dontNode={<p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Mon / Dinner</p>}
+        />
+        <Pair
+          title="Use a lucide icon"
+          rule="Emoji render differently on every device and fight the palette. Use an icon in the text colour."
+          doNode={
+            <p className="flex items-center gap-2 text-sm">
+              <ChefHat className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} aria-hidden /> Dinner
+            </p>
+          }
+          dontNode={<p className="text-sm">{"\u{1F357}"} Dinner</p>}
+        />
+        <Pair
+          title="Show a count as a plain number"
+          rule="A grey pill around a count is chrome with no job. Put the number in muted text."
+          doNode={<p className="text-sm">Chores <span className="tabular-nums text-muted-foreground">3</span></p>}
+          dontNode={
+            <p className="flex items-center gap-2 text-sm">
+              Chores <span className="rounded-full bg-gray-200 px-2 py-0.5 text-xs text-gray-700">3</span>
+            </p>
+          }
+        />
+      </div>
+    </Section>
+  );
+}
+
+const INDEX: [string, string, string][] = [
+  ["Button", "components/ui/button.tsx", "Every action; one default per area"],
+  ["Badge", "components/ui/badge.tsx", "Short status labels"],
+  ["Card", "components/ui/card.tsx", "A titled group of content"],
+  ["Input, Select, Checkbox, Switch, Slider", "components/ui/", "Form fields"],
+  ["Tabs", "components/ui/tabs.tsx", "Switching views of the same data"],
+  ["Progress", "components/ui/progress.tsx", "Reporting how far along something is"],
+  ["InfoTooltip", "components/ui/info-tooltip.tsx", "A short explanation beside a field"],
+  ["ColorPicker", "components/ui/color-picker.tsx", "Choosing a member colour"],
+  ["IconPicker", "components/ui/icon-picker.tsx", "Choosing a member or reward icon"],
+  ["MemberDot", "components/member-dot.tsx", "Showing whose something is"],
+  ["PageHeader", "components/page-header.tsx", "The top of every page"],
+  ["EmptyState", "components/empty-state.tsx", "A section with nothing in it yet"],
+  ["UserAvatar", "components/user-avatar.tsx", "A person's photo or initials"],
+  ["RecipeCard", "components/recipe-card.tsx", "A recipe in a grid or planner cell"],
+  ["ComplexityBadge", "components/complexity-badge.tsx", "How hard a recipe is"],
+  ["AvoidanceFlagList", "components/avoidance-flag.tsx", "Who can't or won't eat something"],
+];
+
+export function ComponentIndexSection() {
+  return (
+    <Section id="14-component-index" title="Component index" description="Reuse these before writing new markup.">
+      <div className="divide-y rounded-lg border bg-card">
+        {INDEX.map(([name, path, use]) => (
+          <div key={name} className="grid gap-1 p-3 md:grid-cols-[1.2fr_1.4fr_1.4fr] md:items-baseline md:gap-4">
+            <p className="min-w-0 break-words text-sm font-medium">{name}</p>
+            <div className="min-w-0">
+              <Code>{path}</Code>
+            </div>
+            <p className="text-sm text-muted-foreground">{use}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}

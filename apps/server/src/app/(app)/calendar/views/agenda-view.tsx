@@ -1,9 +1,10 @@
 "use client";
 
+import { MemberDot } from "@/components/member-dot";
 import { Plus } from "lucide-react";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
 import type { CalendarMember } from "../types";
-import { isItemDone, itemDotColor, itemMeta } from "../item-meta";
+import { isItemDone, itemDotColor, itemMeta } from "@/lib/calendar/item-meta";
 
 // Chronological, grouped by date. UnifiedCalendarItem only carries a plain
 // `date`, not a time-of-day, for meal/task/chore kinds — so this groups by
@@ -57,11 +58,7 @@ export function AgendaView({
                 const done = isItemDone(item);
                 const row = (
                   <>
-                    <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${dot ? "" : "bg-muted-foreground/40"}`}
-                      style={dot ? { backgroundColor: dot } : undefined}
-                      aria-hidden
-                    />
+                    <MemberDot color={dot} />
                     <span className={`flex-1 truncate text-sm font-medium ${done ? "text-muted-foreground line-through" : ""}`}>
                       {item.title}
                     </span>

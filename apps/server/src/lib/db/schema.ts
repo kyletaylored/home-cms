@@ -179,7 +179,9 @@ export const familyMembers = sqliteTable("family_members", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   isKid: integer("is_kid").default(0),
-  avatarColor: text("avatar_color").default("#6366f1"), // indigo default
+  // Legacy default kept to avoid a table rebuild; every insert path writes DEFAULT_MEMBER_COLOR explicitly.
+  // eslint-disable-next-line no-restricted-syntax
+  avatarColor: text("avatar_color").default("#6366f1"),
   icon: text("icon"), // nullable emoji/short label
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }), // nullable — set when this member has a login
   rewardPreference: text("reward_preference"), // nullable — 'points' | 'currency', null defaults to 'points'

@@ -1,9 +1,10 @@
 "use client";
 
+import { MemberDot } from "@/components/member-dot";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
 import { monthGridDates } from "@/lib/calendar/dateRange";
 import type { CalendarMember } from "../types";
-import { isItemDone, itemDotColor } from "../item-meta";
+import { isItemDone, itemDotColor } from "@/lib/calendar/item-meta";
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MAX_VISIBLE_PER_DAY = 3;
@@ -82,11 +83,7 @@ export function MonthView({
                     const chipClass = `flex w-full items-center gap-1.5 truncate rounded-md px-1 py-0.5 text-left text-xs ${done ? "text-muted-foreground line-through" : ""}`;
                     const inner = (
                       <>
-                        <span
-                          className={`h-2 w-2 shrink-0 rounded-full ${dot ? "" : "bg-muted-foreground/40"}`}
-                          style={dot ? { backgroundColor: dot } : undefined}
-                          aria-hidden
-                        />
+                        <MemberDot color={dot} />
                         <span className="truncate">{item.title}</span>
                       </>
                     );

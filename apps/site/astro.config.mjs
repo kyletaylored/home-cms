@@ -1,6 +1,13 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import tailwindcss from "@tailwindcss/vite";
+import react from "@astrojs/react";
+import { fileURLToPath } from "node:url";
+
+// The design system page (src/pages/design.astro) renders the web app's real components, so "@/" points
+// into apps/server/src the way it does there, and next/link becomes a plain anchor.
+const serverSrc = fileURLToPath(new URL("../server/src", import.meta.url));
+const nextLinkShim = fileURLToPath(new URL("./src/shims/next-link.tsx", import.meta.url));
 
 // GitHub Pages serves a project repo (not a <user>.github.io repo) under
 // /<repo-name>/, so the site needs `base` set for links and assets to
@@ -18,6 +25,7 @@ const base = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
 export default defineConfig({
   base,
   integrations: [
+    react(),
     starlight({
       title: "🏡 Home CMS",
       description: "Self-hosted family hub — planning, calendar, and more",
@@ -56,11 +64,22 @@ export default defineConfig({
         },
         { label: "Features", items: [{ autogenerate: { directory: "features" } }] },
         { label: "API Reference", items: [{ autogenerate: { directory: "api" } }] },
-        { label: "Reference", items: [{ autogenerate: { directory: "reference" } }] },
+        {
+          label: "Reference",
+          items: [{ autogenerate: { directory: "reference" } }, { label: "Design system", link: `${base}design/` }],
+        },
       ],
     }),
   ],
   vite: {
     plugins: [tailwindcss()],
+    resolve: {
+      alias: [
+        { find: /^@\//, replacement: `${serverSrc}/` },
+        { find: /^next\/link$/, replacement: nextLinkShim },
+      ],
+      // Server components import react from apps/server; one copy keeps hooks working.
+      dedupe: ["react", "react-dom"],
+    },
   },
 });
