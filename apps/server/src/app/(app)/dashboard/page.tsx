@@ -8,8 +8,8 @@ export default async function DashboardPage() {
   const data = await getDashboardData(user.id);
 
   return (
-    <div className="mx-auto max-w-[1140px] space-y-6">
-      <h1 className="text-2xl font-bold">Home</h1>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <h1 className="text-2xl font-semibold tracking-tight">Home</h1>
       <DashboardGrid {...data} isAdmin={hasRole(user, "admin")} />
     </div>
   );

@@ -9,57 +9,58 @@
 
 @layer base {
   :root {
-    /* Design handoff tokens — design_handoff_homecms_ui_redesign/README.md.
-     * Full oklch() color functions stored directly (not hsl channel triples)
-     * so tailwind.config.ts can reference `var(--x)` without a wrapper. */
-    --background: oklch(0.977 0.008 85); /* surface */
-    --foreground: oklch(0.18 0.01 250); /* text */
-    --surface: oklch(0.977 0.008 85);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.18 0.01 250);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.18 0.01 250);
-    --primary: oklch(0.4 0.12 155);
-    --primary-foreground: oklch(0.98 0.01 155);
-    --primary-light: oklch(0.94 0.05 155);
-    --primary-text: oklch(0.34 0.12 155);
-    --secondary: oklch(0.94 0.005 80);
-    --secondary-foreground: oklch(0.18 0.01 250);
-    --muted: oklch(0.94 0.005 80);
-    --muted-foreground: oklch(0.52 0.01 250);
-    --accent: oklch(0.94 0.05 155);
-    --accent-foreground: oklch(0.34 0.12 155);
-    --destructive: oklch(0.58 0.24 25);
-    --destructive-foreground: oklch(0.98 0.01 250);
-    --border: oklch(0.91 0.005 80);
-    --input: oklch(0.91 0.005 80);
-    --ring: oklch(0.4 0.12 155);
-    --radius: 1rem;
+    /* Warm kitchen neutrals (paper, not colour) plus one accent: the leaf green. Family member
+     * colours (MEMBER_COLORS in @home-cms/shared) are the only other colour that means anything.
+     * Full oklch() values so tailwind.config.ts can reference var(--x) directly. */
+    --background: oklch(0.972 0.008 85);
+    --foreground: oklch(0.22 0.012 70);
+    --surface: oklch(0.972 0.008 85);
+    --card: oklch(0.993 0.004 85);
+    --card-foreground: oklch(0.22 0.012 70);
+    --popover: oklch(0.993 0.004 85);
+    --popover-foreground: oklch(0.22 0.012 70);
+    --primary: oklch(0.42 0.1 155);
+    --primary-foreground: oklch(0.985 0.008 85);
+    --primary-light: oklch(0.94 0.035 150);
+    --primary-text: oklch(0.38 0.1 155);
+    --secondary: oklch(0.942 0.01 80);
+    --secondary-foreground: oklch(0.22 0.012 70);
+    --muted: oklch(0.942 0.01 80);
+    --muted-foreground: oklch(0.48 0.018 70);
+    --accent: oklch(0.942 0.01 80);
+    --accent-foreground: oklch(0.22 0.012 70);
+    --destructive: oklch(0.55 0.19 27);
+    --destructive-foreground: oklch(0.985 0.008 85);
+    --border: oklch(0.22 0.012 70 / 0.1);
+    --input: oklch(0.22 0.012 70 / 0.16);
+    --ring: oklch(0.42 0.1 155);
+    --radius: 0.875rem;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .dark {
-    --background: oklch(0.19 0.015 250);
-    --foreground: oklch(0.94 0.005 85);
-    --surface: oklch(0.19 0.015 250);
-    --card: oklch(0.23 0.015 250);
-    --card-foreground: oklch(0.94 0.005 85);
-    --popover: oklch(0.23 0.015 250);
-    --popover-foreground: oklch(0.94 0.005 85);
-    --primary: oklch(0.62 0.14 155);
-    --primary-foreground: oklch(0.16 0.02 155);
-    --primary-light: oklch(0.3 0.06 155);
-    --primary-text: oklch(0.82 0.1 155);
-    --secondary: oklch(0.27 0.015 250);
-    --secondary-foreground: oklch(0.94 0.005 85);
-    --muted: oklch(0.27 0.015 250);
-    --muted-foreground: oklch(0.68 0.01 250);
-    --accent: oklch(0.3 0.06 155);
-    --accent-foreground: oklch(0.82 0.1 155);
-    --destructive: oklch(0.5 0.2 25);
-    --destructive-foreground: oklch(0.94 0.005 85);
-    --border: oklch(0.3 0.015 250);
-    --input: oklch(0.3 0.015 250);
-    --ring: oklch(0.62 0.14 155);
+    --background: oklch(0.19 0.005 70);
+    --foreground: oklch(0.935 0.012 80);
+    --surface: oklch(0.19 0.005 70);
+    --card: oklch(0.215 0.006 70);
+    --card-foreground: oklch(0.935 0.012 80);
+    --popover: oklch(0.235 0.006 70);
+    --popover-foreground: oklch(0.935 0.012 80);
+    --primary: oklch(0.7 0.11 155);
+    --primary-foreground: oklch(0.18 0.02 155);
+    --primary-light: oklch(0.3 0.04 155);
+    --primary-text: oklch(0.8 0.09 155);
+    --secondary: oklch(0.255 0.007 70);
+    --secondary-foreground: oklch(0.935 0.012 80);
+    --muted: oklch(0.255 0.007 70);
+    --muted-foreground: oklch(0.72 0.015 75);
+    --accent: oklch(0.255 0.007 70);
+    --accent-foreground: oklch(0.935 0.012 80);
+    --destructive: oklch(0.68 0.16 25);
+    --destructive-foreground: oklch(0.17 0.02 25);
+    --border: oklch(0.935 0.012 80 / 0.09);
+    --input: oklch(0.935 0.012 80 / 0.14);
+    --ring: oklch(0.7 0.11 155);
   }
 }
 
@@ -68,20 +69,13 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
   }
 }
 
-/* Design handoff interaction animations — respects prefers-reduced-motion. */
+/* Interaction feedback: short and calm, one easing curve (--ease). Respects prefers-reduced-motion. */
 @keyframes chorePop {
   0% {
-    transform: scale(1);
-  }
-  35% {
-    transform: scale(1.06);
-    box-shadow: 0 0 0 6px oklch(0.6 0.18 150 / 0.28);
-  }
-  70% {
     transform: scale(0.97);
   }
   100% {
@@ -90,25 +84,22 @@
 }
 @keyframes floatUp {
   0% {
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
     opacity: 1;
   }
   100% {
-    transform: translateY(-70px) scale(1.5);
+    transform: translateY(-24px);
     opacity: 0;
   }
 }
 @keyframes popIn {
   0% {
-    transform: scale(0.72);
+    transform: scale(0.96);
     opacity: 0;
-  }
-  60% {
-    transform: scale(1.06);
-    opacity: 1;
   }
   100% {
     transform: scale(1);
+    opacity: 1;
   }
 }
 @keyframes fadeSlide {

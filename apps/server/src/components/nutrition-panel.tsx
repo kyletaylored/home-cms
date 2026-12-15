@@ -60,10 +60,10 @@ export function NutritionPanel({ weekStart }: { weekStart: string }) {
   const trackedGroups = FOOD_GROUPS.filter((group) => `${group}_per_week` in goals);
 
   return (
-    <div className="overflow-hidden rounded-[14px] border border-border bg-card">
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
       <button
         type="button"
-        className="flex w-full items-center justify-between px-[18px] py-3.5 text-sm font-semibold"
+        className="flex w-full items-center justify-between px-4 py-3 text-sm font-medium"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
       >
@@ -71,10 +71,10 @@ export function NutritionPanel({ weekStart }: { weekStart: string }) {
         {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
       </button>
       {open && (
-        <div className="space-y-3 border-t border-border px-[18px] pb-4 pt-1">
-          {loading && <p className="text-sm text-muted-foreground">Loading...</p>}
+        <div className="space-y-3 border-t border-border px-4 py-4">
+          {loading && <p className="text-sm text-muted-foreground">Loading</p>}
           {!loading && trackedGroups.length === 0 && (
-            <p className="text-sm text-muted-foreground">No nutrition goals configured.</p>
+            <p className="text-sm text-muted-foreground">No nutrition goals set</p>
           )}
           {!loading &&
             trackedGroups.map((group) => {
@@ -84,16 +84,16 @@ export function NutritionPanel({ weekStart }: { weekStart: string }) {
               const complete = pct >= 100;
               return (
                 <div key={group} className="flex items-center gap-3">
-                  <span className="w-20 shrink-0 text-[13px] capitalize text-muted-foreground">
+                  <span className="w-20 shrink-0 text-sm capitalize text-muted-foreground">
                     {group}
                   </span>
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
                     <div
-                      className={complete ? "h-full rounded-full bg-primary transition-all" : "h-full rounded-full bg-primary/60 transition-all"}
+                      className={complete ? "h-full rounded-full bg-primary transition-[width]" : "h-full rounded-full bg-primary/60 transition-[width]"}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <span className="w-9 shrink-0 text-right text-[13px] font-semibold">
+                  <span className="w-10 shrink-0 text-right text-sm tabular-nums">
                     {count}/{goal}
                   </span>
                 </div>

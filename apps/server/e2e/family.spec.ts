@@ -33,8 +33,8 @@ test.describe("family journey", () => {
     const name = `E2E Member ${uid}`;
     const avoidance = `olive-${uid}`;
     const keep = `tofu-${uid}`;
-    const colour = "#db2777"; // a preset swatch in the ColorPicker
-    const colourRgb = "rgb(219, 39, 119)";
+    const colour = "#c04d5e"; // a preset swatch in the ColorPicker (MEMBER_COLORS)
+    const colourRgb = "rgb(192, 77, 94)";
     const icon = "🎨"; // a preset in the IconPicker
 
     // The card is the nearest ancestor of the member's heading that holds its avoidance input.
@@ -78,7 +78,7 @@ test.describe("family journey", () => {
       expect(addedAvoid.ok(), "POST avoidance").toBe(true);
       const avoidanceChip = card.getByRole("listitem").filter({ hasText: avoidance });
       await expect(avoidanceChip).toBeVisible();
-      await expect(avoidanceChip).toHaveClass(/bg-red-100/);
+      await expect(avoidanceChip).toHaveClass(/text-destructive/);
 
       await card.getByPlaceholder("Add avoidance").fill(keep);
       const addedKeep = await mutateThenReload(

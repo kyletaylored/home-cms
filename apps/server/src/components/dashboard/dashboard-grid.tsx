@@ -286,13 +286,13 @@ export function DashboardGrid({
         {editing && (
           <div className="relative">
             <Button variant="outline" size="sm" onClick={() => setPicking((p) => !p)} disabled={busy}>
-              <Plus className="mr-1.5 h-3.5 w-3.5" />
+              <Plus className="mr-1.5 h-4 w-4" />
               Add widget
             </Button>
             {picking && (
-              <div className="absolute right-0 top-full z-20 mt-2 w-56 rounded-md border border-border bg-card p-2 shadow-lg">
+              <div className="absolute right-0 top-full z-20 mt-2 w-56 rounded-md border border-border bg-card p-2 shadow-sm">
                 {availableToAdd.length === 0 ? (
-                  <p className="p-2 text-xs text-muted-foreground">All widgets are already on your dashboard.</p>
+                  <p className="p-2 text-xs text-muted-foreground">All widgets are already on your dashboard</p>
                 ) : (
                   availableToAdd.map((entry) => (
                     <button
@@ -300,7 +300,7 @@ export function DashboardGrid({
                       type="button"
                       onClick={() => handleAdd(entry.id)}
                       disabled={busy}
-                      className="block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-secondary"
+                      className="block w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-secondary"
                     >
                       {entry.label}
                     </button>
@@ -313,12 +313,12 @@ export function DashboardGrid({
         <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing((e) => !e)}>
           {editing ? (
             <>
-              <Check className="mr-1.5 h-3.5 w-3.5" />
+              <Check className="mr-1.5 h-4 w-4" />
               Done
             </>
           ) : (
             <>
-              <Pencil className="mr-1.5 h-3.5 w-3.5" />
+              <Pencil className="mr-1.5 h-4 w-4" />
               Edit widgets
             </>
           )}
@@ -363,7 +363,7 @@ export function DashboardGrid({
                         aria-label={`Remove ${catalogById[row.widgetDefinitionId]?.label ?? "widget"}`}
                         className="absolute -right-2 -top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90"
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <X className="h-4 w-4" />
                       </button>
                     )}
                     <div className="h-full overflow-hidden">{render(data, row)}</div>

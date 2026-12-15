@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import {
+  MoreHorizontal,
   LayoutDashboard,
   Calendar,
   ClipboardList,
@@ -15,6 +17,7 @@ import {
   Settings,
   type LucideIcon,
 } from "lucide-react";
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 interface NavLink {
@@ -25,17 +28,11 @@ interface NavLink {
   adminOnly?: boolean;
 }
 
-// Settings lives as a normal, fully-visible top-of-list item (previously
-// de-emphasized at 60% opacity, pinned to the bottom) — it's a regular
-// destination, not an afterthought. "Users" (admin-only) is no longer a
-// sidebar item at all; it's linked from within the Settings page instead,
-// the same way Gemini/Pexels/OpenAI/Anthropic keys are organized as
-// Settings cards rather than their own top-level nav entries.
+// Daily destinations first, grouped by what a family does: plan the week, cook and shop, run the
+// house. Settings (admin-only) sits on its own at the bottom of the rail, still at full strength:
+// it's a real destination, just not a daily one. "Users" is linked from inside Settings.
 const NAV_GROUPS: NavLink[][] = [
-  [
-    { href: "/dashboard", label: "Home", icon: LayoutDashboard },
-    { href: "/settings", label: "Settings", icon: Settings, adminOnly: true },
-  ],
+  [{ href: "/dashboard", label: "Home", icon: LayoutDashboard }],
   [
     { href: "/calendar", label: "Calendar", icon: Calendar },
     { href: "/planner", label: "Planner", icon: ClipboardList },
@@ -51,6 +48,10 @@ const NAV_GROUPS: NavLink[][] = [
     { href: "/family", label: "Family", icon: Users },
   ],
 ];
+const SETTINGS_LINK: NavLink = { href: "/settings", label: "Settings", icon: Settings, adminOnly: true };
+
+// On a phone the bottom bar holds the four daily tabs plus "More"; everything else opens in a sheet.
+const PHONE_TABS = new Set(["/dashboard", "/calendar", "/planner", "/chores"]);
 
 // Kiosk mode's whole point is fewer icons — a curated subset of the full
 // nav, always excluding Settings (proxy.ts blocks it outright regardless of
@@ -73,14 +74,12 @@ function NavButton({ link, active, kiosk }: { link: NavLink; active: boolean; ki
       href={link.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-[58px] w-full flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2 text-[10px] font-semibold transition-colors",
-        kiosk && "min-h-[64px] text-xs",
-        active
-          ? "bg-primary-light text-primary-text"
-          : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+        "flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-md px-1 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        kiosk && "min-h-16",
+        active ? "bg-primary-light text-primary-text" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
       )}
     >
-      <Icon className="h-5 w-5" strokeWidth={2} aria-hidden />
+      <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
       {link.label}
     </Link>
   );
@@ -90,37 +89,53 @@ function NavButton({ link, active, kiosk }: { link: NavLink; active: boolean; ki
 export function SidebarNav({ isAdmin = false, kiosk = false }: { isAdmin?: boolean; kiosk?: boolean }) {
   const pathname = usePathname();
   const groups = filterGroups(NAV_GROUPS, kiosk, isAdmin);
+  const [settings] = filterGroups([[SETTINGS_LINK]], kiosk, isAdmin);
 
   return (
-    // overflow-y-auto + min-h-0 (required for a flex child to actually
-    // shrink and scroll instead of overflowing its flex parent) so a
-    // growing link list scrolls internally instead of pushing anything
-    // below it off-screen. The mask-image gradient is a CSS-only
-    // scroll-affordance hint (no JS scroll listener needed) — barely
-    // visible when there's nothing to scroll, present once content
-    // overflows.
-    <nav
-      className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto py-1 [mask-image:linear-gradient(to_bottom,transparent,black_12px,black_calc(100%-12px),transparent)]"
-    >
-      {groups.map((group, i) => (
-        <div key={i} className="flex flex-col gap-1">
-          {i > 0 && <hr className="mx-auto my-1.5 w-12 border-border" />}
-          {group.map((link) => (
+    // overflow-y-auto + min-h-0 lets a long link list scroll inside the rail instead of pushing
+    // Settings off-screen on a short display.
+    <nav className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-2">
+      <div className="flex flex-col gap-4">
+        {groups.map((group, i) => (
+          <div key={i} className="flex flex-col gap-1">
+            {group.map((link) => (
+              <NavButton key={link.href} link={link} active={isActive(pathname, link.href)} kiosk={kiosk} />
+            ))}
+          </div>
+        ))}
+      </div>
+      {settings && (
+        <div className="mt-auto flex flex-col gap-1 pt-4">
+          {settings.map((link) => (
             <NavButton key={link.href} link={link} active={isActive(pathname, link.href)} kiosk={kiosk} />
           ))}
         </div>
-      ))}
+      )}
     </nav>
   );
 }
 
-// The horizontal counterpart to SidebarNav — a real bottom tab bar (sticky
-// to the viewport bottom, border-t instead of a border-b like the header
-// has), not a bar sitting at the top of the content area under the header.
-// layout.tsx controls *when* this is shown (vs. the vertical sidebar) via
-// the className it passes in — orientation-based ("auto") or forced
-// ("horizontal") — so this component only owns the bar's own look, not the
-// show/hide logic.
+function TabLink({ link, active, kiosk }: { link: NavLink; active: boolean; kiosk: boolean }) {
+  const Icon = link.icon;
+  return (
+    <Link
+      href={link.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        active ? "text-primary-text" : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      <Icon className="h-5 w-5" strokeWidth={active ? 2 : 1.75} aria-hidden />
+      <span className="truncate">{link.label}</span>
+    </Link>
+  );
+}
+
+// The horizontal counterpart to SidebarNav: a bottom tab bar. layout.tsx decides *when* it shows
+// (orientation-based or forced) through className; this component owns only the bar itself.
+// Kiosk mode's trimmed nav fits as tabs on its own. The full nav shows the four daily tabs and a
+// "More" sheet with the rest, so labels never collide on a 375px phone.
 export function BottomNavBar({
   className,
   isAdmin = false,
@@ -131,34 +146,60 @@ export function BottomNavBar({
   kiosk?: boolean;
 }) {
   const pathname = usePathname();
-  const links = filterGroups(NAV_GROUPS, kiosk, isAdmin).flat();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const links = [...filterGroups(NAV_GROUPS, kiosk, isAdmin).flat(), ...filterGroups([[SETTINGS_LINK]], kiosk, isAdmin).flat()];
+  const tabs = kiosk ? links : links.filter((link) => PHONE_TABS.has(link.href));
+  const rest = kiosk ? [] : links.filter((link) => !PHONE_TABS.has(link.href));
+  const restActive = rest.some((link) => isActive(pathname, link.href));
 
   return (
     <nav
       className={cn(
-        "sticky bottom-0 z-10 flex justify-around overflow-x-auto border-t border-border bg-card py-2",
+        "sticky bottom-0 z-10 flex gap-1 border-t border-border bg-card px-2 pb-[env(safe-area-inset-bottom)]",
         className,
       )}
     >
-      {links.map((link) => {
-        const Icon = link.icon;
-        const active = isActive(pathname, link.href);
-        return (
-          <Link
-            key={link.href}
-            href={link.href}
-            aria-current={active ? "page" : undefined}
+      {tabs.map((link) => (
+        <TabLink key={link.href} link={link} active={isActive(pathname, link.href)} kiosk={kiosk} />
+      ))}
+      {rest.length > 0 && (
+        <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+          <SheetTrigger
             className={cn(
-              "flex flex-col items-center gap-0.5 text-[10px] font-medium text-muted-foreground",
-              kiosk && "min-h-[56px] min-w-[72px] justify-center text-xs",
-              active && "font-semibold text-primary",
+              "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              restActive ? "text-primary-text" : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <Icon className={kiosk ? "h-5 w-5" : "h-4 w-4"} aria-hidden />
-            {link.label}
-          </Link>
-        );
-      })}
+            <MoreHorizontal className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            More
+          </SheetTrigger>
+          <SheetContent side="bottom" className="rounded-t-lg px-4 pb-8 pt-5">
+            <SheetTitle className="text-base font-medium">More</SheetTitle>
+            <SheetDescription className="mb-3 text-sm text-muted-foreground">Everything else in the app</SheetDescription>
+            <div className="grid grid-cols-3 gap-2">
+              {rest.map((link) => {
+                const Icon = link.icon;
+                const active = isActive(pathname, link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMoreOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-20 flex-col items-center justify-center gap-2 rounded-md border text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      active ? "border-transparent bg-primary-light text-primary-text" : "bg-card text-foreground hover:bg-secondary",
+                    )}
+                  >
+                    <Icon className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </SheetContent>
+        </Sheet>
+      )}
     </nav>
   );
 }

@@ -10,10 +10,10 @@ export function AvoidanceFlagList({ flags }: { flags: AvoidanceFlag[] }) {
         <li
           key={`${flag.memberId}-${flag.avoidanceValue}-${index}`}
           className={cn(
-            "rounded-full px-2 py-0.5 text-xs font-medium",
+            "rounded-md border px-2 py-0.5 text-xs",
             flag.severity === "avoid"
-              ? "bg-red-100 text-red-800"
-              : "bg-amber-100 text-amber-800",
+              ? "border-destructive/40 text-destructive"
+              : "border-border text-muted-foreground",
           )}
           title={`${flag.memberName} ${flag.severity}s ${flag.avoidanceValue}`}
         >

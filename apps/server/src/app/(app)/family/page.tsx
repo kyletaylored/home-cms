@@ -86,7 +86,7 @@ export default async function FamilyPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Family</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Family</h1>
         <p className="text-sm text-muted-foreground">
           Manage who&apos;s in your household, and everyone&apos;s chore balance.
         </p>

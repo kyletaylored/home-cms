@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Plus, Pencil, Trash2, KeyRound } from "lucide-react";
-import type { CatalogItem } from "@home-cms/shared";
+import { DEFAULT_MEMBER_COLOR, type CatalogItem } from "@home-cms/shared";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
@@ -24,6 +23,8 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { IconPicker } from "@/components/ui/icon-picker";
 import { ColorPicker } from "@/components/ui/color-picker";
+import { initials } from "@/lib/avatar-shared";
+import { cn } from "@/lib/utils";
 import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
 type Role = "admin" | "family_manager" | "household_member";
@@ -46,7 +47,7 @@ interface MemberWithAvoidances {
 
 type Draft = { name: string; icon: string; avatarColor: string; isKid: boolean; birthday: string };
 
-const EMPTY_DRAFT: Draft = { name: "", icon: "", avatarColor: "#6366f1", isKid: false, birthday: "" };
+const EMPTY_DRAFT: Draft = { name: "", icon: "", avatarColor: DEFAULT_MEMBER_COLOR, isKid: false, birthday: "" };
 
 // MM-DD, no year — matches familyMembers.birthday's storage format. A
 // plain two-select pair (rather than a native <input type="date">, which
@@ -60,20 +61,23 @@ function daysInMonth(monthIndex: number): number {
   return new Date(Date.UTC(2024, monthIndex + 1, 0)).getUTCDate(); // 2024: leap year, so Feb gets 29
 }
 
-function MemberAvatar({ icon, avatarColor }: { icon: string | null; avatarColor: string | null }) {
-  if (icon) {
-    return (
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-secondary text-2xl" aria-hidden>
-        {icon}
-      </span>
-    );
-  }
+function MemberAvatar({
+  name,
+  icon,
+  avatarColor,
+}: {
+  name: string;
+  icon: string | null;
+  avatarColor: string | null;
+}) {
   return (
     <span
-      className="h-14 w-14 rounded-full"
-      style={{ backgroundColor: avatarColor ?? "#6366f1" }}
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-medium text-white"
+      style={{ backgroundColor: avatarColor ?? DEFAULT_MEMBER_COLOR }}
       aria-hidden
-    />
+    >
+      {icon || initials(name)}
+    </span>
   );
 }
 
@@ -185,7 +189,7 @@ export function FamilyMembersSection({
     setEditDraft({
       name: member.name,
       icon: member.icon ?? "",
-      avatarColor: member.avatarColor ?? "#6366f1",
+      avatarColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR,
       isKid: member.isKid === 1,
       birthday: member.birthday ?? "",
     });
@@ -314,13 +318,16 @@ export function FamilyMembersSection({
           <Card key={member.id}>
             <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
               <div className="flex items-center gap-3">
-                <MemberAvatar icon={member.icon} avatarColor={member.avatarColor} />
+                <MemberAvatar name={member.name} icon={member.icon} avatarColor={member.avatarColor} />
                 <div>
                   <CardTitle className="text-base">{member.name}</CardTitle>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {member.isKid === 1 && <Badge variant="secondary">Kid</Badge>}
-                    {member.userId && <Badge variant="outline">Has login</Badge>}
-                  </div>
+                  {(member.isKid === 1 || member.userId) && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {[member.isKid === 1 ? "Kid" : null, member.userId ? "Has login" : null]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex gap-1">
@@ -353,13 +360,17 @@ export function FamilyMembersSection({
                 {member.avoidances.map((avoidance) => (
                   <li
                     key={avoidance.id}
-                    className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${
-                      avoidance.severity === "avoid" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"
-                    }`}
+                    className={cn(
+                      "flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs",
+                      avoidance.severity === "avoid"
+                        ? "border-destructive/30 text-destructive"
+                        : "border-border text-muted-foreground",
+                    )}
                   >
                     {avoidance.avoidanceValue}
                     <button
                       type="button"
+                      className="rounded-sm px-0.5 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       onClick={() => removeAvoidance(member.id, avoidance.id)}
                       aria-label={`Remove ${avoidance.avoidanceValue} avoidance for ${member.name}`}
                     >
@@ -388,7 +399,7 @@ export function FamilyMembersSection({
         <button
           type="button"
           onClick={openAdd}
-          className="flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground hover:border-primary hover:text-primary"
+          className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-sm text-muted-foreground hover:border-primary hover:text-primary"
         >
           <Plus className="h-6 w-6" />
           Add family member

@@ -37,7 +37,7 @@ export default function SetupPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-secondary/30 px-4">
-      <div className="w-full max-w-md rounded-lg border-t-4 border-t-primary/60 border-x border-b bg-card p-8 shadow-sm">
+      <div className="w-full max-w-md rounded-xl border bg-card p-8 shadow-sm">
         <h1 className="mb-1 flex items-center gap-2 text-2xl font-semibold">
           <span aria-hidden>🌿</span> Welcome to Home CMS
         </h1>
@@ -56,14 +56,14 @@ export default function SetupPage() {
             <label className="block text-sm font-medium">
               What should we call your household?
               <input
-                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={householdName}
                 onChange={(e) => setHouseholdName(e.target.value)}
                 placeholder="Our Family"
               />
             </label>
             <button
-              className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+              className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
               disabled={!householdName.trim()}
               onClick={() => setStep(2)}
             >
@@ -77,7 +77,7 @@ export default function SetupPage() {
             <label className="block text-sm font-medium">
               Your name
               <input
-                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
@@ -85,7 +85,7 @@ export default function SetupPage() {
             <label className="block text-sm font-medium">
               Username
               <input
-                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
@@ -94,7 +94,7 @@ export default function SetupPage() {
               Email <span className="font-normal text-muted-foreground">(optional, for password recovery)</span>
               <input
                 type="email"
-                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -103,7 +103,7 @@ export default function SetupPage() {
               Password
               <input
                 type="password"
-                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters"
@@ -111,13 +111,13 @@ export default function SetupPage() {
             </label>
             <div className="flex gap-2">
               <button
-                className="w-full rounded-md border px-4 py-2 text-sm font-medium"
+                className="w-full rounded-md border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => setStep(1)}
               >
                 Back
               </button>
               <button
-                className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
                 disabled={!name.trim() || !username.trim() || password.length < 8}
                 onClick={() => setStep(3)}
               >
@@ -135,14 +135,14 @@ export default function SetupPage() {
             </p>
             <div className="flex gap-2">
               <button
-                className="w-full rounded-md border px-4 py-2 text-sm font-medium"
+                className="w-full rounded-md border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => setStep(2)}
                 disabled={submitting}
               >
                 Back
               </button>
               <button
-                className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
                 onClick={handleSubmit}
                 disabled={submitting}
               >

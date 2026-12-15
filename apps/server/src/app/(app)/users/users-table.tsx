@@ -133,21 +133,21 @@ export function UsersTable({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-xl border">
         <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
+          <thead className="bg-muted/50 text-left text-xs font-medium text-muted-foreground">
             <tr>
-              <th className="px-3 py-2">Name</th>
-              <th className="px-3 py-2">Username</th>
-              <th className="px-3 py-2">Role</th>
-              <th className="px-3 py-2">Family member</th>
-              <th className="px-3 py-2" />
+              <th className="px-4 py-3">Name</th>
+              <th className="px-4 py-3">Username</th>
+              <th className="px-4 py-3">Role</th>
+              <th className="px-4 py-3">Family member</th>
+              <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody>
             {users.map((user) => (
               <tr key={user.id} className="border-t">
-                <td className="px-3 py-2">
+                <td className="px-4 py-3">
                   {user.name}
                   {user.id === currentUserId && (
                     <Badge variant="outline" className="ml-2">
@@ -155,10 +155,10 @@ export function UsersTable({
                     </Badge>
                   )}
                 </td>
-                <td className="px-3 py-2 text-muted-foreground">{user.username}</td>
-                <td className="px-3 py-2">
+                <td className="px-4 py-3 text-muted-foreground">{user.username}</td>
+                <td className="px-4 py-3">
                   <Select value={user.role} onValueChange={(value) => changeRole(user.id, value)}>
-                    <SelectTrigger className="h-8 w-[170px]">
+                    <SelectTrigger className="h-10 w-44">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -170,15 +170,15 @@ export function UsersTable({
                     </SelectContent>
                   </Select>
                 </td>
-                <td className="px-3 py-2 text-muted-foreground">
+                <td className="px-4 py-3 text-muted-foreground">
                   {user.familyMember?.name ?? "—"}
                 </td>
-                <td className="px-3 py-2">
+                <td className="px-4 py-3">
                   <div className="flex justify-end gap-1">
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8"
+                      className="h-10 w-10"
                       onClick={() => {
                         setResettingId(user.id);
                         setNewPassword("");
@@ -190,7 +190,7 @@ export function UsersTable({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8"
+                      className="h-10 w-10"
                       onClick={() => removeUser(user.id)}
                     >
                       <Trash2 className="h-4 w-4" />

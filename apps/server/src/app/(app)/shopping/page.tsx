@@ -17,19 +17,19 @@ export default async function ShoppingPage(
   const list = await aggregateShoppingList(weekStart);
 
   return (
-    <div className="mx-auto max-w-[760px] space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex items-center gap-3">
         <Link
           href={`/shopping?week=${addWeeks(weekStart, -1)}`}
-          className="flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-secondary"
+          className="flex h-11 w-11 items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary"
           aria-label="Previous week"
         >
           <ChevronLeft className="h-4 w-4" />
         </Link>
-        <h1 className="text-2xl font-bold">{formatWeekRange(weekStart)}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{formatWeekRange(weekStart)}</h1>
         <Link
           href={`/shopping?week=${addWeeks(weekStart, 1)}`}
-          className="flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-secondary"
+          className="flex h-11 w-11 items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary"
           aria-label="Next week"
         >
           <ChevronRight className="h-4 w-4" />

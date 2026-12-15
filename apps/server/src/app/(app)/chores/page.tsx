@@ -15,10 +15,10 @@ export default async function ChoresPage() {
   const [items, allMembers] = await Promise.all([getChoreBoard(), db.select().from(familyMembers)]);
 
   return (
-    <div className="mx-auto max-w-[1020px] space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Chores</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Chores</h1>
           <p className="text-sm text-muted-foreground">
             Today&apos;s chores, grouped by who&apos;s doing them.
           </p>

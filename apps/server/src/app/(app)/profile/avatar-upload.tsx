@@ -59,9 +59,9 @@ export function AvatarUpload({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="absolute -bottom-1 -right-1 inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground shadow disabled:opacity-50"
+          className="absolute -bottom-1 -right-1 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground shadow-sm disabled:opacity-50"
         >
-          <Camera className="h-3.5 w-3.5" />
+          <Camera className="h-4 w-4" />
           <span className="sr-only">Change photo</span>
         </button>
         <input
@@ -79,7 +79,7 @@ export function AvatarUpload({
             : "Using your Gravatar (based on your email), or initials if none is set."}
         </p>
         {hasCustomPhoto && (
-          <Button type="button" variant="ghost" size="sm" onClick={handleRemove} className="h-7 px-2 text-xs">
+          <Button type="button" variant="ghost" size="sm" onClick={handleRemove} className="h-9 px-2 text-xs">
             Remove photo
           </Button>
         )}

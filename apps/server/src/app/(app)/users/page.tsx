@@ -21,7 +21,7 @@ export default async function UsersPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-lg font-semibold">Users</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
         <p className="text-sm text-muted-foreground">
           Manage logins and roles. Admins have full system access; family managers can manage
           recipes and family members; household members can plan, rate, and pick meals.

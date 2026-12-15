@@ -1,5 +1,6 @@
 "use server";
 
+import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db/client";
 import { users, familyMembers } from "@/lib/db/schema";
@@ -45,6 +46,7 @@ export async function completeSetup(formData: FormData): Promise<void> {
     id: randomUUID(),
     name,
     isKid: 0,
+    avatarColor: DEFAULT_MEMBER_COLOR,
     userId,
   });
 

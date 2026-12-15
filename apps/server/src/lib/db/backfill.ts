@@ -1,3 +1,4 @@
+import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
 import { randomUUID } from "node:crypto";
 import { db } from "./client";
 import { users, familyMembers } from "./schema";
@@ -19,6 +20,7 @@ export async function backfillAdminFamilyMembers(): Promise<void> {
       id: randomUUID(),
       name: user.name,
       isKid: 0,
+      avatarColor: DEFAULT_MEMBER_COLOR,
       userId: user.id,
     });
   }

@@ -37,11 +37,11 @@ function EntryCard({ entry }: { entry: MealPlanEntry }) {
   }
   if (entry.entryKind === "leftovers") {
     return (
-      <div className="flex min-h-[64px] flex-col justify-center gap-1 rounded-lg border-l-[3px] border-primary bg-[oklch(0.96_0.025_155)] p-2 text-xs">
-        <span className="flex items-center gap-1.5 font-semibold">
-          <Recycle className="h-3.5 w-3.5 text-primary" /> Leftovers
+      <div className="flex min-h-16 flex-col justify-center gap-1 rounded-lg border border-border bg-card p-2 text-xs">
+        <span className="flex items-center gap-2 font-medium">
+          <Recycle className="h-4 w-4 text-muted-foreground" /> Leftovers
         </span>
-        <span className="truncate text-muted-foreground">
+        <span className="line-clamp-2 text-muted-foreground">
           {entry.leftoverSourceRecipeName ?? "Unknown meal"}
         </span>
       </div>
@@ -49,9 +49,9 @@ function EntryCard({ entry }: { entry: MealPlanEntry }) {
   }
   if (entry.entryKind === "freeform") {
     return (
-      <div className="flex min-h-[64px] flex-col justify-center gap-1 rounded-lg border-l-[3px] border-primary bg-[oklch(0.96_0.025_155)] p-2 text-xs">
-        <span className="flex items-center gap-1.5 font-semibold">
-          <UtensilsCrossed className="h-3.5 w-3.5 text-primary" /> {entry.freeformLabel ?? "Meal"}
+      <div className="flex min-h-16 flex-col justify-center gap-1 rounded-lg border border-border bg-card p-2 text-xs">
+        <span className="flex items-center gap-2 font-medium">
+          <UtensilsCrossed className="h-4 w-4 text-muted-foreground" /> {entry.freeformLabel ?? "Meal"}
         </span>
       </div>
     );
@@ -59,12 +59,26 @@ function EntryCard({ entry }: { entry: MealPlanEntry }) {
   return null;
 }
 
+function dayNumber(weekStart: string, day: number): number {
+  const [y, m, d] = weekStart.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + day)).getUTCDate();
+}
+
+function isoDayOffset(weekStart: string, day: number): string {
+  const [y, m, d] = weekStart.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + day)).toISOString().slice(0, 10);
+}
+
 export function PlannerGrid({
   planId,
+  weekStart,
+  today,
   entries,
 }: {
   planId: string;
   weekStart: string;
+  /** The household's today (YYYY-MM-DD), resolved on the server so markup matches and the timezone is the household's. */
+  today: string;
   entries: MealPlanEntry[];
 }) {
   const refresh = useReliableRefresh(entries);
@@ -122,23 +136,29 @@ export function PlannerGrid({
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-7">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-7">
         {DAY_LABELS.map((label, day) => {
           const dayEntries = entries.filter((e) => e.dayOfWeek === day);
+          const isToday = today === isoDayOffset(weekStart, day);
           return (
             <div
               key={day}
-              className="flex min-h-[160px] flex-col gap-2 overflow-hidden rounded-[14px] border border-border bg-card p-2.5"
+              className={`flex min-h-40 flex-col gap-3 overflow-hidden rounded-xl border bg-card p-3 ${isToday ? "border-primary" : "border-border"}`}
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => handleDrop(day)}
             >
-              <span className="text-[10px] font-bold uppercase text-muted-foreground">{label}</span>
+              <span className="flex items-baseline gap-2 text-sm">
+                <span className={isToday ? "font-medium text-primary" : "font-medium"}>{label}</span>
+                <span className={`tabular-nums ${isToday ? "text-primary" : "text-muted-foreground"}`}>
+                  {dayNumber(weekStart, day)}
+                </span>
+              </span>
               {MEAL_SLOTS.map((slot) => {
                 const slotEntries = dayEntries.filter((e) => e.mealSlot === slot);
                 if (slotEntries.length === 0) return null;
                 return (
-                  <div key={slot} className="space-y-1">
-                    <span className="text-[10px] uppercase text-muted-foreground">
+                  <div key={slot} className="space-y-2">
+                    <span className="text-xs text-muted-foreground">
                       {SLOT_LABELS[slot]}
                     </span>
                     {slotEntries.map((entry) => (
@@ -157,10 +177,10 @@ export function PlannerGrid({
               <button
                 type="button"
                 onClick={() => openPicker(day)}
-                className="mt-auto flex h-8 items-center justify-center rounded-[7px] border border-dashed border-border text-sm text-muted-foreground hover:bg-secondary"
+                className="mt-auto flex h-11 items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={`Add a meal for ${label}`}
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
               </button>
             </div>
           );
@@ -252,7 +272,7 @@ export function PlannerGrid({
                   onClick={() => createEntry({ entryKind: "freeform", freeformLabel })}
                   disabled={saving || !freeformLabel.trim()}
                 >
-                  {saving ? "Adding..." : "Add"}
+                  {saving ? "Adding" : "Add"}
                 </Button>
               </DialogFooter>
             </TabsContent>

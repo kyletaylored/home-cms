@@ -31,7 +31,7 @@ export default function GlobalError({
           fontFamily: "system-ui, sans-serif",
         }}
       >
-        <p style={{ fontSize: "3.75rem" }}>⚠️</p>
+        
         <h1 style={{ fontSize: "1.125rem", fontWeight: 600 }}>Something went wrong</h1>
         <p style={{ maxWidth: "24rem", fontSize: "0.875rem", color: "#6b7280" }}>
           Home CMS hit an unexpected error while loading. Try reloading the page.

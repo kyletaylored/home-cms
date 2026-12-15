@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, Pencil, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, Trash2, Pencil, ListPlus, ChevronDown, ChevronUp } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
 import { CHORE_PACKS } from "@/lib/chores/chorePacks";
-import { CHORE_RECURRENCES, type ChoreRecurrence } from "@home-cms/shared";
+import { CHORE_RECURRENCES, DEFAULT_MEMBER_COLOR, type ChoreRecurrence } from "@home-cms/shared";
 import { cn } from "@/lib/utils";
 import { formatCents, formatPoints, currencySymbol } from "@/lib/format-currency";
 import { useUnits } from "@/lib/units/units-context";
@@ -51,7 +50,7 @@ function WeekdayPicker({
               onChange(active ? value.filter((d) => d !== day) : [...value, day].sort())
             }
             className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-full border text-xs font-bold transition-colors",
+              "flex h-10 w-10 items-center justify-center rounded-full border text-xs font-medium transition-colors",
               active
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-transparent text-muted-foreground hover:bg-secondary",
@@ -235,7 +234,7 @@ export function ManageChoresSection({
     <div className="space-y-4">
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={() => setTemplateOpen(true)}>
-          <Sparkles className="mr-2 h-4 w-4" />
+          <ListPlus className="mr-2 h-4 w-4" />
           Add from template
         </Button>
         <Button onClick={openAdd}>
@@ -244,55 +243,51 @@ export function ManageChoresSection({
         </Button>
       </div>
 
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         {chores.map((chore) => {
           const expanded = expandedChoreId === chore.id;
           return (
             <div
               key={chore.id}
-              className={cn("rounded-[14px] border border-border bg-card", chore.active ? undefined : "opacity-60")}
+              className={cn("rounded-xl border border-border bg-card", chore.active ? undefined : "opacity-60")}
             >
-              <div className="flex items-center gap-3.5 px-4 py-3.5">
+              <div className="flex items-center gap-2 p-3 sm:gap-4 sm:p-4">
                 <button
                   type="button"
                   onClick={() => setExpandedChoreId(expanded ? null : chore.id)}
-                  className="flex flex-1 items-center gap-3.5 text-left"
+                  className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-4"
                 >
-                  <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[11px] bg-secondary text-xl">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-xl sm:h-12 sm:w-12">
                     {chore.icon ?? "🧹"}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-semibold">{chore.name}</p>
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {chore.pointsValue != null && (
-                        <Badge className="border-none bg-primary-light text-primary-text hover:bg-primary-light">
-                          {formatPoints(chore.pointsValue)} pts
-                        </Badge>
-                      )}
-                      {chore.currencyValueCents != null && (
-                        <Badge className="border-none bg-primary-light text-primary-text hover:bg-primary-light">
-                          {formatCents(chore.currencyValueCents, currency)}
-                        </Badge>
-                      )}
-                      <Badge className="border-none bg-secondary text-foreground hover:bg-secondary">
-                        {assignedSummary(chore.assignments, members)}
-                      </Badge>
-                    </div>
+                    <p className="truncate text-base font-medium">{chore.name}</p>
+                    <p className="mt-1 truncate text-sm tabular-nums text-muted-foreground">
+                      {[
+                        chore.pointsValue != null ? `${formatPoints(chore.pointsValue)} pts` : null,
+                        chore.currencyValueCents != null
+                          ? formatCents(chore.currencyValueCents, currency)
+                          : null,
+                        assignedSummary(chore.assignments, members),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
                   </div>
                 </button>
-                <div className="flex items-center gap-1">
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(chore)}>
+                <div className="flex shrink-0 items-center">
+                  <Button variant="ghost" size="icon" className="h-10 w-10" onClick={() => openEdit(chore)}>
                     <Pencil className="h-4 w-4" />
                     <span className="sr-only">Edit {chore.name}</span>
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => deleteChore(chore.id)}>
+                  <Button variant="ghost" size="icon" className="h-10 w-10" onClick={() => deleteChore(chore.id)}>
                     <Trash2 className="h-4 w-4" />
                     <span className="sr-only">Delete {chore.name}</span>
                   </Button>
                   <button
                     type="button"
                     onClick={() => setExpandedChoreId(expanded ? null : chore.id)}
-                    className="flex h-8 w-8 items-center justify-center text-muted-foreground"
+                    className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-label={expanded ? "Collapse" : "Expand"}
                   >
                     {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -328,7 +323,7 @@ export function ManageChoresSection({
                   )}
 
                   <div className="space-y-3">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <p className="text-sm font-medium text-muted-foreground">
                       Assign to someone
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -337,19 +332,18 @@ export function ManageChoresSection({
                           key={member.id}
                           type="button"
                           onClick={() => setAssignDraft((d) => ({ ...d, memberId: member.id }))}
-                          style={
-                            assignDraft.memberId === member.id
-                              ? {
-                                  borderColor: member.avatarColor ?? "#6366f1",
-                                  backgroundColor: `${member.avatarColor ?? "#6366f1"}1a`,
-                                }
-                              : undefined
-                          }
                           className={cn(
-                            "rounded-full border-2 px-3 py-1.5 text-sm",
-                            assignDraft.memberId !== member.id && "border-border",
+                            "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors hover:bg-secondary",
+                            assignDraft.memberId === member.id
+                              ? "border-primary bg-secondary ring-1 ring-primary"
+                              : "border-border",
                           )}
                         >
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
+                            aria-hidden
+                          />
                           {member.name}
                         </button>
                       ))}
@@ -487,7 +481,7 @@ export function ManageChoresSection({
                         disabled={alreadyExists}
                         onClick={() => toggleTemplate(key)}
                         className={cn(
-                          "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
+                          "flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors",
                           alreadyExists
                             ? "cursor-not-allowed border-muted text-muted-foreground opacity-50"
                             : selected

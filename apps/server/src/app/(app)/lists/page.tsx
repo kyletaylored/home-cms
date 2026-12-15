@@ -18,7 +18,7 @@ export default async function ListsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <h1 className="text-lg font-semibold">Lists</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Lists</h1>
         <p className="text-sm text-muted-foreground">
           Packing lists, wishlists, anything that isn&apos;t the weekly shopping list.
         </p>

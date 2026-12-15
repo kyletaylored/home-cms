@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Sparkles, MapPin, Download } from "lucide-react";
+import { ChevronLeft, ChevronRight, ScanText, MapPin, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,7 +15,7 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import type { UnifiedCalendarItem, DigitizedEvent } from "@home-cms/shared";
 import { addDays } from "@/lib/calendar/dateRange";
-import { resolveItemColor, ANYONE_COLOR } from "@/lib/calendar/item-color";
+import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
 import { EventDialog } from "./event-dialog";
 import { ViewSwitcher } from "./view-switcher";
 import { DayView } from "./views/day-view";
@@ -47,6 +47,19 @@ function rangeForView(view: CalendarViewKind, anchorDate: string): { start: stri
     return { start: gridStart, end: addDays(gridStart, 41) };
   }
   return { start: anchorDate, end: addDays(anchorDate, 13) }; // agenda
+}
+
+function formatRange(start: string, end: string): string {
+  const fmt = (d: string, opts: Intl.DateTimeFormatOptions) =>
+    new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { ...opts, timeZone: "UTC" });
+  const sameYear = start.slice(0, 4) === end.slice(0, 4);
+  const sameMonth = sameYear && start.slice(5, 7) === end.slice(5, 7);
+  const year = end.slice(0, 4);
+  // Intl renders { day, year } without a month as "2026 (day: 20)", so the same-month end is built by hand.
+  if (sameMonth) return `${fmt(start, { month: "short", day: "numeric" })} – ${Number(end.slice(8, 10))}, ${year}`;
+  const endLabel = fmt(end, { month: "short", day: "numeric", year: "numeric" });
+  const startLabel = fmt(start, sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
+  return `${startLabel} – ${endLabel}`;
 }
 
 const EMPTY_DRAFT = { title: "", date: "", time: "18:00", assignedMemberId: "" };
@@ -290,7 +303,7 @@ export function CalendarShell({
             year: "numeric",
             timeZone: "UTC",
           })
-        : `${start} – ${end}`;
+        : formatRange(start, end);
 
   return (
     <div className="space-y-4">
@@ -299,7 +312,7 @@ export function CalendarShell({
           <button
             type="button"
             onClick={() => step(-1)}
-            className="flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-secondary"
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Previous"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -307,7 +320,7 @@ export function CalendarShell({
           <button
             type="button"
             onClick={() => step(1)}
-            className="flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-secondary"
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Next"
           >
             <ChevronRight className="h-4 w-4" />
@@ -315,7 +328,7 @@ export function CalendarShell({
           <Button variant="outline" size="sm" onClick={goToday}>
             Today
           </Button>
-          <p className="ml-2 text-sm font-semibold text-muted-foreground">{rangeLabel}</p>
+          <p className="ml-2 text-sm font-medium text-foreground">{rangeLabel}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canExport && (
@@ -327,7 +340,7 @@ export function CalendarShell({
             </Button>
           )}
           <Button variant="outline" size="sm" onClick={openDigitize}>
-            <Sparkles className="mr-2 h-4 w-4" />
+            <ScanText className="mr-2 h-4 w-4" />
             Digitize a flyer/email
           </Button>
         </div>
@@ -367,23 +380,23 @@ export function CalendarShell({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-card px-4 py-2.5 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: resolveItemColor({ kind: "meal" } as UnifiedCalendarItem, {}).color }} aria-hidden />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
+        <span className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-muted-foreground/40" aria-hidden />
           Meal
         </span>
         {members.map((member) => (
-          <span key={member.id} className="flex items-center gap-1.5">
+          <span key={member.id} className="flex items-center gap-2">
             <span
-              className="h-2.5 w-2.5 rounded-sm"
-              style={{ backgroundColor: member.avatarColor ?? ANYONE_COLOR }}
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
               aria-hidden
             />
             {member.name}
           </span>
         ))}
-        <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: ANYONE_COLOR }} aria-hidden />
+        <span className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-muted-foreground/40" aria-hidden />
           Unassigned
         </span>
       </div>

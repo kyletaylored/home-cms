@@ -5,12 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
 
 const SLOT_ORDER = ["breakfast", "lunch", "dinner", "snack"];
-const SLOT_ICON: Record<string, string> = {
-  breakfast: "🌅",
-  lunch: "☀️",
-  dinner: "🌙",
-  snack: "🍎",
-};
 
 // Items are the same date-filtered set the calendar-summary widget gets —
 // this just narrows to today's meal-kind items, ordered breakfast through
@@ -23,16 +17,16 @@ export function MealPreviewWidget({ items, today }: { items: UnifiedCalendarItem
   return (
     <Card className="h-full">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm text-muted-foreground">Today&apos;s Meals</CardTitle>
+        <CardTitle className="text-sm text-muted-foreground">Today&apos;s meals</CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
         {meals.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing planned yet.</p>
+          <p className="text-sm text-muted-foreground">No meals planned today</p>
         ) : (
           <ul className="space-y-1.5">
             {meals.map((meal) => (
               <li key={meal.id} className="flex items-center gap-2 text-sm">
-                <span aria-hidden>{SLOT_ICON[meal.mealSlot] ?? "🍽️"}</span>
+                <span className="w-20 shrink-0 text-xs capitalize text-muted-foreground">{meal.mealSlot}</span>
                 <span className="truncate">{meal.title}</span>
               </li>
             ))}

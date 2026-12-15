@@ -34,7 +34,7 @@ export function ForgotPasswordForm() {
       <label className="mb-6 block text-sm font-medium">
         Username or email
         <input
-          className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
           autoComplete="username"
@@ -42,7 +42,7 @@ export function ForgotPasswordForm() {
       </label>
       <button
         type="submit"
-        className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+        className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
         disabled={submitting || !identifier.trim()}
       >
         {submitting ? "Sending..." : "Send reset link"}

@@ -13,9 +13,9 @@ export async function seedDemoMembers() {
     const kid2Id = randomUUID();
 
     await db.insert(familyMembers).values([
-      { id: parentId, name: "Parent", isKid: 0, avatarColor: "#6366f1" },
-      { id: kid1Id, name: "Kid 1", isKid: 1, avatarColor: "#f59e0b" },
-      { id: kid2Id, name: "Kid 2", isKid: 1, avatarColor: "#10b981" },
+      { id: parentId, name: "Parent", isKid: 0, avatarColor: "#4c78a6" },
+      { id: kid1Id, name: "Kid 1", isKid: 1, avatarColor: "#9b6a21" },
+      { id: kid2Id, name: "Kid 2", isKid: 1, avatarColor: "#2a8277" },
     ]);
 
     await db.insert(memberAvoidances).values([

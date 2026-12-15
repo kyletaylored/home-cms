@@ -62,7 +62,7 @@ export default async function RecipesPage(
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-lg font-semibold">Recipes</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Recipes</h1>
         <div className="flex gap-2">
           <Link href="/recipes/generate">
             <Button variant="outline">Generate with AI</Button>
@@ -73,17 +73,17 @@ export default async function RecipesPage(
         </div>
       </div>
 
-      <form className="flex flex-wrap gap-3" action="/recipes">
+      <form className="flex flex-wrap items-center gap-2" action="/recipes">
         <input
           name="search"
           defaultValue={searchParams.search}
-          placeholder="Search recipes..."
-          className="h-9 flex-1 rounded-md border border-input bg-transparent px-3 text-sm"
+          placeholder="Search recipes"
+          className="h-11 min-w-48 flex-1 rounded-md border border-input bg-transparent px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <select
           name="cuisine"
           defaultValue={searchParams.cuisine ?? ""}
-          className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+          className="h-11 rounded-md border border-input bg-transparent px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <option value="">Any cuisine</option>
           {CUISINES.map((c) => (
@@ -95,12 +95,12 @@ export default async function RecipesPage(
         <select
           name="kid_friendly"
           defaultValue={searchParams.kid_friendly ?? ""}
-          className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+          className="h-11 rounded-md border border-input bg-transparent px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <option value="">All recipes</option>
           <option value="1">Kid-friendly only</option>
         </select>
-        <Button type="submit" variant="secondary">
+        <Button type="submit" variant="secondary" className="h-11">
           Filter
         </Button>
       </form>
@@ -121,7 +121,7 @@ export default async function RecipesPage(
             <Link
               key={p}
               href={buildQuery({ page: String(p) })}
-              className={`rounded-md px-3 py-1 text-sm ${p === page ? "bg-primary text-primary-foreground" : "border"}`}
+              className={`rounded-md px-3 py-2 text-sm tabular-nums ${p === page ? "bg-primary text-primary-foreground" : "border"}`}
             >
               {p}
             </Link>
