@@ -55,14 +55,15 @@ chown -R 1001:1001 /mnt/<pool>/home-cms
 ```
 
 <Aside type="note">
-Option B is the image's default and is the most tested. Option A relies on Home CMS running as a different user
-ID than the one it was built with, which works because it only needs to write to the data folder. If the app
-will not start with Option A, switch to Option B.
+Either option works. Option B is the image's own user. Option A runs Home CMS as a different user ID than the
+one it was built with, which works because it only writes to the data folder. If the app will not start with
+Option A, switch to Option B.
 </Aside>
 
 ## 3. Generate your secrets
 
-Run this three times in the TrueNAS shell, once for each value, and keep the results:
+Run this three times in the TrueNAS shell, once each for the first three values in the table below, and keep the
+results. `NEXTAUTH_URL` is not generated: it is the address of your server.
 
 ```bash
 openssl rand -hex 32
@@ -123,8 +124,8 @@ port in `NEXTAUTH_URL` too.
 
 The image is published at `ghcr.io/kyletaylored/home-cms`.
 
-- **Now (beta):** use a pinned tag such as `0.9.0-beta.1` (image tags drop the `v` that release names have). Check the project's GitHub Releases page for the
-  newest beta.
+- **Now (beta):** use a pinned tag such as `0.9.0-beta.1` (image tags drop the `v` that release names have).
+  The package page on GitHub (the repository's **Packages**, then **home-cms**) lists every published tag.
 - **After 1.0:** switch to `:1`, which follows the 1.x releases without surprise major upgrades.
 - Avoid `:latest` for a family install, since it moves whenever a new release is published.
 
@@ -154,24 +155,43 @@ A ZFS snapshot captures the dataset at one instant, so the database and its log 
 `ENCRYPTION_KEY` in your password manager, because a snapshot is not enough to read encrypted settings without it.
 
 **Test a restore once.** Clone a snapshot to a scratch dataset (Datasets, select the snapshot, **Clone to New
-Dataset**), then start a second copy of the app with a different name and port, its volume pointing at the clone
-and the same `ENCRYPTION_KEY`. If you can sign in and see your data, the backup works. Delete the scratch app and
-dataset afterwards.
+Dataset**; snapshots are listed under the dataset's **Data Protection** card, **Manage Snapshots**), then install a second copy of the app from the same YAML with these changes:
+
+- a different app name, and change `container_name` (for example `home-cms-restore-test`) or delete that line,
+  since two containers cannot share a name
+- a different left port number, such as `"3100:3000"`, and the same port in that copy's `NEXTAUTH_URL`
+- the `volumes:` line pointing at the clone
+- the same `ENCRYPTION_KEY`
+
+Sign in to the test copy in a private browser window: browsers share cookies across ports on the same host, so
+signing in to the copy in a normal window signs that browser out of the real app. If you can sign in and see your
+data, the backup works. Delete the scratch app and dataset afterwards.
 
 ## Upgrading
 
 1. Take a manual snapshot of the `home-cms` dataset (Datasets, **Create Snapshot**).
 2. Edit the app, change the image tag to the new version, and save so it redeploys.
 
-Database migrations run automatically when the app starts, so there is nothing else to do. To roll back, put the
-old tag back; if a new version already changed the database, restore the snapshot you took first.
+Database migrations run automatically when the app starts, so there is nothing else to do.
+
+To roll back, always restore the database too, because a new version may have changed it as soon as it started
+and migrations only run forward:
+
+1. Stop the app (Apps, select `home-cms`, **Stop**), so the database is not open while it is replaced.
+2. Roll the dataset back to the snapshot you took before upgrading (the dataset's **Data Protection** card,
+   **Manage Snapshots**, expand the snapshot, **Rollback**). Anything entered since the upgrade is lost, and if
+   newer snapshots exist, TrueNAS asks to delete them as part of the rollback.
+3. Edit the app, put the old image tag back, save, and start it.
 
 ## Troubleshooting
 
-**I sign in and land back on the login page.** The browser is discarding your login cookie. Check that
-`NEXTAUTH_URL` exactly matches the address in your browser bar (same `http`/`https`, host, and port). If you
-reach the app through a proxy that does not pass `x-forwarded-proto` correctly, set `COOKIE_SECURE` to `true`
-(for HTTPS) or `false` (for plain HTTP).
+**I sign in and land back on the login page.** The browser is discarding your login cookie, usually because it
+was marked secure while you are on plain `http://`. Check that `COOKIE_SECURE` is not set to `true`, and that no
+proxy in front of Home CMS sends `x-forwarded-proto: https` for plain-HTTP requests. Setting `COOKIE_SECURE` to
+`false` (for plain HTTP) or `true` (for HTTPS) overrides the guess. Also check that `NEXTAUTH_URL` exactly
+matches the address in your browser bar (same `http`/`https`, host, and port): when a request does not say which
+scheme it came in on, Home CMS uses the scheme in `NEXTAUTH_URL`, so an `https://` value on a plain-HTTP install
+causes this loop. Google sign-in and reset links are built from it too.
 
 **The app restarts over and over, and the logs say permission denied.** The dataset is not owned by the user the
 container runs as. Go back to step 2: the owner must be `568` if the YAML has `user: "568:568"`, or `1001` if you
@@ -180,7 +200,7 @@ removed that line. Make sure you ran `chown` on the dataset path that is in the 
 **The page will not load at all.** Check that the app shows as running under Apps, that the port in the YAML is
 not used by another app, and that you are using the IP or hostname from the Network page.
 
-**The image will not download.** Check the tag exists on the project's GitHub Releases page (without the
+**The image will not download.** Check the tag exists on the project's package page on GitHub (without the
 leading `v`) and that your TrueNAS server has internet access. A "denied" or "unauthorized" error means the
 image isn't public yet: pulls need no login once the project publishes it.
 
