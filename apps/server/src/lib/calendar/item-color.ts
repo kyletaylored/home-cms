@@ -4,7 +4,7 @@ import { hexToRgba } from "@/lib/utils";
 // Same "open pool has no member color" fallback used on the Chores page
 // (chores-view.tsx) — reused here so an unassigned task/event/chore on the
 // calendar visually matches an unassigned chore on the Chores page.
-export const ANYONE_COLOR = "#2d6a4f";
+export const ANYONE_COLOR = "#8a847a";
 
 const KIND_LABEL: Record<UnifiedCalendarItem["kind"], string> = {
   event: "Event",
@@ -14,9 +14,9 @@ const KIND_LABEL: Record<UnifiedCalendarItem["kind"], string> = {
 };
 
 // Meals are never member-assigned (no memberId on the meal variant), so
-// they always render by kind color — amber, matching the previous
-// kind-only scheme this generalizes.
-const MEAL_COLOR = "#d97706";
+// they render with the same warm neutral as unassigned items: colour on
+// the calendar only ever means a person.
+const MEAL_COLOR = "#8a847a";
 
 export interface ItemColor {
   label: string;

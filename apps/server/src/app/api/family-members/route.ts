@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
-import { CreateFamilyMemberSchema } from "@home-cms/shared";
+import { CreateFamilyMemberSchema, DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     id: randomUUID(),
     name: parsed.data.name,
     isKid: parsed.data.isKid,
-    avatarColor: parsed.data.avatarColor ?? "#6366f1",
+    avatarColor: parsed.data.avatarColor ?? DEFAULT_MEMBER_COLOR,
     icon: parsed.data.icon ?? null,
     birthday: parsed.data.birthday ?? null,
   };

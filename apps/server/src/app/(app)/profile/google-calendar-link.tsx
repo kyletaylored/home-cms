@@ -6,7 +6,7 @@ export function GoogleCalendarLink({ connected }: { connected: boolean }) {
     <Card>
       <CardContent className="flex items-center justify-between pt-6">
         <div>
-          <p className="text-sm font-medium">📅 Calendar sync</p>
+          <p className="text-sm font-medium">Calendar sync</p>
           <p className="text-xs text-muted-foreground">
             {connected
               ? "Connected — your weekly meal plan can sync to Google Calendar."

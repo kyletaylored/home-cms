@@ -45,7 +45,7 @@ export function PinPad({
           <span
             key={i}
             className={cn(
-              "h-[18px] w-[18px] rounded-full",
+              "h-4 w-4 rounded-full",
               i < value.length ? "bg-primary" : "bg-secondary",
             )}
             aria-hidden
@@ -59,12 +59,12 @@ export function PinPad({
             type="button"
             onClick={() => press(key)}
             aria-label={key === "back" ? "Backspace" : key === "clear" ? "Clear" : `Digit ${key}`}
-            className="flex h-14 w-[72px] items-center justify-center rounded-xl bg-secondary text-lg font-semibold text-foreground hover:bg-border"
+            className="flex h-14 w-20 items-center justify-center rounded-xl bg-secondary text-lg font-medium text-foreground transition-colors hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {key === "back" ? (
               <Delete className="h-5 w-5" aria-hidden />
             ) : key === "clear" ? (
-              <span className="text-xs font-bold uppercase text-muted-foreground">Clear</span>
+              <span className="text-xs text-muted-foreground">Clear</span>
             ) : (
               key
             )}

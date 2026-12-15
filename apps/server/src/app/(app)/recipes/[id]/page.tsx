@@ -96,7 +96,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
       </div>
 
       <div>
-        <h1 className="text-3xl font-semibold">{serialized.name}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{serialized.name}</h1>
         {serialized.description && (
           <p className="mt-2 text-muted-foreground">{serialized.description}</p>
         )}
@@ -118,7 +118,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
           </span>
           {avgRating !== null && (
             <span className="flex items-center gap-1.5">
-              <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+              <Star className="h-4 w-4 text-muted-foreground" />
               <span className="font-medium">{avgRating.toFixed(1)}</span>
               <span className="text-muted-foreground">({ratings.length})</span>
             </span>
@@ -140,7 +140,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
             {components.length > 0 && (
               <div className="space-y-2">
                 {components.map((component) => (
-                  <div key={component.id} className="rounded-md border p-2 text-xs uppercase text-muted-foreground">
+                  <div key={component.id} className="rounded-md border p-2 text-xs text-muted-foreground">
                     {component.label} — {component.role}
                   </div>
                 ))}

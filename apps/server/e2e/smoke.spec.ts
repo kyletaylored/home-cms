@@ -174,8 +174,6 @@ test.describe("login and logout journey", () => {
  * chromium-phone only, so the suite stays green while the bug is open. Remove the entry when fixed.
  */
 const PHONE_OVERFLOW_BUGS: Partial<Record<(typeof ROUTES)[number], string>> = {
-  // /planner overflows at 375px (scrollWidth 409). Seven-column meal grid is not stacked on phone.
-  "/planner": "Planner grid is wider than a 375px phone viewport (scrollWidth 409).",
   // /users overflows at 375px (scrollWidth 514). User list table is not responsive.
   "/users": "User list is wider than a 375px phone viewport (scrollWidth 514).",
 };

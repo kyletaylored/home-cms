@@ -145,7 +145,7 @@ test.describe("meal planner journey", () => {
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("heading").first()).toBeVisible();
 
-    const needToBuy = page.locator("div.rounded-2xl").filter({ has: page.getByRole("button", { name: /Need to buy/ }) });
+    const needToBuy = page.getByTestId("shopping-section").filter({ has: page.getByRole("button", { name: /Need to buy/ }) });
     const firstItem = needToBuy.locator("ul li button[aria-pressed]").first();
     await expect(firstItem, "at least one item to buy for the planned week").toBeVisible();
     await expect(firstItem).toHaveAttribute("aria-pressed", "false");

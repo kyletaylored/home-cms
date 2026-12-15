@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { initials } from "@/lib/avatar-shared";
 import { resolveItemColor, ANYONE_COLOR } from "@/lib/calendar/item-color";
-import type { UnifiedCalendarItem } from "@home-cms/shared";
+import { DEFAULT_MEMBER_COLOR, type UnifiedCalendarItem } from "@home-cms/shared";
 
 // The Cozyla/Skylight-style "Today's Schedule" widget: one column per
 // family member, today's items as colored chips. Reuses resolveItemColor
@@ -35,7 +35,7 @@ export function MemberScheduleWidget({
   return (
     <Card className="h-full">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm text-muted-foreground">Today by Person</CardTitle>
+        <CardTitle className="text-sm text-muted-foreground">Today by person</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -43,12 +43,12 @@ export function MemberScheduleWidget({
             <div key={member.id} className="min-w-0">
               <div className="mb-1.5 flex items-center gap-1.5">
                 <span
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
-                  style={{ backgroundColor: member.avatarColor ?? "#6366f1" }}
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white"
+                  style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
                 >
                   {initials(member.name)}
                 </span>
-                <span className="truncate text-xs font-semibold">{member.name}</span>
+                <span className="truncate text-xs font-medium">{member.name}</span>
               </div>
               <div className="flex flex-col gap-1">
                 {memberItems.length === 0 ? (
@@ -59,10 +59,10 @@ export function MemberScheduleWidget({
                     return (
                       <span
                         key={`${item.kind}-${item.id}`}
-                        className="truncate rounded px-1.5 py-0.5 text-xs"
-                        style={{ backgroundColor: itemColor.bg, color: itemColor.color }}
+                        className="flex items-center gap-1.5 rounded-md border border-border bg-secondary px-1.5 py-0.5 text-xs"
                       >
-                        {item.title}
+                        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: itemColor.color }} />
+                        <span className="truncate">{item.title}</span>
                       </span>
                     );
                   })
@@ -74,12 +74,12 @@ export function MemberScheduleWidget({
             <div className="min-w-0">
               <div className="mb-1.5 flex items-center gap-1.5">
                 <span
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white"
                   style={{ backgroundColor: ANYONE_COLOR }}
                 >
                   ?
                 </span>
-                <span className="truncate text-xs font-semibold">Everyone</span>
+                <span className="truncate text-xs font-medium">Everyone</span>
               </div>
               <div className="flex flex-col gap-1">
                 {unassigned.map((item) => {
@@ -87,10 +87,10 @@ export function MemberScheduleWidget({
                   return (
                     <span
                       key={`${item.kind}-${item.id}`}
-                      className="truncate rounded px-1.5 py-0.5 text-xs"
-                      style={{ backgroundColor: itemColor.bg, color: itemColor.color }}
+                      className="flex items-center gap-1.5 rounded-md border border-border bg-secondary px-1.5 py-0.5 text-xs"
                     >
-                      {item.title}
+                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: itemColor.color }} />
+                      <span className="truncate">{item.title}</span>
                     </span>
                   );
                 })}

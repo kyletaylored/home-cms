@@ -38,7 +38,7 @@ export function FamilyView({
 
   return (
     <div className="space-y-6">
-      <div className="flex w-fit gap-1 rounded-[10px] bg-secondary p-1">
+      <div className="flex w-fit gap-1 rounded-lg bg-secondary p-1">
         {(
           [
             ["members", "Members"],
@@ -50,9 +50,9 @@ export function FamilyView({
             type="button"
             onClick={() => setActiveTab(tab)}
             className={cn(
-              "rounded-[7px] px-[18px] py-2 text-sm",
+              "rounded-md px-4 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm",
               activeTab === tab
-                ? "bg-card font-semibold shadow-sm"
+                ? "bg-card font-medium shadow-sm"
                 : "font-medium text-muted-foreground",
             )}
           >

@@ -7,7 +7,7 @@ export default async function ResetPasswordPage(props: {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-secondary/30 px-4">
-      <div className="w-full max-w-sm rounded-lg border-t-4 border-t-primary/60 border-x border-b bg-card p-8 shadow-sm">
+      <div className="w-full max-w-sm rounded-xl border bg-card p-8 shadow-sm">
         <h1 className="mb-6 flex items-center gap-2 text-2xl font-semibold">
           <span aria-hidden>🌿</span> Set a new password
         </h1>

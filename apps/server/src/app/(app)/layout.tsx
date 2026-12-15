@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
-import { Leaf, Search } from "lucide-react";
+import { Leaf } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
 import { getSetting } from "@/lib/db/settings";
@@ -56,19 +56,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             was a plain flex child stretched to match its sibling's height, so a
             long page pushed Settings/profile off-screen along with it. */}
         <aside
-          className={`sticky top-0 h-screen w-[92px] shrink-0 flex-col items-center border-r border-border bg-card py-4 ${asideClass}`}
+          className={`sticky top-0 h-screen w-24 shrink-0 flex-col items-center border-r border-border bg-card py-4 ${asideClass}`}
         >
           <div
-            className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"
+            className="mb-6 flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground"
             aria-hidden
           >
-            <Leaf className="h-6 w-6" strokeWidth={2} />
+            <Leaf className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <SidebarNav isAdmin={isAdmin} kiosk={isKiosk} />
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center justify-between border-b bg-card px-4 py-3 md:hidden">
-            <p className="flex items-center gap-2 font-semibold">
+          <header className="flex h-14 items-center justify-between border-b bg-card px-4 md:hidden">
+            <p className="flex min-w-0 items-center gap-2 truncate font-medium">
               <Leaf className="h-4 w-4 text-primary" aria-hidden /> {householdName}
             </p>
             <div className="flex items-center gap-1">
@@ -82,23 +82,25 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <LogoutButton />
             </div>
           </header>
+          {/* The old header carried a "Search..." box that was a plain span with no behaviour; it's gone
+              until search exists. */}
           <header className="hidden h-14 items-center justify-between gap-3 border-b bg-card px-6 md:flex">
-            <p className="flex items-center gap-2 text-[15px] font-bold">
+            <p className="flex items-center gap-2 text-base font-medium">
               <Leaf className="h-4 w-4 text-primary" aria-hidden /> {householdName}
             </p>
-            <div className="flex max-w-[440px] flex-1 items-center gap-2 rounded-full border border-border bg-secondary px-4 py-2 text-sm text-muted-foreground">
-              <Search className="h-4 w-4 shrink-0" aria-hidden />
-              <span>Search...</span>
-            </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <NotificationBell />
-              <Link href="/profile" className="flex items-center gap-2" aria-label="View profile">
+              <Link
+                href="/profile"
+                className="flex h-10 w-10 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="View profile"
+              >
                 <UserAvatar name={user.name} src={avatarSrc} size="sm" />
               </Link>
               <LogoutButton />
             </div>
           </header>
-          <main className="flex-1 bg-background p-4 md:p-7">{children}</main>
+          <main className="flex-1 bg-background p-4 md:p-8">{children}</main>
           <BottomNavBar className={bottomBarClass} isAdmin={isAdmin} kiosk={isKiosk} />
         </div>
       </div>

@@ -1,26 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { MEMBER_COLORS } from "@home-cms/shared";
 import { cn } from "@/lib/utils";
 
-// A fixed palette instead of a raw HSL graph — easier to pick a legible,
-// consistent color at a glance, especially for kids. #6366f1 (indigo) is
-// family_members.avatarColor's existing DB default, kept as the first
-// swatch so the default value is always represented in the grid.
-const PRESET_COLORS = [
-  "#6366f1", // indigo (default)
-  "#2563eb", // blue
-  "#0891b2", // cyan
-  "#059669", // green
-  "#65a30d", // lime
-  "#d97706", // amber
-  "#ea580c", // orange
-  "#dc2626", // red
-  "#db2777", // pink
-  "#9333ea", // purple
-  "#475569", // slate
-  "#78716c", // stone
-];
+// A fixed palette instead of a raw colour graph: easier to pick a legible, consistent colour at a
+// glance, especially for kids. MEMBER_COLORS is tuned to sit beside the leaf-green brand.
+const PRESET_COLORS: readonly string[] = MEMBER_COLORS;
 
 export function ColorPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const [open, setOpen] = useState(false);
@@ -38,7 +24,7 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (val
       />
       {open && (
         <div className="mt-2 w-56 space-y-2 rounded-md border border-input bg-card p-3 shadow-sm">
-          <div className="grid grid-cols-6 gap-1.5">
+          <div className="grid grid-cols-5 gap-2">
             {PRESET_COLORS.map((color) => (
               <button
                 key={color}

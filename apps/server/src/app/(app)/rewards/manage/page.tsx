@@ -14,7 +14,7 @@ export default async function ManageRewardsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-lg font-semibold">Manage rewards</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Manage rewards</h1>
         <p className="text-sm text-muted-foreground">
           The catalog of things points or cash can buy.
         </p>

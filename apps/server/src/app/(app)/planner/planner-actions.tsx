@@ -60,12 +60,12 @@ export function PlannerActions({
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       <Button variant="outline" onClick={fillWeek} disabled={filling}>
-        {filling ? "Filling..." : "Fill my week"}
+        {filling ? "Filling" : "Fill my week"}
       </Button>
       <Button variant="outline" onClick={publishToCalendar} disabled={syncing}>
-        {syncing ? "Publishing..." : "Publish to calendar"}
+        {syncing ? "Publishing" : "Publish to calendar"}
       </Button>
       <Button variant="outline" asChild>
         <a href={`/api/meal-plans/${planId}/export`} download>

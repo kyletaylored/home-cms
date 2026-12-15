@@ -58,15 +58,16 @@ export default {
         },
       },
       borderRadius: {
+        // Radius by size: cards/panels 14px, controls 10px, tags and small buttons 6px.
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "10px",
+        sm: "6px",
       },
       animation: {
-        "chore-pop": "chorePop 0.55s ease-out",
-        "float-up": "floatUp 0.7s ease-out forwards",
-        "pop-in": "popIn 0.3s ease-out",
-        "fade-slide": "fadeSlide 0.18s ease-out",
+        "chore-pop": "chorePop 0.18s var(--ease)",
+        "float-up": "floatUp 0.6s var(--ease) forwards",
+        "pop-in": "popIn 0.2s var(--ease)",
+        "fade-slide": "fadeSlide 0.18s var(--ease)",
       },
     },
   },

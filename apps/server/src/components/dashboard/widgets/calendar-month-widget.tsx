@@ -38,7 +38,7 @@ export function CalendarMonthWidget({
       <CardContent>
         <div className="grid grid-cols-7 gap-1 text-center">
           {DAY_LABELS.map((label, i) => (
-            <span key={i} className="text-[10px] font-semibold text-muted-foreground">
+            <span key={i} className="text-xs font-semibold text-muted-foreground">
               {label}
             </span>
           ))}
@@ -50,10 +50,10 @@ export function CalendarMonthWidget({
             return (
               <div
                 key={date}
-                className={`flex flex-col items-center gap-0.5 rounded py-0.5 ${inMonth ? "" : "opacity-30"}`}
+                className={`flex flex-col items-center gap-0.5 rounded-md py-0.5 ${inMonth ? "" : "opacity-30"}`}
               >
                 <span
-                  className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${
+                  className={`flex h-5 w-5 items-center justify-center rounded-full text-xs ${
                     isToday ? "bg-primary text-primary-foreground font-semibold" : "text-foreground"
                   }`}
                 >

@@ -4,7 +4,7 @@ import { PlannerGrid } from "@/components/planner-grid";
 import { NutritionPanel } from "@/components/nutrition-panel";
 import { PlannerActions } from "./planner-actions";
 import { addWeeks, formatWeekRange } from "@/lib/date";
-import { householdWeekStart } from "@/lib/date-household";
+import { householdToday, householdWeekStart } from "@/lib/date-household";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import { mealPlans, mealPlanEntries, recipes } from "@/lib/db/schema";
@@ -60,20 +60,20 @@ export default async function PlannerPage(
   );
 
   return (
-    <div className="mx-auto max-w-[1140px] space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
             href={`/planner?week=${addWeeks(weekStart, -1)}`}
-            className="flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-secondary"
+            className="flex h-11 w-11 items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary"
             aria-label="Previous week"
           >
             <ChevronLeft className="h-4 w-4" />
           </Link>
-          <h1 className="text-2xl font-bold">{formatWeekRange(weekStart)}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{formatWeekRange(weekStart)}</h1>
           <Link
             href={`/planner?week=${addWeeks(weekStart, 1)}`}
-            className="flex h-9 w-9 items-center justify-center rounded-md border border-border hover:bg-secondary"
+            className="flex h-11 w-11 items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary"
             aria-label="Next week"
           >
             <ChevronRight className="h-4 w-4" />
@@ -84,7 +84,7 @@ export default async function PlannerPage(
 
       <NutritionPanel weekStart={weekStart} />
 
-      <PlannerGrid planId={plan!.id} weekStart={weekStart} entries={entries} />
+      <PlannerGrid planId={plan!.id} weekStart={weekStart} today={await householdToday()} entries={entries} />
     </div>
   );
 }

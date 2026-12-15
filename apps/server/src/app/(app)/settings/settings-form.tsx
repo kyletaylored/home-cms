@@ -37,10 +37,10 @@ type GoogleOAuthSource = "database" | "env" | "none";
 
 type AiProvider = "gemini" | "openai" | "anthropic";
 
-const AI_PROVIDER_META: Record<AiProvider, { label: string; emoji: string; endpoint: string }> = {
-  gemini: { label: "Gemini", emoji: "🌱", endpoint: "gemini-key" },
-  openai: { label: "OpenAI", emoji: "🤖", endpoint: "openai-key" },
-  anthropic: { label: "Anthropic", emoji: "✨", endpoint: "anthropic-key" },
+const AI_PROVIDER_META: Record<AiProvider, { label: string; endpoint: string }> = {
+  gemini: { label: "Gemini", endpoint: "gemini-key" },
+  openai: { label: "OpenAI", endpoint: "openai-key" },
+  anthropic: { label: "Anthropic", endpoint: "anthropic-key" },
 };
 
 const NO_TIMEZONES: string[] = [];
@@ -416,10 +416,10 @@ export function SettingsForm({
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Users</CardTitle>
+          <CardTitle className="text-base">Users</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="mb-3 text-xs text-muted-foreground">
+          <p className="mb-4 text-sm text-muted-foreground">
             Manage logins — invite a family member, change roles, or remove access.
           </p>
           <Link href="/users">
@@ -432,10 +432,10 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Navigation layout</CardTitle>
+          <CardTitle className="text-base">Navigation layout</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2">
-          <p className="text-xs text-muted-foreground">
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
             &quot;Auto&quot; switches between the vertical sidebar and a horizontal bottom bar based on
             whether your screen is in landscape or portrait — rotate a tablet and it follows. Force a
             specific layout instead if you don&apos;t want it to change (e.g. a wall-mounted display
@@ -456,10 +456,10 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Household &amp; meal planning</CardTitle>
+          <CardTitle className="text-base">Household &amp; meal planning</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSave} className="space-y-3">
+          <form onSubmit={handleSave} className="space-y-4">
             <label className="block text-sm">
               Household name
               <Input value={householdName} onChange={(e) => setHouseholdName(e.target.value)} />
@@ -535,7 +535,7 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Units &amp; formats</CardTitle>
+          <CardTitle className="text-base">Units &amp; formats</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label className="block text-sm">
@@ -595,13 +595,13 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">AI Providers</CardTitle>
+          <CardTitle className="text-base">AI providers</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="space-y-2">
             <label className="block text-sm">
               Active AI provider
-              <span className="block text-xs font-normal text-muted-foreground">
+              <span className="block text-sm font-normal text-muted-foreground">
                 Which provider recipe generation and the calendar &quot;digitize a flyer&quot; feature use.
                 Only takes effect once that provider&apos;s key below is configured.
               </span>
@@ -628,9 +628,9 @@ export function SettingsForm({
                 <div key={provider} className="space-y-1.5">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">
-                      {meta.emoji} {meta.label}
+                      {meta.label}
                     </span>
-                    <Badge variant={configured ? "default" : "outline"} className="text-[10px]">
+                    <Badge variant={configured ? "secondary" : "outline"} className="text-xs font-normal">
                       {configured ? "Configured" : "Not set"}
                     </Badge>
                   </div>
@@ -668,10 +668,10 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">📷 Recipe photos (Pexels)</CardTitle>
+          <CardTitle className="text-base">Recipe photos (Pexels)</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="text-xs text-muted-foreground">
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
             Optional — lets you search stock photos for recipe cover images.
           </p>
           <div className="flex gap-2">
@@ -690,10 +690,10 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Integrations — Google OAuth</CardTitle>
+          <CardTitle className="text-base">Integrations — Google OAuth</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="text-xs text-muted-foreground">
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
             Used for &quot;Sign in with Google&quot; and Google Calendar sync. Currently sourced
             from{" "}
             <span className="font-medium text-foreground">
@@ -737,10 +737,10 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Email (SMTP)</CardTitle>
+          <CardTitle className="text-base">Email (SMTP)</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="text-xs text-muted-foreground">
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
             Used to send password-reset emails. Point this at any SMTP relay you already have —
             Gmail, your own mail server, or a provider like Resend or SES.{" "}
             {isSmtpConfigured ? "Currently configured." : "Not configured yet."}
@@ -800,12 +800,12 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Observability</CardTitle>
+          <CardTitle className="text-base">Observability</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
             <p className="text-sm font-medium">OpenTelemetry (server traces &amp; metrics)</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {otelStatus.enabled
                 ? `Enabled — exporting to ${otelStatus.endpoint ?? "the default OTLP endpoint"}.`
                 : "Disabled."}{" "}
@@ -815,7 +815,7 @@ export function SettingsForm({
             </p>
           </div>
 
-          <div className="space-y-3 border-t pt-3">
+          <div className="space-y-4 border-t pt-4">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium">Datadog RUM (browser monitoring)</p>
               <label className="flex items-center gap-2 text-sm">
@@ -852,10 +852,10 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">Kids mode PIN</CardTitle>
+          <CardTitle className="text-base">Kids mode PIN</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="text-xs text-muted-foreground">
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
             Required to exit kids mode on the mobile app.
           </p>
           <div className="flex gap-2">
@@ -875,13 +875,13 @@ export function SettingsForm({
 
       <Card className="border-destructive/50">
         <CardHeader>
-          <CardTitle className="text-sm text-destructive">Danger zone</CardTitle>
+          <CardTitle className="text-base text-destructive">Danger zone</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
             <div>
               <p className="text-sm font-medium">Reset household data</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Wipe recipes, meal plans, and family members. Keeps your login and integrations.
               </p>
             </div>
@@ -892,7 +892,7 @@ export function SettingsForm({
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
             <div>
               <p className="text-sm font-medium">Full factory reset</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Wipe everything, including logins and settings. Returns to first-run setup.
               </p>
             </div>

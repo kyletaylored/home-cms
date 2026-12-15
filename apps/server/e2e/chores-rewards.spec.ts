@@ -105,7 +105,7 @@ test.describe("chore and reward journey", () => {
       await expect(memberCard.getByText("4 pts", { exact: true })).toBeVisible();
 
       // 4. Redeem the reward: the card shows "Ready to redeem", the dialog takes the PIN, and the balance drops to 0.
-      const rewardCard = page.locator("div.rounded-2xl", { hasText: rewardName });
+      const rewardCard = page.getByTestId("reward-card").filter({ hasText: rewardName });
       await expect(rewardCard.getByText("Ready to redeem")).toBeVisible();
       await rewardCard.getByRole("button", { name: "Redeem", exact: true }).click();
 
@@ -115,7 +115,7 @@ test.describe("chore and reward journey", () => {
         await dialog.getByRole("button", { name: `Digit ${digit}`, exact: true }).click();
       }
       await dialog.getByRole("button", { name: "Confirm", exact: true }).click();
-      await expect(page.getByText("Redeemed!")).toBeVisible();
+      await expect(page.getByText("Redeemed", { exact: true })).toBeVisible();
 
       // Reload to read the balance the server now holds; a reload also clears the selected member, so pick again.
       await page.reload();
@@ -124,7 +124,7 @@ test.describe("chore and reward journey", () => {
       await expect(page.getByRole("button", { name: new RegExp(kidName) }).getByText("0 pts", { exact: true })).toBeVisible();
       // The balance is now below the cost, so the reward can no longer be redeemed.
       await expect(
-        page.locator("div.rounded-2xl", { hasText: rewardName }).getByRole("button", { name: "Redeem", exact: true }),
+        page.getByTestId("reward-card").filter({ hasText: rewardName }).getByRole("button", { name: "Redeem", exact: true }),
       ).toBeDisabled();
     } finally {
       const choreId = await findIdByName(baseURL, "/api/chores", choreName);
@@ -149,7 +149,7 @@ test.describe("chore and reward journey", () => {
       await page.waitForLoadState("networkidle");
       await page.getByRole("button", { name: new RegExp(kidName) }).click();
 
-      const rewardCard = page.locator("div.rounded-2xl", { hasText: rewardName });
+      const rewardCard = page.getByTestId("reward-card").filter({ hasText: rewardName });
       await expect(rewardCard.getByText("50 more pts to go", { exact: true })).toBeVisible();
       await expect(rewardCard.getByRole("button", { name: "Redeem", exact: true })).toBeDisabled();
     } finally {

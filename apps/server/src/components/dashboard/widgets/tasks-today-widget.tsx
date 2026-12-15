@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { initials } from "@/lib/avatar-shared";
-import type { UnifiedCalendarItem } from "@home-cms/shared";
+import { DEFAULT_MEMBER_COLOR, type UnifiedCalendarItem } from "@home-cms/shared";
 
 // Distinct from upcoming_chores (gamified, points-based) and meal_preview —
 // tasks are the plain to-do concept (lib/db/schema.ts's `tasks` table),
@@ -30,7 +30,7 @@ export function TasksTodayWidget({
       </CardHeader>
       <CardContent className="space-y-2">
         {tasks.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No tasks due today.</p>
+          <p className="text-sm text-muted-foreground">No tasks due today</p>
         ) : (
           <ul className="space-y-1.5">
             {tasks.map((task) => {
@@ -38,15 +38,15 @@ export function TasksTodayWidget({
               return (
                 <li key={task.id} className="flex items-center gap-2 text-sm">
                   <span
-                    className={`h-2 w-2 shrink-0 rounded-full ${task.completed ? "bg-emerald-500" : "border border-muted-foreground"}`}
+                    className={`h-2 w-2 shrink-0 rounded-full ${task.completed ? "bg-primary" : "border border-muted-foreground"}`}
                   />
                   <span className={`truncate flex-1 ${task.completed ? "text-muted-foreground line-through" : ""}`}>
                     {task.title}
                   </span>
                   {member && (
                     <span
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-bold text-white"
-                      style={{ backgroundColor: member.avatarColor ?? "#6366f1" }}
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white"
+                      style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
                     >
                       {initials(member.name)}
                     </span>

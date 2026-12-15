@@ -65,7 +65,7 @@ export function NotificationBell() {
         type="button"
         aria-label="Notifications"
         onClick={() => setOpen((o) => !o)}
-        className="relative flex h-[38px] w-[38px] items-center justify-center rounded-[10px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+        className="relative flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Bell className="h-5 w-5" aria-hidden />
         {unreadCount > 0 && (
@@ -76,25 +76,25 @@ export function NotificationBell() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-md border border-border bg-card shadow-lg">
+        <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-md border border-border bg-card shadow-sm">
           <div className="flex items-center justify-between border-b border-border px-3 py-2">
-            <p className="text-sm font-semibold">Notifications</p>
+            <p className="text-sm font-medium">Notifications</p>
             {unreadCount > 0 && (
-              <button type="button" onClick={handleMarkAllRead} className="text-xs text-primary underline">
+              <button type="button" onClick={handleMarkAllRead} className="text-xs text-primary underline-offset-2 hover:underline">
                 Mark all read
               </button>
             )}
           </div>
           <div className="max-h-96 overflow-y-auto">
             {items.length === 0 ? (
-              <p className="p-4 text-center text-sm text-muted-foreground">You&apos;re all caught up.</p>
+              <p className="p-4 text-center text-sm text-muted-foreground">You&apos;re all caught up</p>
             ) : (
               items.map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => handleSelect(item)}
-                  className="flex w-full flex-col items-start gap-0.5 border-b border-border px-3 py-2.5 text-left last:border-b-0 hover:bg-secondary"
+                  className="flex w-full flex-col items-start gap-0.5 border-b border-border px-3 py-2.5 text-left last:border-b-0 transition-colors hover:bg-secondary"
                 >
                   <span className="flex w-full items-center gap-2">
                     {!item.readAt && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden />}

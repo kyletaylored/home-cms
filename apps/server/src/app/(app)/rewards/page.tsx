@@ -19,7 +19,7 @@ export default async function RewardsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <h1 className="text-lg font-semibold">Rewards</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Rewards</h1>
         <p className="text-sm text-muted-foreground">
           Everyone&apos;s balance, and what it can buy. Cashing out needs the household PIN.
         </p>

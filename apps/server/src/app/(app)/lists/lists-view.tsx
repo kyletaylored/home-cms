@@ -124,22 +124,22 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
           const doneCount = sortedItems.filter((i) => i.checked === 1).length;
           const pct = sortedItems.length > 0 ? (doneCount / sortedItems.length) * 100 : 0;
           return (
-            <div key={list.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-[22px]">
+            <div key={list.id} data-testid="list-card" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6">
               <div className="flex items-start justify-between">
-                <span className="text-4xl" aria-hidden>
-                  {list.icon ?? <ClipboardList className="h-9 w-9 text-muted-foreground" />}
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-xl" aria-hidden>
+                  {list.icon ?? <ClipboardList className="h-5 w-5 text-muted-foreground" />}
                 </span>
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => deleteList(list.id)}>
                   <Trash2 className="h-4 w-4" />
                   <span className="sr-only">Delete {list.name}</span>
                 </Button>
               </div>
-              <p className="text-base font-bold">{list.name}</p>
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-base font-medium">{list.name}</p>
+              <p className="text-sm tabular-nums text-muted-foreground">
                 {doneCount} / {sortedItems.length} done
               </p>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
               </div>
 
               <ul className="space-y-1.5">
@@ -157,10 +157,10 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                     <button
                       type="button"
                       onClick={() => removeItem(list.id, item.id)}
-                      className="text-muted-foreground hover:text-destructive"
+                      className="rounded-md p-1 text-muted-foreground transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
                       aria-label={`Remove ${item.label}`}
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-4 w-4" />
                     </button>
                   </li>
                 ))}
@@ -187,9 +187,9 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[oklch(0.85_0.005_80)] bg-[oklch(0.96_0.008_80)] text-sm text-muted-foreground hover:border-primary hover:text-primary"
+          className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-secondary/50 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Plus className="h-7 w-7" />
+          <Plus className="h-5 w-5" />
           New list
         </button>
       </div>

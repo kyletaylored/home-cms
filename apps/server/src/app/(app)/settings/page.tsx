@@ -56,9 +56,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <h1 className="flex items-center gap-2 text-lg font-semibold">
-        <span aria-hidden>🌿</span> Settings
-      </h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
 
       <SettingsForm
         initial={settingsMap}

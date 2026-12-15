@@ -28,7 +28,7 @@ export function WeatherWidget({ forecast, isAdmin }: { forecast: Forecast | null
                   {emoji}
                 </span>
                 <div>
-                  <p className="text-2xl font-bold">
+                  <p className="text-2xl font-medium tabular-nums">
                     {Math.round(displayTemp)}
                     {unitLabel}
                   </p>

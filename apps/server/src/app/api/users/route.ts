@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
-import { CreateUserSchema } from "@home-cms/shared";
+import { CreateUserSchema, DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { hashPassword } from "@/lib/auth/password";
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
       .set({ userId })
       .where(eq(familyMembers.id, parsed.data.familyMemberId));
   } else {
-    await db.insert(familyMembers).values({ id: randomUUID(), name: parsed.data.name, isKid: 0, userId });
+    await db.insert(familyMembers).values({ id: randomUUID(), name: parsed.data.name, isKid: 0, avatarColor: DEFAULT_MEMBER_COLOR, userId });
   }
 
   const created = await db.query.users.findFirst({ where: eq(users.id, userId) });

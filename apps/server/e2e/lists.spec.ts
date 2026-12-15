@@ -22,9 +22,9 @@ function uniqueName(label: string): string {
   return `${label} ${randomUUID().slice(0, 8)}`;
 }
 
-/** The card for one list: the rounded card that contains the list's name as its own text. */
+/** The card for one list: the list card that contains the list's name as its own text. */
 function listCard(page: Page, name: string): Locator {
-  return page.locator("div.rounded-2xl").filter({ has: page.getByText(name, { exact: true }) });
+  return page.getByTestId("list-card").filter({ has: page.getByText(name, { exact: true }) });
 }
 
 /**

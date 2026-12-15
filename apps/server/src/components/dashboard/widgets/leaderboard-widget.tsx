@@ -4,13 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { initials } from "@/lib/avatar-shared";
 import { formatPoints, formatCents } from "@/lib/format-currency";
 import { useUnits } from "@/lib/units/units-context";
-import type { MemberBalance } from "@home-cms/shared";
-
-const MEDALS = ["🥇", "🥈", "🥉"];
+import { DEFAULT_MEMBER_COLOR, type MemberBalance } from "@home-cms/shared";
 
 // Distinct from family_balances (a flat per-member list) — this ranks by
-// points descending, the gamified chore-completion metric, with medal
-// styling for the top 3. Reuses the same balances data already fetched via
+// points descending, the gamified chore-completion metric. Reuses the same balances data already fetched via
 // getBalance() for family_balances, just sorted differently.
 export function LeaderboardWidget({
   members,
@@ -27,21 +24,21 @@ export function LeaderboardWidget({
   return (
     <Card className="h-full">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm text-muted-foreground">Rewards Leaderboard</CardTitle>
+        <CardTitle className="text-sm text-muted-foreground">Rewards leaderboard</CardTitle>
       </CardHeader>
       <CardContent>
         <ul className="space-y-2">
           {ranked.map(({ member, balance }, i) => (
             <li key={member.id} className="flex items-center gap-2 text-sm">
-              <span className="w-5 shrink-0 text-center text-sm">{MEDALS[i] ?? i + 1}</span>
+              <span className="w-5 shrink-0 text-center text-sm tabular-nums text-muted-foreground">{i + 1}</span>
               <span
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-                style={{ backgroundColor: member.avatarColor ?? "#6366f1" }}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white"
+                style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
               >
                 {initials(member.name)}
               </span>
               <span className="truncate flex-1">{member.name}</span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs tabular-nums text-muted-foreground">
                 {formatPoints(balance?.points ?? 0)} pts · {formatCents(balance?.currencyCents ?? 0, currency)}
               </span>
             </li>

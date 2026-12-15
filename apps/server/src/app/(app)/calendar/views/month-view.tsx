@@ -1,9 +1,9 @@
 "use client";
 
 import type { UnifiedCalendarItem } from "@home-cms/shared";
-import { resolveItemColor } from "@/lib/calendar/item-color";
 import { monthGridDates } from "@/lib/calendar/dateRange";
 import type { CalendarMember } from "../types";
+import { isItemDone, itemDotColor } from "../item-meta";
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MAX_VISIBLE_PER_DAY = 3;
@@ -30,13 +30,13 @@ export function MonthView({
   return (
     // Fixed at 7 columns (the calendar metaphor doesn't collapse to fewer),
     // so a narrow viewport scrolls horizontally instead of cramming each
-    // day cell down to illegibility — min-w-[640px] keeps every cell at a
+    // day cell down to illegibility — min-w-160 keeps every cell at a
     // readable ~90px+ even on a phone-width screen.
-    <div className="overflow-x-auto rounded-[14px] border bg-card">
-      <div className="min-w-[640px]">
+    <div className="overflow-x-auto rounded-xl border bg-card">
+      <div className="min-w-160">
         <div className="grid grid-cols-7 border-b border-border">
           {DAY_LABELS.map((label) => (
-            <div key={label} className="p-2 text-center text-xs font-semibold text-muted-foreground">
+            <div key={label} className="p-2 text-center text-xs font-medium text-muted-foreground">
               {label}
             </div>
           ))}
@@ -54,7 +54,7 @@ export function MonthView({
               <div
                 key={date}
                 onClick={() => onSelectDate(date)}
-                className={`flex min-h-[92px] cursor-pointer flex-col items-stretch gap-1 border-b border-r border-border p-1.5 text-left last:border-r-0 hover:bg-secondary/50 ${
+                className={`flex min-h-24 cursor-pointer flex-col items-stretch gap-1 border-b border-r border-border p-1.5 text-left last:border-r-0 hover:bg-secondary/50 ${
                   inMonth ? "" : "opacity-40"
                 }`}
               >
@@ -71,15 +71,25 @@ export function MonthView({
                     year: "numeric",
                     timeZone: "UTC",
                   })}
-                  className={`flex min-h-8 min-w-8 items-center justify-center self-start rounded-full text-xs font-semibold ${isToday ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+                  className={`flex min-h-8 min-w-8 items-center justify-center self-start rounded-full text-xs font-medium tabular-nums ${isToday ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
                 >
-                  {date.slice(8, 10)}
+                  {Number(date.slice(8, 10))}
                 </button>
                 <div className="flex flex-col gap-0.5">
                   {visible.map((item) => {
-                    const itemColor = resolveItemColor(item, membersById);
-                    const chipClass = "truncate rounded-sm px-1 text-left text-[10px] font-medium";
-                    const chipStyle = { backgroundColor: itemColor.bg, color: itemColor.color };
+                    const dot = itemDotColor(item, membersById);
+                    const done = isItemDone(item);
+                    const chipClass = `flex w-full items-center gap-1.5 truncate rounded-md px-1 py-0.5 text-left text-xs ${done ? "text-muted-foreground line-through" : ""}`;
+                    const inner = (
+                      <>
+                        <span
+                          className={`h-2 w-2 shrink-0 rounded-full ${dot ? "" : "bg-muted-foreground/40"}`}
+                          style={dot ? { backgroundColor: dot } : undefined}
+                          aria-hidden
+                        />
+                        <span className="truncate">{item.title}</span>
+                      </>
+                    );
                     // Only calendar_events rows are editable; meals, tasks and chores aren't.
                     return item.kind === "event" && onSelectEvent ? (
                       <button
@@ -89,19 +99,18 @@ export function MonthView({
                           e.stopPropagation();
                           onSelectEvent(item.id);
                         }}
-                        className={chipClass}
-                        style={chipStyle}
+                        className={`${chipClass} transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring`}
                       >
-                        {item.title}
+                        {inner}
                       </button>
                     ) : (
-                      <span key={`${item.kind}-${item.id}`} className={chipClass} style={chipStyle}>
-                        {item.title}
+                      <span key={`${item.kind}-${item.id}`} className={chipClass}>
+                        {inner}
                       </span>
                     );
                   })}
                   {hiddenCount > 0 && (
-                    <span className="text-[10px] text-muted-foreground">+{hiddenCount} more</span>
+                    <span className="text-xs text-muted-foreground">+{hiddenCount} more</span>
                   )}
                 </div>
               </div>

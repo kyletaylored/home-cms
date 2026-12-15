@@ -25,11 +25,11 @@ export function ClockWidget() {
         <CardTitle className="text-sm text-muted-foreground">Clock</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-3xl font-bold tabular-nums" suppressHydrationWarning>
+        <p className="text-xl font-medium tabular-nums" suppressHydrationWarning>
           {now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: timeFormat === "12h" })}
         </p>
         <p className="text-sm text-muted-foreground" suppressHydrationWarning>
-          {now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}
+          {now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}
         </p>
       </CardContent>
     </Card>

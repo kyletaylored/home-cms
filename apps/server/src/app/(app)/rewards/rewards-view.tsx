@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Settings, Gift, Banknote, PartyPopper, CheckCircle2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { formatCents, formatPoints, currencySymbol } from "@/lib/format-currency";
 import { useUnits } from "@/lib/units/units-context";
 import type { Reward, FamilyMember } from "@/lib/db/schema";
-import type { MemberBalance } from "@home-cms/shared";
+import { DEFAULT_MEMBER_COLOR, type MemberBalance } from "@home-cms/shared";
 
 function balanceFor(memberId: string, balances: MemberBalance[]): MemberBalance {
   return balances.find((b) => b.memberId === memberId) ?? { memberId, points: 0, currencyCents: 0 };
@@ -29,9 +28,9 @@ function balanceFor(memberId: string, balances: MemberBalance[]): MemberBalance 
 
 function CelebrationOverlay({ label }: { label: string }) {
   return (
-    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[22px] bg-card">
-      <PartyPopper className="h-16 w-16 animate-pop-in text-primary" />
-      <p className="animate-pop-in text-2xl font-bold">{label}</p>
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl bg-card">
+      <PartyPopper className="h-12 w-12 animate-pop-in text-primary" />
+      <p className="animate-pop-in text-2xl font-semibold">{label}</p>
     </div>
   );
 }
@@ -136,7 +135,7 @@ export function RewardsView({
       )}
 
       <section className="space-y-3">
-        <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+        <h2 className="text-sm font-medium text-muted-foreground">
           Balances
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -146,44 +145,38 @@ export function RewardsView({
             return (
               <div
                 key={member.id}
-                style={
-                  selected
-                    ? { borderColor: member.avatarColor ?? "#6366f1", boxShadow: `0 0 0 3px ${member.avatarColor ?? "#6366f1"}22` }
-                    : undefined
-                }
                 className={cn(
-                  "flex min-w-[170px] flex-col gap-2 rounded-[14px] border bg-card p-3.5 text-left",
-                  !selected && "border-border",
+                  "flex flex-col gap-3 rounded-xl border bg-card p-4 text-left",
+                  selected ? "border-primary ring-1 ring-primary" : "border-border",
                 )}
               >
                 <button
                   type="button"
                   onClick={() => setViewingMemberId(member.id)}
                   aria-pressed={selected}
-                  className="flex w-full flex-col gap-2 text-left"
+                  className="flex w-full flex-col gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                 <div className="flex items-center gap-2">
                   <span
-                    className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-                    style={{ backgroundColor: member.avatarColor ?? "#6366f1" }}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white"
+                    style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
                   >
                     {initials(member.name)}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{member.name}</p>
+                    <p className="truncate text-sm font-medium">{member.name}</p>
                     <p className="truncate text-xs text-muted-foreground">
                       {member.isKid ? "Kid" : "Parent"}
                     </p>
                   </div>
                 </div>
-                <div className="flex gap-1.5">
-                  <Badge className="border-none bg-primary-light text-primary-text hover:bg-primary-light">
-                    {formatPoints(balance.points)} pts
-                  </Badge>
-                  <Badge className="border-none bg-secondary text-foreground hover:bg-secondary">
+                <p className="text-sm tabular-nums">
+                  <span className="font-medium">{formatPoints(balance.points)} pts</span>
+                  <span className="text-muted-foreground">
+                    {" · "}
                     {formatCents(balance.currencyCents, currency)}
-                  </Badge>
-                </div>
+                  </span>
+                </p>
                 </button>
                 {canManage && (
                   <Button
@@ -207,8 +200,8 @@ export function RewardsView({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-          Reward Catalog
+        <h2 className="text-sm font-medium text-muted-foreground">
+          Reward catalog
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rewards.map((reward) => {
@@ -224,13 +217,13 @@ export function RewardsView({
               reward.costType === "points" ? `${formatPoints(available)} pts` : formatCents(available, currency);
 
             return (
-              <div key={reward.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-[18px]">
+              <div key={reward.id} data-testid="reward-card" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-light text-2xl">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary text-2xl">
                     {reward.icon ?? "🎁"}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-[15px] font-semibold">{reward.name}</p>
+                    <p className="truncate text-base font-medium">{reward.name}</p>
                     {reward.description && (
                       <p className="line-clamp-2 text-sm text-muted-foreground">{reward.description}</p>
                     )}
@@ -238,21 +231,21 @@ export function RewardsView({
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="flex items-baseline justify-between text-[13px]">
+                  <div className="flex items-baseline justify-between text-sm">
                     <span className="text-muted-foreground">{availableLabel} / {costLabel}</span>
                   </div>
-                  <div className="h-[7px] w-full overflow-hidden rounded-full bg-secondary">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
                     <div
-                      className="h-full rounded-full bg-primary transition-all"
+                      className="h-full rounded-full bg-primary transition-[width]"
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
                   {affordable ? (
-                    <p className="flex items-center gap-1 text-[13px] font-medium text-primary">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Ready to redeem
+                    <p className="flex items-center gap-1 text-sm font-medium text-primary">
+                      <CheckCircle2 className="h-4 w-4" /> Ready to redeem
                     </p>
                   ) : (
-                    <p className="text-[13px] text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       {reward.costType === "points"
                         ? `${formatPoints(reward.cost - available)} more pts`
                         : `${formatCents(reward.cost - available, currency)} more`}{" "}
@@ -281,9 +274,9 @@ export function RewardsView({
       </section>
 
       <Dialog open={redeeming !== null} onOpenChange={(open) => !open && !celebrating && setRedeeming(null)}>
-        <DialogContent className="relative w-[340px] rounded-[22px] p-[30px]">
+        <DialogContent className="relative w-96 rounded-xl p-8">
           {celebrating ? (
-            <CelebrationOverlay label="Redeemed!" />
+            <CelebrationOverlay label="Redeemed" />
           ) : (
             <>
               <DialogHeader>

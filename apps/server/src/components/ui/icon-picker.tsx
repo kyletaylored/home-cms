@@ -34,7 +34,7 @@ export function IconPicker({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-9 w-20 items-center justify-center rounded-md border border-input bg-background text-lg hover:bg-secondary"
+        className="flex h-9 w-20 items-center justify-center rounded-md border border-input bg-background text-lg transition-colors hover:bg-secondary"
         aria-label="Choose an icon"
         aria-expanded={open}
       >
@@ -44,7 +44,7 @@ export function IconPicker({
         <div className="mt-2 w-64 space-y-2 rounded-md border border-input bg-card p-3 shadow-sm">
           {ICON_GROUPS.map((group) => (
             <div key={group.label}>
-              <p className="mb-1 text-[10px] font-semibold uppercase text-muted-foreground">{group.label}</p>
+              <p className="mb-1 text-xs text-muted-foreground">{group.label}</p>
               <div className="flex flex-wrap gap-1">
                 {group.icons.map((icon) => (
                   <button
@@ -55,7 +55,7 @@ export function IconPicker({
                       setOpen(false);
                     }}
                     className={cn(
-                      "flex h-8 w-8 items-center justify-center rounded text-lg hover:bg-secondary",
+                      "flex h-8 w-8 items-center justify-center rounded text-lg transition-colors hover:bg-secondary",
                       value === icon && "bg-primary-light",
                     )}
                   >
@@ -66,7 +66,7 @@ export function IconPicker({
             </div>
           ))}
           <div>
-            <p className="mb-1 text-[10px] font-semibold uppercase text-muted-foreground">Custom</p>
+            <p className="mb-1 text-xs text-muted-foreground">Custom</p>
             <Input
               placeholder="Type or paste any emoji"
               value={value ?? ""}

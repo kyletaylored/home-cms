@@ -56,17 +56,17 @@ export function ListPreviewWidget({
         </CardHeader>
         <CardContent className="space-y-2">
           {lists.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No lists yet — create one on the Lists page.</p>
+            <p className="text-sm text-muted-foreground">No lists yet. Create one on the Lists page</p>
           ) : (
             <>
-              <p className="text-xs text-muted-foreground">Choose a list to show here:</p>
+              <p className="text-xs text-muted-foreground">Choose a list to show here</p>
               <div className="flex flex-col gap-1">
                 {lists.map((l) => (
                   <button
                     key={l.id}
                     type="button"
                     onClick={() => chooseList(l.id)}
-                    className="rounded px-2 py-1.5 text-left text-sm hover:bg-secondary"
+                    className="rounded-md px-2 py-1.5 text-left text-sm hover:bg-secondary"
                   >
                     {l.icon ? `${l.icon} ` : ""}
                     {l.name}
@@ -90,7 +90,7 @@ export function ListPreviewWidget({
       </CardHeader>
       <CardContent className="space-y-2">
         {list.items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">This list is empty.</p>
+          <p className="text-sm text-muted-foreground">This list is empty</p>
         ) : (
           <ul className="space-y-1.5">
             {list.items.map((item) => {

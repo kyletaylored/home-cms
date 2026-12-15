@@ -78,7 +78,7 @@ export function ImagePicker({ recipeId, recipeName }: { recipeId: string; recipe
     <div className="space-y-3 rounded-md border p-3">
       <form onSubmit={handleSearch} className="flex gap-2">
         <Input
-          placeholder="Search stock photos..."
+          placeholder="Search stock photos"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="h-8 text-sm"

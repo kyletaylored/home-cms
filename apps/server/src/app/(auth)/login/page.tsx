@@ -19,7 +19,7 @@ export default async function LoginPage(
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-secondary/30 px-4">
-      <div className="w-full max-w-sm rounded-lg border-t-4 border-t-primary/60 border-x border-b bg-card p-8 shadow-sm">
+      <div className="w-full max-w-sm rounded-xl border bg-card p-8 shadow-sm">
         <h1 className="mb-6 flex items-center gap-2 text-2xl font-semibold">
           <span aria-hidden>🌿</span> Sign in to Home CMS
         </h1>
@@ -42,7 +42,7 @@ export default async function LoginPage(
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- full-page navigation into NextAuth's own route handler, not an app route Link can optimize */}
             <a
               href="/api/google-auth/signin/google-login?callbackUrl=/planner"
-              className="flex w-full items-center justify-center rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
+              className="flex w-full items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Sign in with Google
             </a>

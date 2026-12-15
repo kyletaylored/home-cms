@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Home, Sparkles, Star } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Check, Home } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -12,8 +11,9 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
+import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
 import { initials } from "@/lib/avatar-shared";
-import { hexToRgba, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { formatCents, formatPoints } from "@/lib/format-currency";
 import { useUnits } from "@/lib/units/units-context";
 import type { Chore, FamilyMember } from "@/lib/db/schema";
@@ -28,32 +28,12 @@ interface ChoreItem {
   done: boolean;
 }
 
-const ANYONE_COLOR = "#2d6a4f"; // primary green — the open pool has no member color
 
 function rewardLabel(chore: Chore, currency: string): string {
   const parts: string[] = [];
   if (chore.pointsValue != null) parts.push(`${formatPoints(chore.pointsValue)} pts`);
   if (chore.currencyValueCents != null) parts.push(formatCents(chore.currencyValueCents, currency));
   return parts.join(" · ");
-}
-
-function ConfettiBurst() {
-  const icons = [Sparkles, Star, Sparkles, Star, Sparkles];
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-visible" aria-hidden>
-      {icons.map((Icon, i) => (
-        <Icon
-          key={i}
-          className="absolute h-4 w-4 animate-float-up text-primary"
-          style={{
-            left: `${15 + i * 18}%`,
-            top: "40%",
-            animationDelay: `${i * 40}ms`,
-          }}
-        />
-      ))}
-    </div>
-  );
 }
 
 function ChoreCard({
@@ -63,7 +43,7 @@ function ChoreCard({
   onTap,
 }: {
   item: ChoreItem;
-  color: string;
+  color: string | null;
   celebrating: boolean;
   onTap: () => void;
 }) {
@@ -74,33 +54,33 @@ function ChoreCard({
       onClick={onTap}
       disabled={item.done}
       aria-pressed={item.done}
-      style={{ borderLeftColor: color }}
       className={cn(
-        "relative flex min-h-[100px] w-full items-center gap-3.5 rounded-[14px] border-y border-r border-l-[5px] border-border bg-card py-4 pl-3 pr-3.5 text-left shadow-sm transition-shadow hover:shadow-md disabled:cursor-default",
-        item.done && "opacity-[0.52]",
+        "flex min-h-24 w-full items-center gap-4 rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-secondary/60 disabled:cursor-default disabled:hover:bg-card",
         celebrating && "animate-chore-pop",
       )}
     >
-      {celebrating && <ConfettiBurst />}
-      <span
-        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[14px] text-[28px]"
-        style={{ backgroundColor: item.done ? undefined : hexToRgba(color, 0.13) }}
-      >
-        {item.done ? (
-          <span className="flex h-14 w-14 items-center justify-center rounded-[14px] bg-primary-light">
-            <Check className="h-6 w-6 text-primary" />
-          </span>
-        ) : (
-          (item.chore.icon ?? "🧹")
-        )}
+      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-secondary text-3xl">
+        {item.done ? <Check className="h-5 w-5 text-primary" /> : (item.chore.icon ?? "🧹")}
       </span>
       <div className="min-w-0 flex-1">
-        <p className={cn("truncate text-[15px] font-semibold", item.done && "line-through")}>
-          {item.chore.name}
+        <p
+          className={cn(
+            "flex items-center gap-2 text-base font-medium",
+            item.done && "text-muted-foreground line-through",
+          )}
+        >
+          {color && (
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: color }}
+              aria-hidden
+            />
+          )}
+          <span className="truncate">{item.chore.name}</span>
         </p>
-        <Badge className="mt-1 border-none bg-primary-light text-primary-text hover:bg-primary-light">
+        <p className="mt-1 text-sm tabular-nums text-muted-foreground">
           {rewardLabel(item.chore, currency)}
-        </Badge>
+        </p>
       </div>
     </button>
   );
@@ -145,7 +125,7 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
     setTimeout(() => {
       setCelebratingKey(null);
       refresh();
-    }, 720);
+    }, 450);
   }
 
   function handleTap(item: ChoreItem) {
@@ -163,24 +143,22 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
         if (memberItems.length === 0) return null;
         return (
           <section key={member.id}>
-            <div className="mb-3.5 flex items-center gap-2 border-b-2 border-secondary pb-2.5">
+            <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
               <span
-                className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-                style={{ backgroundColor: member.avatarColor ?? "#6366f1" }}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white"
+                style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
               >
                 {initials(member.name)}
               </span>
-              <h2 className="text-[15px] font-bold">{member.name}</h2>
-              <Badge className="border-none bg-secondary text-foreground hover:bg-secondary">
-                {memberItems.length}
-              </Badge>
+              <h2 className="text-base font-medium">{member.name}</h2>
+              <span className="text-sm tabular-nums text-muted-foreground">{memberItems.length}</span>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {memberItems.map((item) => (
                 <ChoreCard
                   key={`${item.chore.id}-${item.memberId}`}
                   item={item}
-                  color={member.avatarColor ?? "#6366f1"}
+                  color={member.avatarColor ?? DEFAULT_MEMBER_COLOR}
                   celebrating={celebratingKey === `${item.chore.id}-${item.memberId}`}
                   onTap={() => handleTap(item)}
                 />
@@ -192,24 +170,21 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
 
       {openPool.length > 0 && (
         <section>
-          <div className="mb-3.5 flex items-center gap-2 border-b-2 border-secondary pb-2.5">
+          <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
             <span
-              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-white"
-              style={{ backgroundColor: ANYONE_COLOR }}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground"
             >
               <Home className="h-4 w-4" />
             </span>
-            <h2 className="text-[15px] font-bold">Anyone</h2>
-            <Badge className="border-none bg-secondary text-foreground hover:bg-secondary">
-              {openPool.length}
-            </Badge>
+            <h2 className="text-base font-medium">Anyone</h2>
+            <span className="text-sm tabular-nums text-muted-foreground">{openPool.length}</span>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {openPool.map((item) => (
               <ChoreCard
                 key={item.chore.id}
                 item={item}
-                color={ANYONE_COLOR}
+                color={null}
                 celebrating={celebratingKey === `${item.chore.id}-anyone`}
                 onTap={() => handleTap(item)}
               />
@@ -220,11 +195,9 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
 
       {doneItems.length > 0 && (
         <section>
-          <div className="mb-3.5 flex items-center gap-2 border-b-2 border-secondary pb-2.5">
-            <h2 className="text-[15px] font-bold">Done today</h2>
-            <Badge className="border-none bg-secondary text-foreground hover:bg-secondary">
-              {doneItems.length}
-            </Badge>
+          <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
+            <h2 className="text-base font-medium">Done today</h2>
+            <span className="text-sm tabular-nums text-muted-foreground">{doneItems.length}</span>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {doneItems.map((item) => (
@@ -232,7 +205,9 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
                 key={`${item.chore.id}-${item.memberId ?? "anyone"}`}
                 item={item}
                 color={
-                  members.find((m) => m.id === item.memberId)?.avatarColor ?? ANYONE_COLOR
+                  item.memberId
+                    ? (members.find((m) => m.id === item.memberId)?.avatarColor ?? DEFAULT_MEMBER_COLOR)
+                    : null
                 }
                 celebrating={false}
                 onTap={() => {}}
@@ -243,7 +218,7 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
       )}
 
       {dueItems.length === 0 && doneItems.length === 0 && (
-        <p className="text-sm text-muted-foreground">Nothing due today.</p>
+        <p className="text-sm text-muted-foreground">No chores due today</p>
       )}
 
       <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>

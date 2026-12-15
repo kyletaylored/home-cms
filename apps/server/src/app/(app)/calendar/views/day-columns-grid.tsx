@@ -2,8 +2,8 @@
 
 import { Plus } from "lucide-react";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
-import { resolveItemColor } from "@/lib/calendar/item-color";
 import type { CalendarMember } from "../types";
+import { isItemDone, itemDotColor, itemMeta } from "../item-meta";
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -42,72 +42,63 @@ export function DayColumnsGrid({
         return (
           <div
             key={date}
-            className="flex min-h-[200px] flex-col overflow-hidden rounded-[14px] border bg-card"
-            style={{ borderColor: isToday ? "var(--primary)" : "var(--border)" }}
+            className={`flex min-h-48 flex-col overflow-hidden rounded-xl border bg-card ${isToday ? "border-primary" : "border-border"}`}
           >
-            <div className="flex items-center justify-between p-2.5 pb-2">
-              {isToday ? (
-                <span className="inline-flex flex-col items-center rounded-lg bg-primary px-2.5 py-1 text-primary-foreground">
-                  <span className="text-[9px] font-bold uppercase">{isoWeekdayLabel(date)}</span>
-                  <span className="text-xl font-bold leading-none">{date.slice(8, 10)}</span>
+            <div className="flex items-center justify-between p-3 pb-2">
+              <span className={`flex items-center gap-2 text-sm font-medium ${isToday ? "text-primary" : "text-muted-foreground"}`}>
+                {isoWeekdayLabel(date)}
+                <span
+                  className={`flex h-7 min-w-7 items-center justify-center rounded-full tabular-nums ${isToday ? "bg-primary px-1 text-primary-foreground" : ""}`}
+                >
+                  {Number(date.slice(8, 10))}
                 </span>
-              ) : (
-                <span className="text-xs font-semibold text-muted-foreground">
-                  {isoWeekdayLabel(date)} {date.slice(5)}
-                </span>
-              )}
+              </span>
               <button
                 type="button"
                 onClick={() => onAddEvent(date)}
                 aria-label={`Add event on ${isoWeekdayLabel(date)}`}
-                className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
               </button>
             </div>
-            <div className="flex flex-1 flex-col gap-1.5 overflow-y-auto p-1.5">
+            <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-2">
               {dayItems.map((item) => {
-                const itemColor = resolveItemColor(item, membersById);
-                const memberId = item.kind === "meal" ? null : item.memberId;
-                const member = memberId ? membersById[memberId] : undefined;
+                const dot = itemDotColor(item, membersById);
+                const done = isItemDone(item);
                 const chip = (
-                  <>
-                    <p className="text-[9px] font-bold uppercase" style={{ color: itemColor.color }}>
-                      {itemColor.label}
-                      {member ? ` · ${member.name}` : ""}
-                    </p>
-                    <p className="truncate text-xs font-semibold">{item.title}</p>
-                    {item.kind === "meal" && (
-                      <p className="truncate text-[10px] text-muted-foreground">{item.mealSlot}</p>
-                    )}
-                    {item.kind === "task" && item.completed && (
-                      <p className="text-[10px] text-muted-foreground">Done</p>
-                    )}
-                    {item.kind === "chore" && item.done && (
-                      <p className="text-[10px] text-muted-foreground">Done</p>
-                    )}
-                  </>
+                  <div className="flex items-start gap-2">
+                    <span
+                      className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dot ? "" : "bg-muted-foreground/40"}`}
+                      style={dot ? { backgroundColor: dot } : undefined}
+                      aria-hidden
+                    />
+                    <div className="min-w-0">
+                      <p className={`line-clamp-2 text-sm font-medium ${done ? "text-muted-foreground line-through" : ""}`}>
+                        {item.title}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">{itemMeta(item, membersById)}</p>
+                    </div>
+                  </div>
                 );
-                const chipClass = "rounded-[7px] border-l-[3px] px-2 py-1.5";
-                const chipStyle = { backgroundColor: itemColor.bg, borderLeftColor: itemColor.color };
+                const chipClass = "rounded-lg border bg-secondary/50 px-3 py-2";
                 // Only calendar_events rows are editable; meals, tasks and chores aren't.
                 return item.kind === "event" && onSelectEvent ? (
                   <button
                     type="button"
                     key={`${item.kind}-${item.id}`}
                     onClick={() => onSelectEvent(item.id)}
-                    className={`${chipClass} w-full text-left hover:brightness-95`}
-                    style={chipStyle}
+                    className={`${chipClass} w-full text-left transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring`}
                   >
                     {chip}
                   </button>
                 ) : (
-                  <div key={`${item.kind}-${item.id}`} className={chipClass} style={chipStyle}>
+                  <div key={`${item.kind}-${item.id}`} className={chipClass}>
                     {chip}
                   </div>
                 );
               })}
-              {dayItems.length === 0 && <p className="p-1 text-xs text-muted-foreground">Nothing</p>}
+              {dayItems.length === 0 && <p className="p-1 text-xs text-muted-foreground">No events</p>}
             </div>
           </div>
         );

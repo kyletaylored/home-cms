@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TriangleAlert, ChefHat, Star } from "lucide-react";
+import { TriangleAlert, Star, Image as ImageIcon } from "lucide-react";
 import type { Recipe, AvoidanceFlag } from "@home-cms/shared";
 import { ComplexityBadge } from "@/components/complexity-badge";
 import { AvoidanceFlagList } from "@/components/avoidance-flag";
@@ -24,34 +24,18 @@ export function RecipeCard({
     return (
       <Link
         href={`/recipes/${recipe.id}`}
-        className={`flex min-h-[64px] flex-col justify-center gap-1 rounded-lg border-l-[3px] border-primary bg-[oklch(0.96_0.025_155)] p-2 text-xs hover:brightness-[0.98] ${
-          hardAvoidance ? "border-l-red-500" : ""
-        }`}
+        className="flex min-h-16 flex-col justify-center gap-1 rounded-lg border border-border bg-card p-2 text-xs transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <div className="flex items-center justify-between gap-1">
-          <span className="truncate font-semibold">{recipe.name}</span>
-          <div className="flex shrink-0 items-center gap-1">
-            {flags.length > 0 && (
-              <TriangleAlert
-                aria-label={avoidanceTitle}
-                className={hardAvoidance ? "h-3 w-3 text-red-600" : "h-3 w-3 text-amber-600"}
-              />
-            )}
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{
-                backgroundColor:
-                  recipe.complexity && recipe.complexity <= 2
-                    ? "#16a34a"
-                    : recipe.complexity === 3
-                      ? "#d97706"
-                      : "#dc2626",
-              }}
-              aria-hidden
+        <div className="flex items-start justify-between gap-1">
+          <span className="line-clamp-2 font-medium">{recipe.name}</span>
+          {flags.length > 0 && (
+            <TriangleAlert
+              aria-label={avoidanceTitle}
+              className={hardAvoidance ? "mt-0.5 h-4 w-4 shrink-0 text-destructive" : "mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"}
             />
-          </div>
+          )}
         </div>
-        <span className="truncate text-[10px] text-muted-foreground">{recipe.cuisine}</span>
+        {recipe.cuisine && <span className="truncate text-muted-foreground">{recipe.cuisine}</span>}
       </Link>
     );
   }
@@ -62,13 +46,15 @@ export function RecipeCard({
         // eslint-disable-next-line @next/next/no-img-element -- external Pexels URLs or locally-uploaded files, not optimizable Next assets
         <img src={recipe.imageUrl} alt={recipe.name} className="h-32 w-full object-cover" />
       ) : (
-        <div className="flex h-32 items-center justify-center bg-secondary" aria-hidden>
-          <ChefHat className="h-10 w-10 text-muted-foreground" />
+        // Keeps the photo slot so every card has the same shape; a photo added later drops straight in.
+        <div className="flex h-32 flex-col items-center justify-center gap-1 bg-secondary text-muted-foreground">
+          <ImageIcon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
+          <span className="text-xs">No photo yet</span>
         </div>
       )}
       <CardHeader>
         <CardTitle className="text-base">
-          <Link href={`/recipes/${recipe.id}`} className="hover:underline">
+          <Link href={`/recipes/${recipe.id}`} className="line-clamp-2 hover:underline">
             {recipe.name}
           </Link>
         </CardTitle>
@@ -81,8 +67,8 @@ export function RecipeCard({
           {recipe.complexity !== null && <ComplexityBadge complexity={recipe.complexity} />}
           {recipe.cuisine && <span className="capitalize">{recipe.cuisine}</span>}
           {recipe.avgRating !== null && recipe.avgRating !== undefined && (
-            <span className="flex items-center gap-1">
-              <Star className="h-3 w-3 fill-current" /> {recipe.avgRating.toFixed(1)}
+            <span className="flex items-center gap-1 tabular-nums">
+              <Star className="h-4 w-4" /> {recipe.avgRating.toFixed(1)}
             </span>
           )}
         </div>
