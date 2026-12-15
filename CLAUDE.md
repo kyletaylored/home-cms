@@ -238,7 +238,9 @@ visible trail.
     screenshots and traces. `gh` can't upload images, so the artifact is how they reach the PR.
   - Don't commit screenshots to the repository, except as docs-site assets that are meant to be there.
 - **Demos:** a new user journey or flow gets a short demo: a Playwright video or trace of the journey,
-  recorded with `e2e:record` (Phase 0, T4). Send it the same way as screenshots and link it from the PR.
+  recorded with `pnpm --filter server e2e:record e2e/<spec>.spec.ts` (Chromium at 1280×800, slowed down, against
+  the e2e server). The videos land in `apps/server/e2e-recordings/<test>/video*.webm` (gitignored; the next
+  recording replaces them). Send them the same way as screenshots and link them from the PR.
 - **Status in the session:** at each milestone (task started, PR opened, CI result, blocked), send a
   one-to-three-line status message. If Kyle has to ask "where are we", the status is overdue.
 - **PR bodies:** a PR body has:

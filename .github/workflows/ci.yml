@@ -223,13 +223,30 @@ jobs:
       - name: Run e2e tests
         run: pnpm --filter server test:e2e
 
+      # Uploaded on every run, not only on failure: the report's per-test screenshots (all three viewports) and the
+      # desktop traces are the evidence PRs link to (CLAUDE.md, "Tracking progress and showing the work").
+      # Anyone signed in to GitHub can download this artifact, and traces record request headers and bodies. That is
+      # fine while the e2e job only uses the demo-only placeholder secrets: never give it a real one (an AI or
+      # image API key in secrets.*) without turning traces off for that spec.
+      # playwright-report holds the screenshots and traces as well, so test-results isn't uploaded too.
       - name: Upload Playwright report
-        if: failure()
+        id: upload-report
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
-          path: |
-            apps/server/playwright-report
-            apps/server/test-results
-          retention-days: 7
+          name: playwright-report-attempt-${{ github.run_attempt }}
+          path: apps/server/playwright-report
+          retention-days: 14
           if-no-files-found: ignore
+
+      - name: Link the report in the job summary
+        if: ${{ !cancelled() && steps.upload-report.outputs.artifact-url != '' }}
+        env:
+          REPORT_URL: ${{ steps.upload-report.outputs.artifact-url }}
+        run: |
+          {
+            echo "### Playwright report"
+            echo ""
+            echo "[Download the report]($REPORT_URL): screenshots of every Chromium test at 1280×800, 768×1024 and 375×812, plus desktop traces."
+            echo "Unzip it and open \`playwright-report/index.html\`, or drop a trace into https://trace.playwright.dev."
+          } >> "$GITHUB_STEP_SUMMARY"
