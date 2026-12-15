@@ -37,10 +37,25 @@ const needsEmptyServer = projectArgs.length === 0 || projectArgs.includes("setup
 const EMPTY_PORT = 3101;
 const SETUP_SPEC = /setup\.spec\.ts$/;
 
-const chromium = (name: string, width: number, height: number) => ({
+// Evidence for PRs: every Chromium test ends with a screenshot, so CI's report shows each journey at all three
+// viewports. Desktop also keeps a full trace (a step-by-step replay) of every test; tablet and phone keep one only
+// on failure, which keeps the CI artifact small.
+// `e2e:record` sets E2E_RECORD=1 to film one spec as a demo: video on at the viewport's own size, slowed down so
+// it is watchable.
+const RECORD = !!process.env.E2E_RECORD;
+
+const chromium = (name: string, width: number, height: number, trace: "on" | "retain-on-failure") => ({
   name,
   testIgnore: SETUP_SPEC,
-  use: { ...devices["Desktop Chrome"], viewport: { width, height }, storageState },
+  use: {
+    ...devices["Desktop Chrome"],
+    viewport: { width, height },
+    storageState,
+    screenshot: "on" as const,
+    trace,
+    video: RECORD ? { mode: "on" as const, size: { width, height } } : ("retain-on-failure" as const),
+    ...(RECORD ? { launchOptions: { slowMo: 300 } } : {}),
+  },
 });
 
 export default defineConfig<object, WorkerOptions>({
@@ -49,6 +64,8 @@ export default defineConfig<object, WorkerOptions>({
   globalSetup: "./e2e/global-setup.ts",
   // Parallel logins (bcrypt) can be slow on a busy machine, so give assertions more than the default 5s.
   expect: { timeout: 10_000 },
+  // slowMo in record mode multiplies the time of every action, so the longer journeys need more than 30s.
+  ...(RECORD ? { timeout: 180_000 } : {}),
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"], ["html", { open: "never" }]],
@@ -60,9 +77,9 @@ export default defineConfig<object, WorkerOptions>({
       testIgnore: SETUP_SPEC,
       use: { storageState, cdpUrl },
     },
-    chromium("chromium-desktop", 1280, 800),
-    chromium("chromium-tablet", 768, 1024),
-    chromium("chromium-phone", 375, 812),
+    chromium("chromium-desktop", 1280, 800, "on"),
+    chromium("chromium-tablet", 768, 1024, "retain-on-failure"),
+    chromium("chromium-phone", 375, 812, "retain-on-failure"),
     {
       // C1: the setup wizard, on its own server with an empty database and no session.
       name: "setup",

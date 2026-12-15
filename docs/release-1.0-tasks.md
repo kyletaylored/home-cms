@@ -85,51 +85,59 @@ it starts fast and keeps CI light. The [A3 spike](qa/obscura-spike.md) found tha
 
 ## Phase 0: tracking and evidence (do first)
 
+Tracking issue: [#20](https://github.com/kyletaylored/home-cms/issues/20)
+
 Sets up what the [tracking rules](#how-each-session-works) rely on. Run it before any more phase work.
 
 | # | Task | Owner | Done when |
 |---|---|---|---|
-| T1 👤 | Create the "Home CMS roadmap" GitHub Project with its `Status` and `Phase` fields, and the `phase:0`, `phase:a`–`phase:f`, `needs-kyle` and `1.0` labels. Claude prepares the `gh` commands; Kyle OKs creating them, because they're public | Kyle | The Project and labels exist |
-| T2 | Backfill the issues: a tracking issue per phase (Phase 0 included), an issue per task with its sub-issue link and labels, closed for the ✅ tasks (each linking the PR that did it). Add every issue to the Project with the right `Status` and `Phase`, and link each task row in this file to its issue | main session (`gh`; no project agent covers it) | Every task row links an issue; the board matches this file |
-| T3 | CI evidence: on the `chromium-*` projects (the `chromium()` helper in `playwright.config.ts`, all three viewports; not `setup`), set `screenshot: "on"` and `video: "retain-on-failure"`, and change `trace` from `"retain-on-failure"` to `"on"` for the journey specs (every spec except `smoke.spec.ts`). In `ci.yml`, change the report and `test-results` upload from `if: failure()` to `if: ${{ !cancelled() }}`. Mind the note at `e2e/chores-rewards.spec.ts:18` about runs that share `test-results/` | test | A PR's e2e run has a downloadable report with an end-of-test screenshot per test and a step-by-step trace for each journey |
-| T4 | Add a recording script (`pnpm --filter server e2e:record <spec>`) that runs one journey spec on `chromium-desktop` against the e2e server with video on, and writes the video to a known folder, so a session can send it to Kyle | test | Running it on `planner.spec.ts` produces a playable video |
+| [T1](https://github.com/kyletaylored/home-cms/issues/16) 👤 ✅ | Create the "Home CMS roadmap" GitHub Project with its `Status` and `Phase` fields, and the `phase:0`, `phase:a`–`phase:f`, `needs-kyle` and `1.0` labels. Claude prepares the `gh` commands; Kyle OKs creating them, because they're public | Kyle | The Project and labels exist |
+| [T2](https://github.com/kyletaylored/home-cms/issues/17) ✅ | Backfill the issues: a tracking issue per phase (Phase 0 included), an issue per task with its sub-issue link and labels, closed for the ✅ tasks (each linking the PR that did it). Add every issue to the Project with the right `Status` and `Phase`, and link each task row in this file to its issue | main session (`gh`; no project agent covers it) | Every task row links an issue; the board matches this file |
+| [T3](https://github.com/kyletaylored/home-cms/issues/18) ✅ | CI evidence: on the `chromium-*` projects (the `chromium()` helper in `playwright.config.ts`, all three viewports; not `setup`), set `screenshot: "on"` and `video: "retain-on-failure"`. Set `trace: "on"` on `chromium-desktop` (every spec, so each journey has a step-by-step replay) and keep `"retain-on-failure"` on tablet and phone, to keep the artifact small. In `ci.yml`, upload the Playwright report with `if: ${{ !cancelled() }}` instead of `if: failure()`, and link the artifact in the job summary | test | A PR's e2e run has a downloadable report with an end-of-test screenshot per test and a desktop trace for each journey |
+| [T4](https://github.com/kyletaylored/home-cms/issues/19) ✅ | Add a recording script (`pnpm --filter server e2e:record <spec>`) that runs one journey spec on `chromium-desktop` against the e2e server with video on, and writes the video to a known folder, so a session can send it to Kyle | test | Running it on `planner.spec.ts` produces a playable video |
 
 **Exit criteria:** T1–T4 are done, the board matches this file, and one PR's e2e run shows the report
 artifact.
 
 ## Phase A: test harness
 
+Tracking issue: [#29](https://github.com/kyletaylored/home-cms/issues/29)
+
 Comes first, so that every later phase is verified the same way.
 
 | # | Task | Owner | Done when |
 |---|---|---|---|
-| A1 ✅ | Make the `demo:*` scripts work on Windows and Linux. They use POSIX `DATABASE_PATH=... cmd` syntax, which fails in PowerShell. Use `cross-env` or read the path inside the scripts. Add one `demo:reset` script that deletes, migrates and seeds `data/demo.db`. | api | `pnpm --filter server demo:reset && pnpm --filter server demo:dev` works in PowerShell and bash |
-| A2 ✅ | Add `.claude/launch.json` with a `server-demo` configuration (runs `demo:reset` then `demo:dev`, port 3000), so browser agents can start the app with `preview_start`. | test | `preview_start server-demo` opens the logged-out home page |
-| A3 ✅ | Spike Obscura against the app: start the demo server and `obscura serve --allow-private-network`, connect with `playwright-core`, then log in and load `/dashboard`. Record what works (React 19 hydration, the login cookie, client navigation) and what doesn't, in a short note in `docs/qa/`. | test | The note exists, and says which specs can run on Obscura |
-| A4 ✅ | Add the Playwright test runner to `apps/server`: `playwright.config.ts` with `webServer` entries for the demo server and Obscura, and a global setup that logs in once and saves `storageState`. Two projects: `obscura` (fixture using `connectOverCDP`, the default) and `chromium` (desktop 1280×800, tablet 768×1024, phone 375×812). Add `test:e2e` and `test:e2e:chromium` scripts. | test | `pnpm --filter server test:e2e` runs locally and is green with one placeholder spec on each project |
-| A5 ✅ | Smoke spec: log in, visit every route in the [checklist](#browser-checklist), assert a heading renders and no console errors or failed requests occur, then log out. It runs on Obscura; the viewport checks run on Chromium. | test | Green on both projects |
-| A6 | CI: add an `e2e` job to `ci.yml`: build shared, download the pinned Obscura tarball and check its SHA256, install Chromium only for the `chromium` project, run the suite, and upload the Playwright report and traces on failure. | test | The job runs on a PR and fails when a smoke check is broken on purpose |
-| A7 ✅ | Write `docs/qa/browser-checklist.md` from the [checklist](#browser-checklist) below: the route, what must be visible, and what to look at per viewport. This is the script the `visual-check` agent follows. | test | Exists; a `visual-check` run against it returns a per-route report |
-| A8 👤 ✅ | Optional: register Obscura's MCP server so agents can use it for quick DOM checks: `claude mcp add obscura --scope user -- obscura mcp --allow-private-network` (Kyle runs it; it changes Claude Code's config). Add a line to the `test` agent on when to use it versus the built-in browser. | Kyle, test | `/mcp` lists `obscura` in a new session |
+| [A1](https://github.com/kyletaylored/home-cms/issues/21) ✅ | Make the `demo:*` scripts work on Windows and Linux. They use POSIX `DATABASE_PATH=... cmd` syntax, which fails in PowerShell. Use `cross-env` or read the path inside the scripts. Add one `demo:reset` script that deletes, migrates and seeds `data/demo.db`. | api | `pnpm --filter server demo:reset && pnpm --filter server demo:dev` works in PowerShell and bash |
+| [A2](https://github.com/kyletaylored/home-cms/issues/22) ✅ | Add `.claude/launch.json` with a `server-demo` configuration (runs `demo:reset` then `demo:dev`, port 3000), so browser agents can start the app with `preview_start`. | test | `preview_start server-demo` opens the logged-out home page |
+| [A3](https://github.com/kyletaylored/home-cms/issues/23) ✅ | Spike Obscura against the app: start the demo server and `obscura serve --allow-private-network`, connect with `playwright-core`, then log in and load `/dashboard`. Record what works (React 19 hydration, the login cookie, client navigation) and what doesn't, in a short note in `docs/qa/`. | test | The note exists, and says which specs can run on Obscura |
+| [A4](https://github.com/kyletaylored/home-cms/issues/24) ✅ | Add the Playwright test runner to `apps/server`: `playwright.config.ts` with `webServer` entries for the demo server and Obscura, and a global setup that logs in once and saves `storageState`. Two projects: `obscura` (fixture using `connectOverCDP`, the default) and `chromium` (desktop 1280×800, tablet 768×1024, phone 375×812). Add `test:e2e` and `test:e2e:chromium` scripts. | test | `pnpm --filter server test:e2e` runs locally and is green with one placeholder spec on each project |
+| [A5](https://github.com/kyletaylored/home-cms/issues/25) ✅ | Smoke spec: log in, visit every route in the [checklist](#browser-checklist), assert a heading renders and no console errors or failed requests occur, then log out. It runs on Obscura; the viewport checks run on Chromium. | test | Green on both projects |
+| [A6](https://github.com/kyletaylored/home-cms/issues/26) | CI: add an `e2e` job to `ci.yml`: build shared, download the pinned Obscura tarball and check its SHA256, install Chromium only for the `chromium` project, run the suite, and upload the Playwright report and traces on failure. | test | The job runs on a PR and fails when a smoke check is broken on purpose |
+| [A7](https://github.com/kyletaylored/home-cms/issues/27) ✅ | Write `docs/qa/browser-checklist.md` from the [checklist](#browser-checklist) below: the route, what must be visible, and what to look at per viewport. This is the script the `visual-check` agent follows. | test | Exists; a `visual-check` run against it returns a per-route report |
+| [A8](https://github.com/kyletaylored/home-cms/issues/28) 👤 ✅ | Optional: register Obscura's MCP server so agents can use it for quick DOM checks: `claude mcp add obscura --scope user -- obscura mcp --allow-private-network` (Kyle runs it; it changes Claude Code's config). Add a line to the `test` agent on when to use it versus the built-in browser. | Kyle, test | `/mcp` lists `obscura` in a new session |
 
 **Exit criteria:** the e2e job is green in CI, and one full `visual-check` pass has been recorded, with its
 findings filed as issues labelled `1.0`.
 
 ## Phase B: deployable (the TrueNAS blockers)
 
+Tracking issue: [#36](https://github.com/kyletaylored/home-cms/issues/36)
+
 | # | Task | Owner | Done when |
 |---|---|---|---|
-| B1 ✅ | Fix the cookie `secure` flag: derive it from the request scheme or `NEXTAUTH_URL`, with a `COOKIE_SECURE` override (`login/actions.ts:37,44`, `proxy.ts:18`, `kiosk/route.ts:14`). Also move the e2e `webServer` from `next dev` to `next build && next start`: under `next dev`, on-demand compiles make parallel UI logins flaky (9 at once: 3–4 pass; the API handles 9 concurrent logins fine). | api | Unit tests cover both schemes, and an e2e test logs in against a production build over `http://` |
-| B2 ∥ ✅ | Fix Docker CI: amd64 on `ubuntu-latest`, arm64 on a native `ubuntu-24.04-arm` runner, `timeout-minutes: 60`. | api | `docker-dev.yml` finishes in under 30 minutes on both architectures |
-| B3 ∥ ✅ | Inject the version at build time; drop the hardcoded `"1.0.0"` in `api/health/route.ts` and `app/startup.ts`. | api | `/api/health` reports the `package.json` version, with a test |
-| B4 ✅ | Build the Docker image locally and run it with a volume. This settles the Windows-only Turbopack failure. | verifier | The container starts, migrates and serves the login page |
-| B5 ∥ ✅ | Rewrite the TrueNAS guide: GHCR image, `NEXTAUTH_URL`, dataset ownership (uid 1001 or `568:568`), a Custom App YAML for TrueNAS 24.10+, and backups. | docs | The guide is reviewed and the site builds |
-| B6 👤 ✅ | Make the GHCR package public and tag `v0.9.0-beta.1`. | Kyle | `release.yml` publishes the image |
+| [B1](https://github.com/kyletaylored/home-cms/issues/30) ✅ | Fix the cookie `secure` flag: derive it from the request scheme or `NEXTAUTH_URL`, with a `COOKIE_SECURE` override (`login/actions.ts:37,44`, `proxy.ts:18`, `kiosk/route.ts:14`). Also move the e2e `webServer` from `next dev` to `next build && next start`: under `next dev`, on-demand compiles make parallel UI logins flaky (9 at once: 3–4 pass; the API handles 9 concurrent logins fine). | api | Unit tests cover both schemes, and an e2e test logs in against a production build over `http://` |
+| [B2](https://github.com/kyletaylored/home-cms/issues/31) ∥ ✅ | Fix Docker CI: amd64 on `ubuntu-latest`, arm64 on a native `ubuntu-24.04-arm` runner, `timeout-minutes: 60`. | api | `docker-dev.yml` finishes in under 30 minutes on both architectures |
+| [B3](https://github.com/kyletaylored/home-cms/issues/32) ∥ ✅ | Inject the version at build time; drop the hardcoded `"1.0.0"` in `api/health/route.ts` and `app/startup.ts`. | api | `/api/health` reports the `package.json` version, with a test |
+| [B4](https://github.com/kyletaylored/home-cms/issues/33) ✅ | Build the Docker image locally and run it with a volume. This settles the Windows-only Turbopack failure. | verifier | The container starts, migrates and serves the login page |
+| [B5](https://github.com/kyletaylored/home-cms/issues/34) ∥ ✅ | Rewrite the TrueNAS guide: GHCR image, `NEXTAUTH_URL`, dataset ownership (uid 1001 or `568:568`), a Custom App YAML for TrueNAS 24.10+, and backups. | docs | The guide is reviewed and the site builds |
+| [B6](https://github.com/kyletaylored/home-cms/issues/35) 👤 ✅ | Make the GHCR package public and tag `v0.9.0-beta.1`. | Kyle | `release.yml` publishes the image |
 
 **Exit criteria:** the beta image pulls without credentials and logs in over plain HTTP in a local
 container.
 
 ## Phase C: core journeys under test
+
+Tracking issue: [#47](https://github.com/kyletaylored/home-cms/issues/47)
 
 Each task adds a Playwright spec for one journey. It also fixes what the spec finds, adds missing route
 tests, and ends with a `visual-check` pass on the screens involved. The specs touch separate files, so
@@ -137,56 +145,62 @@ C2–C9 can run in parallel.
 
 | # | Journey | Owner | Notes |
 |---|---|---|---|
-| C1 ✅ | Setup wizard on an empty database: create the admin, the household and the first family member | test | Needs an empty-database Playwright project |
-| C2 ✅ ∥ | Meal planner: auto-fill a week, swap a meal, then generate the shopping list and check items off | test, web | |
-| C3 ✅ ∥ | Recipes: create with an image upload, edit, rate, delete; check avoidance flags show for family members | test, web | Check the upload is served from `/api/uploads` |
-| C4 ✅ ∥ | Chores and rewards: assign, complete, approve, earn points, redeem | test, web | Add route tests for completion and redemption |
-| C5 ✅ ∥ | Calendar: create, edit and delete an event in each view; export `.ics` | test, web | Google sync is out of scope for e2e |
-| C6 ✅ ∥ | Tasks and lists | test, web | |
-| C7 ✅ ∥ | Family: add a member with avoidances, an icon and a colour; check the colour carries onto their items | test, web | |
-| C8 ✅ ∥ | Roles: a `household_member` can't reach admin settings or users, in the UI or through the API | test, api | Add route tests for `requireRole` on admin routes |
-| C9 ✅ ∥ | Kiosk mode: enter, check the touch targets are at least 56px at tablet size, exit | test, web | Runs on the `chromium` project (layout). Add route tests for `kiosk/route.ts` |
-| C10 ✅ | Route tests the plan lists as missing: login, refresh and the proxy, `lib/crypto.ts`, encrypted settings, factory reset | test | Unit level, not e2e |
+| [C1](https://github.com/kyletaylored/home-cms/issues/37) ✅ | Setup wizard on an empty database: create the admin, the household and the first family member | test | Needs an empty-database Playwright project |
+| [C2](https://github.com/kyletaylored/home-cms/issues/38) ✅ ∥ | Meal planner: auto-fill a week, swap a meal, then generate the shopping list and check items off | test, web | |
+| [C3](https://github.com/kyletaylored/home-cms/issues/39) ✅ ∥ | Recipes: create with an image upload, edit, rate, delete; check avoidance flags show for family members | test, web | Check the upload is served from `/api/uploads` |
+| [C4](https://github.com/kyletaylored/home-cms/issues/40) ✅ ∥ | Chores and rewards: assign, complete, approve, earn points, redeem | test, web | Add route tests for completion and redemption |
+| [C5](https://github.com/kyletaylored/home-cms/issues/41) ✅ ∥ | Calendar: create, edit and delete an event in each view; export `.ics` | test, web | Google sync is out of scope for e2e |
+| [C6](https://github.com/kyletaylored/home-cms/issues/42) ✅ ∥ | Tasks and lists | test, web | |
+| [C7](https://github.com/kyletaylored/home-cms/issues/43) ✅ ∥ | Family: add a member with avoidances, an icon and a colour; check the colour carries onto their items | test, web | |
+| [C8](https://github.com/kyletaylored/home-cms/issues/44) ✅ ∥ | Roles: a `household_member` can't reach admin settings or users, in the UI or through the API | test, api | Add route tests for `requireRole` on admin routes |
+| [C9](https://github.com/kyletaylored/home-cms/issues/45) ✅ ∥ | Kiosk mode: enter, check the touch targets are at least 56px at tablet size, exit | test, web | Runs on the `chromium` project (layout). Add route tests for `kiosk/route.ts` |
+| [C10](https://github.com/kyletaylored/home-cms/issues/46) ✅ | Route tests the plan lists as missing: login, refresh and the proxy, `lib/crypto.ts`, encrypted settings, factory reset | test | Unit level, not e2e |
 
 **Exit criteria:** every journey is green in CI, and the full `visual-check` checklist passes with no
 open findings above "cosmetic".
 
 ## Phase D: dogfood on TrueNAS 👤
 
+Tracking issue: [#54](https://github.com/kyletaylored/home-cms/issues/54)
+
 Kyle installs and uses it. Claude prepares the configuration and fixes the issues.
 
 | # | Task | Owner |
 |---|---|---|
-| D1 👤 | Install `v0.9.0-beta.x` on TrueNAS with a dataset for `/app/data`; keep `ENCRYPTION_KEY` in a password manager | Kyle, with the guide from B5 |
-| D2 👤 | Set a ZFS snapshot task on the dataset and do one restore test into a scratch container | Kyle |
-| D3 👤 | Decide on remote access: Tailscale, or a reverse proxy with TLS | Kyle |
-| D4 👤 | Optional: a Google OAuth client for calendar sync, then turn on `GCAL_ENABLED` | Kyle; Claude documents the steps |
-| D5 👤 | Set up the kitchen display in kiosk mode on a tablet or wall screen | Kyle |
-| D6 | Two to four weeks of use. File every bug and papercut as an issue labelled `1.0`, each with a failing e2e or unit test where one can reproduce it | Kyle files; test, then the owning agent fixes |
+| [D1](https://github.com/kyletaylored/home-cms/issues/48) 👤 | Install `v0.9.0-beta.x` on TrueNAS with a dataset for `/app/data`; keep `ENCRYPTION_KEY` in a password manager | Kyle, with the guide from B5 |
+| [D2](https://github.com/kyletaylored/home-cms/issues/49) 👤 | Set a ZFS snapshot task on the dataset and do one restore test into a scratch container | Kyle |
+| [D3](https://github.com/kyletaylored/home-cms/issues/50) 👤 | Decide on remote access: Tailscale, or a reverse proxy with TLS | Kyle |
+| [D4](https://github.com/kyletaylored/home-cms/issues/51) 👤 | Optional: a Google OAuth client for calendar sync, then turn on `GCAL_ENABLED` | Kyle; Claude documents the steps |
+| [D5](https://github.com/kyletaylored/home-cms/issues/52) 👤 | Set up the kitchen display in kiosk mode on a tablet or wall screen | Kyle |
+| [D6](https://github.com/kyletaylored/home-cms/issues/53) | Two to four weeks of use. File every bug and papercut as an issue labelled `1.0`, each with a failing e2e or unit test where one can reproduce it | Kyle files; test, then the owning agent fixes |
 
 **Exit criteria:** no open `1.0` issues marked blocking.
 
 ## Phase E: 1.0 scope
 
+Tracking issue: [#61](https://github.com/kyletaylored/home-cms/issues/61)
+
 | # | Task | Owner | Done when |
 |---|---|---|---|
-| E1 | Fix the `1.0` issues from dogfooding, each with a regression test | per issue | The `1.0` milestone is closed |
-| E2 ∥ | PWA: manifest, icons, installability (web-first mobile decision) | web | Lighthouse "installable" passes; a `visual-check` pass at phone size |
-| E3 ∥ | Show Google Calendar sync conflicts and errors in the UI (`openapi/paths/calendar-tasks.ts:33`) | api, web | An e2e test with a stubbed failing sync shows the error |
-| E4 ∥ 👤 | Licensing and monetization research: Claude writes a `docs/` decision note from the plan's research task, and Kyle decides | Kyle decides | Licence chosen; `LICENSE` updated if it changes |
-| E5 ∥ | Start the shared data layer: move the API client and data hooks into a workspace package | mobile, web | Web and mobile both import it; tests green |
-| E6 | In a session with the ShadCN Studio MCP connected, confirm its tool names and fix them in rule 8 and the `web` agent if they differ. Move the Studio `.env` to `apps/server/.env` (👤) and check that `npx shadcn@latest view @ss-components/button-01` works | web | The CLI and the MCP both reach the registries |
+| [E1](https://github.com/kyletaylored/home-cms/issues/55) | Fix the `1.0` issues from dogfooding, each with a regression test | per issue | The `1.0` milestone is closed |
+| [E2](https://github.com/kyletaylored/home-cms/issues/56) ∥ | PWA: manifest, icons, installability (web-first mobile decision) | web | Lighthouse "installable" passes; a `visual-check` pass at phone size |
+| [E3](https://github.com/kyletaylored/home-cms/issues/57) ∥ | Show Google Calendar sync conflicts and errors in the UI (`openapi/paths/calendar-tasks.ts:33`) | api, web | An e2e test with a stubbed failing sync shows the error |
+| [E4](https://github.com/kyletaylored/home-cms/issues/58) ∥ 👤 | Licensing and monetization research: Claude writes a `docs/` decision note from the plan's research task, and Kyle decides | Kyle decides | Licence chosen; `LICENSE` updated if it changes |
+| [E5](https://github.com/kyletaylored/home-cms/issues/59) ∥ | Start the shared data layer: move the API client and data hooks into a workspace package | mobile, web | Web and mobile both import it; tests green |
+| [E6](https://github.com/kyletaylored/home-cms/issues/60) | In a session with the ShadCN Studio MCP connected, confirm its tool names and fix them in rule 8 and the `web` agent if they differ. Move the Studio `.env` to `apps/server/.env` (👤) and check that `npx shadcn@latest view @ss-components/button-01` works | web | The CLI and the MCP both reach the registries |
 
 **Exit criteria:** everything above is merged, CI is green, and a full `visual-check` pass is clean.
 
 ## Phase F: release
 
+Tracking issue: [#66](https://github.com/kyletaylored/home-cms/issues/66)
+
 | # | Task | Owner | Done when |
 |---|---|---|---|
-| F1 ∥ | Clean up the PRD: mark shipped phases, remove the dead checkboxes, move what's planned into a roadmap page, mark the chores spec as implemented | docs | The site builds |
-| F2 ∥ | Docs site: new hero copy (family-hub positioning) and real screenshots. Capture them with a Playwright script against the demo data, so they can be regenerated | docs, test | No placeholder left in `Hero.astro` |
-| F3 | Set versions to `1.0.0` and set up generated release notes or a CHANGELOG | api | |
-| F4 👤 | Tag `v1.0.0`, and point TrueNAS at the `:1` tag | Kyle | The family install runs 1.0 |
+| [F1](https://github.com/kyletaylored/home-cms/issues/62) ∥ | Clean up the PRD: mark shipped phases, remove the dead checkboxes, move what's planned into a roadmap page, mark the chores spec as implemented | docs | The site builds |
+| [F2](https://github.com/kyletaylored/home-cms/issues/63) ∥ | Docs site: new hero copy (family-hub positioning) and real screenshots. Capture them with a Playwright script against the demo data, so they can be regenerated | docs, test | No placeholder left in `Hero.astro` |
+| [F3](https://github.com/kyletaylored/home-cms/issues/64) | Set versions to `1.0.0` and set up generated release notes or a CHANGELOG | api | |
+| [F4](https://github.com/kyletaylored/home-cms/issues/65) 👤 | Tag `v1.0.0`, and point TrueNAS at the `:1` tag | Kyle | The family install runs 1.0 |
 
 **Exit criteria:** the [goal](#goal) is met.
 

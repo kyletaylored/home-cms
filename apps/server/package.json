@@ -23,6 +23,7 @@
     "test:e2e": "playwright test",
     "test:e2e:chromium": "playwright test --project=chromium-desktop --project=chromium-tablet --project=chromium-phone",
     "test:e2e:obscura": "playwright test --project=obscura",
+    "e2e:record": "cross-env E2E_RECORD=1 playwright test --project=chromium-desktop --retries=0 --reporter=list --output=e2e-recordings",
     "test": "vitest run",
     "openapi:generate": "tsx openapi/generate.ts"
   },

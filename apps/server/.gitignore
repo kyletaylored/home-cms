@@ -2,6 +2,7 @@
 # Playwright e2e
 test-results/
 playwright-report/
+e2e-recordings/
 e2e/.auth/
 data/e2e.db*
 data/empty/
