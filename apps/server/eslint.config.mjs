@@ -2,8 +2,8 @@ import nextConfig from "eslint-config-next";
 
 // Design-system guards (DESIGN.md): class patterns the design cleanup removed. Each entry is a regex
 // (esquery syntax, so no backslash escapes or word boundaries) matched against string literals and template-literal chunks in UI code. Use the token or component
-// named in the message instead; the /styleguide "Don't" specimens are the only place these may appear,
-// behind an eslint-disable comment.
+// named in the message instead. The "Don't" specimens on the docs site's design page
+// (apps/site/src/components/styleguide/) show these on purpose and are outside this lint.
 const SLOP_PATTERNS = [
   ["tracking-wide", "Wide-tracked labels read as template slop. Use sentence case at normal tracking."],
   ["transition-all", "Name what transitions: transition-colors or transition-[transform,opacity]."],

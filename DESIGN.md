@@ -1,7 +1,9 @@
 # Home CMS design system
 
 This file is the rulebook for how Home CMS looks and behaves, on the web app and the mobile app. The
-live version, with every token and component rendered, is the **`/styleguide`** page (admin only).
+live version, with every token and component rendered, is the **design system page** on the docs site (`/design/`, source in
+`apps/site/src/pages/design.astro` and `apps/site/src/components/styleguide/`). It renders the web
+app's real components, so it is not part of the app image. Preview it with `pnpm --filter site dev`.
 Read both before adding or changing a screen.
 
 - **Tokens:** [`packages/shared/src/design.ts`](packages/shared/src/design.ts). This is the single
@@ -48,8 +50,8 @@ the colour.
 - **Contrast:**
   - Text reaches 4.5:1 on its surface in both themes. The token test checks this.
   - Every `MEMBER_COLORS` entry carries white initials at 4.5:1. Any new swatch must too.
-- **Dark mode** uses the same warm ramp, not blue-grey. Every specimen on `/styleguide` flips with
-  its Light/Dark toggle.
+- **Dark mode** uses the same warm ramp, not blue-grey. Every specimen on the design system page flips
+  with its Light/Dark toggle.
 
 ## Type
 
@@ -148,7 +150,7 @@ patterns:
 | `Badge` | `components/ui/badge.tsx` | Quiet tags. Use `outline` or `secondary`; `destructive` is text with a hairline |
 | `itemColor`, `itemMeta` | `lib/calendar/item-meta.ts` | How a calendar item is coloured and described, everywhere it appears |
 
-The full index, with live examples, is section 14 of `/styleguide`.
+The full index, with live examples, is section 14 of the design system page.
 
 ### Navigation
 
@@ -187,6 +189,7 @@ These also aren't linted, so watch for them in review:
    `globals.css`, and run the server tests (the token test checks both; `tailwind.config.ts` reads the
    other radii straight from `RADIUS`). Rebuild shared for mobile.
 2. **New pattern:** a pattern that appears on two or more screens becomes a component in
-   `components/`, gets a row in the table above, and gets a specimen on `/styleguide`.
+   `components/`, gets a row in the table above, and gets a specimen in
+   `apps/site/src/components/styleguide/`.
 3. **Screenshots:** a change to a screen ends with screenshots at 1280×800, 768×1024 and 375×812
    (see CLAUDE.md, "Show, don't just tell").

@@ -4,8 +4,34 @@
     {
       "name": "server-demo",
       "runtimeExecutable": "fnm",
-      "runtimeArgs": ["exec", "--using=default", "--", "npx.cmd", "pnpm@9.0.0", "--filter", "server", "demo"],
+      "runtimeArgs": [
+        "exec",
+        "--using=default",
+        "--",
+        "npx.cmd",
+        "pnpm@9.0.0",
+        "--filter",
+        "server",
+        "demo"
+      ],
       "port": 3000
+    },
+    {
+      "name": "site-preview",
+      "runtimeExecutable": "fnm",
+      "runtimeArgs": [
+        "exec",
+        "--using=default",
+        "--",
+        "npx.cmd",
+        "pnpm@9.0.0",
+        "--filter",
+        "site",
+        "preview",
+        "--port",
+        "4321"
+      ],
+      "port": 4321
     }
   ]
 }

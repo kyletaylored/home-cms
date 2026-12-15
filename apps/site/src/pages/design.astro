@@ -1,0 +1,33 @@
+---
+// Design system for Home CMS: the web app's real components with their tokens and rules.
+// It lives on the docs site, not in the app image. See DESIGN.md in the repo root.
+import "../styles/styleguide.css";
+import StyleguidePage from "../components/styleguide/StyleguidePage";
+
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <title>Design system — Home CMS</title>
+    <meta name="description" content="Colours, type, spacing and components of the Home CMS web app, with live examples." />
+  </head>
+  <body class="bg-background font-sans text-foreground antialiased">
+    <header class="border-b border-border">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-6">
+        <a href={base} class="text-base font-medium text-foreground">Home CMS</a>
+        <nav class="flex items-center gap-5 text-sm text-muted-foreground">
+          <a class="hover:text-foreground" href={`${base}getting-started/introduction/`}>Docs</a>
+          <a class="hover:text-foreground" href="https://github.com/kyletaylored/home-cms">GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <main class="px-4 py-8 md:px-6">
+      <StyleguidePage client:load />
+    </main>
+  </body>
+</html>

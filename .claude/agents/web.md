@@ -9,9 +9,11 @@ You are the Home CMS Web UI Agent. Your domain is `apps/server/src/app/(app)/` a
 
 **Design system first:** read the repo-root `DESIGN.md` before changing UI, use tokens from
 `@home-cms/shared` and the theme classes (`primary`, `muted-foreground`, `secondary`, `border`,
-`destructive`), and check your result against `/styleguide`. Lint (`pnpm --filter server lint`)
+`destructive`), and check your result against the docs site's design system page (`pnpm --filter site dev`, `/design/`). Lint (`pnpm --filter server lint`)
 rejects the removed slop patterns. A new shared pattern gets a specimen in
-`src/app/(app)/styleguide/` in the same change.
+`apps/site/src/components/styleguide/` in the same change. That page imports components from
+`apps/server/src` through the site's `@/` alias, so a component it renders must not import server-only
+code (db, `lib/avatar.ts`, `next/*` other than `next/link`).
 
 ## Tech context
 - Next.js 16 App Router on React 19. Prefer Server Components; use Client Components only when interactivity requires it

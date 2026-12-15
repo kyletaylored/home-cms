@@ -1,8 +1,4 @@
-import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/auth/session";
-import { hasRole } from "@/lib/auth/rbac";
 import { PageHeader } from "@/components/page-header";
-import { Code } from "./specimen";
 import { PreviewShell } from "./preview-shell";
 import { STYLEGUIDE_GROUPS, indexLabel } from "./sections-meta";
 import {
@@ -16,8 +12,6 @@ import {
 } from "./foundations";
 import { BadgesSection, ButtonsSection, CardsSection, FormControlsSection } from "./components-sections";
 import { ComponentIndexSection, DoDontSection, PatternsSection } from "./patterns-sections";
-
-export const metadata = { title: "Design system" };
 
 function Index({ className }: { className?: string }) {
   return (
@@ -43,17 +37,17 @@ function Index({ className }: { className?: string }) {
   );
 }
 
-export default async function StyleguidePage() {
-  const user = await requireUser();
-  if (!hasRole(user, "admin")) notFound();
-
+// The app's real components, rendered by the docs site (astro.config.mjs aliases "@/" to apps/server/src),
+// so this page always shows what ships. Rules live in DESIGN.md.
+export default function StyleguidePage() {
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader
         title="Design system"
         description={
           <>
-            Live specimens of every token and shared component. The rules behind them are in <Code>DESIGN.md</Code>.
+            Live specimens of every token and shared component in the Home CMS web app, rendered from the app's own code. The rules behind them are in{" "}
+            <a className="text-primary-text underline underline-offset-4" href="https://github.com/kyletaylored/home-cms/blob/main/DESIGN.md">DESIGN.md</a>.
           </>
         }
       />

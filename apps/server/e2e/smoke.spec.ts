@@ -20,7 +20,6 @@ const ROUTES = [
   "/profile",
   "/settings",
   "/users",
-  "/styleguide",
 ] as const;
 
 /** Known, accepted browser noise on every route. Each entry needs a comment naming the issue. Currently empty. */
