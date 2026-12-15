@@ -1,9 +1,10 @@
 "use client";
 
+import { MemberDot } from "@/components/member-dot";
 import { Plus } from "lucide-react";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
 import type { CalendarMember } from "../types";
-import { isItemDone, itemDotColor, itemMeta } from "../item-meta";
+import { isItemDone, itemDotColor, itemMeta } from "@/lib/calendar/item-meta";
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -68,11 +69,7 @@ export function DayColumnsGrid({
                 const done = isItemDone(item);
                 const chip = (
                   <div className="flex items-start gap-2">
-                    <span
-                      className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dot ? "" : "bg-muted-foreground/40"}`}
-                      style={dot ? { backgroundColor: dot } : undefined}
-                      aria-hidden
-                    />
+                    <MemberDot color={dot} className="mt-1.5" />
                     <div className="min-w-0">
                       <p className={`line-clamp-2 text-sm font-medium ${done ? "text-muted-foreground line-through" : ""}`}>
                         {item.title}

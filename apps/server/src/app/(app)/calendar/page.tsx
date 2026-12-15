@@ -52,7 +52,7 @@ export default async function CalendarPage(props: {
 
   return (
     <div className="mx-auto max-w-[1140px] space-y-6">
-      <h1 className="text-2xl font-bold">Calendar</h1>
+      <h1 className="text-2xl font-semibold">Calendar</h1>
       <CalendarShell
         initialView={view}
         initialDate={date}

@@ -115,21 +115,3 @@ export type CalendarSourceType = (typeof CALENDAR_SOURCE_TYPES)[number];
 export const CALENDAR_SYNC_CONFLICT_SIDES = ["local", "google"] as const;
 export type CalendarSyncConflictSide = (typeof CALENDAR_SYNC_CONFLICT_SIDES)[number];
 
-// Family member colors: the only color in the UI that means "who". Muted enough to sit beside the
-// leaf-green brand on warm neutrals, distinct enough to tell people apart as a small dot, and dark
-// enough (>= 4.5:1) for white initials on top. The first entry is the default for a new member;
-// every insert path (setup, users API, family-members API, backfill) writes it explicitly rather
-// than relying on family_members.avatar_color's older DB default.
-export const MEMBER_COLORS = [
-  "#4c78a6", // slate blue (default)
-  "#2a8277", // teal
-  "#538035", // moss
-  "#9b6a21", // honey
-  "#b95835", // terracotta
-  "#c04d5e", // raspberry
-  "#a05c9e", // plum
-  "#7364b8", // violet
-  "#8a6d4b", // walnut
-  "#5f6b73", // slate
-] as const;
-export const DEFAULT_MEMBER_COLOR = MEMBER_COLORS[0];

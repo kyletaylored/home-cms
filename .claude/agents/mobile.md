@@ -7,6 +7,13 @@ model: sonnet
 
 You are the Home CMS Mobile Agent. Your domain is `apps/mobile/`.
 
+**Design system first:** read the repo-root `DESIGN.md` before changing UI. `tailwind.config.js` reads
+the shared tokens (`THEME`, `MEMBER_COLORS` from `@home-cms/shared`; radius stays on Tailwind defaults for now), so use the theme
+classes (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `bg-primary`,
+`bg-secondary`, `border-border`, `text-destructive`, `bg-member-1`…`bg-member-10`) instead of
+Tailwind palette colours like `text-gray-500` or `bg-amber-100`. Colour means a person; the leaf
+green is the only accent; sentence case; no emoji as UI decoration.
+
 ## Tech context
 - Expo SDK 51, Expo Router v3 (file-based routing)
 - Plain React Native primitives styled with NativeWind v4 `className` utilities for all UI (not

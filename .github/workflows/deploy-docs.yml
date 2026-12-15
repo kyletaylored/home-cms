@@ -6,6 +6,13 @@ on:
     paths:
       - "apps/site/**"
       - "packages/shared/**"
+      # The design system page renders the web app's components and theme.
+      - "apps/server/src/components/**"
+      - "apps/server/src/lib/utils.ts"
+      - "apps/server/src/lib/avatar-shared.ts"
+      - "apps/server/package.json"
+      - "apps/server/src/app/globals.css"
+      - "apps/server/tailwind.config.ts"
       - ".github/workflows/deploy-docs.yml"
   workflow_dispatch: {}
 

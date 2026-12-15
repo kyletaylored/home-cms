@@ -9,58 +9,58 @@
 
 @layer base {
   :root {
-    /* Warm kitchen neutrals (paper, not colour) plus one accent: the leaf green. Family member
-     * colours (MEMBER_COLORS in @home-cms/shared) are the only other colour that means anything.
-     * Full oklch() values so tailwind.config.ts can reference var(--x) directly. */
-    --background: oklch(0.972 0.008 85);
-    --foreground: oklch(0.22 0.012 70);
-    --surface: oklch(0.972 0.008 85);
-    --card: oklch(0.993 0.004 85);
-    --card-foreground: oklch(0.22 0.012 70);
-    --popover: oklch(0.993 0.004 85);
-    --popover-foreground: oklch(0.22 0.012 70);
-    --primary: oklch(0.42 0.1 155);
-    --primary-foreground: oklch(0.985 0.008 85);
-    --primary-light: oklch(0.94 0.035 150);
-    --primary-text: oklch(0.38 0.1 155);
-    --secondary: oklch(0.942 0.01 80);
-    --secondary-foreground: oklch(0.22 0.012 70);
-    --muted: oklch(0.942 0.01 80);
-    --muted-foreground: oklch(0.48 0.018 70);
-    --accent: oklch(0.942 0.01 80);
-    --accent-foreground: oklch(0.22 0.012 70);
-    --destructive: oklch(0.55 0.19 27);
-    --destructive-foreground: oklch(0.985 0.008 85);
-    --border: oklch(0.22 0.012 70 / 0.1);
-    --input: oklch(0.22 0.012 70 / 0.16);
-    --ring: oklch(0.42 0.1 155);
+    /* Generated from THEME in packages/shared/src/design.ts — change the token there, then here;
+     * design-tokens.test.ts fails if the two drift. Warm kitchen neutrals plus one accent, the leaf
+     * green. Member colours (MEMBER_COLORS) are the only other colour that means anything. */
+    --background: #f8f5f0;
+    --foreground: #1e1a15;
+    --surface: #f8f5f0;
+    --card: #fefdfa;
+    --card-foreground: #1e1a15;
+    --popover: #fefdfa;
+    --popover-foreground: #1e1a15;
+    --primary: #095c34;
+    --primary-foreground: #fdfaf4;
+    --primary-light: #dcf2df;
+    --primary-text: #005129;
+    --secondary: #efebe4;
+    --secondary-foreground: #1e1a15;
+    --muted: #efebe4;
+    --muted-foreground: #645c53;
+    --accent: #efebe4;
+    --accent-foreground: #1e1a15;
+    --destructive: #c9302d;
+    --destructive-foreground: #fdfaf4;
+    --border: rgb(30 26 21 / 0.1);
+    --input: rgb(30 26 21 / 0.16);
+    --ring: #095c34;
     --radius: 0.875rem;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .dark {
-    --background: oklch(0.19 0.005 70);
-    --foreground: oklch(0.935 0.012 80);
-    --surface: oklch(0.19 0.005 70);
-    --card: oklch(0.215 0.006 70);
-    --card-foreground: oklch(0.935 0.012 80);
-    --popover: oklch(0.235 0.006 70);
-    --popover-foreground: oklch(0.935 0.012 80);
-    --primary: oklch(0.7 0.11 155);
-    --primary-foreground: oklch(0.18 0.02 155);
-    --primary-light: oklch(0.3 0.04 155);
-    --primary-text: oklch(0.8 0.09 155);
-    --secondary: oklch(0.255 0.007 70);
-    --secondary-foreground: oklch(0.935 0.012 80);
-    --muted: oklch(0.255 0.007 70);
-    --muted-foreground: oklch(0.72 0.015 75);
-    --accent: oklch(0.255 0.007 70);
-    --accent-foreground: oklch(0.935 0.012 80);
-    --destructive: oklch(0.68 0.16 25);
-    --destructive-foreground: oklch(0.17 0.02 25);
-    --border: oklch(0.935 0.012 80 / 0.09);
-    --input: oklch(0.935 0.012 80 / 0.14);
-    --ring: oklch(0.7 0.11 155);
+    --background: #151311;
+    --foreground: #eee9e1;
+    --surface: #151311;
+    --card: #1b1916;
+    --card-foreground: #eee9e1;
+    --popover: #201e1b;
+    --popover-foreground: #eee9e1;
+    --primary: #61b380;
+    --primary-foreground: #0a140e;
+    --primary-light: #1d3425;
+    --primary-text: #8ecfa4;
+    --secondary: #25221f;
+    --secondary-foreground: #eee9e1;
+    --muted: #25221f;
+    --muted-foreground: #aaa39a;
+    --accent: #25221f;
+    --accent-foreground: #eee9e1;
+    --destructive: #ea6a64;
+    --destructive-foreground: #170c0b;
+    --border: rgb(238 233 225 / 0.09);
+    --input: rgb(238 233 225 / 0.14);
+    --ring: #61b380;
   }
 }
 

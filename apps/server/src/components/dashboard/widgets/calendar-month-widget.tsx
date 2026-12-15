@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { monthGridDates } from "@/lib/calendar/dateRange";
-import { resolveItemColor } from "@/lib/calendar/item-color";
+import { itemColor } from "@/lib/calendar/item-meta";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
 
 const DAY_LABELS = ["M", "T", "W", "T", "F", "S", "S"];
 
 // A glance widget, not an interactive calendar — each day just shows a
-// density dot per item (colored by whichever member/kind resolveItemColor
+// density dot per item (colored by whichever member/kind itemColor
 // picks) rather than the main calendar's per-item chips, since a mini grid
 // cell has no room for titles.
 export function CalendarMonthWidget({
@@ -61,7 +61,7 @@ export function CalendarMonthWidget({
                 </span>
                 <div className="flex h-1.5 items-center gap-0.5">
                   {dots.map((item, i) => {
-                    const color = resolveItemColor(item, membersById).color;
+                    const color = itemColor(item, membersById);
                     return <span key={i} className="h-1 w-1 rounded-full" style={{ backgroundColor: color }} />;
                   })}
                 </div>

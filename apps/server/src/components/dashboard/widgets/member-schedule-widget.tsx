@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { initials } from "@/lib/avatar-shared";
-import { resolveItemColor, ANYONE_COLOR } from "@/lib/calendar/item-color";
-import { DEFAULT_MEMBER_COLOR, type UnifiedCalendarItem } from "@home-cms/shared";
+import { itemColor } from "@/lib/calendar/item-meta";
+import { DEFAULT_MEMBER_COLOR, NEUTRAL_ITEM_COLOR, type UnifiedCalendarItem } from "@home-cms/shared";
 
 // The Cozyla/Skylight-style "Today's Schedule" widget: one column per
-// family member, today's items as colored chips. Reuses resolveItemColor
+// family member, today's items as colored chips. Reuses itemColor
 // so a member's chip color always matches their avatar swatch, exactly as
 // the main calendar does — no separate color scheme for the dashboard.
 export function MemberScheduleWidget({
@@ -55,13 +55,13 @@ export function MemberScheduleWidget({
                   <span className="text-xs text-muted-foreground">Nothing today</span>
                 ) : (
                   memberItems.map((item) => {
-                    const itemColor = resolveItemColor(item, membersById);
+                    const dotColor = itemColor(item, membersById);
                     return (
                       <span
                         key={`${item.kind}-${item.id}`}
                         className="flex items-center gap-1.5 rounded-md border border-border bg-secondary px-1.5 py-0.5 text-xs"
                       >
-                        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: itemColor.color }} />
+                        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: dotColor }} />
                         <span className="truncate">{item.title}</span>
                       </span>
                     );
@@ -75,7 +75,7 @@ export function MemberScheduleWidget({
               <div className="mb-1.5 flex items-center gap-1.5">
                 <span
                   className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white"
-                  style={{ backgroundColor: ANYONE_COLOR }}
+                  style={{ backgroundColor: NEUTRAL_ITEM_COLOR }}
                 >
                   ?
                 </span>
@@ -83,13 +83,13 @@ export function MemberScheduleWidget({
               </div>
               <div className="flex flex-col gap-1">
                 {unassigned.map((item) => {
-                  const itemColor = resolveItemColor(item, membersById);
+                  const dotColor = itemColor(item, membersById);
                   return (
                     <span
                       key={`${item.kind}-${item.id}`}
                       className="flex items-center gap-1.5 rounded-md border border-border bg-secondary px-1.5 py-0.5 text-xs"
                     >
-                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: itemColor.color }} />
+                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: dotColor }} />
                       <span className="truncate">{item.title}</span>
                     </span>
                   );

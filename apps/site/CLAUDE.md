@@ -8,6 +8,10 @@ Astro 4 + Starlight site: custom marketing landing page plus a full documentatio
 - `src/content/docs/**` — Starlight-managed MDX documentation
 - `src/components/landing/**` — landing page sections (Hero, Features, HowItWorks, SelfHostingCTA, MobileSection, SiteFooter)
 - `src/components/shared/CodeBlock.astro` — shared code block component
+- `src/pages/design.astro` + `src/components/styleguide/**` — the design system page (see root `DESIGN.md`).
+  It is a React island that renders the web app's real components: `astro.config.mjs` aliases `@/` to
+  `apps/server/src` and `next/link` to `src/shims/next-link.tsx`, and `src/styles/styleguide.css` loads
+  the app's own `globals.css` theme. Specimens may only use client-safe app code.
 - `astro.config.mjs` — Starlight sidebar structure + Tailwind integration
 
 ## Rules
