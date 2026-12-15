@@ -69,5 +69,24 @@ export const commonErrors = {
   403: errorResponse("Authenticated, but the account's role doesn't permit this action", "FORBIDDEN"),
 };
 
+// Every route that checks the Kids Mode PIN (lib/auth/kids-pin.ts) can 429.
+export const pinLocked = {
+  ...errorResponse(
+    "PIN_LOCKED — too many incorrect Kids Mode PIN attempts. Five wrong attempts within 15 minutes " +
+      "from one device (login + client address) lock that device for 5 minutes; twenty across the " +
+      "household lock every device for 15 minutes. Repeated lockouts double, up to 1 hour per device " +
+      "and 24 hours household-wide. A correct PIN clears that device's count and the household's " +
+      "recent failures; setting a new PIN (POST /settings/kids-pin) clears everything. While " +
+      "locked, even the correct PIN is rejected.",
+    "PIN_LOCKED",
+  ),
+  headers: {
+    "Retry-After": {
+      description: "Seconds until PIN checks are accepted again",
+      schema: { type: "integer" as const },
+    },
+  },
+};
+
 export const notFound = errorResponse("No resource exists with the given id", "NOT_FOUND");
 export const conflict = errorResponse("The request conflicts with existing state", "CONFLICT");

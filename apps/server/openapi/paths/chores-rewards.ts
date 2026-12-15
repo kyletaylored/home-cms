@@ -17,6 +17,7 @@ import {
   jsonBody,
   jsonResponse,
   notFound,
+  pinLocked,
 } from "../common";
 import { Schemas } from "../components";
 
@@ -329,7 +330,7 @@ export function registerChoreAndRewardPaths(registry: OpenAPIRegistry) {
     tags: ["Rewards"],
     summary: "Redeem a reward from a family member's balance",
     description:
-      "Always PIN-gated (verifyKidsModePin against the household's shared Kids Mode PIN, set via " +
+      "Always PIN-gated (checkKidsModePin against the household's shared Kids Mode PIN, set via " +
       "POST /settings/kids-pin) — even a points-only reward still needs a parent to actually hand over " +
       "the treat/movie night, unlike POST /chores/{id}/complete which is self-service. " +
       "The PIN is checked right after the body is validated and before the reward or member is looked " +
@@ -354,6 +355,7 @@ export function registerChoreAndRewardPaths(registry: OpenAPIRegistry) {
       401: commonErrors[401],
       403: errorResponse("Incorrect PIN (checked before any reward or member lookup)", "FORBIDDEN"),
       404: errorResponse("Reward not found, or memberId doesn't reference an existing family member", "NOT_FOUND"),
+      429: pinLocked,
     },
   });
 }

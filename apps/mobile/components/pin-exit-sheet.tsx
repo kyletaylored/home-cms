@@ -16,6 +16,9 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
   const [attempts, setAttempts] = useState(0);
   const [lockedUntil, setLockedUntil] = useState<number | null>(null);
   const [remainingLockSeconds, setRemainingLockSeconds] = useState(0);
+  // Set when the server's own PIN limiter (429 PIN_LOCKED) refuses the
+  // attempt — that's not a wrong PIN, so it must not read as one.
+  const [serverLockMessage, setServerLockMessage] = useState<string | null>(null);
   const shakeX = useSharedValue(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -53,6 +56,12 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
   async function submitPin(candidate: string) {
     if (lockedUntil) return;
     const res = await apiClient.post<{ valid: boolean }>("/api/auth/verify-pin", { pin: candidate });
+    if (res.error?.code === "PIN_LOCKED") {
+      setPin("");
+      setServerLockMessage(res.error.message);
+      return;
+    }
+    setServerLockMessage(null);
     if (res.data?.valid) {
       setPin("");
       setAttempts(0);
@@ -100,7 +109,9 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
             ))}
           </Animated.View>
 
-          {lockedUntil ? (
+          {serverLockMessage ? (
+            <Text className="text-center text-red-600">{serverLockMessage}</Text>
+          ) : lockedUntil ? (
             <Text className="text-center text-red-600">Try again in {remainingLockSeconds}s</Text>
           ) : (
             attempts > 0 && <Text className="text-center text-red-600">Incorrect PIN, try again</Text>

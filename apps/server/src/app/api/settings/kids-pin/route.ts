@@ -3,6 +3,7 @@ import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
+import { resetKidsPinLimiter } from "@/lib/auth/kids-pin";
 import { setSetting } from "@/lib/db/settings";
 import { SETTING_KEYS } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
@@ -24,5 +25,8 @@ export async function POST(request: NextRequest) {
 
   const hash = await bcrypt.hash(parsed.data.pin, 10);
   await setSetting(SETTING_KEYS.KIDS_MODE_PIN_HASH, hash);
+  // A new PIN makes earlier wrong guesses meaningless — and is how a parent
+  // clears a lockout without restarting the server.
+  resetKidsPinLimiter();
   return ok({ success: true });
 }

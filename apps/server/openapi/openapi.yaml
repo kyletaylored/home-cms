@@ -3201,7 +3201,8 @@ paths:
         - Auth
       summary: Verify the household's shared Kids Mode PIN
       description: Used to gate PIN-protected actions (reward redemption, payouts) —
-        see POST /settings/kids-pin to set it.
+        see POST /settings/kids-pin to set it. Wrong attempts are rate limited
+        and shared with every other PIN-gated route (see the 429 response).
       security: *a1
       requestBody:
         description: Request body
@@ -3287,6 +3288,41 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "429":
+          description: PIN_LOCKED — too many incorrect Kids Mode PIN attempts. Five wrong
+            attempts within 15 minutes from one device (login + client address)
+            lock that device for 5 minutes; twenty across the household lock
+            every device for 15 minutes. Repeated lockouts double, up to 1 hour
+            per device and 24 hours household-wide. A correct PIN clears that
+            device's count and the household's recent failures; setting a new
+            PIN (POST /settings/kids-pin) clears everything. While locked, even
+            the correct PIN is rejected.
+          headers: &a2
+            Retry-After:
+              description: Seconds until PIN checks are accepted again
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: PIN_LOCKED
                       message:
                         type: string
                     required:
@@ -4993,6 +5029,37 @@ paths:
                       code:
                         type: string
                         example: NOT_FOUND
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "429":
+          description: PIN_LOCKED — too many incorrect Kids Mode PIN attempts. Five wrong
+            attempts within 15 minutes from one device (login + client address)
+            lock that device for 5 minutes; twenty across the household lock
+            every device for 15 minutes. Repeated lockouts double, up to 1 hour
+            per device and 24 hours household-wide. A correct PIN clears that
+            device's count and the household's recent failures; setting a new
+            PIN (POST /settings/kids-pin) clears everything. While locked, even
+            the correct PIN is rejected.
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: PIN_LOCKED
                       message:
                         type: string
                     required:
@@ -9476,7 +9543,7 @@ paths:
       tags:
         - Rewards
       summary: Redeem a reward from a family member's balance
-      description: "Always PIN-gated (verifyKidsModePin against the household's shared
+      description: "Always PIN-gated (checkKidsModePin against the household's shared
         Kids Mode PIN, set via POST /settings/kids-pin) — even a points-only
         reward still needs a parent to actually hand over the treat/movie night,
         unlike POST /chores/{id}/complete which is self-service. The PIN is
@@ -9630,6 +9697,37 @@ paths:
                       code:
                         type: string
                         example: NOT_FOUND
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "429":
+          description: PIN_LOCKED — too many incorrect Kids Mode PIN attempts. Five wrong
+            attempts within 15 minutes from one device (login + client address)
+            lock that device for 5 minutes; twenty across the household lock
+            every device for 15 minutes. Repeated lockouts double, up to 1 hour
+            per device and 24 hours household-wide. A correct PIN clears that
+            device's count and the household's recent failures; setting a new
+            PIN (POST /settings/kids-pin) clears everything. While locked, even
+            the correct PIN is rejected.
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: PIN_LOCKED
                       message:
                         type: string
                     required:

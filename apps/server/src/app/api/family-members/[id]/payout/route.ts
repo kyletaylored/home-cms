@@ -3,7 +3,7 @@ import { type NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { CreatePayoutRequestSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
-import { verifyKidsModePin } from "@/lib/auth/kids-pin";
+import { checkKidsModePin, pinAttemptKey, pinLockedResponse } from "@/lib/auth/kids-pin";
 import { db } from "@/lib/db/client";
 import { familyMembers, bankTransactions } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
@@ -32,8 +32,9 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     return err(ErrorCodes.VALIDATION_ERROR, "memberId does not match the route", 400);
   }
 
-  const pinValid = await verifyKidsModePin(parsed.data.pin);
-  if (!pinValid) return err(ErrorCodes.FORBIDDEN, "Incorrect PIN", 403);
+  const pinCheck = await checkKidsModePin(parsed.data.pin, pinAttemptKey(authResult.user.id, request.headers));
+  if (pinCheck.status === "locked") return pinLockedResponse(pinCheck.retryAfterSeconds);
+  if (pinCheck.status !== "ok") return err(ErrorCodes.FORBIDDEN, "Incorrect PIN", 403);
 
   const recordedByMember = await db.query.familyMembers.findFirst({
     where: eq(familyMembers.userId, authResult.user.id),
