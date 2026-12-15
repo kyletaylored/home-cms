@@ -22,7 +22,9 @@ Done means:
 
 > Read `docs/release-1.0-tasks.md` and `CLAUDE.md`. Work on the first phase whose exit criteria aren't
 > met yet. Take its tasks in order, one branch and one PR per phase. Tick each task's box in this file in
-> the same PR that completes it. Stop and ask before anything marked 👤.
+> the same PR that completes it, and close its issue from that PR. Keep the "Home CMS roadmap" GitHub
+> Project current and send Kyle screenshots, demos and status as you go (`CLAUDE.md`, "Tracking progress
+> and showing the work"). Stop and ask before anything marked 👤.
 
 **Rules for every task**
 - **Agents:** the Owner column names the project agent from `.claude/agents/` (see `CLAUDE.md`). Checks go
@@ -34,6 +36,16 @@ Done means:
   the demo server, at the three viewports.
 - **👤 marks tasks that need Kyle:** the TrueNAS box, Google Cloud console, secrets, tagging a release,
   or a decision. Claude prepares everything around them and asks.
+- **Tracking:** every task has a GitHub issue on the "Home CMS roadmap" Project. Move it through the
+  board as the work moves: `In progress`, then `In review`, then `Done`, or `Waiting on Kyle` when a 👤
+  step blocks it. Close the issue from the PR with `Closes #<n>`. Bugs and follow-ups found along the
+  way become issues; they aren't left in chat.
+- **Evidence:** UI tasks end with screenshots at the three viewports, sent to Kyle (with `SendUserFile`, or as file paths) and
+  linked from the PR through the e2e report artifact. New journeys also get a short Playwright video or trace
+  demo. A task isn't done
+  until Kyle can see it working without opening a terminal.
+- **Status:** send a short status message at each milestone (task started, PR opened, CI result,
+  blocked). When a session finishes its work on a phase, it comments on the phase's tracking issue.
 - **Parallel work:** tasks marked ∥ within a phase touch separate files and can run in their own
   sessions at the same time. Everything else runs in order.
 
@@ -71,6 +83,20 @@ it starts fast and keeps CI light. The [A3 spike](qa/obscura-spike.md) found tha
 
 ---
 
+## Phase 0: tracking and evidence (do first)
+
+Sets up what the [tracking rules](#how-each-session-works) rely on. Run it before any more phase work.
+
+| # | Task | Owner | Done when |
+|---|---|---|---|
+| T1 👤 | Create the "Home CMS roadmap" GitHub Project with its `Status` and `Phase` fields, and the `phase:0`, `phase:a`–`phase:f`, `needs-kyle` and `1.0` labels. Claude prepares the `gh` commands; Kyle OKs creating them, because they're public | Kyle | The Project and labels exist |
+| T2 | Backfill the issues: a tracking issue per phase (Phase 0 included), an issue per task with its sub-issue link and labels, closed for the ✅ tasks (each linking the PR that did it). Add every issue to the Project with the right `Status` and `Phase`, and link each task row in this file to its issue | main session (`gh`; no project agent covers it) | Every task row links an issue; the board matches this file |
+| T3 | CI evidence: on the `chromium-*` projects (the `chromium()` helper in `playwright.config.ts`, all three viewports; not `setup`), set `screenshot: "on"` and `video: "retain-on-failure"`, and change `trace` from `"retain-on-failure"` to `"on"` for the journey specs (every spec except `smoke.spec.ts`). In `ci.yml`, change the report and `test-results` upload from `if: failure()` to `if: ${{ !cancelled() }}`. Mind the note at `e2e/chores-rewards.spec.ts:18` about runs that share `test-results/` | test | A PR's e2e run has a downloadable report with an end-of-test screenshot per test and a step-by-step trace for each journey |
+| T4 | Add a recording script (`pnpm --filter server e2e:record <spec>`) that runs one journey spec on `chromium-desktop` against the e2e server with video on, and writes the video to a known folder, so a session can send it to Kyle | test | Running it on `planner.spec.ts` produces a playable video |
+
+**Exit criteria:** T1–T4 are done, the board matches this file, and one PR's e2e run shows the report
+artifact.
+
 ## Phase A: test harness
 
 Comes first, so that every later phase is verified the same way.
@@ -98,7 +124,7 @@ findings filed as issues labelled `1.0`.
 | B3 ∥ ✅ | Inject the version at build time; drop the hardcoded `"1.0.0"` in `api/health/route.ts` and `app/startup.ts`. | api | `/api/health` reports the `package.json` version, with a test |
 | B4 ✅ | Build the Docker image locally and run it with a volume. This settles the Windows-only Turbopack failure. | verifier | The container starts, migrates and serves the login page |
 | B5 ∥ ✅ | Rewrite the TrueNAS guide: GHCR image, `NEXTAUTH_URL`, dataset ownership (uid 1001 or `568:568`), a Custom App YAML for TrueNAS 24.10+, and backups. | docs | The guide is reviewed and the site builds |
-| B6 👤 | Make the GHCR package public and tag `v0.9.0-beta.1`. | Kyle | `release.yml` publishes the image |
+| B6 👤 ✅ | Make the GHCR package public and tag `v0.9.0-beta.1`. | Kyle | `release.yml` publishes the image |
 
 **Exit criteria:** the beta image pulls without credentials and logs in over plain HTTP in a local
 container.

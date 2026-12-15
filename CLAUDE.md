@@ -197,3 +197,53 @@ one with the Agent tool using the name below.
   it for every pre-commit review, and don't also run `reviewer`.
 - Running checks (type check, lint, tests, builds) still goes to the shared `verifier`. Broad searches
   still go to `Explore`. No project agent covers either job.
+
+## Tracking progress and showing the work
+
+Kyle follows the work on GitHub and in the session, not by reading transcripts. Every task leaves a
+visible trail.
+
+**GitHub is where progress is tracked**
+- **The board:** the GitHub Project **"Home CMS roadmap"** (owner `kyletaylored`) holds every piece of
+  planned work. Its `Status` field is `Todo`, `In progress`, `In review`, `Waiting on Kyle` or `Done`,
+  and its `Phase` field names the phase (`0`, `A` to `F`, or `After 1.0`).
+- **Issues:** each task in `docs/release-1.0-tasks.md` has an issue. Its title starts with the task id
+  ("B6: Make the GHCR package public…"). Each phase has a tracking issue that lists its tasks as
+  sub-issues. Labels:
+  - `phase:0`, `phase:a` … `phase:f` for the phase
+  - `needs-kyle` for 👤 tasks
+  - `1.0` for bugs and papercuts found in dogfooding
+
+  New work found along the way (a bug, a follow-up, a review finding left for later) gets its own issue
+  on the board; it isn't just mentioned in chat.
+- **Keep the board current:**
+  - Starting a task: set it to `In progress`.
+  - Opening its PR (usually the phase PR): set it to `In review`.
+  - Blocked on a 👤 step or a decision: set it to `Waiting on Kyle`, and comment on the issue saying exactly
+    what is needed.
+  - Every PR body says `Closes #<n>` for each task it finishes, so merging moves those issues to `Done`.
+- **The tasks doc and the issues agree:** each task row in `docs/release-1.0-tasks.md` links its issue.
+  The ✅ in the doc and the closed issue land in the same PR.
+- **Status comments:** when a session ends its work on a phase, it comments on that phase's tracking
+  issue with what was finished (with PR links), what is in progress, what waits on Kyle, and what comes
+  next.
+
+**Show, don't just tell**
+- **Screenshots:** a task that changes a screen ends with screenshots of the screens it touched at
+  1280×800, 768×1024 and 375×812. Take them with `visual-check` against the demo server, and show
+  before and after when the change alters an existing screen.
+  - Send them to Kyle in the session with `SendUserFile`, where the session has it. Otherwise give
+    their full file paths.
+  - Mention them in the PR, and link the e2e run's Playwright report artifact: it holds the CI
+    screenshots and traces. `gh` can't upload images, so the artifact is how they reach the PR.
+  - Don't commit screenshots to the repository, except as docs-site assets that are meant to be there.
+- **Demos:** a new user journey or flow gets a short demo: a Playwright video or trace of the journey,
+  recorded with `e2e:record` (Phase 0, T4). Send it the same way as screenshots and link it from the PR.
+- **Status in the session:** at each milestone (task started, PR opened, CI result, blocked), send a
+  one-to-three-line status message. If Kyle has to ask "where are we", the status is overdue.
+- **PR bodies:** a PR body has:
+  - what changed
+  - the issues it closes
+  - how it was checked (the verifier results, the e2e run)
+  - the screenshots or demo for UI work
+  - anything left open, linked as an issue
