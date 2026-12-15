@@ -79,6 +79,14 @@ let schema design fall out of the UI as an afterthought:
      `pnpm --filter server openapi:generate` afterward and commit the regenerated
      `openapi.json`/`openapi.yaml` alongside the route change. A route change without a matching spec
      update is an incomplete PR, not a follow-up.
+10. **[`DESIGN.md`](DESIGN.md) is the design system for web and mobile** — read it before adding or
+    changing a screen, and check new UI against the live `/styleguide` page (admin only). Tokens
+    (colours, member colours, radius, spacing, motion, type) come from `@home-cms/shared`
+    (`packages/shared/src/design.ts`); never hardcode a colour or invent a new one. Colour means a
+    person (`<MemberDot>`), the leaf green is the only accent, and `apps/server` lint rejects the
+    removed slop patterns (wide-tracked uppercase labels, coloured edge bars, Tailwind palette
+    colours, bold weights, `transition-all`). A pattern used on two or more screens becomes a
+    component and gets a `/styleguide` specimen in the same change.
 
 ## Commands to run things
 

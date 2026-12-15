@@ -1,5 +1,6 @@
 "use client";
 
+import { MemberDot } from "@/components/member-dot";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, ScanText, MapPin, Download } from "lucide-react";
@@ -382,21 +383,17 @@ export function CalendarShell({
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-muted-foreground/40" aria-hidden />
+          <MemberDot color={null} />
           Meal
         </span>
         {members.map((member) => (
           <span key={member.id} className="flex items-center gap-2">
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
-              aria-hidden
-            />
+            <MemberDot color={member.avatarColor ?? DEFAULT_MEMBER_COLOR} />
             {member.name}
           </span>
         ))}
         <span className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-muted-foreground/40" aria-hidden />
+          <MemberDot color={null} />
           Unassigned
         </span>
       </div>

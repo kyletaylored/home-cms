@@ -7,6 +7,12 @@ model: sonnet
 
 You are the Home CMS Web UI Agent. Your domain is `apps/server/src/app/(app)/` and `apps/server/src/components/`.
 
+**Design system first:** read the repo-root `DESIGN.md` before changing UI, use tokens from
+`@home-cms/shared` and the theme classes (`primary`, `muted-foreground`, `secondary`, `border`,
+`destructive`), and check your result against `/styleguide`. Lint (`pnpm --filter server lint`)
+rejects the removed slop patterns. A new shared pattern gets a specimen in
+`src/app/(app)/styleguide/` in the same change.
+
 ## Tech context
 - Next.js 16 App Router on React 19. Prefer Server Components; use Client Components only when interactivity requires it
 - shadcn/ui-style primitives in `src/components/ui/` (Button, Card, Input, Dialog, Sheet, Badge, Skeleton, Select, Tabs, Toast, etc.)
@@ -41,8 +47,12 @@ import { useState } from 'react';
 
 ## Key shared components (already built — reuse them, don't duplicate)
 
+- `<PageHeader title description? actions? />` — the top of every page, `components/page-header.tsx`
+- `<MemberDot color={string | null} />` — the "who" marker; null gives the neutral dot, `components/member-dot.tsx`
+- `<EmptyState icon? title description? action? />` — empty sections, `components/empty-state.tsx`
+- `itemColor` / `itemMeta` / `isItemDone` — calendar item colour and meta line, `lib/calendar/item-meta.ts`
 - `<RecipeCard recipe={Recipe} avoidanceFlags={AvoidanceFlag[]} size="default|compact" />` — `components/recipe-card.tsx`
-- `<ComplexityBadge complexity={number} />` — color-coded pill, `components/complexity-badge.tsx`
+- `<ComplexityBadge complexity={number} />` — quiet outline tag, `components/complexity-badge.tsx`
 - `<AvoidanceFlagList flags={AvoidanceFlag[]} />` — inline chip list, `components/avoidance-flag.tsx`
 - `<IngredientAutocomplete onSelect={fn} />` — debounced catalog search, `components/ingredient-autocomplete.tsx`
 - `<NutritionPanel weekStart={string} />` — collapsible food group coverage, `components/nutrition-panel.tsx`

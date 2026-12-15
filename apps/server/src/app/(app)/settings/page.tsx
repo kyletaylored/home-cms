@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth/session";
@@ -73,6 +74,13 @@ export default async function SettingsPage() {
           endpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT ?? null,
         }}
       />
+
+      <p className="text-sm text-muted-foreground">
+        <Link href="/styleguide" className="font-medium text-primary-text underline-offset-4 hover:underline">
+          Design system
+        </Link>
+        {" "}Colours, type and components, with live examples.
+      </p>
     </div>
   );
 }
