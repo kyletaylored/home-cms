@@ -33,7 +33,7 @@ test.describe("family journey", () => {
     const name = `E2E Member ${uid}`;
     const avoidance = `olive-${uid}`;
     const keep = `tofu-${uid}`;
-    const colour = "#c04d5e"; // a preset swatch in the ColorPicker (MEMBER_COLORS)
+    const colourName = "Raspberry"; // the ColorPicker swatch for #c04d5e (MEMBER_COLOR_NAMES)
     const colourRgb = "rgb(192, 77, 94)";
     const icon = "🎨"; // a preset in the IconPicker
 
@@ -54,7 +54,7 @@ test.describe("family journey", () => {
       await dialog.getByRole("button", { name: "Choose an icon" }).click();
       await dialog.getByRole("button", { name: icon, exact: true }).click();
       await dialog.getByRole("button", { name: "Choose a color" }).click();
-      await dialog.getByRole("button", { name: colour, exact: true }).click();
+      await dialog.getByRole("button", { name: colourName, exact: true }).click();
       const created = await mutateThenReload(
         page,
         () => dialog.getByRole("button", { name: "Save", exact: true }).click(),
