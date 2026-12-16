@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { sectionNumber } from "./sections-meta";
 
 export function Code({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -27,7 +28,7 @@ export function Section({
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6 space-y-5">
       <div>
         <h2 id={`${id}-title`} className="text-lg font-medium">
-          <span className="mr-2 font-mono text-sm tabular-nums text-muted-foreground">{id.slice(0, 2)}</span>
+          <span className="mr-2 font-mono text-sm tabular-nums text-muted-foreground">{sectionNumber(id)}</span>
           {title}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{description}</p>

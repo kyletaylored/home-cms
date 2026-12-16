@@ -166,7 +166,7 @@ export function FamilyBalancesSection({
                       setPayoutPin("");
                     }}
                   >
-                    <Banknote className="mr-2 h-4 w-4" />
+                    <Banknote className="h-4 w-4" />
                     Record payout
                   </Button>
                 )}

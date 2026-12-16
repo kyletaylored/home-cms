@@ -26,7 +26,7 @@ export default async function ChoresPage() {
         {canManage && (
           <Button variant="outline" size="sm" asChild>
             <Link href="/chores/manage">
-              <Settings className="mr-2 h-4 w-4" />
+              <Settings className="h-4 w-4" />
               Manage chores
             </Link>
           </Button>

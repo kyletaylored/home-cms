@@ -12,6 +12,11 @@ import {
 } from "./foundations";
 import { BadgesSection, ButtonsSection, CardsSection, FormControlsSection } from "./components-sections";
 import { ComponentIndexSection, DoDontSection, PatternsSection } from "./patterns-sections";
+import { SystemTokensSection } from "./tokens-sections";
+import { StatesSection } from "./states-section";
+import { FormsSection } from "./forms-section";
+import { AccessibilitySection } from "./accessibility-section";
+import { ResponsiveSection } from "./responsive-section";
 
 function Index({ className }: { className?: string }) {
   return (
@@ -62,12 +67,17 @@ export default function StyleguidePage() {
             <RadiusSection />
             <MotionSection />
             <IconsSection />
+            <SystemTokensSection />
             <ButtonsSection />
             <BadgesSection />
             <FormControlsSection />
             <CardsSection />
+            <StatesSection />
+            <FormsSection />
             <PatternsSection />
             <DoDontSection />
+            <AccessibilitySection />
+            <ResponsiveSection />
             <ComponentIndexSection />
           </div>
         </div>

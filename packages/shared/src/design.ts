@@ -87,3 +87,44 @@ export const TYPE_SCALE = {
 
 /** Minimum touch target, in px: 44 everywhere, 56 in kiosk mode. */
 export const TOUCH_TARGET = { default: 44, kiosk: 56 } as const;
+
+/** Focus ring on every focusable control: `focus-visible:ring-2 ring-ring ring-offset-2 ring-offset-background`. Widths in px. */
+export const FOCUS_RING = { width: 2, offset: 2 } as const;
+
+/**
+ * Status roles, mapped onto existing colours (no new hues). Success is the accent, error is
+ * destructive. Warning and info use plain foreground text plus an icon, so they never rely on colour.
+ */
+export const SEMANTIC = {
+  success: { text: "primaryText", fill: "primaryLight", icon: "Check" },
+  error: { text: "destructive", fill: null, icon: "CircleAlert" },
+  warning: { text: "foreground", fill: null, icon: "TriangleAlert" },
+  info: { text: "foreground", fill: null, icon: "Info" },
+} as const;
+export type SemanticRole = keyof typeof SEMANTIC;
+
+/** Stacking scale, matching the z-* classes the app's primitives use today. */
+export const Z_INDEX = {
+  base: 0,
+  /** Sticky bottom tab bar, in-card overlays, small in-flow popovers (autocomplete, tooltips). */
+  sticky: 10,
+  /** Menus and popovers that hang off a control (dashboard add menu). */
+  dropdown: 20,
+  /** Select menu, notification panel, dialog/sheet backdrop and content. */
+  overlay: 50,
+  /** Toasts sit above everything, including open dialogs. */
+  toast: 100,
+} as const;
+
+/** Only floating layers get a shadow (soft, neutral). Everything else is a hairline border. */
+export const ELEVATION = {
+  flat: { shadow: "none", surfaces: ["page", "card", "input", "badge", "table"] },
+  floating: { shadow: "shadow-sm", surfaces: ["popover", "menu", "select menu", "tooltip"] },
+  modal: { shadow: "shadow-lg", surfaces: ["dialog", "sheet", "toast"] },
+} as const;
+
+/** Viewport breakpoints in px: the Tailwind defaults the app uses. Page layouts follow the viewport. */
+export const BREAKPOINTS = { sm: 640, md: 768, lg: 1024, xl: 1280 } as const;
+
+/** Lucide icon sizes in px: inline beside text, navigation, standalone touch. */
+export const ICON_SIZE = { inline: 16, nav: 20, touch: 24 } as const;

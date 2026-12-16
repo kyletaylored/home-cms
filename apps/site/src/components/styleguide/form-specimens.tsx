@@ -4,6 +4,7 @@ import { useState } from "react";
 import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
@@ -21,6 +22,12 @@ export function FormSpecimens() {
         <div className="space-y-2">
           <Label htmlFor="sg-name">Recipe name</Label>
           <Input id="sg-name" defaultValue="Honey Garlic Chicken Bowls" />
+        </div>
+      </Specimen>
+      <Specimen label="Textarea" isNew source="components/ui/textarea.tsx" rule="Same fill, border and focus ring as Input, for notes of a sentence or more. Wrap it in Field for the label, helper and counter.">
+        <div className="space-y-2">
+          <Label htmlFor="sg-note">Note</Label>
+          <Textarea id="sg-note" defaultValue="Kid 2 likes the sauce on the side" />
         </div>
       </Specimen>
       <Specimen label="Select" source="components/ui/select.tsx" rule="For a short, fixed list. Longer lists get a search field instead.">
@@ -43,6 +50,10 @@ export function FormSpecimens() {
           <div className="flex items-center gap-2">
             <Checkbox id="sg-cb" defaultChecked />
             <Label htmlFor="sg-cb">Kid friendly</Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Checkbox id="sg-cb-mixed" checked="indeterminate" />
+            <Label htmlFor="sg-cb-mixed">Select all (some chosen)</Label>
           </div>
           <div className="flex items-center gap-2">
             <Switch id="sg-sw" defaultChecked />

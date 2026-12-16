@@ -205,7 +205,7 @@ export function UsersTable({
       </div>
 
       <Button variant="outline" onClick={() => setAdding(true)}>
-        <Plus className="mr-2 h-4 w-4" />
+        <Plus className="h-4 w-4" />
         Add user
       </Button>
 

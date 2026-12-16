@@ -234,11 +234,11 @@ export function ManageChoresSection({
     <div className="space-y-4">
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={() => setTemplateOpen(true)}>
-          <ListPlus className="mr-2 h-4 w-4" />
+          <ListPlus className="h-4 w-4" />
           Add from template
         </Button>
         <Button onClick={openAdd}>
-          <Plus className="mr-2 h-4 w-4" />
+          <Plus className="h-4 w-4" />
           Add chore
         </Button>
       </div>

@@ -127,7 +127,7 @@ export function RewardsView({
         <div className="flex justify-end">
           <Button variant="outline" size="sm" asChild>
             <Link href="/rewards/manage">
-              <Settings className="mr-2 h-4 w-4" />
+              <Settings className="h-4 w-4" />
               Manage rewards
             </Link>
           </Button>
@@ -189,7 +189,7 @@ export function RewardsView({
                       setPayoutPin("");
                     }}
                   >
-                    <Banknote className="mr-2 h-4 w-4" />
+                    <Banknote className="h-4 w-4" />
                     Record payout
                   </Button>
                 )}
@@ -263,7 +263,7 @@ export function RewardsView({
                     setCelebrating(false);
                   }}
                 >
-                  <Gift className="mr-2 h-4 w-4" />
+                  <Gift className="h-4 w-4" />
                   Redeem
                 </Button>
               </div>

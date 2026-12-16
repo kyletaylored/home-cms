@@ -1,10 +1,14 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// Icons inside a button get a gap-2 gap and a 16px default size (an icon that sets its own h-* or
+// size-* keeps it). Icon-only buttons use size="icon" and must carry an aria-label. Full width is
+// className="w-full" (primary form actions on phones, below sm).
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='_h-']):not([class^='h-'])]:size-4",
   {
     variants: {
       variant: {
@@ -30,17 +34,43 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
+  /**
+   * Swaps the label for a centred spinner without changing the button's width and sets aria-busy and
+   * aria-disabled. Clicks (and implicit form submits) are ignored while loading, but the button keeps
+   * focus, and the label is only made transparent, so the accessible name is unchanged.
+   */
+  loading?: boolean;
+}
+
+function preventWhileLoading(event: React.MouseEvent<HTMLButtonElement>) {
+  event.preventDefault();
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
+  ({ className, variant, size, asChild = false, loading = false, disabled, onClick, children, ...props }, ref) => {
+    const classes = cn(buttonVariants({ variant, size, className }));
+    if (asChild) {
+      return (
+        <Slot className={classes} ref={ref} onClick={onClick} {...(disabled ? { disabled } : {})} {...props}>
+          {children}
+        </Slot>
+      );
+    }
     return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+      <button
+        className={classes}
         ref={ref}
+        disabled={disabled}
+        aria-busy={loading || undefined}
+        aria-disabled={loading || undefined}
+        // Only a loading button gets a handler of its own: Server Components render Button too, and they
+        // can't pass functions. Loading is always client state anyway.
+        onClick={loading ? preventWhileLoading : onClick}
         {...props}
-      />
+      >
+        {loading && <Loader2 className="absolute animate-spin" aria-hidden />}
+        {loading ? <span className="inline-flex items-center gap-2 opacity-0">{children}</span> : children}
+      </button>
     );
   },
 );

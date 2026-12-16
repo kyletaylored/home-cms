@@ -84,7 +84,7 @@ export function ManageRewardsSection({ rewards }: { rewards: Reward[] }) {
     <div className="space-y-4">
       <div className="flex justify-end">
         <Button onClick={() => setAdding(true)}>
-          <Plus className="mr-2 h-4 w-4" />
+          <Plus className="h-4 w-4" />
           Add reward
         </Button>
       </div>

@@ -63,7 +63,7 @@ function Chip({ mode, role }: { mode: "light" | "dark"; role: ThemeRole }) {
 export function ColourSection() {
   return (
     <Section
-      id="01-colour"
+      id="colour"
       title="Colour"
       description="Warm neutral chrome and one accent, the leaf green. Every other colour in the UI is a family member."
     >
@@ -92,7 +92,7 @@ const NAMES = ["Parent", "Kid 1", "Kid 2", "Grandma", "Uncle Sam", "Sitter", "Co
 export function MemberColoursSection() {
   return (
     <Section
-      id="02-member-colours"
+      id="member-colours"
       title="Member colours"
       description="The only colour besides the green accent that means anything: it means a person."
     >
@@ -144,7 +144,7 @@ const TYPE_ROWS = [
 export function TypographySection() {
   return (
     <Section
-      id="03-typography"
+      id="typography"
       title="Typography"
       description="Sentence case everywhere. Weights are 400 and 500; 600 only for page titles. No uppercase tracked labels."
     >
@@ -171,7 +171,7 @@ export function TypographySection() {
 
 export function SpacingSection() {
   return (
-    <Section id="04-spacing" title="Spacing" description="A 4px grid. Pick a step; don't invent in-between values.">
+    <Section id="spacing" title="Spacing" description="A 4px grid. Pick a step; don't invent in-between values.">
       <div className="space-y-2 rounded-lg border bg-card p-4">
         {SPACING.map((px) => (
           <div key={px} className="flex items-center gap-3">
@@ -198,7 +198,7 @@ export function RadiusSection() {
   const pad = 8;
   const inner = Math.max(4, RADIUS.card - pad);
   return (
-    <Section id="05-radius" title="Radius" description="Radius follows size: the bigger the box, the rounder the corner.">
+    <Section id="radius" title="Radius" description="Radius follows size: the bigger the box, the rounder the corner.">
       <div className="grid gap-3 sm:grid-cols-3">
         {rows.map((r) => (
           <div key={r.name} className="space-y-2">
@@ -228,7 +228,7 @@ export function RadiusSection() {
 export function MotionSection() {
   return (
     <Section
-      id="06-motion"
+      id="motion"
       title="Motion"
       description="One easing curve. Motion confirms something happened; it never decorates. Name the property that transitions."
     >
@@ -275,7 +275,7 @@ const ICONS = [
 
 export function IconsSection() {
   return (
-    <Section id="07-icons" title="Icons" description="Lucide only. No emoji as interface decoration.">
+    <Section id="icons" title="Icons" description="Lucide only. No emoji as interface decoration.">
       <Specimen
         label="h-4 w-4 and h-5 w-5, strokeWidth 1.5 to 1.75"
         source="lucide-react"

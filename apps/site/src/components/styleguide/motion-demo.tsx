@@ -21,7 +21,7 @@ export function ReplayChore() {
         <MemberDot color={MEMBER_COLORS[1]} className="ml-auto" />
       </div>
       <Button variant="outline" onClick={() => setRun((n) => n + 1)}>
-        <RotateCcw className="mr-2 h-4 w-4" strokeWidth={1.75} aria-hidden />
+        <RotateCcw className="h-4 w-4" strokeWidth={1.75} aria-hidden />
         Replay
       </Button>
     </div>
