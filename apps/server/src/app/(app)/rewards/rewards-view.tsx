@@ -274,7 +274,7 @@ export function RewardsView({
       </section>
 
       <Dialog open={redeeming !== null} onOpenChange={(open) => !open && !celebrating && setRedeeming(null)}>
-        <DialogContent className="relative w-96 rounded-xl p-8">
+        <DialogContent className="p-8 sm:max-w-sm sm:rounded-xl">
           {celebrating ? (
             <CelebrationOverlay label="Redeemed" />
           ) : (

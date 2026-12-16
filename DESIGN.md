@@ -145,7 +145,7 @@ patterns:
 | --- | --- | --- |
 | `PageHeader` | `components/page-header.tsx` | The top of every page: title, optional description, at most one primary and one secondary action |
 | `MemberDot` | `components/member-dot.tsx` | "Who" on any item. Pass `null` for unowned items to get the neutral dot |
-| `EmptyState` | `components/empty-state.tsx` | Any section with nothing in it yet |
+| `EmptyState` | `components/empty-state.tsx` | Any section with nothing in it: first use, filtered, all done, unavailable, no permission |
 | `UserAvatar` | `components/user-avatar.tsx` | Login users' photos, Gravatar or initials |
 | `Card` | `components/ui/card.tsx` | Raised groups of content. Hairline border, no rim, no hover lift |
 | `Badge` | `components/ui/badge.tsx` | Quiet tags. Use `outline` or `secondary`; `destructive` is text with a hairline |
@@ -185,9 +185,9 @@ toasts get `shadow-lg`.
 | Step | Value | Used by |
 | --- | --- | --- |
 | base | 0 | Page content |
-| sticky | 10 | Phone tab bar, in-card overlays, autocomplete lists, tooltips |
+| sticky | 10 | Phone tab bar, in-card overlays, autocomplete lists |
 | dropdown | 20 | Menus hanging off a control (dashboard add-widget menu) |
-| overlay | 50 | Select menu, notification panel, dialogs, sheets and their backdrops |
+| overlay | 50 | Select menu, dropdown and context menus, popovers, tooltips, notification panel, dialogs, sheets and their backdrops. Menus, popovers and tooltips sit here so they work inside an open dialog |
 | toast | 100 | Toasts, above any open dialog |
 
 **Breakpoints:** the Tailwind defaults, `sm` 640, `md` 768, `lg` 1024, `xl` 1280.
@@ -210,11 +210,15 @@ system page (hover, focus and active are simulated there with the same classes t
 | Default | The resting style |
 | Hover | A colour step on buttons and interactive cards. Inputs, checkboxes, switches, tabs and sliders have no separate hover style |
 | Focus-visible | The focus ring above |
-| Active | Same as hover. A distinct press style (a 0.97 scale) is allowed by the motion rules but not built yet |
+| Active | Buttons take the hover colour and press down to a 0.97 scale. Other controls have no separate press style |
 | Disabled | 50% opacity, no pointer events, skipped by the keyboard. Explain why in nearby text |
 | Loading | `<Button loading>`: a centred spinner at the same width, `aria-busy` and `aria-disabled`; clicks are ignored but focus stays, and the label keeps the accessible name |
 | Selected | The primary fill (checkbox, switch) or the `background` pill (tab). Indeterminate checkboxes show a minus |
-| Invalid | `aria-invalid` gives a destructive border. Pair it with an inline message |
+| Invalid | `aria-invalid` gives a destructive border (inputs, select, switch). Pair it with an inline message |
+| Read-only | Looks like a normal field, takes focus and is submitted. Only text inputs have it |
+
+Colour and icon pickers follow the button rules: a focus ring, a dimmed disabled state and `aria-pressed` on
+the chosen swatch or icon. A disabled slider is dimmed as a whole.
 
 ## Forms
 
@@ -229,6 +233,93 @@ system page (hover, focus and active are simulated there with the same classes t
   submitted.
 - **Not yet true in the app:** existing forms lay out label and control by hand, and a few use raw
   `<textarea>`. They move to `Field` and `Textarea` one screen at a time.
+
+## Inputs
+
+- **Search:** `SearchInput` finds things in a list that is already on the page. It always has an
+  `aria-label`, because it has no visible label. Esc (outside overlays) and the clear button both
+  empty it, and the clear button hands focus back to the field. Inside a dialog or popover Esc closes the
+  overlay instead, because Radix handles it first. Search as the user types unless the search is expensive; then
+  submit on Enter.
+- **Combobox:** use `Combobox` when a Select would be too long, roughly past seven options. It is a button
+  with `role="combobox"` that opens a filterable list and works from the keyboard alone. Put it inside
+  `Field` and spread Field's control props. For a server search, pass `onSearchChange`, debounce in the
+  caller and set `loading`. The empty state says what to do next ("No matches. Try another spelling").
+- **Dates and times** use the native `<Input type="date">`, `"time"` and `"datetime-local"`. There is no
+  custom calendar: the phone's own picker is better on a phone. Store dates as `YYYY-MM-DD`; a
+  `datetime-local` value has no time zone, so convert on save. Bound the range with `min` and `max`.
+- **Image upload:** `ImageUpload` is for every photo a person picks, recipe photos (wide) and avatars
+  (round). Limits match the API: JPEG, PNG or WebP, up to 5 MB, checked before `onSelect`. It never calls
+  the API itself; the screen uploads and reports `status`, `progress` and `error`. The empty state is a
+  button at least 56px tall. A failed upload leaves the previous image in place.
+- **Filter chips:** `FilterChip` narrows a list by several things at once. Each chip is a button with
+  `aria-pressed`, and a pressed chip changes fill and text, so state never rests on colour. Wrap chips in
+  `FilterChipGroup`, which labels the group and shows "Clear filters" while any chip is on. Member chips
+  carry that person's `<MemberDot>`; tag chips carry none. Choosing exactly one thing is a radio group or
+  tabs, not chips. Kiosk and Kids Mode use `size="kiosk"` (56px).
+
+## Data display
+
+- **Avatars:** `UserAvatar` always takes the name. If the image is missing or fails to load, the initials
+  show on the member's colour (`color`) or the leaf green. `AvatarGroup` overlaps up to four avatars with a
+  background ring, then "+N"; the group is one `role="img"` whose accessible name lists everyone.
+- **List items:** `ListItem` is one row: a leading `MemberDot`, avatar or icon, a title, secondary text and
+  trailing meta. Static rows are a `div`; interactive rows are a link or button with the hover step and
+  focus ring, and never nest another control. Kiosk and Kids Mode rows are 56px.
+- **Tables:** `Table` compares columns of the same kind of thing. Hairline card border, no shadow, a muted
+  `text-xs` header. Numbers use `numeric` (right-aligned, `tabular-nums`) in head and cells. An empty table
+  keeps its header and shows one `TableEmpty` row with the next step. On a phone it scrolls sideways inside
+  its own card, never the page; two columns or fewer should be list items instead.
+- **Pagination:** `Pagination` matches the API envelope (1-based `page`, `limit`, `total`; pages are
+  `pageCount(total, limit)`). First, last, current and its neighbours, with an ellipsis for gaps;
+  `aria-current="page"` on the current one. Below `sm` it becomes "Page N of M" with 44px buttons.
+- **Skeleton:** matches the final layout (same heights, widths and count) so nothing jumps, pulses only
+  without reduced motion, and is `aria-hidden`; the loading region carries `aria-busy` and a text label.
+- **Progress:** determinate only. Show the value as text beside the bar (`label`, `valueText`). When the
+  amount is unknown, use a skeleton, not an invented percentage.
+
+## Feedback
+
+**Toast is temporary, Alert persists, Badge is metadata.** A toast confirms an action, an alert is
+something the user must see or act on, a badge labels an item.
+
+- **Alert** (`components/ui/alert.tsx`): `info`, `success`, `warning` and `error`, using the semantic roles
+  above. Every alert has an icon and words, can carry one action ("Try again") and can be dismissible.
+  Errors use `role="alert"`, the rest `role="status"`. An error that blocks work is never dismissible.
+- **Toast:** leaves by itself after five seconds (hover or focus pauses it). Variants are `success`,
+  `destructive` (destructive text and a hairline, never a fill) and `info`, each with an icon. Say what
+  happened in a few words, offer at most one action such as Undo, and keep the Dismiss button. Errors
+  announce assertively, the rest politely. A toast is never the only place an error shows.
+- **Empty states:** `EmptyState` says what is empty and what to do next, with one action at most. Set the
+  reason with `variant`; each has its own icon:
+  - `first-use`: nothing exists yet. Invite the first one with a single action ("Add a chore").
+  - `filtered`: filters hide everything. Say so and offer "Clear filters".
+  - `all-done`: everything is complete. Calm, no action, and the only variant with the accent.
+  - `unavailable`: a feature is off or loading failed. Say which and offer "Try again"; a polite `role="status"` (a static alert present on load is not announced).
+  - `no-permission`: say who can ("Ask a parent to add rewards"). Don't show a disabled button instead.
+
+  Without a `variant` it is the plain dashed box. No illustrations, no exclamation marks.
+
+## Overlays
+
+All overlays use the focus ring, the elevation and the overlay z-index step; none adds a colour.
+
+- **Dialog:** for a form or a choice, always with a title. Radix traps focus, closes on Esc and returns
+  focus to the trigger. Below 640px it rises from the bottom as a sheet; from `sm` it is centred. Width overrides use the `sm:` prefix (e.g. `sm:max-w-2xl`), because the base caps width at `sm:max-w-lg`. Use
+  `Sheet side="bottom"` for a bottom panel at every width.
+- **Confirmation:** `AlertDialog` for anything that can't be undone. Name the thing, say it can't be
+  undone, and label the action with what it does ("Delete chore", never "OK"). The action is
+  `variant="destructive"`; focus starts on Cancel, and neither Esc nor the backdrop confirms.
+- **Dropdown menu:** opened from a visible button; an icon-only trigger needs an `aria-label`. Arrow keys,
+  Home, End and typeahead move; Esc closes and returns focus. Delete goes last, after a separator, as
+  destructive text with an icon, no fill. Rows grow to 44px on touch screens.
+- **Context menu:** a pointer shortcut (right click or long press). Every action in it must also be
+  reachable another way, such as a dropdown on the same item.
+- **Tooltip:** a hover and focus label for an icon-only control, never essential information, because
+  touch can't hover. `Tooltip` wraps its own provider.
+- **Popover:** opened by a click or tap, closed by Esc or an outside click, for interactive content.
+- **InfoTooltip:** the touch-friendly explain-this beside a form label, toggled by tap or focus. Keep it for
+  hints that must work on a tablet; it is not a hover tooltip.
 
 ## Accessibility
 

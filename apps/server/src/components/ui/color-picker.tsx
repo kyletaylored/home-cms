@@ -1,14 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { MEMBER_COLORS } from "@home-cms/shared";
+import { MEMBER_COLORS, MEMBER_COLOR_NAMES } from "@home-cms/shared";
 import { cn } from "@/lib/utils";
 
 // A fixed palette instead of a raw colour graph: easier to pick a legible, consistent colour at a
 // glance, especially for kids. MEMBER_COLORS is tuned to sit beside the leaf-green brand.
 const PRESET_COLORS: readonly string[] = MEMBER_COLORS;
 
-export function ColorPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+const FOCUS =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+export function ColorPicker({
+  value,
+  onChange,
+  disabled = false,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const isCustom = !PRESET_COLORS.includes(value);
 
@@ -17,15 +28,19 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (val
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-9 w-14 items-center justify-center rounded-md border border-input"
+        disabled={disabled}
+        className={cn(
+          "flex h-9 w-14 items-center justify-center rounded-md border border-input transition-opacity hover:opacity-90 disabled:pointer-events-none disabled:opacity-50",
+          FOCUS,
+        )}
         style={{ backgroundColor: value }}
         aria-label="Choose a color"
         aria-expanded={open}
       />
-      {open && (
+      {open && !disabled && (
         <div className="mt-2 w-56 space-y-2 rounded-md border border-input bg-card p-3 shadow-sm">
           <div className="grid grid-cols-5 gap-2">
-            {PRESET_COLORS.map((color) => (
+            {PRESET_COLORS.map((color, i) => (
               <button
                 key={color}
                 type="button"
@@ -34,11 +49,13 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (val
                   setOpen(false);
                 }}
                 className={cn(
-                  "h-7 w-7 rounded-full border-2",
+                  "h-7 w-7 rounded-full border-2 transition-colors hover:border-muted-foreground",
+                  FOCUS,
                   value === color ? "border-foreground" : "border-transparent",
                 )}
                 style={{ backgroundColor: color }}
-                aria-label={color}
+                aria-label={MEMBER_COLOR_NAMES[i] ?? color}
+                aria-pressed={value === color}
               />
             ))}
           </div>

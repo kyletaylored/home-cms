@@ -3,6 +3,8 @@
 @import "@fontsource-variable/dm-sans";
 @import "../../../server/src/app/globals.css";
 @source "../components/styleguide";
+/* The server components the specimens render: without this, classes used only there get no CSS here. */
+@source "../../../server/src/components";
 
 :root {
   --font-dm-sans: "DM Sans Variable";

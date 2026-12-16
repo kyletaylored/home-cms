@@ -57,6 +57,19 @@ export const MEMBER_COLORS = [
   "#8a6d4b", // walnut
   "#5f6b73", // slate
 ] as const;
+/** Plain-language names for MEMBER_COLORS, for accessible labels (same order). */
+export const MEMBER_COLOR_NAMES = [
+  "Slate blue",
+  "Teal",
+  "Moss",
+  "Honey",
+  "Terracotta",
+  "Raspberry",
+  "Plum",
+  "Violet",
+  "Walnut",
+  "Slate",
+] as const;
 export const DEFAULT_MEMBER_COLOR = MEMBER_COLORS[0];
 /** Dot colour for meals and unassigned items: colour on the calendar only ever means a person. */
 export const NEUTRAL_ITEM_COLOR = "#8a847a";
@@ -106,11 +119,11 @@ export type SemanticRole = keyof typeof SEMANTIC;
 /** Stacking scale, matching the z-* classes the app's primitives use today. */
 export const Z_INDEX = {
   base: 0,
-  /** Sticky bottom tab bar, in-card overlays, small in-flow popovers (autocomplete, tooltips). */
+  /** Sticky bottom tab bar, in-card overlays, in-flow autocomplete lists. */
   sticky: 10,
   /** Menus and popovers that hang off a control (dashboard add menu). */
   dropdown: 20,
-  /** Select menu, notification panel, dialog/sheet backdrop and content. */
+  /** Select, dropdown and context menus, popovers, tooltips, notification panel, dialogs and sheets. */
   overlay: 50,
   /** Toasts sit above everything, including open dialogs. */
   toast: 100,

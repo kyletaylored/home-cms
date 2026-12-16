@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 // size-* keeps it). Icon-only buttons use size="icon" and must carry an aria-label. Full width is
 // className="w-full" (primary form actions on phones, below sm).
 const buttonVariants = cva(
-  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='_h-']):not([class^='h-'])]:size-4",
+  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,background-color,transform] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='_h-']):not([class^='h-'])]:size-4",
   {
     variants: {
       variant: {

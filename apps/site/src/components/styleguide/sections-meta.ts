@@ -25,6 +25,40 @@ export const STYLEGUIDE_GROUPS = [
     ],
   },
   {
+    label: "Inputs",
+    items: [
+      { id: "search-and-combobox", title: "Search and combobox" },
+      { id: "date-and-time", title: "Date and time" },
+      { id: "image-upload", title: "Image upload" },
+      { id: "filter-chips", title: "Filter chips" },
+    ],
+  },
+  {
+    label: "Data display",
+    items: [
+      { id: "avatars", title: "Avatars" },
+      { id: "lists-and-tables", title: "Lists and tables" },
+      { id: "pagination", title: "Pagination" },
+      { id: "loading-and-progress", title: "Loading and progress" },
+    ],
+  },
+  {
+    label: "Feedback",
+    items: [
+      { id: "alerts", title: "Alerts and inline messages" },
+      { id: "toasts", title: "Toasts" },
+      { id: "empty-states", title: "Empty states" },
+    ],
+  },
+  {
+    label: "Overlays",
+    items: [
+      { id: "dialogs", title: "Dialogs and confirmation" },
+      { id: "menus", title: "Dropdown and context menus" },
+      { id: "tooltips-and-popovers", title: "Tooltips and popovers" },
+    ],
+  },
+  {
     label: "Patterns",
     items: [
       { id: "forms", title: "Forms" },
