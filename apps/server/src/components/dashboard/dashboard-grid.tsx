@@ -286,7 +286,7 @@ export function DashboardGrid({
         {editing && (
           <div className="relative">
             <Button variant="outline" size="sm" onClick={() => setPicking((p) => !p)} disabled={busy}>
-              <Plus className="mr-1.5 h-4 w-4" />
+              <Plus className="h-4 w-4" />
               Add widget
             </Button>
             {picking && (
@@ -313,12 +313,12 @@ export function DashboardGrid({
         <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing((e) => !e)}>
           {editing ? (
             <>
-              <Check className="mr-1.5 h-4 w-4" />
+              <Check className="h-4 w-4" />
               Done
             </>
           ) : (
             <>
-              <Pencil className="mr-1.5 h-4 w-4" />
+              <Pencil className="h-4 w-4" />
               Edit widgets
             </>
           )}

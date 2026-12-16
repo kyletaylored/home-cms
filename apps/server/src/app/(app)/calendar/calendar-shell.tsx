@@ -335,13 +335,13 @@ export function CalendarShell({
           {canExport && (
             <Button variant="outline" size="sm" asChild>
               <a href="/api/calendar-events/export" download>
-                <Download className="mr-2 h-4 w-4" />
+                <Download className="h-4 w-4" />
                 Export .ics
               </a>
             </Button>
           )}
           <Button variant="outline" size="sm" onClick={openDigitize}>
-            <ScanText className="mr-2 h-4 w-4" />
+            <ScanText className="h-4 w-4" />
             Digitize a flyer/email
           </Button>
         </div>

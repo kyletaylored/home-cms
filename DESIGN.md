@@ -7,7 +7,8 @@ app's real components, so it is not part of the app image. Preview it with `pnpm
 Read both before adding or changing a screen.
 
 - **Tokens:** [`packages/shared/src/design.ts`](packages/shared/src/design.ts). This is the single
-  source for colours, member colours, radius, spacing, motion and type.
+  source for colours, member colours, radius, spacing, motion, type, focus ring, status roles, z-index,
+  elevation, breakpoints and icon sizes.
 - **Web theme:** [`apps/server/src/app/globals.css`](apps/server/src/app/globals.css). It holds the
   same values as CSS variables, and `src/lib/design-tokens.test.ts` fails if the two drift or a
   text colour drops below 4.5:1 contrast.
@@ -44,7 +45,7 @@ the colour.
 - **Surfaces** are `background` (page), `card` (raised), `secondary` (inputs, active rows, quiet
   fills).
 - **Borders** are hairlines (`border`, about 10% of the text colour). Depth comes from surface steps
-  and hairlines; shadows go no further than `shadow-sm`, plus `shadow-lg` for floating dialogs.
+  and hairlines; only floating layers get a shadow (see Status, layers and focus).
 - **`destructive`** is for errors, deletes and "avoid" warnings only. Use it as text with a hairline,
   never as a pink fill.
 - **Contrast:**
@@ -97,7 +98,7 @@ the colour.
 
 ## Icons
 
-- **Set:** lucide only. Use `h-4 w-4` inline and `h-5 w-5` for navigation and touch.
+- **Set:** lucide only. Use `h-4 w-4` inline, `h-5 w-5` for navigation and `h-6 w-6` for standalone touch targets (`ICON_SIZE`). Inside a `Button`, don't add `mr-*`/`ml-*` to an icon: the button supplies the gap.
 - **Stroke and colour:** stroke 1.5 to 1.75, coloured by text role (usually `text-muted-foreground`),
   never with their own colours.
 - **No emoji as UI decoration:** not in labels, headings, toasts or empty states.
@@ -132,7 +133,7 @@ the colour.
 - **No looping motion** on things that aren't live, no bounce and no hover-scale.
   - A press may scale to 0.97.
   - Completing a chore gives a short, calm confirmation (`animate-chore-pop`).
-- **`prefers-reduced-motion`** turns it all off.
+- **`prefers-reduced-motion`** turns it all off (see Accessibility).
 
 ## Components
 
@@ -150,7 +151,7 @@ patterns:
 | `Badge` | `components/ui/badge.tsx` | Quiet tags. Use `outline` or `secondary`; `destructive` is text with a hairline |
 | `itemColor`, `itemMeta` | `lib/calendar/item-meta.ts` | How a calendar item is coloured and described, everywhere it appears |
 
-The full index, with live examples, is section 14 of the design system page.
+The full index, with live examples, is the Component index section of the design system page. Also: `Textarea` (`components/ui/textarea.tsx`, matches `Input`) and `Field` (`components/ui/field.tsx`, see Forms).
 
 ### Navigation
 
@@ -158,6 +159,111 @@ The full index, with live examples, is section 14 of the design system page.
   Recipes, Shopping, Lists / Chores, Rewards, Family. Settings sits at the bottom of the rail.
 - **Phone:** four daily tabs (Home, Calendar, Planner, Chores) plus "More". Kiosk mode shows its
   trimmed set as tabs.
+
+## Status, layers and focus
+
+Source: `SEMANTIC`, `Z_INDEX`, `ELEVATION`, `BREAKPOINTS`, `ICON_SIZE` and `FOCUS_RING` in `design.ts`. The
+token test fails if a primitive's focus ring, the overlay z-indexes or the breakpoints drift from them.
+
+**Semantic roles** reuse existing colours. There are no new hues.
+
+| Role | Treatment | Icon |
+| --- | --- | --- |
+| Success | `primary-text` on `primary-light` | Check |
+| Error | `destructive` text, with a hairline on the field | CircleAlert |
+| Warning | `foreground` text | TriangleAlert |
+| Info | `foreground` text | Info |
+
+Every status has an icon and words, so none depends on colour.
+
+**Elevation:** only floating layers get a shadow. Page, cards, inputs, badges and tables are a hairline
+border with no shadow. Popovers, menus, select lists and tooltips get `shadow-sm`. Dialogs, sheets and
+toasts get `shadow-lg`.
+
+**Z-index** (use a step, never a new number):
+
+| Step | Value | Used by |
+| --- | --- | --- |
+| base | 0 | Page content |
+| sticky | 10 | Phone tab bar, in-card overlays, autocomplete lists, tooltips |
+| dropdown | 20 | Menus hanging off a control (dashboard add-widget menu) |
+| overlay | 50 | Select menu, notification panel, dialogs, sheets and their backdrops |
+| toast | 100 | Toasts, above any open dialog |
+
+**Breakpoints:** the Tailwind defaults, `sm` 640, `md` 768, `lg` 1024, `xl` 1280.
+
+**Icon sizes:** 16px (`h-4`) inline beside text, 20px (`h-5`) in navigation, 24px (`h-6`) for standalone
+touch targets.
+
+**Focus ring (`FOCUS_RING`):** every focusable control shows `focus-visible:ring-2 ring-ring` with
+`ring-offset-2 ring-offset-background`, on keyboard focus only. This covers Button, Input, Textarea, Select
+trigger, Checkbox, Switch, Slider thumb and Tabs trigger. Don't remove an outline without putting this ring
+in its place.
+
+## States
+
+Each interactive component has the states below, shown side by side in the **States** section of the design
+system page (hover, focus and active are simulated there with the same classes the component applies).
+
+| State | How it looks |
+| --- | --- |
+| Default | The resting style |
+| Hover | A colour step on buttons and interactive cards. Inputs, checkboxes, switches, tabs and sliders have no separate hover style |
+| Focus-visible | The focus ring above |
+| Active | Same as hover. A distinct press style (a 0.97 scale) is allowed by the motion rules but not built yet |
+| Disabled | 50% opacity, no pointer events, skipped by the keyboard. Explain why in nearby text |
+| Loading | `<Button loading>`: a centred spinner at the same width, `aria-busy` and `aria-disabled`; clicks are ignored but focus stays, and the label keeps the accessible name |
+| Selected | The primary fill (checkbox, switch) or the `background` pill (tab). Indeterminate checkboxes show a minus |
+| Invalid | `aria-invalid` gives a destructive border. Pair it with an inline message |
+
+## Forms
+
+- **One `Field` per input** (`components/ui/field.tsx`): label, control, helper text, error and an optional
+  character counter. It wires `htmlFor`, `aria-describedby`, `aria-invalid` and `aria-required`, and shows the
+  word "Required" in the label row rather than an asterisk or a colour.
+- **Validate on submit,** then clear each error as the user fixes that field. Focus moves to the first
+  invalid field. Errors say how to fix the problem.
+- **Save feedback:** the main button shows `loading`; success is a short message with a check; a server
+  failure keeps what was typed, says so, and offers "Try again".
+- **Disabled versus read-only:** disabled is dimmed and skipped; read-only looks normal, takes focus and is
+  submitted.
+- **Not yet true in the app:** existing forms lay out label and control by hand, and a few use raw
+  `<textarea>`. They move to `Field` and `Textarea` one screen at a time.
+
+## Accessibility
+
+- **Contract per component:** keyboard keys, accessible name and ARIA are tabulated in the Accessibility
+  section of the design system page. The rules that matter most:
+  - Icon-only buttons (`size="icon"`) must have an `aria-label`.
+  - Every input has a visible label. A placeholder is never the label.
+  - Dialogs need a title. Radix handles focus trapping and returning focus.
+  - Sliders get an `aria-label` and show their value in text as well.
+- **Focus:** the ring above, never removed.
+- **Reduced motion:** `globals.css` has a `prefers-reduced-motion: reduce` block that runs animations once in
+  0.01ms and turns transitions off. A loading spinner holds still, so busy state is also `aria-busy`.
+- **Errors:** inline text with an icon, `role="alert"`, and `aria-invalid` on the field. A toast is never the
+  only place an error shows.
+- **Non-colour status:** a person is a dot plus their name; a warning is an icon plus words.
+- **Contrast:** text reaches 4.5:1 (AA) in both themes. The token test checks it.
+- **Touch:** 44px targets, 56px in kiosk mode and Kids Mode. `Button` is 36px high by default today, so kiosk
+  and Kids Mode surfaces pass a taller class.
+
+## Responsive
+
+Page layouts follow the **viewport** breakpoints; they don't respond to their container. This is what the
+app does now:
+
+| Area | Behaviour |
+| --- | --- |
+| Card grids | Recipes: 1 column, 2 from `sm`, 3 from `lg`. Planner: 1 column, 7 from `md`. Calendar week: 1, 2 from `sm`, 7 from `lg` |
+| Buttons | Rows wrap. A form's main action is `w-full sm:w-auto` |
+| Form controls | 36px high, 14px text at every width. **Not yet true:** 44px and 16px on phones (iOS Safari zooms into smaller text) |
+| Calendar and planner | Week and planner stack to one column on phones. Month keeps seven columns and scrolls sideways inside its card. Agenda is a view the user picks |
+| Navigation | Left rail from `md`. Below it, a header and a bottom bar of four tabs plus "More", which opens a sheet |
+| Overflow | Wide content scrolls inside its own card; the page never scrolls sideways |
+
+The design system page shows fluid components in fixed 375px and 768px frames. Those frames don't apply
+viewport rules; resize the window to see a page layout change.
 
 ## What we don't do
 
@@ -193,3 +299,13 @@ These also aren't linted, so watch for them in review:
    `apps/site/src/components/styleguide/`.
 3. **Screenshots:** a change to a screen ends with screenshots at 1280×800, 768×1024 and 375×812
    (see CLAUDE.md, "Show, don't just tell").
+4. **Quality gates:** a change to the system or to a screen isn't done until it has been checked against
+   all of these:
+   - light and dark themes
+   - 375, 768 and 1280px widths
+   - keyboard only, and with a screen reader for anything new that moves focus or announces
+   - WCAG AA contrast
+   - every state in the States table, including disabled, loading and invalid
+   - a `/design/` specimen with its usage rule
+   - tests: the token test for a token, a component test or a smoke route for behaviour
+   - screenshot coverage at the three widths (rule 3)

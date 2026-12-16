@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import type { AvoidanceFlag, Recipe } from "@home-cms/shared";
 import { TOUCH_TARGET } from "@home-cms/shared";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ const SIZES = ["sm", "default", "lg"] as const;
 
 export function ButtonsSection() {
   return (
-    <Section id="08-buttons" title="Buttons" description="One primary action per screen area; everything else is quieter.">
+    <Section id="buttons" title="Buttons" description="One primary action per screen area; everything else is quieter.">
       <Specimen
         label="variant x size"
         source="components/ui/button.tsx"
@@ -44,18 +44,71 @@ export function ButtonsSection() {
       >
         <Button className="h-14 px-8 text-base">Done</Button>
       </Specimen>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Specimen
+          label="loading"
+          isNew
+          source="components/ui/button.tsx"
+          rule="Swaps the label for a centred spinner at the same width, disables the button and sets aria-busy. Use while a save is in flight."
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <Button loading>Save</Button>
+            <Button variant="outline" loading>
+              Save
+            </Button>
+          </div>
+        </Specimen>
+        <Specimen
+          label="Icon with a label"
+          isNew
+          source="components/ui/button.tsx"
+          rule="The button supplies the gap and a 16px icon size, leading or trailing. Don't add mr-2 or ml-2 to the icon."
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <Button>
+              <Plus aria-hidden />
+              Add dinner
+            </Button>
+            <Button variant="outline">
+              Next week
+              <ArrowRight aria-hidden />
+            </Button>
+          </div>
+        </Specimen>
+        <Specimen
+          label="Icon only"
+          source="components/ui/button.tsx"
+          rule={'size="icon" is square and must carry an aria-label that names the action, like "Add" or "Delete chore".'}
+        >
+          <Button variant="outline" size="icon" aria-label="Add dinner">
+            <Plus aria-hidden />
+          </Button>
+        </Specimen>
+        <Specimen
+          label="Full width"
+          source="className"
+          rule="w-full. On phones the primary action of a form fills the row (w-full sm:w-auto); beside other buttons it keeps its own width."
+        >
+          <div className="max-w-[375px] space-y-2">
+            <Button className="w-full">Save recipe</Button>
+            <Button variant="outline" className="w-full">
+              Cancel
+            </Button>
+          </div>
+        </Specimen>
+      </div>
     </Section>
   );
 }
 
-const FLAGS: AvoidanceFlag[] = [
+export const FLAGS: AvoidanceFlag[] = [
   { memberId: "m2", memberName: "Kid 1", avoidanceValue: "mushrooms", severity: "dislike" },
   { memberId: "m3", memberName: "Kid 2", avoidanceValue: "peanuts", severity: "avoid" },
 ];
 
 export function BadgesSection() {
   return (
-    <Section id="09-badges-and-tags" title="Badges and tags" description="Small, quiet and sentence case. They label; they never shout.">
+    <Section id="badges-and-tags" title="Badges and tags" description="Small, quiet and sentence case. They label; they never shout.">
       <div className="grid gap-6 md:grid-cols-2">
         <Specimen label="Badge" source="components/ui/badge.tsx" rule="Default for status, outline for plain facts. Counts are plain numbers, not pills.">
           <div className="flex flex-wrap gap-2">
@@ -82,14 +135,14 @@ export function BadgesSection() {
 
 export function FormControlsSection() {
   return (
-    <Section id="10-form-controls" title="Form controls" description="Hairline borders, controls at 10px radius, labels always visible.">
+    <Section id="form-controls" title="Form controls" description="Hairline borders, controls at 10px radius, labels always visible.">
       <FormSpecimens />
     </Section>
   );
 }
 
 const NOW = "2026-12-14T00:00:00.000Z";
-const RECIPE: Recipe = {
+export const RECIPE: Recipe = {
   id: "demo-1",
   name: "Honey Garlic Chicken Bowls",
   description: "Sticky chicken over rice with steamed broccoli. Ready in thirty minutes.",
@@ -113,7 +166,7 @@ const RECIPE: Recipe = {
 
 export function CardsSection() {
   return (
-    <Section id="11-cards" title="Cards" description="Hairline border, 14px radius, card surface. No coloured bars, no heavy shadows.">
+    <Section id="cards" title="Cards" description="Hairline border, 14px radius, card surface. No coloured bars, no heavy shadows.">
       <div className="grid gap-6 md:grid-cols-2">
         <Specimen label="Card" source="components/ui/card.tsx" rule="A titled group of related content. Title at 16px, description in muted text.">
           <Card>

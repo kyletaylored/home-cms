@@ -9,7 +9,7 @@ import { Code, Section, Specimen } from "./specimen";
 
 export function PatternsSection() {
   return (
-    <Section id="12-patterns" title="Patterns" description="Small compositions that repeat across screens.">
+    <Section id="patterns" title="Patterns" description="Small compositions that repeat across screens.">
       <div className="grid gap-6 md:grid-cols-2">
         <Specimen
           label="PageHeader"
@@ -133,7 +133,7 @@ function Pair({
 
 export function DoDontSection() {
   return (
-    <Section id="13-do-and-dont" title="Do and don't" description="The four habits this system exists to stop.">
+    <Section id="do-and-dont" title="Do and don't" description="The four habits this system exists to stop.">
       <div className="space-y-8">
         <Pair
           title="Mark a person with a dot"
@@ -186,10 +186,11 @@ export function DoDontSection() {
 }
 
 const INDEX: [string, string, string][] = [
-  ["Button", "components/ui/button.tsx", "Every action; one default per area"],
+  ["Button", "components/ui/button.tsx", "Every action; one default per area; loading prop for in-flight saves"],
   ["Badge", "components/ui/badge.tsx", "Short status labels"],
   ["Card", "components/ui/card.tsx", "A titled group of content"],
-  ["Input, Select, Checkbox, Switch, Slider", "components/ui/", "Form fields"],
+  ["Input, Textarea, Select, Checkbox, Switch, Slider", "components/ui/", "Form controls"],
+  ["Field", "components/ui/field.tsx", "Label, control, helper, error and counter for one form field"],
   ["Tabs", "components/ui/tabs.tsx", "Switching views of the same data"],
   ["Progress", "components/ui/progress.tsx", "Reporting how far along something is"],
   ["InfoTooltip", "components/ui/info-tooltip.tsx", "A short explanation beside a field"],
@@ -206,7 +207,7 @@ const INDEX: [string, string, string][] = [
 
 export function ComponentIndexSection() {
   return (
-    <Section id="14-component-index" title="Component index" description="Reuse these before writing new markup.">
+    <Section id="component-index" title="Component index" description="Reuse these before writing new markup.">
       <div className="divide-y rounded-lg border bg-card">
         {INDEX.map(([name, path, use]) => (
           <div key={name} className="grid gap-1 p-3 md:grid-cols-[1.2fr_1.4fr_1.4fr] md:items-baseline md:gap-4">
