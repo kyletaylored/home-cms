@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Plus, Pencil, Trash2, KeyRound } from "lucide-react";
+import { Plus, Pencil, KeyRound } from "lucide-react";
 import { DEFAULT_MEMBER_COLOR, type CatalogItem } from "@home-cms/shared";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,8 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { IconPicker } from "@/components/ui/icon-picker";
 import { ColorPicker } from "@/components/ui/color-picker";
-import { initials } from "@/lib/avatar-shared";
+import { MemberAvatar } from "@/components/member-avatar";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { cn } from "@/lib/utils";
 import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
@@ -59,26 +60,6 @@ const MONTHS = [
 
 function daysInMonth(monthIndex: number): number {
   return new Date(Date.UTC(2024, monthIndex + 1, 0)).getUTCDate(); // 2024: leap year, so Feb gets 29
-}
-
-function MemberAvatar({
-  name,
-  icon,
-  avatarColor,
-}: {
-  name: string;
-  icon: string | null;
-  avatarColor: string | null;
-}) {
-  return (
-    <span
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-medium text-white"
-      style={{ backgroundColor: avatarColor ?? DEFAULT_MEMBER_COLOR }}
-      aria-hidden
-    >
-      {icon || initials(name)}
-    </span>
-  );
 }
 
 const EMPTY_LOGIN_DRAFT = { username: "", password: "", role: "household_member" as Role };
@@ -349,10 +330,15 @@ export function FamilyMembersSection({
                   <Pencil className="h-4 w-4" />
                   <span className="sr-only">Edit {member.name}</span>
                 </Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => removeMember(member.id)}>
-                  <Trash2 className="h-4 w-4" />
-                  <span className="sr-only">Remove {member.name}</span>
-                </Button>
+                <ConfirmDelete
+                  className="h-8 w-8"
+                  name={member.name}
+                  triggerLabel={`Remove ${member.name}`}
+                  title={`Remove ${member.name}`}
+                  description={`This removes ${member.name} from the family, with their avoidances, chore assignments and everything else attached to them. It can't be undone.`}
+                  actionLabel="Remove member"
+                  onConfirm={() => removeMember(member.id)}
+                />
               </div>
             </CardHeader>
             <CardContent className="space-y-2">

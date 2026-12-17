@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const router = useRouter();
@@ -35,39 +39,34 @@ export function ResetPasswordForm({ token }: { token: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      {error && (
-        <p className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>
-      )}
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {error && <Alert variant="error">{error}</Alert>}
 
-      <label className="mb-4 block text-sm font-medium">
-        New password
-        <input
-          type="password"
-          className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-          autoComplete="new-password"
-        />
-      </label>
-      <label className="mb-6 block text-sm font-medium">
-        Confirm new password
-        <input
-          type="password"
-          className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          autoComplete="new-password"
-        />
-        {mismatch && <span className="mt-1 block text-xs text-destructive">Passwords don&apos;t match</span>}
-      </label>
-      <button
-        type="submit"
-        className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
-        disabled={submitting || newPassword.length < 8 || mismatch}
-      >
+      <Field label="New password" helper="At least 8 characters">
+        {(c) => (
+          <Input
+            {...c}
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            autoComplete="new-password"
+          />
+        )}
+      </Field>
+      <Field label="Confirm new password" error={mismatch ? "Passwords don't match" : undefined}>
+        {(c) => (
+          <Input
+            {...c}
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            autoComplete="new-password"
+          />
+        )}
+      </Field>
+      <Button type="submit" className="w-full" loading={submitting} disabled={newPassword.length < 8 || mismatch}>
         {submitting ? "Resetting..." : "Reset password"}
-      </button>
+      </Button>
     </form>
   );
 }

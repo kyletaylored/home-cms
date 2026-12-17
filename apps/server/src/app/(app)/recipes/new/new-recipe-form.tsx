@@ -6,6 +6,9 @@ import { CUISINES, FOOD_GROUPS, COMPONENT_ROLES } from "@home-cms/shared";
 import type { CatalogItem } from "@home-cms/shared";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { FilterChip } from "@/components/ui/filter-chip";
+import { RecipeIngredientRow } from "@/components/recipe-ingredient-row";
 import { IngredientAutocomplete } from "@/components/ingredient-autocomplete";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -95,11 +98,11 @@ export function NewRecipeForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <Input placeholder="Recipe name" value={name} onChange={(e) => setName(e.target.value)} required />
-      <textarea
+      <Textarea
         placeholder="Description"
+        aria-label="Description"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
-        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
         rows={2}
       />
 
@@ -157,16 +160,14 @@ export function NewRecipeForm() {
         <p className="mb-2 text-sm font-medium">Food groups</p>
         <div className="flex flex-wrap gap-2">
           {FOOD_GROUPS.map((group) => (
-            <button
+            <FilterChip
               key={group}
-              type="button"
-              onClick={() => toggleFoodGroup(group)}
-              className={`rounded-full border px-3 py-1 text-xs capitalize ${
-                foodGroups.includes(group) ? "bg-primary text-primary-foreground" : ""
-              }`}
+              pressed={foodGroups.includes(group)}
+              onPressedChange={() => toggleFoodGroup(group)}
+              className="capitalize"
             >
               {group}
-            </button>
+            </FilterChip>
           ))}
         </div>
       </div>
@@ -215,50 +216,30 @@ export function NewRecipeForm() {
         <IngredientAutocomplete onSelect={addIngredient} />
         <div className="mt-2 space-y-2">
           {ingredientRows.map((row, index) => (
-            <div key={index} className="flex items-center gap-2 text-sm">
-              <span className="flex-1">{row.name}</span>
-              <Input
-                placeholder="Quantity"
-                value={row.quantity}
-                onChange={(e) =>
-                  setIngredientRows((rows) =>
-                    rows.map((r, i) => (i === index ? { ...r, quantity: e.target.value } : r)),
-                  )
-                }
-                className="w-32"
-              />
-              <select
-                value={row.componentIndex ?? ""}
-                onChange={(e) =>
-                  setIngredientRows((rows) =>
-                    rows.map((r, i) =>
-                      i === index
-                        ? { ...r, componentIndex: e.target.value === "" ? null : Number(e.target.value) }
-                        : r,
-                    ),
-                  )
-                }
-                className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
-              >
-                <option value="">No component</option>
-                {components.map((c, i) => (
-                  <option key={i} value={i}>
-                    {c.label || c.role}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <RecipeIngredientRow
+              key={index}
+              name={row.name}
+              quantity={row.quantity}
+              componentIndex={row.componentIndex}
+              componentOptions={components.map((c) => c.label || c.role)}
+              onQuantityChange={(quantity) =>
+                setIngredientRows((rows) => rows.map((r, i) => (i === index ? { ...r, quantity } : r)))
+              }
+              onComponentChange={(componentIndex) =>
+                setIngredientRows((rows) => rows.map((r, i) => (i === index ? { ...r, componentIndex } : r)))
+              }
+            />
           ))}
         </div>
       </div>
 
       <div>
         <p className="mb-2 text-sm font-medium">Instructions (markdown)</p>
-        <textarea
+        <Textarea
+          aria-label="Instructions"
           value={instructions}
           onChange={(e) => setInstructions(e.target.value)}
           rows={8}
-          className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
         />
       </div>
 

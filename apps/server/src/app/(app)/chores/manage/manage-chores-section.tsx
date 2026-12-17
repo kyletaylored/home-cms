@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, Pencil, ListPlus, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, Pencil, ListPlus, ChevronDown, ChevronUp } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -280,10 +281,14 @@ export function ManageChoresSection({
                     <Pencil className="h-4 w-4" />
                     <span className="sr-only">Edit {chore.name}</span>
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-10 w-10" onClick={() => deleteChore(chore.id)}>
-                    <Trash2 className="h-4 w-4" />
-                    <span className="sr-only">Delete {chore.name}</span>
-                  </Button>
+                  <ConfirmDelete
+                    className="h-10 w-10"
+                    name={chore.name}
+                    title={`Delete ${chore.name}`}
+                    description="This removes the chore, its assignments and its history. It can't be undone."
+                    actionLabel="Delete chore"
+                    onConfirm={() => deleteChore(chore.id)}
+                  />
                   <button
                     type="button"
                     onClick={() => setExpandedChoreId(expanded ? null : chore.id)}

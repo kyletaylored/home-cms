@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SettingsSection } from "@/components/settings-section";
 import {
   Dialog,
   DialogContent,
@@ -414,45 +415,35 @@ export function SettingsForm({
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Users</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="mb-4 text-sm text-muted-foreground">
-            Manage logins — invite a family member, change roles, or remove access.
-          </p>
-          <Link href="/users">
-            <Button type="button" variant="outline">
-              Manage users
-            </Button>
-          </Link>
-        </CardContent>
-      </Card>
+      <SettingsSection
+        title="Users"
+        description="Manage logins — invite a family member, change roles, or remove access."
+      >
+        <Link href="/users">
+          <Button type="button" variant="outline">
+            Manage users
+          </Button>
+        </Link>
+      </SettingsSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Navigation layout</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            &quot;Auto&quot; switches between the vertical sidebar and a horizontal bottom bar based on
-            whether your screen is in landscape or portrait — rotate a tablet and it follows. Force a
-            specific layout instead if you don&apos;t want it to change (e.g. a wall-mounted display
-            that&apos;s always portrait but should still show the sidebar).
-          </p>
-          <Select value={navOrientation} onValueChange={handleChangeNavOrientation} disabled={savingNavOrientation}>
-            <SelectTrigger className="w-64">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="auto">Auto (follow screen orientation)</SelectItem>
-              <SelectItem value="vertical">Always vertical sidebar</SelectItem>
-              <SelectItem value="horizontal">Always horizontal bottom bar</SelectItem>
-            </SelectContent>
-          </Select>
-        </CardContent>
-      </Card>
+      <SettingsSection title="Navigation layout">
+        <p className="text-sm text-muted-foreground">
+          &quot;Auto&quot; switches between the vertical sidebar and a horizontal bottom bar based on
+          whether your screen is in landscape or portrait — rotate a tablet and it follows. Force a
+          specific layout instead if you don&apos;t want it to change (e.g. a wall-mounted display
+          that&apos;s always portrait but should still show the sidebar).
+        </p>
+        <Select value={navOrientation} onValueChange={handleChangeNavOrientation} disabled={savingNavOrientation}>
+          <SelectTrigger className="w-64">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="auto">Auto (follow screen orientation)</SelectItem>
+            <SelectItem value="vertical">Always vertical sidebar</SelectItem>
+            <SelectItem value="horizontal">Always horizontal bottom bar</SelectItem>
+          </SelectContent>
+        </Select>
+      </SettingsSection>
 
       <Card>
         <CardHeader>
@@ -666,242 +657,212 @@ export function SettingsForm({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Recipe photos (Pexels)</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Optional — lets you search stock photos for recipe cover images.
-          </p>
-          <div className="flex gap-2">
-            <Input
-              type="password"
-              placeholder="Pexels API key"
-              value={pexelsKey}
-              onChange={(e) => setPexelsKey(e.target.value)}
-            />
-            <Button type="button" onClick={handleSavePexelsKey}>
-              Save key
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <SettingsSection title="Recipe photos (Pexels)">
+        <p className="text-sm text-muted-foreground">
+          Optional — lets you search stock photos for recipe cover images.
+        </p>
+        <div className="flex gap-2">
+          <Input
+            type="password"
+            placeholder="Pexels API key"
+            value={pexelsKey}
+            onChange={(e) => setPexelsKey(e.target.value)}
+          />
+          <Button type="button" onClick={handleSavePexelsKey}>
+            Save key
+          </Button>
+        </div>
+      </SettingsSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Integrations — Google OAuth</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Used for &quot;Sign in with Google&quot; and Google Calendar sync. Currently sourced
-            from{" "}
-            <span className="font-medium text-foreground">
-              {oauthSource === "database" ? "these settings" : oauthSource === "env" ? ".env" : "nowhere (not configured)"}
-            </span>
-            . Values entered here take precedence over .env, without a restart.
-          </p>
-          <label className="block text-sm">
-            Client ID
-            <Input
-              placeholder="Google OAuth client ID"
-              value={googleClientId}
-              onChange={(e) => setGoogleClientId(e.target.value)}
-            />
-          </label>
-          <label className="block text-sm">
-            Client secret
-            <Input
-              type="password"
-              placeholder="Google OAuth client secret"
-              value={googleClientSecret}
-              onChange={(e) => setGoogleClientSecret(e.target.value)}
-            />
-          </label>
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              onClick={handleSaveGoogleOAuth}
-              disabled={savingOAuth || !googleClientId.trim() || !googleClientSecret.trim()}
-            >
-              Save
+      <SettingsSection title="Integrations — Google OAuth">
+        <p className="text-sm text-muted-foreground">
+          Used for &quot;Sign in with Google&quot; and Google Calendar sync. Currently sourced
+          from{" "}
+          <span className="font-medium text-foreground">
+            {oauthSource === "database" ? "these settings" : oauthSource === "env" ? ".env" : "nowhere (not configured)"}
+          </span>
+          . Values entered here take precedence over .env, without a restart.
+        </p>
+        <label className="block text-sm">
+          Client ID
+          <Input
+            placeholder="Google OAuth client ID"
+            value={googleClientId}
+            onChange={(e) => setGoogleClientId(e.target.value)}
+          />
+        </label>
+        <label className="block text-sm">
+          Client secret
+          <Input
+            type="password"
+            placeholder="Google OAuth client secret"
+            value={googleClientSecret}
+            onChange={(e) => setGoogleClientSecret(e.target.value)}
+          />
+        </label>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            onClick={handleSaveGoogleOAuth}
+            disabled={savingOAuth || !googleClientId.trim() || !googleClientSecret.trim()}
+          >
+            Save
+          </Button>
+          {oauthSource === "database" && (
+            <Button type="button" variant="outline" onClick={handleClearGoogleOAuth} disabled={savingOAuth}>
+              Revert to .env
             </Button>
-            {oauthSource === "database" && (
-              <Button type="button" variant="outline" onClick={handleClearGoogleOAuth} disabled={savingOAuth}>
-                Revert to .env
+          )}
+        </div>
+      </SettingsSection>
+
+      <SettingsSection title="Email (SMTP)">
+        <p className="text-sm text-muted-foreground">
+          Used to send password-reset emails. Point this at any SMTP relay you already have —
+          Gmail, your own mail server, or a provider like Resend or SES.{" "}
+          {isSmtpConfigured ? "Currently configured." : "Not configured yet."}
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block text-sm">
+            Host
+            <Input value={smtpHost} onChange={(e) => setSmtpHost(e.target.value)} placeholder="smtp.example.com" />
+          </label>
+          <label className="block text-sm">
+            Port
+            <Input
+              type="number"
+              value={smtpPort}
+              onChange={(e) => setSmtpPort(e.target.value)}
+              placeholder="587"
+            />
+          </label>
+        </div>
+        <label className="block text-sm">
+          Username
+          <Input value={smtpUser} onChange={(e) => setSmtpUser(e.target.value)} />
+        </label>
+        <label className="block text-sm">
+          Password
+          <Input type="password" value={smtpPassword} onChange={(e) => setSmtpPassword(e.target.value)} />
+        </label>
+        <label className="block text-sm">
+          From address
+          <Input
+            value={smtpFrom}
+            onChange={(e) => setSmtpFrom(e.target.value)}
+            placeholder="Home CMS <noreply@example.com>"
+          />
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={smtpSecure} onChange={(e) => setSmtpSecure(e.target.checked)} />
+          Use TLS (port 465)
+        </label>
+        <div className="flex gap-2">
+          <Button type="button" onClick={handleSaveSmtp} disabled={savingSmtp}>
+            {savingSmtp ? "Saving..." : "Save"}
+          </Button>
+          {isSmtpConfigured && (
+            <>
+              <Button type="button" variant="outline" onClick={handleTestSmtp} disabled={testingSmtp}>
+                {testingSmtp ? "Sending..." : "Send test email"}
               </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+              <Button type="button" variant="ghost" onClick={handleClearSmtp} disabled={savingSmtp}>
+                Clear
+              </Button>
+            </>
+          )}
+        </div>
+      </SettingsSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Email (SMTP)</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <SettingsSection title="Observability">
+        <div>
+          <p className="text-sm font-medium">OpenTelemetry (server traces &amp; metrics)</p>
           <p className="text-sm text-muted-foreground">
-            Used to send password-reset emails. Point this at any SMTP relay you already have —
-            Gmail, your own mail server, or a provider like Resend or SES.{" "}
-            {isSmtpConfigured ? "Currently configured." : "Not configured yet."}
+            {otelStatus.enabled
+              ? `Enabled — exporting to ${otelStatus.endpoint ?? "the default OTLP endpoint"}.`
+              : "Disabled."}{" "}
+            Controlled by <code className="font-mono">OTEL_ENABLED</code> in your environment —
+            it&apos;s started once at process boot, so it can&apos;t be toggled live from here;
+            change the env var and restart the container to flip it.
           </p>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block text-sm">
-              Host
-              <Input value={smtpHost} onChange={(e) => setSmtpHost(e.target.value)} placeholder="smtp.example.com" />
-            </label>
-            <label className="block text-sm">
-              Port
-              <Input
-                type="number"
-                value={smtpPort}
-                onChange={(e) => setSmtpPort(e.target.value)}
-                placeholder="587"
+        </div>
+
+        <div className="space-y-4 border-t pt-4">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">Datadog RUM (browser monitoring)</p>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={rumEnabled}
+                onChange={(e) => setRumEnabled(e.target.checked)}
               />
+              Enabled
             </label>
           </div>
           <label className="block text-sm">
-            Username
-            <Input value={smtpUser} onChange={(e) => setSmtpUser(e.target.value)} />
+            Application ID
+            <Input value={rumApplicationId} onChange={(e) => setRumApplicationId(e.target.value)} />
           </label>
           <label className="block text-sm">
-            Password
-            <Input type="password" value={smtpPassword} onChange={(e) => setSmtpPassword(e.target.value)} />
-          </label>
-          <label className="block text-sm">
-            From address
+            Client token
             <Input
-              value={smtpFrom}
-              onChange={(e) => setSmtpFrom(e.target.value)}
-              placeholder="Home CMS <noreply@example.com>"
+              type="password"
+              value={rumClientToken}
+              onChange={(e) => setRumClientToken(e.target.value)}
             />
           </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={smtpSecure} onChange={(e) => setSmtpSecure(e.target.checked)} />
-            Use TLS (port 465)
+          <label className="block text-sm">
+            Site
+            <Input value={rumSite} onChange={(e) => setRumSite(e.target.value)} placeholder="datadoghq.com" />
           </label>
-          <div className="flex gap-2">
-            <Button type="button" onClick={handleSaveSmtp} disabled={savingSmtp}>
-              {savingSmtp ? "Saving..." : "Save"}
-            </Button>
-            {isSmtpConfigured && (
-              <>
-                <Button type="button" variant="outline" onClick={handleTestSmtp} disabled={testingSmtp}>
-                  {testingSmtp ? "Sending..." : "Send test email"}
-                </Button>
-                <Button type="button" variant="ghost" onClick={handleClearSmtp} disabled={savingSmtp}>
-                  Clear
-                </Button>
-              </>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+          <Button type="button" onClick={handleSaveRum} disabled={savingRum}>
+            {savingRum ? "Saving..." : "Save"}
+          </Button>
+        </div>
+      </SettingsSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Observability</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <SettingsSection title="Kids mode PIN">
+        <p className="text-sm text-muted-foreground">
+          Required to exit kids mode on the mobile app.
+        </p>
+        <div className="flex gap-2">
+          <Input
+            type="password"
+            inputMode="numeric"
+            placeholder="4-6 digit PIN"
+            value={kidsPin}
+            onChange={(e) => setKidsPin(e.target.value)}
+          />
+          <Button type="button" onClick={handleSaveKidsPin}>
+            Save PIN
+          </Button>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection title="Danger zone" tone="danger">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
           <div>
-            <p className="text-sm font-medium">OpenTelemetry (server traces &amp; metrics)</p>
+            <p className="text-sm font-medium">Reset household data</p>
             <p className="text-sm text-muted-foreground">
-              {otelStatus.enabled
-                ? `Enabled — exporting to ${otelStatus.endpoint ?? "the default OTLP endpoint"}.`
-                : "Disabled."}{" "}
-              Controlled by <code className="font-mono">OTEL_ENABLED</code> in your environment —
-              it&apos;s started once at process boot, so it can&apos;t be toggled live from here;
-              change the env var and restart the container to flip it.
+              Wipe recipes, meal plans, and family members. Keeps your login and integrations.
             </p>
           </div>
-
-          <div className="space-y-4 border-t pt-4">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium">Datadog RUM (browser monitoring)</p>
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={rumEnabled}
-                  onChange={(e) => setRumEnabled(e.target.checked)}
-                />
-                Enabled
-              </label>
-            </div>
-            <label className="block text-sm">
-              Application ID
-              <Input value={rumApplicationId} onChange={(e) => setRumApplicationId(e.target.value)} />
-            </label>
-            <label className="block text-sm">
-              Client token
-              <Input
-                type="password"
-                value={rumClientToken}
-                onChange={(e) => setRumClientToken(e.target.value)}
-              />
-            </label>
-            <label className="block text-sm">
-              Site
-              <Input value={rumSite} onChange={(e) => setRumSite(e.target.value)} placeholder="datadoghq.com" />
-            </label>
-            <Button type="button" onClick={handleSaveRum} disabled={savingRum}>
-              {savingRum ? "Saving..." : "Save"}
-            </Button>
+          <Button variant="destructive" onClick={() => setResetMode("data-only")}>
+            Reset data
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
+          <div>
+            <p className="text-sm font-medium">Full factory reset</p>
+            <p className="text-sm text-muted-foreground">
+              Wipe everything, including logins and settings. Returns to first-run setup.
+            </p>
           </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Kids mode PIN</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Required to exit kids mode on the mobile app.
-          </p>
-          <div className="flex gap-2">
-            <Input
-              type="password"
-              inputMode="numeric"
-              placeholder="4-6 digit PIN"
-              value={kidsPin}
-              onChange={(e) => setKidsPin(e.target.value)}
-            />
-            <Button type="button" onClick={handleSaveKidsPin}>
-              Save PIN
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="border-destructive/50">
-        <CardHeader>
-          <CardTitle className="text-base text-destructive">Danger zone</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
-            <div>
-              <p className="text-sm font-medium">Reset household data</p>
-              <p className="text-sm text-muted-foreground">
-                Wipe recipes, meal plans, and family members. Keeps your login and integrations.
-              </p>
-            </div>
-            <Button variant="destructive" onClick={() => setResetMode("data-only")}>
-              Reset data
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
-            <div>
-              <p className="text-sm font-medium">Full factory reset</p>
-              <p className="text-sm text-muted-foreground">
-                Wipe everything, including logins and settings. Returns to first-run setup.
-              </p>
-            </div>
-            <Button variant="destructive" onClick={() => setResetMode("full")}>
-              Factory reset
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+          <Button variant="destructive" onClick={() => setResetMode("full")}>
+            Factory reset
+          </Button>
+        </div>
+      </SettingsSection>
 
       <Dialog open={resetMode !== null} onOpenChange={(open) => !open && setResetMode(null)}>
         <DialogContent>
