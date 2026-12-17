@@ -17,6 +17,16 @@ import { StatesSection } from "./states-section";
 import { FormsSection } from "./forms-section";
 import { AccessibilitySection } from "./accessibility-section";
 import { ResponsiveSection } from "./responsive-section";
+import { DateAndTimeSection, FilterChipsSection, ImageUploadSection, SearchAndComboboxSection } from "./inputs-section";
+import {
+  AlertsSection,
+  AvatarsSection,
+  ListsAndTablesSection,
+  LoadingAndProgressSection,
+  PaginationSection,
+} from "./data-display-section";
+import { EmptyStatesSection } from "./empty-states-section";
+import { DialogsSection, MenusSection, ToastsSection, TooltipsAndPopoversSection } from "./overlays-section";
 
 function Index({ className }: { className?: string }) {
   return (
@@ -73,6 +83,20 @@ export default function StyleguidePage() {
             <FormControlsSection />
             <CardsSection />
             <StatesSection />
+            <SearchAndComboboxSection />
+            <DateAndTimeSection />
+            <ImageUploadSection />
+            <FilterChipsSection />
+            <AvatarsSection />
+            <ListsAndTablesSection />
+            <PaginationSection />
+            <LoadingAndProgressSection />
+            <AlertsSection />
+            <ToastsSection />
+            <EmptyStatesSection />
+            <DialogsSection />
+            <MenusSection />
+            <TooltipsAndPopoversSection />
             <FormsSection />
             <PatternsSection />
             <DoDontSection />

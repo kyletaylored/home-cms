@@ -243,8 +243,12 @@ visible trail.
   before and after when the change alters an existing screen.
   - Send them to Kyle in the session with `SendUserFile`, where the session has it. Otherwise give
     their full file paths.
-  - Mention them in the PR, and link the e2e run's Playwright report artifact: it holds the CI
-    screenshots and traces. `gh` can't upload images, so the artifact is how they reach the PR.
+  - Embed them in the PR body with `gh pr create --attach` or `gh pr edit --attach` (images and video,
+    10 MB per image, up to 50 files per command). Write `![<what it shows>](./<file>.png)` in the body
+    file and pass the same path to `--attach`: gh uploads it and rewrites the reference to the GitHub
+    URL. Unreferenced attachments are appended to the end. Put alt text after `#`
+    (`--attach './shot.png#Planner at 375px'`). `gh issue comment` and `gh pr comment` take `--attach`
+    too. Also link the e2e run's Playwright report artifact for the CI screenshots and traces.
   - Don't commit screenshots to the repository, except as docs-site assets that are meant to be there.
 - **Demos:** a new user journey or flow gets a short demo: a Playwright video or trace of the journey,
   recorded with `pnpm --filter server e2e:record e2e/<spec>.spec.ts` (Chromium at 1280×800, slowed down, against

@@ -188,7 +188,7 @@ export function PlannerGrid({
       </div>
 
       <Dialog open={pickerDay !== null} onOpenChange={(open) => !open && setPickerDay(null)}>
-        <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
+        <DialogContent className="max-h-[80vh] sm:max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add a meal</DialogTitle>
           </DialogHeader>
