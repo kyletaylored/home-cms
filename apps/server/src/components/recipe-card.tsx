@@ -1,18 +1,36 @@
 import Link from "next/link";
-import { TriangleAlert, Star, Image as ImageIcon } from "lucide-react";
+import { CalendarCheck, Check, CircleAlert, Heart, Star, TriangleAlert } from "lucide-react";
 import type { Recipe, AvoidanceFlag } from "@home-cms/shared";
 import { ComplexityBadge } from "@/components/complexity-badge";
 import { AvoidanceFlagList } from "@/components/avoidance-flag";
+import { RecipePhoto } from "@/components/recipe-photo";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export function RecipeCard({
   recipe,
   avoidanceFlags,
   size = "default",
+  favorite = false,
+  selected = false,
+  incomplete = false,
+  inPlanner = false,
+  menu,
 }: {
   recipe: Recipe;
   avoidanceFlags?: AvoidanceFlag[];
   size?: "default" | "compact";
+  /** Marked as a favourite: a heart on the photo, with "Favourite" for screen readers. */
+  favorite?: boolean;
+  /** Picked in a selection flow: a ring and a check. */
+  selected?: boolean;
+  /** Missing ingredients or steps: says "Needs details". */
+  incomplete?: boolean;
+  /** Already in this week's plan. */
+  inPlanner?: boolean;
+  /** A menu trigger (Edit, then Delete last), placed top right on the photo. */
+  menu?: React.ReactNode;
 }) {
   const flags = avoidanceFlags ?? recipe.avoidanceFlags ?? [];
 
@@ -41,17 +59,25 @@ export function RecipeCard({
   }
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden">
-      {recipe.imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- external Pexels URLs or locally-uploaded files, not optimizable Next assets
-        <img src={recipe.imageUrl} alt={recipe.name} className="h-32 w-full object-cover" />
-      ) : (
-        // Keeps the photo slot so every card has the same shape; a photo added later drops straight in.
-        <div className="flex h-32 flex-col items-center justify-center gap-1 bg-secondary text-muted-foreground">
-          <ImageIcon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-          <span className="text-xs">No photo yet</span>
+    <Card className={cn("relative flex h-full flex-col overflow-hidden", selected && "ring-2 ring-primary")}>
+      <RecipePhoto src={recipe.imageUrl} alt={recipe.name} />
+      {(favorite || selected) && (
+        <div className="absolute left-2 top-2 flex gap-1">
+          {favorite && (
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-card text-primary">
+              <Heart className="h-4 w-4 fill-current" aria-hidden />
+              <span className="sr-only">Favourite</span>
+            </span>
+          )}
+          {selected && (
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <Check className="h-4 w-4" aria-hidden />
+              <span className="sr-only">Selected</span>
+            </span>
+          )}
         </div>
       )}
+      {menu && <div className="absolute right-2 top-2">{menu}</div>}
       <CardHeader>
         <CardTitle className="text-base">
           <Link href={`/recipes/${recipe.id}`} className="line-clamp-2 hover:underline">
@@ -71,8 +97,35 @@ export function RecipeCard({
               <Star className="h-4 w-4" /> {recipe.avgRating.toFixed(1)}
             </span>
           )}
+          {inPlanner && (
+            <span className="flex items-center gap-1">
+              <CalendarCheck className="h-4 w-4" aria-hidden /> In this week&apos;s plan
+            </span>
+          )}
+          {incomplete && (
+            <span className="flex items-center gap-1">
+              <CircleAlert className="h-4 w-4" aria-hidden /> Needs details
+            </span>
+          )}
         </div>
         <AvoidanceFlagList flags={flags} />
+      </CardContent>
+    </Card>
+  );
+}
+
+/** The loading shape of the default card: same photo frame, title and meta rows, so nothing jumps when data arrives. */
+export function RecipeCardSkeleton() {
+  return (
+    <Card aria-busy="true" className="flex h-full flex-col overflow-hidden">
+      <span className="sr-only">Loading recipe</span>
+      <Skeleton className="h-32 w-full rounded-none" />
+      <CardHeader>
+        <Skeleton className="h-5 w-3/4" />
+      </CardHeader>
+      <CardContent className="flex flex-1 flex-col gap-2">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-1/2" />
       </CardContent>
     </Card>
   );

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, KeyRound, Trash2 } from "lucide-react";
+import { Plus, KeyRound } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -187,15 +188,14 @@ export function UsersTable({
                       <KeyRound className="h-4 w-4" />
                       <span className="sr-only">Reset password for {user.name}</span>
                     </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
+                    <ConfirmDelete
                       className="h-10 w-10"
-                      onClick={() => removeUser(user.id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      <span className="sr-only">Delete {user.name}</span>
-                    </Button>
+                      name={user.name}
+                      title={`Delete ${user.name}'s login`}
+                      description={`${user.name} will no longer be able to sign in. Their family member stays on the roster. This can't be undone.`}
+                      actionLabel="Delete login"
+                      onConfirm={() => removeUser(user.id)}
+                    />
                   </div>
                 </td>
               </tr>

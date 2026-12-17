@@ -27,6 +27,16 @@ import {
 } from "./data-display-section";
 import { EmptyStatesSection } from "./empty-states-section";
 import { DialogsSection, MenusSection, ToastsSection, TooltipsAndPopoversSection } from "./overlays-section";
+import { AppShellSection, OfflineAndErrorsSection, OnboardingSection, SettingsScreenSection } from "./screens-shell-section";
+import { RecipeCardSection, RecipeDetailSection, RecipeFormSection } from "./screens-recipes-section";
+import { CalendarAndPlannerSection, SearchResultsSection, ShoppingListSection } from "./screens-planning-section";
+import {
+  ChoresSection,
+  ConfirmationFlowsSection,
+  FamilyManagementSection,
+  NotificationsSection,
+  RewardsSection,
+} from "./screens-household-section";
 
 function Index({ className }: { className?: string }) {
   return (
@@ -68,7 +78,7 @@ export default function StyleguidePage() {
       />
       <PreviewShell>
         <div className="md:grid md:grid-cols-[180px_minmax(0,1fr)] md:gap-8">
-          <Index className="mb-8 md:sticky md:top-6 md:mb-0 md:self-start" />
+          <Index className="mb-8 md:sticky md:top-6 md:mb-0 md:max-h-[calc(100vh-3rem)] md:self-start md:overflow-y-auto md:pr-1" />
           <div className="min-w-0 space-y-14">
             <ColourSection />
             <MemberColoursSection />
@@ -100,6 +110,21 @@ export default function StyleguidePage() {
             <FormsSection />
             <PatternsSection />
             <DoDontSection />
+            <AppShellSection />
+            <RecipeCardSection />
+            <RecipeDetailSection />
+            <RecipeFormSection />
+            <ShoppingListSection />
+            <CalendarAndPlannerSection />
+            <ChoresSection />
+            <RewardsSection />
+            <FamilyManagementSection />
+            <SettingsScreenSection />
+            <SearchResultsSection />
+            <NotificationsSection />
+            <ConfirmationFlowsSection />
+            <OnboardingSection />
+            <OfflineAndErrorsSection />
             <AccessibilitySection />
             <ResponsiveSection />
             <ComponentIndexSection />

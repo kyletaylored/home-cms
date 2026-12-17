@@ -30,6 +30,10 @@ export function IngredientAutocomplete({
         const json = await res.json();
         setResults(json.data ?? []);
         setOpen(true);
+      } catch {
+        // Offline or the server is down: show "No matches" rather than an unhandled error.
+        setResults([]);
+        setOpen(true);
       } finally {
         setLoading(false);
       }

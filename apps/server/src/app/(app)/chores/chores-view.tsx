@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Home } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -12,8 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
-import { initials } from "@/lib/avatar-shared";
-import { cn } from "@/lib/utils";
+import { ChoreCard as ChoreCardView, ChoreGroupHeader } from "@/components/chore-card";
+import { EmptyState } from "@/components/empty-state";
 import { formatCents, formatPoints } from "@/lib/format-currency";
 import { useUnits } from "@/lib/units/units-context";
 import type { Chore, FamilyMember } from "@/lib/db/schema";
@@ -49,40 +48,15 @@ function ChoreCard({
 }) {
   const { currency } = useUnits();
   return (
-    <button
-      type="button"
-      onClick={onTap}
-      disabled={item.done}
-      aria-pressed={item.done}
-      className={cn(
-        "flex min-h-24 w-full items-center gap-4 rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-secondary/60 disabled:cursor-default disabled:hover:bg-card",
-        celebrating && "animate-chore-pop",
-      )}
-    >
-      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-secondary text-3xl">
-        {item.done ? <Check className="h-5 w-5 text-primary" /> : (item.chore.icon ?? "🧹")}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p
-          className={cn(
-            "flex items-center gap-2 text-base font-medium",
-            item.done && "text-muted-foreground line-through",
-          )}
-        >
-          {color && (
-            <span
-              className="h-2 w-2 shrink-0 rounded-full"
-              style={{ backgroundColor: color }}
-              aria-hidden
-            />
-          )}
-          <span className="truncate">{item.chore.name}</span>
-        </p>
-        <p className="mt-1 text-sm tabular-nums text-muted-foreground">
-          {rewardLabel(item.chore, currency)}
-        </p>
-      </div>
-    </button>
+    <ChoreCardView
+      name={item.chore.name}
+      icon={item.chore.icon}
+      reward={rewardLabel(item.chore, currency)}
+      color={color}
+      done={item.done}
+      celebrating={celebrating}
+      onTap={onTap}
+    />
   );
 }
 
@@ -143,16 +117,11 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
         if (memberItems.length === 0) return null;
         return (
           <section key={member.id}>
-            <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
-              <span
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white"
-                style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
-              >
-                {initials(member.name)}
-              </span>
-              <h2 className="text-base font-medium">{member.name}</h2>
-              <span className="text-sm tabular-nums text-muted-foreground">{memberItems.length}</span>
-            </div>
+            <ChoreGroupHeader
+              title={member.name}
+              count={memberItems.length}
+              avatarColor={member.avatarColor ?? DEFAULT_MEMBER_COLOR}
+            />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {memberItems.map((item) => (
                 <ChoreCard
@@ -170,15 +139,7 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
 
       {openPool.length > 0 && (
         <section>
-          <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
-            <span
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground"
-            >
-              <Home className="h-4 w-4" />
-            </span>
-            <h2 className="text-base font-medium">Anyone</h2>
-            <span className="text-sm tabular-nums text-muted-foreground">{openPool.length}</span>
-          </div>
+          <ChoreGroupHeader title="Anyone" count={openPool.length} anyone />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {openPool.map((item) => (
               <ChoreCard
@@ -195,10 +156,7 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
 
       {doneItems.length > 0 && (
         <section>
-          <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
-            <h2 className="text-base font-medium">Done today</h2>
-            <span className="text-sm tabular-nums text-muted-foreground">{doneItems.length}</span>
-          </div>
+          <ChoreGroupHeader title="Done today" count={doneItems.length} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {doneItems.map((item) => (
               <ChoreCard
@@ -218,7 +176,7 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
       )}
 
       {dueItems.length === 0 && doneItems.length === 0 && (
-        <p className="text-sm text-muted-foreground">No chores due today</p>
+        <EmptyState title="No chores due today" description="Chores show up here on the days they are due." />
       )}
 
       <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>

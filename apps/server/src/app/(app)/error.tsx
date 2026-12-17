@@ -2,15 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { ErrorPanel } from "@/components/error-panel";
 
 export default function Error({ error }: { error: Error & { digest?: string }; reset: () => void }) {
   const router = useRouter();
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
-      <p className="text-lg font-medium">Something went wrong</p>
-      <p className="text-sm text-muted-foreground">{error.message}</p>
-      <Button onClick={() => router.refresh()}>Try again</Button>
-    </div>
+    <ErrorPanel
+      title="Something went wrong"
+      description={error.message}
+      actions={<Button onClick={() => router.refresh()}>Try again</Button>}
+    />
   );
 }

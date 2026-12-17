@@ -6,6 +6,7 @@ import { db } from "@/lib/db/client";
 import { settings as settingsTable, SETTING_KEYS, familyMembers, uiPreferences } from "@/lib/db/schema";
 import { getGoogleOAuthSource } from "@/lib/auth/google-oauth-settings";
 import { isSmtpConfigured } from "@/lib/email/smtp-settings";
+import { PageHeader } from "@/components/page-header";
 import { SettingsForm } from "./settings-form";
 
 const NEVER_SEND_TO_CLIENT: string[] = [
@@ -56,7 +57,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+      <PageHeader title="Settings" className="mb-0" />
 
       <SettingsForm
         initial={settingsMap}

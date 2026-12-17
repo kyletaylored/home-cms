@@ -3,6 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { loginAction } from "./actions";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function LoginForm({ initialError }: { initialError?: string }) {
   const router = useRouter();
@@ -25,7 +31,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
       result = await loginAction(formData);
     } catch {
       setSubmitting(false);
-      setError("Something went wrong signing in. Please try again.");
+      setError("Something went wrong signing in. Try again.");
       return;
     }
     setSubmitting(false);
@@ -37,50 +43,40 @@ export function LoginForm({ initialError }: { initialError?: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      {error && (
-        <p className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-          {error}
-        </p>
-      )}
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {error && <Alert variant="error">{error}</Alert>}
 
-      <label className="mb-4 block text-sm font-medium">
-        Username or email
-        <input
-          className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          autoComplete="username"
-        />
-      </label>
-      <label className="mb-2 block text-sm font-medium">
-        Password
-        <input
-          type="password"
-          className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-        />
-      </label>
-      <a href="/forgot-password" className="mb-4 inline-block text-xs text-muted-foreground transition-colors hover:text-foreground">
-        Forgot password?
-      </a>
-      <label className="mb-6 flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={rememberMe}
-          onChange={(e) => setRememberMe(e.target.checked)}
-        />
-        Remember me
-      </label>
-      <button
-        type="submit"
-        className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
-        disabled={submitting || !username.trim() || !password}
-      >
+      <Field label="Username or email">
+        {(c) => (
+          <Input {...c} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
+        )}
+      </Field>
+      <div className="space-y-2">
+        <Field label="Password">
+          {(c) => (
+            <Input
+              {...c}
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+            />
+          )}
+        </Field>
+        <a
+          href="/forgot-password"
+          className="inline-block rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Forgot password?
+        </a>
+      </div>
+      <div className="flex items-center gap-2">
+        <Checkbox id="remember-me" checked={rememberMe} onCheckedChange={(v) => setRememberMe(v === true)} />
+        <Label htmlFor="remember-me">Remember me</Label>
+      </div>
+      <Button type="submit" className="w-full" loading={submitting} disabled={!username.trim() || !password}>
         {submitting ? "Signing in..." : "Sign in"}
-      </button>
+      </Button>
     </form>
   );
 }

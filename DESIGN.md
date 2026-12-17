@@ -321,6 +321,147 @@ All overlays use the focus ring, the elevation and the overlay z-index step; non
 - **InfoTooltip:** the touch-friendly explain-this beside a form label, toggled by tap or focus. Keep it for
   hints that must work on a tablet; it is not a hover tooltip.
 
+## Product patterns
+
+These describe the real screens. Each has a section on the design page with screenshots at 1280, 768
+and 375 px, captured from the demo data by `pnpm --filter server e2e:screens`, and specimens of the
+components the screen is built from. The specimens are the shipped components, never a copy of the
+screen.
+
+### App shell and navigation
+
+- Every signed-in screen sits in one frame: a left rail and top bar on a tablet or desktop, a top bar and
+  a bottom bar on a phone. The layout picks by screen orientation unless someone forces one in Settings.
+- The rail groups links by what a family does and keeps Settings last. Admin-only links are hidden for
+  everyone else, not disabled.
+- The current page has a light accent fill, accent text and `aria-current="page"`. A child page keeps
+  its parent lit. The label always stays beside the icon.
+- The phone bar holds four daily tabs and More: five targets at least 56px tall, which is what fits at
+  375px. Everything else goes in More, and More shows as current when the current page is inside it.
+- Kiosk mode shows five links, no Settings, 64px targets and no More.
+
+### Recipe card
+
+- A card is a photo, a name, a few facts and anyone who won't eat it. The name is the only link.
+- Every card has the same shape. With no photo, or a photo that fails to load, the frame stays and says
+  so in words.
+- A photo frame has a fixed height and the full width, with `object-cover` centred. A portrait photo
+  loses its top and bottom, never its middle.
+- Favourite, selected, in the planner and incomplete each get an icon and words. None relies on colour
+  alone, and none uses a member colour.
+- A menu is passed in. It holds Edit and Delete, with Delete last.
+- Loading uses `RecipeCardSkeleton`, which has the same frame as the card.
+
+### Recipe detail
+
+- Order: photo, name, facts, avoidance flags, ingredients, steps, ratings.
+- Flags sit before the ingredients, so nobody starts cooking before seeing them.
+- Facts sit in one wrapping row, each with an icon and a word. "Added by" uses the person's name.
+- Ingredients are split into need to buy and probably have, with counts.
+- Steps are numbered paragraphs. An empty list says "No instructions yet."
+
+### Recipe form
+
+- One column. Only the name is required, and Save waits for it.
+- Every control has a label, even when a placeholder says the same.
+- Food groups are filter chips that show their pressed state. They carry no member colour.
+- Ingredients come from catalogue search. Picking one adds a row with a quantity and an optional
+  component. If search fails, it says "No matches".
+
+### Shopping list
+
+- The week's groceries come in two groups: need to buy, and check the pantry.
+- Every row is at least 56px tall, and the whole row is the tap target.
+- A picked-up item gets a filled box and struck-through text. The header counts how many are picked up.
+- A group with nothing in it says so in one line and keeps its header.
+
+### Calendar and planner
+
+- Colour means a person. Each item has a member dot, and its meta line carries their name.
+- Today has an accent outline and a filled date. Screen readers hear "today" too.
+- Done tasks and chores are struck through. Only events open on tap.
+- An empty day says "No events" and keeps its add button.
+- On a phone the seven planner columns stack into one list, one card per day.
+
+### Chores
+
+- Children see today's chores as 96px cards, grouped by person. Parents manage the list on its own page.
+- One tap marks a chore done. A done chore is struck through with a check and can't be tapped again.
+- Every group names its person: avatar, name and count. Chores nobody owns go under Anyone.
+- Nothing due uses an empty state. Loading uses skeletons of the same height.
+- Spending points or cash asks a parent for the PIN. PIN keys are 56px tall.
+
+### Rewards
+
+- A balance card shows the name, Kid or Parent, points and cash. A kid also gets a progress bar toward
+  the next reward, with the numbers in words.
+- Retiring a reward hides it and can be undone, so it doesn't ask. Delete asks first.
+- Dashboard balances and the leaderboard show initials and a name, never colour alone.
+
+### Family management
+
+- A member is a colour plus a name or initials, together. A dot only appears beside a name.
+- Removing a member names them and says their avoidances and assignments go too.
+- Deleting a login never deletes the person.
+
+### Settings
+
+- One narrow column of cards under a `PageHeader`. Each card has a short title, one line of context,
+  then its controls.
+- A control saves when it changes and a toast confirms. While it saves, the control is disabled, never
+  hidden.
+- Never show a saved secret. A badge says it is saved, and the person can replace it. A failed save shows
+  an inline error beside the field.
+- Irreversible actions go last, in a `tone="danger"` card, one row each, behind a type-to-confirm dialog.
+
+### Search results
+
+- There is no search page. Search happens in the recipe filters and the ingredient picker, and both
+  follow this.
+- Echo the query back with the count: "2 recipes for “lemon”".
+- No results names the query and gives one hint and one way out. It is never a blank area.
+- Loading uses skeleton rows that hold the layout, plus a "Searching" status line.
+- Search as you type, and let Esc or the clear button empty the box.
+
+### Notifications
+
+There is no notification centre. Pick by how long the message matters:
+
+- **Toast:** the result of what you just did. It leaves after five seconds.
+- **Alert:** a condition on the page that stays until it's fixed.
+- **Dashboard item:** something worth a glance, always on the home screen.
+- **Empty state or badge:** a quiet label that never interrupts.
+
+### Confirmation flows
+
+- Ask only before something that can't be undone. Reversible actions don't ask.
+- The title names the thing. The text says what goes with it and that it can't be undone. The button
+  says what it does ("Delete chore") in the destructive style, and Cancel has focus first.
+  `ConfirmDelete` does all of this.
+- Spending a balance asks for the PIN instead.
+
+### Onboarding and sign-in
+
+- Signed-out screens are one centred `AuthCard` on the quiet background: the leaf mark, a sentence-case
+  title, an optional line, then the form.
+- Labels sit above fields. The main action is a full-width button, disabled until the form can be sent,
+  with a spinner while it sends.
+- Errors show in an alert above the fields: what failed, then what to do. A confirmation shows in a
+  success alert.
+- Setup runs in three short steps and says where you are. Back is the outline button, Next the primary.
+- Optional fields say so in their helper text.
+
+### Offline and errors
+
+- Four layers: an inline error for a failed action, an unavailable state for one section that didn't
+  load, an error boundary for a page, and the not-found page.
+- Every route group has an error boundary, so a failure stays inside the shell. It says what happened
+  and offers Try again.
+- A failed save keeps what the person typed and shows the reason in an alert. A toast alone is not enough.
+- Loading uses a skeleton the size of the content, with `aria-busy` and a Loading label. No spinner
+  covers the page.
+- There is no offline screen yet. Don't invent one per screen.
+
 ## Accessibility
 
 - **Contract per component:** keyboard keys, accessible name and ARIA are tabulated in the Accessibility

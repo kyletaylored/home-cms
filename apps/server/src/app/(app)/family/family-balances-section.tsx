@@ -13,8 +13,9 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { PinPad } from "@/components/pin-pad";
+import { MemberBalanceCard } from "@/components/member-balance-card";
+import { MemberDot } from "@/components/member-dot";
 import { cn } from "@/lib/utils";
-import { initials } from "@/lib/avatar-shared";
 import { DEFAULT_MEMBER_COLOR, type MemberBalance } from "@home-cms/shared";
 import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
@@ -124,36 +125,16 @@ export function FamilyBalancesSection({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {members.map((member) => {
             const balance = balanceFor(member.id, balances);
-            const progressPct =
-              nextRewardCost && nextRewardCost > 0 ? Math.min(100, (balance.points / nextRewardCost) * 100) : null;
             return (
-              <div key={member.id} className="space-y-3 rounded-xl border border-border bg-card p-4">
-                <div className="flex items-center gap-3">
-                  <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-medium text-white"
-                    style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
-                  >
-                    {initials(member.name)}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-base font-medium">{member.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{member.isKid ? "Kid" : "Parent"}</p>
-                  </div>
-                </div>
-                <p className="text-base tabular-nums">
-                  <span className="font-medium">{balance.points} pts</span>
-                  <span className="text-muted-foreground"> · ${(balance.currencyCents / 100).toFixed(2)}</span>
-                </p>
-                {member.isKid === 1 && progressPct !== null && (
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground">
-                      {balance.points} / {nextRewardCost} pts to next reward
-                    </p>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                      <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progressPct}%` }} />
-                    </div>
-                  </div>
-                )}
+              <MemberBalanceCard
+                key={member.id}
+                name={member.name}
+                isKid={member.isKid === 1}
+                avatarColor={member.avatarColor}
+                points={balance.points}
+                cash={`$${(balance.currencyCents / 100).toFixed(2)}`}
+                nextRewardCost={nextRewardCost}
+              >
                 {canManage && member.isKid === 1 && (
                   <Button
                     size="sm"
@@ -170,7 +151,7 @@ export function FamilyBalancesSection({
                     Record payout
                   </Button>
                 )}
-              </div>
+              </MemberBalanceCard>
             );
           })}
         </div>
@@ -197,11 +178,7 @@ export function FamilyBalancesSection({
                       <p className="truncate text-sm font-medium">{entry.description}</p>
                       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                         {member && (
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
-                            aria-hidden
-                          />
+                          <MemberDot color={member.avatarColor ?? DEFAULT_MEMBER_COLOR} />
                         )}
                         {member?.name ?? "Unknown"}
                       </p>

@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { Clock, ChefHat, Users, Star } from "lucide-react";
 import { NEED_TO_BUY_CATEGORIES } from "@home-cms/shared";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
@@ -15,7 +14,11 @@ import {
 } from "@/lib/db/schema";
 import { serializeRecipe, getAvgRating } from "@/lib/recipes/serialize";
 import { getAvoidanceFlags } from "@/lib/recipes/filter-by-preferences";
-import { ComplexityBadge } from "@/components/complexity-badge";
+import { PageHeader } from "@/components/page-header";
+import { RecipePhoto } from "@/components/recipe-photo";
+import { RecipeMeta } from "@/components/recipe-meta";
+import { RecipeIngredientGroup } from "@/components/recipe-ingredient-group";
+import { RecipeSteps } from "@/components/recipe-steps";
 import { AvoidanceFlagList } from "@/components/avoidance-flag";
 import { Card, CardContent } from "@/components/ui/card";
 import { RatingForm } from "./rating-form";
@@ -82,50 +85,26 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <div className="relative overflow-hidden rounded-lg border">
-        {serialized.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- external Pexels URLs or locally-uploaded files, not optimizable Next assets
-          <img src={serialized.imageUrl} alt={serialized.name} className="h-64 w-full object-cover md:h-80" />
-        ) : (
-          <div className="flex h-48 items-center justify-center bg-secondary text-5xl md:h-64" aria-hidden>
-            🌿
-          </div>
-        )}
+        <RecipePhoto src={serialized.imageUrl} alt={serialized.name} variant="hero" />
         <div className="absolute right-3 top-3">
           <ImagePicker recipeId={recipe.id} recipeName={serialized.name} />
         </div>
       </div>
 
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{serialized.name}</h1>
-        {serialized.description && (
-          <p className="mt-2 text-muted-foreground">{serialized.description}</p>
-        )}
-      </div>
+      <PageHeader className="mb-0" title={serialized.name} description={serialized.description} />
 
       <Card>
-        <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-6 text-sm">
-          <span className="flex items-center gap-1.5">
-            <Clock className="h-4 w-4 text-muted-foreground" />
-            Prep <span className="font-medium">{serialized.prepMinutes ?? 0}m</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <ChefHat className="h-4 w-4 text-muted-foreground" />
-            Cook <span className="font-medium">{serialized.cookMinutes ?? 0}m</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Users className="h-4 w-4 text-muted-foreground" />
-            Serves <span className="font-medium">{serialized.servings}</span>
-          </span>
-          {avgRating !== null && (
-            <span className="flex items-center gap-1.5">
-              <Star className="h-4 w-4 text-muted-foreground" />
-              <span className="font-medium">{avgRating.toFixed(1)}</span>
-              <span className="text-muted-foreground">({ratings.length})</span>
-            </span>
-          )}
-          {serialized.complexity !== null && <ComplexityBadge complexity={serialized.complexity} />}
-          {serialized.cuisine && <span className="capitalize text-muted-foreground">{serialized.cuisine}</span>}
-          {creator && <span className="ml-auto text-muted-foreground">Added by {creator.name}</span>}
+        <CardContent className="pt-6">
+          <RecipeMeta
+            prepMinutes={serialized.prepMinutes}
+            cookMinutes={serialized.cookMinutes}
+            servings={serialized.servings}
+            avgRating={avgRating}
+            ratingCount={ratings.length}
+            complexity={serialized.complexity}
+            cuisine={serialized.cuisine}
+            addedBy={creator?.name}
+          />
         </CardContent>
       </Card>
 
@@ -146,49 +125,14 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
                 ))}
               </div>
             )}
-            <details open className="rounded-md border p-3">
-              <summary className="cursor-pointer text-sm font-medium">
-                Need to buy ({needToBuy.length})
-              </summary>
-              <ul className="mt-2 space-y-1 text-sm">
-                {needToBuy.map((i) => (
-                  <li key={i.id}>
-                    {i.name} {i.quantity ? `— ${i.quantity}` : ""} {i.optional ? "(optional)" : ""}
-                  </li>
-                ))}
-              </ul>
-            </details>
-            <details className="rounded-md border p-3">
-              <summary className="cursor-pointer text-sm font-medium">
-                Probably have ({probablyHave.length})
-              </summary>
-              <ul className="mt-2 space-y-1 text-sm">
-                {probablyHave.map((i) => (
-                  <li key={i.id}>
-                    {i.name} {i.quantity ? `— ${i.quantity}` : ""} {i.optional ? "(optional)" : ""}
-                  </li>
-                ))}
-              </ul>
-            </details>
+            <RecipeIngredientGroup title="Need to buy" items={needToBuy} defaultOpen />
+            <RecipeIngredientGroup title="Probably have" items={probablyHave} />
           </div>
         </section>
 
         <section className="md:col-span-2">
           <h2 className="mb-3 text-lg font-medium">Instructions</h2>
-          {steps.length > 0 ? (
-            <ol className="space-y-4">
-              {steps.map((step, i) => (
-                <li key={i} className="flex gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-                    {i + 1}
-                  </span>
-                  <p className="pt-0.5 text-sm leading-relaxed">{step}</p>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="text-sm text-muted-foreground">No instructions yet.</p>
-          )}
+          <RecipeSteps steps={steps} />
         </section>
       </div>
 

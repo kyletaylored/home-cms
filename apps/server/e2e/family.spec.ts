@@ -124,7 +124,10 @@ test.describe("family journey", () => {
       await page.waitForLoadState("networkidle");
       const deleted = await mutateThenReload(
         page,
-        () => cardOf(page).getByRole("button", { name: `Remove ${name}` }).click(),
+        async () => {
+          await cardOf(page).getByRole("button", { name: `Remove ${name}` }).click();
+          await page.getByRole("alertdialog").getByRole("button", { name: "Remove member" }).click();
+        },
         "DELETE",
         "/api/family-members/",
       );

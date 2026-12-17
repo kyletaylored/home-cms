@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 export function ForgotPasswordForm() {
   const [identifier, setIdentifier] = useState("");
@@ -23,30 +27,22 @@ export function ForgotPasswordForm() {
 
   if (submitted) {
     return (
-      <p className="rounded-md bg-primary/10 p-3 text-sm text-primary">
+      <Alert variant="success">
         If an account matches, we&apos;ve sent a password reset link to its email address.
-      </p>
+      </Alert>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label className="mb-6 block text-sm font-medium">
-        Username or email
-        <input
-          className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          value={identifier}
-          onChange={(e) => setIdentifier(e.target.value)}
-          autoComplete="username"
-        />
-      </label>
-      <button
-        type="submit"
-        className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
-        disabled={submitting || !identifier.trim()}
-      >
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <Field label="Username or email">
+        {(c) => (
+          <Input {...c} value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoComplete="username" />
+        )}
+      </Field>
+      <Button type="submit" className="w-full" loading={submitting} disabled={!identifier.trim()}>
         {submitting ? "Sending..." : "Send reset link"}
-      </button>
+      </Button>
     </form>
   );
 }
