@@ -91,6 +91,20 @@ let schema design fall out of the UI as an afterthought:
 
 ## Commands to run things
 
+Node and pnpm come from fnm and aren't on PATH in a fresh shell, and `npx` isn't on PATH either.
+Load them first in the same command, rather than searching for the binaries:
+
+- Bash: `eval "$(fnm env --shell bash)"; pnpm …`
+- PowerShell: `fnm env --shell powershell | Out-String | Invoke-Expression; pnpm …`
+
+Run the Playwright scripts (`e2e`, `e2e:screens`, `e2e:record`) from Bash: PowerShell doesn't see
+the installed browsers.
+
+Every check runs in the foreground with its own time limit (`timeout 300 pnpm …`). Run one check per
+command, so a hung one is easy to spot, and never write a command that reads stdin (a bare `cat`,
+`cat >> /dev/null`). If a command is moved to the background, stop it with `TaskStop` before you hand
+back or finish. An agent must not hand back while a command of its own is still running.
+
 ```bash
 # Install everything
 pnpm install
