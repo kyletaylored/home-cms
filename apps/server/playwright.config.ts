@@ -5,9 +5,12 @@
  * - `obscura` (default): drives the Obscura headless browser over CDP. It does NOT hydrate React, so it only runs
  *   specs whose title contains the `@obscura` tag, i.e. server-rendered checks. Name tests like
  *   `test("dashboard renders @obscura", ...)`.
- * - `chromium-desktop` (1280x800), `chromium-tablet` (768x1024), `chromium-phone` (375x812): real Chromium. They run
- *   EVERY spec, tagged or not, except touch.spec.ts. Anything that needs hydration (forms, dialogs, client
- *   navigation, layout) must be untagged so it runs on Chromium only.
+ * - `chromium-desktop` (1280x800), `chromium-tablet` (768x1024), `chromium-phone` (375x812): real Chromium. In
+ *   `E2E_TIER=full` (default locally and on `main`), they run EVERY spec, tagged or not, except touch.spec.ts on
+ *   phone. In `E2E_TIER=fast` (UI PRs), desktop runs every journey while tablet runs touch/kiosk/smoke and phone runs
+ *   kiosk/smoke. In `E2E_TIER=smoke` (backend-only PRs), only Obscura and desktop smoke.spec.ts run (plus `setup`
+ *   unless `E2E_SKIP_SETUP=1`).
+ * - `E2E_SKIP_SETUP=1` omits the `setup` project and skips booting the second empty-database server on :3101.
  * - The tablet emulates a touch screen: `pointer: coarse` matches and `tap()` works. `chromium-tablet-landscape`
  *   (1024x768) is the same tablet turned round. Both run touch.spec.ts, and landscape runs nothing else, to keep
  *   CI short.
@@ -33,12 +36,21 @@ const projectArgs = process.argv.flatMap((arg, i, all) => {
   if (arg === "--project") return all[i + 1] ? [all[i + 1]] : [];
   return [];
 });
+const rawTier = process.env.E2E_TIER ?? "full";
+if (rawTier !== "full" && rawTier !== "fast" && rawTier !== "smoke") {
+  throw new Error(`Invalid E2E_TIER "${rawTier}". Expected "full", "fast", or "smoke".`);
+}
+const E2E_TIER: "full" | "fast" | "smoke" = rawTier;
+const SKIP_SETUP = process.env.E2E_SKIP_SETUP === "1";
+
 const needsObscura = projectArgs.length === 0 || projectArgs.includes("obscura");
-const needsEmptyServer = projectArgs.length === 0 || projectArgs.includes("setup");
+const needsEmptyServer = !SKIP_SETUP && (projectArgs.length === 0 || projectArgs.includes("setup"));
 
 // The setup wizard only runs once per database, so its spec has its own project and server on an empty database.
 const EMPTY_PORT = 3101;
 const SETUP_SPEC = /setup\.spec\.ts$/;
+const SMOKE_SPEC = /smoke\.spec\.ts$/;
+const KIOSK_SPEC = /kiosk\.spec\.ts$/;
 
 // Evidence for PRs: every Chromium test ends with a screenshot, so CI's report shows each journey at all three
 // viewports. Desktop also keeps a full trace (a step-by-step replay) of every test; tablet and phone keep one only
@@ -89,19 +101,36 @@ export default defineConfig<object, WorkerOptions>({
       testIgnore: SETUP_SPEC,
       use: { storageState, cdpUrl },
     },
-    chromium("chromium-desktop", 1280, 800, "on"),
-    chromium("chromium-tablet", 768, 1024, "retain-on-failure", { hasTouch: true }),
     {
-      ...chromium("chromium-tablet-landscape", 1024, 768, "retain-on-failure", { hasTouch: true }),
-      testMatch: TOUCH_SPEC,
+      ...chromium("chromium-desktop", 1280, 800, "on"),
+      ...(E2E_TIER === "smoke" ? { testMatch: SMOKE_SPEC } : {}),
     },
-    chromium("chromium-phone", 375, 812, "retain-on-failure"),
-    {
-      // C1: the setup wizard, on its own server with an empty database and no session.
-      name: "setup",
-      testMatch: SETUP_SPEC,
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, baseURL: `http://localhost:${EMPTY_PORT}` },
-    },
+    ...(E2E_TIER === "smoke"
+      ? []
+      : [
+          {
+            ...chromium("chromium-tablet", 768, 1024, "retain-on-failure", { hasTouch: true }),
+            ...(E2E_TIER === "fast" ? { testMatch: [TOUCH_SPEC, KIOSK_SPEC, SMOKE_SPEC] } : {}),
+          },
+          {
+            ...chromium("chromium-tablet-landscape", 1024, 768, "retain-on-failure", { hasTouch: true }),
+            testMatch: TOUCH_SPEC,
+          },
+          {
+            ...chromium("chromium-phone", 375, 812, "retain-on-failure"),
+            ...(E2E_TIER === "fast" ? { testMatch: [KIOSK_SPEC, SMOKE_SPEC] } : {}),
+          },
+        ]),
+    ...(SKIP_SETUP
+      ? []
+      : [
+          {
+            // C1: the setup wizard, on its own server with an empty database and no session.
+            name: "setup",
+            testMatch: SETUP_SPEC,
+            use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, baseURL: `http://localhost:${EMPTY_PORT}` },
+          },
+        ]),
   ],
   webServer: [
     {

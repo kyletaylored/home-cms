@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -22,6 +23,104 @@ env:
   NEXTAUTH_URL: http://localhost:3000
 
 jobs:
+  changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    outputs:
+      e2e_mode: ${{ steps.detect.outputs.e2e_mode }}
+      run_setup: ${{ steps.detect.outputs.run_setup }}
+      run_mobile: ${{ steps.detect.outputs.run_mobile }}
+      run_api_contract: ${{ steps.detect.outputs.run_api_contract }}
+    steps:
+      - name: Checkout
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'full-e2e')
+        uses: actions/checkout@v7
+        with:
+          # On a pull request HEAD is the merge commit, so HEAD^1 is the base branch tip.
+          fetch-depth: 2
+
+      - name: Classify changes
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HAS_FULL_LABEL: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'full-e2e') }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" != "pull_request" || "$HAS_FULL_LABEL" == "true" ]]; then
+            e2e_mode="full"
+            run_setup="true"
+            run_mobile="true"
+            run_api_contract="true"
+            if [[ "$HAS_FULL_LABEL" == "true" ]]; then
+              reason="Full run (full-e2e label)"
+            else
+              reason="Full run ($EVENT_NAME)"
+            fi
+          elif ! git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
+            e2e_mode="full"
+            run_setup="true"
+            run_mobile="true"
+            run_api_contract="true"
+            reason="Full run (base commit unavailable)"
+          else
+            changed="$(git diff --name-only --no-renames HEAD^1 HEAD)"
+            if [[ -z "$changed" ]]; then
+              e2e_mode="skip"
+              run_setup="false"
+              run_mobile="false"
+              run_api_contract="false"
+              reason="No changed files detected"
+            else
+              root_or_shared='^(packages/shared/|package\.json$|apps/server/package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.github/workflows/ci\.yml$)'
+              api_re='^apps/server/(src/app/api/|src/lib/api/|openapi/)|^apps/mobile/lib/api/'
+              mobile_re='^apps/mobile/'
+              setup_re='^apps/server/(src/app/\(setup\)/|src/app/page\.tsx$|src/app/startup\.ts$|src/instrumentation\.ts$|src/lib/db/|drizzle/|drizzle\.config\.ts$|src/proxy\.ts$|src/lib/starter-packs/|src/components/starter-pack-picker\.tsx$|src/lib/dashboard/provisionDefaultLayout\.ts$|src/lib/auth/|src/lib/onboarding/|src/components/onboarding-card\.tsx$|src/lib/timezone\.ts$|src/app/api/settings/|e2e/setup\.spec\.ts$|e2e/fixtures\.ts$|playwright\.config\.ts$|next\.config\.)'
+              ui_re='^apps/server/(src/app/\(app\)/|src/app/\(setup\)/|src/app/\(auth\)/|src/app/layout\.tsx$|src/app/globals\.css$|src/app/global-error\.tsx$|src/app/error\.tsx$|src/app/not-found\.tsx$|src/app/page\.tsx$|src/app/icon\.svg$|src/app/kiosk/|src/components/|src/lib/auth/|src/lib/units/units-context\.tsx$|src/proxy\.ts$|public/|e2e/|playwright\.config\.ts$|next\.config\.|tailwind\.config\.ts$|postcss\.config\.cjs$|tsconfig\.json$)'
+              server_re='^apps/server/'
+
+              run_api_contract="false"
+              run_mobile="false"
+              run_setup="false"
+              e2e_mode="skip"
+
+              if grep -Eq "$root_or_shared|$api_re" <<< "$changed"; then
+                run_api_contract="true"
+              fi
+              if grep -Eq "$root_or_shared|$mobile_re" <<< "$changed"; then
+                run_mobile="true"
+              fi
+              if grep -Eq "$root_or_shared|$setup_re" <<< "$changed"; then
+                run_setup="true"
+              fi
+              if grep -Eq "$root_or_shared|$ui_re" <<< "$changed"; then
+                e2e_mode="fast"
+                reason="UI, shared, or CI change (add full-e2e label before pushing or run workflow_dispatch for full matrix)"
+              elif grep -Eq "$server_re" <<< "$changed"; then
+                e2e_mode="smoke"
+                reason="Backend-only server change (add full-e2e label before pushing or run workflow_dispatch for full matrix)"
+              else
+                e2e_mode="skip"
+                reason="No server or shared changes"
+              fi
+            fi
+          fi
+
+          {
+            echo "e2e_mode=$e2e_mode"
+            echo "run_setup=$run_setup"
+            echo "run_mobile=$run_mobile"
+            echo "run_api_contract=$run_api_contract"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### CI tier selection"
+            echo ""
+            echo "- **Reason:** $reason"
+            echo "- **E2E mode:** \`$e2e_mode\` (setup server: \`$run_setup\`)"
+            echo "- **API contract:** \`$run_api_contract\`"
+            echo "- **Mobile bundle:** \`$run_mobile\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   lint-and-typecheck:
     name: Lint & typecheck
     runs-on: ubuntu-latest
@@ -52,6 +151,8 @@ jobs:
 
   api-contract:
     name: API contract
+    needs: changes
+    if: needs.changes.outputs.run_api_contract == 'true'
     runs-on: ubuntu-latest
     env:
       OASDIFF_VERSION: 1.46.0
@@ -162,6 +263,8 @@ jobs:
 
   mobile-bundle:
     name: Mobile bundle check
+    needs: changes
+    if: needs.changes.outputs.run_mobile == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -206,10 +309,14 @@ jobs:
 
   e2e:
     name: E2E (Playwright + Obscura)
+    needs: changes
+    if: needs.changes.outputs.e2e_mode == 'full' || needs.changes.outputs.e2e_mode == 'fast' || needs.changes.outputs.e2e_mode == 'smoke'
     runs-on: ubuntu-latest
     timeout-minutes: 30 # includes the production build
     env:
       CI: "true"
+      E2E_TIER: ${{ needs.changes.outputs.e2e_mode }}
+      E2E_SKIP_SETUP: ${{ needs.changes.outputs.run_setup == 'true' && '0' || '1' }}
       # The e2e server (a production build) runs on :3100 (apps/server/playwright.config.ts). DATABASE_PATH,
       # JWT_SECRET, NEXTAUTH_SECRET and ENCRYPTION_KEY are set explicitly by the `e2e:server`
       # script via cross-env, which overrides the workflow-level values above.
@@ -268,6 +375,24 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm --filter server exec playwright install-deps chromium
 
+      - name: Restore Next.js E2E webpack cache (PR)
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@v6
+        with:
+          path: apps/server/.next-e2e/cache/webpack
+          key: next-e2e-wp-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'apps/server/package.json', 'apps/server/next.config.*', 'apps/server/tsconfig.json', 'apps/server/tailwind.config.ts', 'apps/server/postcss.config.cjs') }}-${{ github.sha }}
+          restore-keys: |
+            next-e2e-wp-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'apps/server/package.json', 'apps/server/next.config.*', 'apps/server/tsconfig.json', 'apps/server/tailwind.config.ts', 'apps/server/postcss.config.cjs') }}-
+
+      - name: Cache Next.js E2E webpack cache (main)
+        if: github.event_name != 'pull_request'
+        uses: actions/cache@v6
+        with:
+          path: apps/server/.next-e2e/cache/webpack
+          key: next-e2e-wp-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'apps/server/package.json', 'apps/server/next.config.*', 'apps/server/tsconfig.json', 'apps/server/tailwind.config.ts', 'apps/server/postcss.config.cjs') }}-${{ github.sha }}
+          restore-keys: |
+            next-e2e-wp-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'apps/server/package.json', 'apps/server/next.config.*', 'apps/server/tsconfig.json', 'apps/server/tailwind.config.ts', 'apps/server/postcss.config.cjs') }}-
+
       - name: Run e2e tests
         run: pnpm --filter server test:e2e
 
@@ -293,8 +418,8 @@ jobs:
           REPORT_URL: ${{ steps.upload-report.outputs.artifact-url }}
         run: |
           {
-            echo "### Playwright report"
+            echo "### Playwright report (\`E2E_TIER=$E2E_TIER\`, skip setup: \`$E2E_SKIP_SETUP\`)"
             echo ""
-            echo "[Download the report]($REPORT_URL): screenshots of every Chromium test at 1280×800, 768×1024 and 375×812, plus desktop traces."
+            echo "[Download the report]($REPORT_URL): screenshots of each executed Chromium test and desktop traces."
             echo "Unzip it and open \`playwright-report/index.html\`, or drop a trace into https://trace.playwright.dev."
           } >> "$GITHUB_STEP_SUMMARY"
