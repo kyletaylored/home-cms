@@ -39,6 +39,8 @@ describe("sanitizeReleaseNotesUrl", () => {
     ).toBe("https://github.com/kyletaylored/home-cms/releases");
 
     expect(sanitizeReleaseNotesUrl("http://github.com/kyletaylored/home-cms/releases/tag/v1.0.0")).toBeNull();
+    expect(sanitizeReleaseNotesUrl("https://github.com:8443/kyletaylored/home-cms/releases/tag/v1.0.0")).toBeNull();
+    expect(sanitizeReleaseNotesUrl("https://github.com/kyletaylored/home-cms/releases-evil/tag/v1.0.0")).toBeNull();
     expect(sanitizeReleaseNotesUrl("https://evil.example/kyletaylored/home-cms/releases/tag/v1.0.0")).toBeNull();
     expect(sanitizeReleaseNotesUrl("https://github.com/other/repo/releases/tag/v1.0.0")).toBeNull();
     expect(sanitizeReleaseNotesUrl("https://user:pass@github.com/kyletaylored/home-cms/releases/tag/v1.0.0")).toBeNull();
@@ -231,6 +233,29 @@ describe("checkForUpdates", () => {
       });
       expect(timedOut.outcome).toBe("unavailable");
       expect(timedOut.summary).toContain("timed out");
+
+      const bodyTimeoutFetch = vi.fn<typeof fetch>().mockImplementation(
+        async (_url, init) =>
+          ({
+            ok: true,
+            status: 200,
+            json: () =>
+              new Promise((_resolve, reject) => {
+                init?.signal?.addEventListener("abort", () => {
+                  const err = new Error("aborted while reading body");
+                  err.name = "AbortError";
+                  reject(err);
+                });
+              }),
+          }) as Response,
+      );
+      const bodyTimedOut = await checkForUpdates({
+        currentVersion: "1.0.0",
+        fetchImpl: bodyTimeoutFetch,
+        timeoutMs: 15,
+      });
+      expect(bodyTimedOut.outcome).toBe("unavailable");
+      expect(bodyTimedOut.summary).toContain("timed out");
 
       const http503 = await checkForUpdates({
         currentVersion: "1.0.0",

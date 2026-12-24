@@ -69,8 +69,10 @@ export function sanitizeReleaseNotesUrl(url: string | null | undefined): string 
     const parsed = new URL(url);
     if (parsed.protocol !== "https:") return null;
     if (parsed.hostname.toLowerCase() !== "github.com") return null;
+    if (parsed.port !== "") return null;
     if (parsed.username || parsed.password) return null;
-    if (!parsed.pathname.startsWith(`/${GITHUB_REPO}/releases`)) return null;
+    const base = `/${GITHUB_REPO}/releases`;
+    if (parsed.pathname !== base && !parsed.pathname.startsWith(`${base}/`)) return null;
     return parsed.toString();
   } catch {
     return null;
@@ -169,6 +171,7 @@ export async function checkForUpdates(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   let response: Response;
+  let rawBody: unknown;
   try {
     response = await fetchImpl(url, {
       method: "GET",
@@ -180,6 +183,53 @@ export async function checkForUpdates(
       cache: "no-store",
       signal: controller.signal,
     });
+
+    // On the stable channel, GitHub returns 404 when no non-prerelease release exists yet.
+    if (response.status === 404 && channel === "stable") {
+      const note = "No stable release published yet";
+      await writeStoredState({
+        ...previous,
+        latestVersion: null,
+        latestTag: null,
+        latestIsPrerelease: null,
+        releaseNotesUrl: null,
+        publishedAt: null,
+        lastCheckedAt: nowIso,
+        lastOutcome: "up_to_date",
+        lastNote: note,
+      });
+      const status = await getUpdateStatus({ currentVersion, now });
+      return { outcome: "up_to_date", summary: note, status };
+    }
+
+    if (!response.ok) {
+      const note = formatCheckFailureNote(response.status);
+      console.warn(`Update check unavailable: GitHub returned HTTP ${response.status}`);
+      await writeStoredState({
+        ...previous,
+        lastCheckedAt: nowIso,
+        lastOutcome: "unavailable",
+        lastNote: note,
+      });
+      const status = await getUpdateStatus({ currentVersion, now });
+      return { outcome: "unavailable", summary: note, status };
+    }
+
+    try {
+      rawBody = await response.json();
+    } catch (error) {
+      if (isAbortError(error)) throw error;
+      const note = "Couldn't check GitHub (unexpected response) — will try again tomorrow";
+      console.warn("Update check unavailable: invalid JSON from GitHub");
+      await writeStoredState({
+        ...previous,
+        lastCheckedAt: nowIso,
+        lastOutcome: "unavailable",
+        lastNote: note,
+      });
+      const status = await getUpdateStatus({ currentVersion, now });
+      return { outcome: "unavailable", summary: note, status };
+    }
   } catch (error) {
     const note = isAbortError(error)
       ? "Couldn't reach GitHub (timed out) — will try again tomorrow"
@@ -195,53 +245,6 @@ export async function checkForUpdates(
     return { outcome: "unavailable", summary: note, status };
   } finally {
     clearTimeout(timer);
-  }
-
-  // On the stable channel, GitHub returns 404 when no non-prerelease release exists yet.
-  if (response.status === 404 && channel === "stable") {
-    const note = "No stable release published yet";
-    await writeStoredState({
-      ...previous,
-      latestVersion: null,
-      latestTag: null,
-      latestIsPrerelease: null,
-      releaseNotesUrl: null,
-      publishedAt: null,
-      lastCheckedAt: nowIso,
-      lastOutcome: "up_to_date",
-      lastNote: note,
-    });
-    const status = await getUpdateStatus({ currentVersion, now });
-    return { outcome: "up_to_date", summary: note, status };
-  }
-
-  if (!response.ok) {
-    const note = formatCheckFailureNote(response.status);
-    console.warn(`Update check unavailable: GitHub returned HTTP ${response.status}`);
-    await writeStoredState({
-      ...previous,
-      lastCheckedAt: nowIso,
-      lastOutcome: "unavailable",
-      lastNote: note,
-    });
-    const status = await getUpdateStatus({ currentVersion, now });
-    return { outcome: "unavailable", summary: note, status };
-  }
-
-  let rawBody: unknown;
-  try {
-    rawBody = await response.json();
-  } catch {
-    const note = "Couldn't check GitHub (unexpected response) — will try again tomorrow";
-    console.warn("Update check unavailable: invalid JSON from GitHub");
-    await writeStoredState({
-      ...previous,
-      lastCheckedAt: nowIso,
-      lastOutcome: "unavailable",
-      lastNote: note,
-    });
-    const status = await getUpdateStatus({ currentVersion, now });
-    return { outcome: "unavailable", summary: note, status };
   }
 
   let candidates: ReleaseCandidate[];

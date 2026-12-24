@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ExternalLink, RefreshCw } from "lucide-react";
+import { Check, CircleAlert, ExternalLink, RefreshCw } from "lucide-react";
 import type { UpdateCheckRunResponse, UpdateStatus } from "@home-cms/shared";
 import { SettingsSection } from "@/components/settings-section";
 import { Alert } from "@/components/ui/alert";
@@ -11,12 +11,23 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/use-toast";
 
-const ALLOWED_RELEASE_URL_PREFIX = "https://github.com/kyletaylored/home-cms/releases";
+const ALLOWED_RELEASES_PATH = "/kyletaylored/home-cms/releases";
 
 function safeReleaseUrl(url: string | null): string | null {
   if (!url) return null;
-  if (!url.startsWith(ALLOWED_RELEASE_URL_PREFIX)) return null;
-  return url;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return null;
+    if (parsed.hostname.toLowerCase() !== "github.com") return null;
+    if (parsed.port !== "") return null;
+    if (parsed.username || parsed.password) return null;
+    if (parsed.pathname !== ALLOWED_RELEASES_PATH && !parsed.pathname.startsWith(`${ALLOWED_RELEASES_PATH}/`)) {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
 }
 
 function formatDate(iso: string | null, timeZone: string): string | null {
@@ -168,10 +179,10 @@ export function UpdatesSection({
                   href={releaseUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-(--touch-target) items-center gap-1.5 text-sm font-medium text-primary-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="inline-flex min-h-(--touch-target) items-center gap-1.5 rounded-sm text-sm font-medium text-primary-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   View release notes
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                  <ExternalLink className="h-4 w-4" aria-hidden />
                 </a>
               ) : undefined
             }
@@ -251,8 +262,9 @@ export function UpdatesSection({
                 : "Checks for newer stable releases on GitHub"}
             </p>
             {toggleError && (
-              <p role="alert" className="text-xs text-destructive">
-                {toggleError}
+              <p role="alert" className="flex items-start gap-1.5 text-xs text-destructive">
+                <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span>{toggleError}</span>
               </p>
             )}
           </div>
@@ -266,14 +278,21 @@ export function UpdatesSection({
 
         <div className="space-y-2 border-t pt-4 text-sm text-muted-foreground">
           <p className="font-medium text-foreground">How to update</p>
-          <p>
-            Back up your data first, then update the image tag in your compose file or NAS container
-            settings to{" "}
-            <code className="rounded-sm bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
-              ghcr.io/kyletaylored/home-cms:{imageTag}
-            </code>{" "}
-            and redeploy.
-          </p>
+          {status.updateAvailable && status.latestVersion ? (
+            <p>
+              Back up your data first, then update the image tag in your compose file or NAS
+              container settings to{" "}
+              <code className="rounded-sm bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
+                ghcr.io/kyletaylored/home-cms:{imageTag}
+              </code>{" "}
+              and redeploy.
+            </p>
+          ) : (
+            <p>
+              When a newer version is out, back up your data first, update the image tag in your
+              compose file or NAS container settings, and redeploy.
+            </p>
+          )}
           <pre className="overflow-x-auto rounded-md border bg-secondary px-3 py-2 font-mono text-xs text-foreground">
             <code>{"docker compose pull\ndocker compose up -d"}</code>
           </pre>
@@ -286,7 +305,7 @@ export function UpdatesSection({
                 className="inline-flex min-h-(--touch-target) items-center gap-1 rounded-sm text-primary-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Release notes on GitHub
-                <ExternalLink className="h-3 w-3" aria-hidden />
+                <ExternalLink className="h-4 w-4" aria-hidden />
               </a>
             </p>
           )}
