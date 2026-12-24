@@ -117,31 +117,39 @@ export function ChoresView({
   }
 
   async function undoCompletion(choreId: string, completionId: string, choreName: string) {
+    const cancelledRefresh = celebrateTimerRef.current !== null;
     if (celebrateTimerRef.current) {
       clearTimeout(celebrateTimerRef.current);
       celebrateTimerRef.current = null;
       setCelebratingKey(null);
     }
     setUndoingId(completionId);
-    const res = await fetch(`/api/chores/${choreId}/completions/${completionId}`, {
-      method: "DELETE",
-    });
-    setUndoingId(null);
-    if (!res.ok) {
-      if (res.status === 404) {
-        toast({ title: "Already undone", variant: "info" });
-        refresh();
+    try {
+      const res = await fetch(`/api/chores/${choreId}/completions/${completionId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        if (res.status === 404) {
+          toast({ title: "Already undone", variant: "info" });
+          refresh();
+          return;
+        }
+        if (res.status === 403) {
+          toast({ title: "You don't have permission to undo that chore", variant: "destructive" });
+        } else {
+          toast({ title: "Couldn't undo that chore", variant: "destructive" });
+        }
+        if (cancelledRefresh) refresh();
         return;
       }
-      if (res.status === 403) {
-        toast({ title: "You don't have permission to undo that chore", variant: "destructive" });
-        return;
-      }
+      toast({ title: `Undid "${choreName}"`, variant: "info" });
+      refresh();
+    } catch {
       toast({ title: "Couldn't undo that chore", variant: "destructive" });
-      return;
+      if (cancelledRefresh) refresh();
+    } finally {
+      setUndoingId(null);
     }
-    toast({ title: `Undid "${choreName}"`, variant: "info" });
-    refresh();
   }
 
   async function complete(item: ChoreItem, memberId: string) {
