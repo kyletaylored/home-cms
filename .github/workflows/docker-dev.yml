@@ -85,13 +85,18 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          # Next to the com.datadoghq.tags.service label in the Dockerfile.
+          labels: com.datadoghq.tags.version=dev-${{ github.sha }}
 
       - name: Build and push by digest
         id: build
         uses: docker/build-push-action@v7
         with:
           context: .
-          build-args: APP_VERSION=dev-${{ github.sha }}
+          build-args: |
+            APP_VERSION=dev-${{ github.sha }}
+            GIT_SHA=${{ github.sha }}
+            GIT_REPOSITORY_URL=${{ github.server_url }}/${{ github.repository }}
           file: docker/Dockerfile
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}

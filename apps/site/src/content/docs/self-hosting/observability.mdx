@@ -1,38 +1,170 @@
 ---
 title: Observability
-description: Export Home CMS metrics, traces, and logs via OpenTelemetry to Datadog, a local Collector, or Prometheus.
+description: Export Home CMS traces and metrics via OpenTelemetry to Datadog, a local Collector, or Prometheus, and collect its logs.
 ---
 
-Home CMS can optionally export metrics and traces using [OpenTelemetry](https://opentelemetry.io/),
+Home CMS can optionally export traces and metrics using [OpenTelemetry](https://opentelemetry.io/),
 the vendor-neutral standard for observability data. It's off by default — nothing is collected or sent
-anywhere unless you explicitly enable it.
+anywhere unless you explicitly enable it. Logs are separate: they go to the container's output, see [Logs](#logs).
 
 Because Home CMS speaks plain OTLP (OpenTelemetry's wire protocol), the same build works with Datadog,
 a self-hosted OpenTelemetry Collector, or any other OTLP-compatible backend — you only need to change
-environment variables, never the image.
+environment variables, never the image. We recommend sending to an Agent or Collector on your own network, and
+letting that forward the data.
+
+:::caution[Upgrading from 0.9.0-beta.1]
+The default service name changed from `home-cms-server` to `home-cms`. If your `docker-compose.yml` has an
+`OTEL_SERVICE_NAME` line that ends in `home-cms-server`, remove that line, or your traces keep the old name while logs
+and container metrics get the new one. To keep the old name everywhere, keep the line and
+[change the label too](#service-version-and-environment).
+
+The version, Git and container details, the image labels and the health check filter described on this page also came
+after that release.
+:::
+
+## Turn it on
+
+Two variables are enough. Add them to the `home-cms` service in your Compose file (on TrueNAS SCALE, in the app's YAML),
+next to the variables that are already there:
+
+```yaml
+services:
+  home-cms:
+    environment:
+      OTEL_ENABLED: "1"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://<agent-or-collector>:4318
+```
+
+Then recreate the container (`docker compose up -d`). Its log shows `OpenTelemetry started`, and **Settings >
+Observability** shows the endpoint. Traces arrive within seconds; metrics are sent once a minute.
+
+:::note[Using a .env file]
+Compose only passes on variables that the Compose file names. The
+[`docker-compose.yml` in the repository](https://github.com/kyletaylored/home-cms/blob/main/docker/docker-compose.yml)
+names the ones in the table below, so there you can set them in `.env` instead.
+:::
+
+## Which address to use
+
+The address is resolved from inside the Home CMS container, so `localhost` there means Home CMS itself. It depends on
+where your Agent or Collector runs:
+
+| It runs…                                                     | Endpoint                                                             |
+| ------------------------------------------------------------ | -------------------------------------------------------------------- |
+| In the same Compose project or Docker network                | `http://<service-name>:4318`, such as `http://datadog-agent:4318`    |
+| On the same machine, in another project or on host networking | `http://host.docker.internal:4318`, with the `extra_hosts` line below |
+| On another machine                                           | `http://<its-ip-address>:4318`                                       |
+
+TrueNAS SCALE and similar systems run every app as its own project, so the first row doesn't apply there.
+
+On Linux, `host.docker.internal` only exists if you add it to the `home-cms` service:
+
+```yaml
+services:
+  home-cms:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+```
+
+If the Agent or Collector is in another project without host networking, it must also publish port 4318.
 
 ## Environment variables
 
-| Variable                      | Required | Description                                                        |
-| ------------------------------ | -------- | -------------------------------------------------------------------- |
-| `OTEL_ENABLED`                 | Yes      | Set to `1` to turn on telemetry export. Unset or any other value = off |
-| `OTEL_EXPORTER_OTLP_ENDPOINT`  | Yes      | The OTLP HTTP endpoint to export to                                  |
-| `OTEL_EXPORTER_OTLP_HEADERS`   | No       | Comma-separated `key=value` headers (e.g. an API key)                |
-| `OTEL_SERVICE_NAME`            | No       | Service name reported to your backend (default `home-cms-server`) |
+| Variable                                            | Required | Description                                                                 |
+| --------------------------------------------------- | -------- | --------------------------------------------------------------------------- |
+| `OTEL_ENABLED`                                      | Yes      | Set to `1` to turn on telemetry export. Unset or any other value = off      |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`                       | Yes, in Docker | The OTLP HTTP endpoint to export to (default `http://localhost:4318`) |
+| `OTEL_EXPORTER_OTLP_HEADERS`                        | No       | Comma-separated `key=value` headers, if your endpoint asks for them         |
+| `OTEL_RESOURCE_ATTRIBUTES`                          | No       | Comma-separated `key=value` details to add to all data, such as `deployment.environment.name=homelab` |
+| `OTEL_SERVICE_NAME`                                 | No       | Service name reported to your backend (default `home-cms`). Wins over `service.name` in `OTEL_RESOURCE_ATTRIBUTES` |
+| `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | No       | `cumulative` (default) or `delta`. Datadog works best with `delta`          |
+
+In `OTEL_RESOURCE_ATTRIBUTES`, write a `,` or `=` inside a value as `%2C` or `%3D`. One mistake makes OpenTelemetry
+ignore the whole list, without an error.
+
+- **Why `OTEL_ENABLED`?** The OpenTelemetry standard is on unless you turn it off. Home CMS is the other way round.
+  The standard `OTEL_SDK_DISABLED=true` works too, and wins over `OTEL_ENABLED=1`. Set it under `environment`.
+- **Protocol:** Home CMS always uses OTLP over HTTP (port 4318), so `OTEL_EXPORTER_OTLP_PROTOCOL` has no effect on it.
+  gRPC (port 4317) isn't supported.
+
+## What Home CMS reports about itself
+
+You don't need to set any of these. Values in `OTEL_RESOURCE_ATTRIBUTES` replace them.
+
+| Attribute                                             | Value                                                       |
+| ----------------------------------------------------- | ----------------------------------------------------------- |
+| `service.name`                                        | `home-cms`                                                  |
+| `service.version`                                     | The release, such as `1.2.3`                                |
+| `vcs.ref.head.revision`, `vcs.repository.url.full`    | The commit and repository the published image was built from |
+| `container.id`                                        | The container, so your backend can link the two             |
+| `process.*`                                           | The Node.js process and version                             |
+
+The environment is never set for you, because only you know it. The host name is left out too: inside a container it's
+the container's id, which some backends would list as a new host after every update.
+
+Requests to `/api/health` aren't traced, so container health checks don't fill up your traces.
+
+## Logs
+
+Home CMS doesn't export logs over OTLP. It writes plain text to the container's output, where `docker logs home-cms`, a
+Datadog Agent with log collection turned on, or a Collector with a file log receiver can read it. The lines don't carry
+a trace id, so match them to traces by service and time.
 
 ## Recipe: Datadog Agent
 
-If you already run a [Datadog Agent](https://docs.datadoghq.com/opentelemetry/) with its OTLP intake
-enabled, point Home CMS directly at it:
+Point Home CMS at a [Datadog Agent](https://docs.datadoghq.com/opentelemetry/setup/otlp_ingest_in_the_agent/), using the
+right [address](#which-address-to-use) for your setup:
 
 ```bash
 OTEL_ENABLED=1
-OTEL_EXPORTER_OTLP_ENDPOINT=http://datadog-agent:4318
-OTEL_SERVICE_NAME=home-cms-server
+OTEL_EXPORTER_OTLP_ENDPOINT=http://<agent-address>:4318
+OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 ```
 
-No Datadog-specific code or SDK is involved — the Agent's OTLP intake accepts the same export
-Home CMS sends to any other backend.
+The Agent doesn't accept OTLP until you turn it on. Set this on the Agent's container:
+
+```bash
+DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_HTTP_ENDPOINT=0.0.0.0:4318
+```
+
+Or in `datadog.yaml`:
+
+```yaml
+otlp_config:
+  receiver:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+```
+
+`0.0.0.0` accepts data from your whole network, so don't forward the port on your router.
+
+:::caution
+If your Agent runs its bundled OpenTelemetry Collector (the `-full` image with an `otel-config.yaml`), the Collector
+already listens on 4318. Don't turn on `otlp_config` for the same port. If that Collector uses a `cumulativetodelta`
+processor, you can leave out the `delta` line.
+:::
+
+### Service, version and environment
+
+Datadog links traces, logs and container metrics through three tags:
+
+- **`service` and `version`** match without any setup. Traces carry them, and the published image has the
+  `com.datadoghq.tags.service` and `com.datadoghq.tags.version` labels that the Agent uses for logs and container metrics.
+- **`env`** comes from your Agent's own `env` setting. If it has none, set
+  `OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=homelab` (Agent 7.58 or newer).
+
+If you change `OTEL_SERVICE_NAME`, change the label too, or logs and traces no longer line up:
+
+```yaml
+services:
+  home-cms:
+    labels:
+      com.datadoghq.tags.service: my-name
+```
+
+Don't set `DD_SERVICE`, `DD_ENV` or `DD_VERSION` on the Home CMS container. OpenTelemetry doesn't read them, so they
+can't change its traces and metrics, only make them differ from what the Agent collects.
 
 ## Recipe: local OpenTelemetry Collector
 
@@ -55,16 +187,29 @@ is a starting point — edit its exporters to point at your own backend.
 
 ## Recipe: Prometheus
 
-Prometheus doesn't accept OTLP push directly, so route through the Collector's `prometheusremotewrite`
-exporter (already configured in the bundled `otel-collector-config.yaml`). Enable Prometheus's
-remote-write receiver:
+Prometheus needs `cumulative` metrics, which is the default. The bundled `otel-collector-config.yaml` sends them on with
+the Collector's Prometheus remote-write exporter. Enable Prometheus's remote-write receiver:
 
 ```bash
 prometheus --config.file=prometheus.yml --web.enable-remote-write-receiver
 ```
 
-Metrics Home CMS exports over OTLP will then show up in Prometheus under their OpenTelemetry metric
-names.
+The metrics then show up in Prometheus under their OpenTelemetry names, with dots turned into underscores
+and usually a unit at the end.
+
+## Nothing arrives?
+
+1. Check that `docker logs home-cms` shows `OpenTelemetry started` with the endpoint you expect. If the line is missing,
+   `OTEL_ENABLED` didn't reach the container.
+2. Check that the container can reach the endpoint:
+
+   ```bash
+   docker exec home-cms wget -qO- --post-data='{}' --header='Content-Type: application/json' http://<agent-or-collector>:4318/v1/traces
+   ```
+
+   An answer such as `{"partialSuccess":{}}` means the address is right. `bad address` or `Connection refused` means it
+   isn't, or OTLP isn't turned on there.
+3. Add `OTEL_LOG_LEVEL: debug` under `environment` to have Home CMS log export errors.
 
 ## What's next?
 
