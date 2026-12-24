@@ -30,7 +30,7 @@ export async function PATCH(
   const body = await request.json().catch(() => null);
   const parsed = UpdateAvoidanceSchema.safeParse(body);
   if (!parsed.success) {
-    return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+    return err(ErrorCodes.VALIDATION_ERROR, "Invalid avoidance update", 400);
   }
 
   const updates: Partial<typeof memberAvoidances.$inferInsert> = {};
