@@ -4,7 +4,8 @@ import { UpdateFamilyMemberSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
-import { familyMembers, memberAvoidances, recipes, mealRatings } from "@/lib/db/schema";
+import { familyMembers, recipes, mealRatings } from "@/lib/db/schema";
+import { getMemberAvoidances } from "@/lib/recipes/avoidances";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -34,10 +35,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   const updated = await db.query.familyMembers.findFirst({
     where: eq(familyMembers.id, params.id),
   });
-  const avoidances = await db
-    .select()
-    .from(memberAvoidances)
-    .where(eq(memberAvoidances.memberId, params.id));
+  const avoidances = await getMemberAvoidances(params.id);
 
   return ok({ ...updated, avoidances });
 }

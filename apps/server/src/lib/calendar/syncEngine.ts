@@ -342,21 +342,3 @@ export async function runSyncCycle(): Promise<{ ran: boolean; reason?: string }>
 
   return { ran: true, reason: `pulled ${touched.size}, pushed ${pushed}` };
 }
-
-let intervalHandle: ReturnType<typeof setInterval> | null = null;
-
-// Started once from src/app/startup.ts, the same place migrations/seeding
-// already run once per server process — reuses the existing
-// single-long-running-process assumption (see the plan: a DB advisory lock
-// would be needed for a multi-replica deployment, not a v1 concern).
-export function startSyncTimer(intervalMs = 5 * 60_000) {
-  if (intervalHandle) return;
-  intervalHandle = setInterval(() => {
-    runSyncCycle().catch((e) => console.error("Calendar sync cycle failed:", e));
-  }, intervalMs);
-}
-
-export function stopSyncTimer() {
-  if (intervalHandle) clearInterval(intervalHandle);
-  intervalHandle = null;
-}

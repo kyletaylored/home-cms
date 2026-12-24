@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, ClipboardList, X } from "lucide-react";
+import { Plus, ClipboardList, X } from "lucide-react";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -140,10 +141,18 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-xl" aria-hidden>
                   {list.icon ?? <ClipboardList className="h-5 w-5 text-muted-foreground" />}
                 </span>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => deleteList(list.id)}>
-                  <Trash2 className="h-4 w-4" />
-                  <span className="sr-only">Delete {list.name}</span>
-                </Button>
+                <ConfirmDelete
+                  className="h-8 w-8"
+                  name={list.name}
+                  title={`Delete ${list.name}`}
+                  description={
+                    sortedItems.length > 0
+                      ? `This deletes the list and its ${sortedItems.length} ${sortedItems.length === 1 ? "item" : "items"}. It can't be undone.`
+                      : "This deletes the list. It can't be undone."
+                  }
+                  actionLabel="Delete list"
+                  onConfirm={() => deleteList(list.id)}
+                />
               </div>
               <p className="text-base font-medium">{list.name}</p>
               <p className="text-sm tabular-nums text-muted-foreground">

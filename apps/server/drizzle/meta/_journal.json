@@ -127,6 +127,20 @@
       "when": 1784129613082,
       "tag": "0017_quiet_metal_master",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798134825217,
+      "tag": "0018_overconfident_tarot",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798137270617,
+      "tag": "0019_legal_yellowjacket",
+      "breakpoints": true
     }
   ]
 }

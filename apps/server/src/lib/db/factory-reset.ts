@@ -5,6 +5,8 @@ import {
   refreshTokens,
   recipes,
   ingredientCatalog,
+  ingredientGroups,
+  ingredientGroupMemberships,
   recipeComponents,
   ingredients,
   mealRatings,
@@ -14,10 +16,12 @@ import {
   memberAvoidances,
   kidsPicks,
   settings,
+  scheduledJobs,
   DEFAULT_SETTINGS,
 } from "./schema";
 import { backfillAdminFamilyMembers } from "./backfill";
 import { UPLOADS_DIR, AVATAR_UPLOADS_DIR } from "@/lib/images/uploads";
+import { clearJobRunnerAnchors } from "@/lib/jobs/runner";
 
 export type FactoryResetMode = "data-only" | "full";
 
@@ -45,8 +49,10 @@ async function wipeHouseholdData(): Promise<void> {
   await db.delete(ingredients);
   await db.delete(recipeComponents);
   await db.delete(recipes);
-  await db.delete(ingredientCatalog);
   await db.delete(memberAvoidances);
+  await db.delete(ingredientGroupMemberships);
+  await db.delete(ingredientCatalog);
+  await db.delete(ingredientGroups);
   await db.delete(familyMembers);
 
   emptyDir(UPLOADS_DIR);
@@ -67,6 +73,8 @@ export async function factoryResetFull(): Promise<void> {
   await wipeHouseholdData();
   await db.delete(refreshTokens);
   await db.delete(users);
+  await db.delete(scheduledJobs);
+  clearJobRunnerAnchors();
   await db.delete(settings);
   await db.insert(settings).values(DEFAULT_SETTINGS);
 }

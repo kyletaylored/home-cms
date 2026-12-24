@@ -73,6 +73,9 @@ async function addItem(page: Page, name: string, label: string) {
 
 async function deleteList(page: Page, name: string) {
   await page.getByRole("button", { name: `Delete ${name}`, exact: true }).click();
+  const confirmDialog = page.getByRole("alertdialog");
+  await expect(confirmDialog).toBeVisible();
+  await confirmDialog.getByRole("button", { name: "Delete list", exact: true }).click();
   await settle(page, async () => (await listCard(page, name).count()) === 0, "deleting a list");
   await expect(listCard(page, name)).toHaveCount(0);
 }

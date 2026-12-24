@@ -15,6 +15,24 @@ describe("ChoreCard", () => {
     expect(html).toContain("line-through");
     expect(html).toContain("Dishes");
   });
+
+  it("renders a sibling Undo button with aria-describedby when done and onUndo is provided", () => {
+    const html = renderToStaticMarkup(
+      <ChoreCard
+        name="Dishes"
+        icon={null}
+        reward="5 pts"
+        color="#336699"
+        done
+        onTap={() => {}}
+        onUndo={() => {}}
+      />,
+    );
+    expect(html).toContain("disabled");
+    expect(html).toContain("line-through");
+    expect(html).toContain("Undo");
+    expect(html).toContain("aria-describedby=");
+  });
 });
 
 describe("ChoreGroupHeader", () => {
@@ -56,5 +74,20 @@ describe("ConfirmDelete", () => {
       <ConfirmDelete name="Dishes" title="Delete Dishes" description="x" actionLabel="Delete chore" onConfirm={() => {}} />,
     );
     expect(html).toContain("Delete Dishes");
+  });
+
+  it("renders a custom trigger when provided", () => {
+    const html = renderToStaticMarkup(
+      <ConfirmDelete
+        name="profile photo"
+        title="Remove profile photo"
+        description="This can't be undone."
+        actionLabel="Remove photo"
+        onConfirm={() => {}}
+        trigger={<button type="button">Remove photo</button>}
+      />,
+    );
+    expect(html).toContain(">Remove photo<");
+    expect(html).not.toContain("sr-only");
   });
 });

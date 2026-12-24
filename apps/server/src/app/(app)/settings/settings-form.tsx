@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { SettingsSection } from "@/components/settings-section";
 import {
   Dialog,
@@ -73,6 +74,8 @@ export function SettingsForm({
   aiKeysConfigured,
   initialNavOrientation,
   otelStatus,
+  backupsSection,
+  scheduledJobsSection,
 }: {
   initial: Record<string, string>;
   googleOAuthSource: GoogleOAuthSource;
@@ -80,6 +83,8 @@ export function SettingsForm({
   aiKeysConfigured: Record<AiProvider, boolean>;
   initialNavOrientation: "auto" | "vertical" | "horizontal";
   otelStatus: { enabled: boolean; endpoint: string | null };
+  backupsSection?: React.ReactNode;
+  scheduledJobsSection?: React.ReactNode;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -640,14 +645,18 @@ export function SettingsForm({
                       {aiKeySaving[provider] ? "Validating…" : "Save key"}
                     </Button>
                     {configured && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => handleClearAiKey(provider)}
-                        disabled={aiKeySaving[provider]}
-                      >
-                        Clear
-                      </Button>
+                      <ConfirmDelete
+                        name={`${meta.label} API key`}
+                        title={`Clear ${meta.label} API key`}
+                        description={`This deletes the saved ${meta.label} API key. Features using ${meta.label} will stop until you save another key. It can't be undone.`}
+                        actionLabel="Clear key"
+                        onConfirm={() => handleClearAiKey(provider)}
+                        trigger={
+                          <Button type="button" variant="outline" disabled={aiKeySaving[provider]}>
+                            Clear
+                          </Button>
+                        }
+                      />
                     )}
                   </div>
                 </div>
@@ -709,9 +718,18 @@ export function SettingsForm({
             Save
           </Button>
           {oauthSource === "database" && (
-            <Button type="button" variant="outline" onClick={handleClearGoogleOAuth} disabled={savingOAuth}>
-              Revert to .env
-            </Button>
+            <ConfirmDelete
+              name="Google OAuth credentials"
+              title="Revert Google OAuth credentials"
+              description="This deletes the Google OAuth credentials saved in Settings and falls back to your .env values. It can't be undone."
+              actionLabel="Revert to .env"
+              onConfirm={handleClearGoogleOAuth}
+              trigger={
+                <Button type="button" variant="outline" disabled={savingOAuth}>
+                  Revert to .env
+                </Button>
+              }
+            />
           )}
         </div>
       </SettingsSection>
@@ -766,9 +784,18 @@ export function SettingsForm({
               <Button type="button" variant="outline" onClick={handleTestSmtp} disabled={testingSmtp}>
                 {testingSmtp ? "Sending..." : "Send test email"}
               </Button>
-              <Button type="button" variant="ghost" onClick={handleClearSmtp} disabled={savingSmtp}>
-                Clear
-              </Button>
+              <ConfirmDelete
+                name="SMTP settings"
+                title="Clear SMTP settings"
+                description="This deletes the saved SMTP server settings and password. Password-reset emails will stop until you configure SMTP again. It can't be undone."
+                actionLabel="Clear SMTP settings"
+                onConfirm={handleClearSmtp}
+                trigger={
+                  <Button type="button" variant="ghost" disabled={savingSmtp}>
+                    Clear
+                  </Button>
+                }
+              />
             </>
           )}
         </div>
@@ -838,6 +865,10 @@ export function SettingsForm({
           </Button>
         </div>
       </SettingsSection>
+
+      {backupsSection}
+
+      {scheduledJobsSection}
 
       <SettingsSection title="Danger zone" tone="danger">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">

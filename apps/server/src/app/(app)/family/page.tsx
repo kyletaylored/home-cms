@@ -2,7 +2,8 @@ import { eq, desc } from "drizzle-orm";
 import { requireUser } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
-import { familyMembers, memberAvoidances, choreCompletions, chores, bankTransactions, rewards } from "@/lib/db/schema";
+import { familyMembers, choreCompletions, chores, bankTransactions, rewards } from "@/lib/db/schema";
+import { getMemberAvoidances, listIngredientGroupsWithCounts } from "@/lib/recipes/avoidances";
 import { getBalance } from "@/lib/chores/getBalance";
 import { FamilyView } from "./family-view";
 import { PageBody } from "@/components/page-body";
@@ -12,14 +13,14 @@ export default async function FamilyPage() {
   const isAdmin = hasRole(user, "admin");
   const canManage = hasRole(user, "family_manager");
 
-  const members = await db.select().from(familyMembers);
+  const [members, ingredientGroups] = await Promise.all([
+    db.select().from(familyMembers),
+    listIngredientGroupsWithCounts(),
+  ]);
   const membersWithAvoidances = await Promise.all(
     members.map(async (member) => ({
       ...member,
-      avoidances: await db
-        .select()
-        .from(memberAvoidances)
-        .where(eq(memberAvoidances.memberId, member.id)),
+      avoidances: await getMemberAvoidances(member.id),
     })),
   );
 
@@ -94,6 +95,7 @@ export default async function FamilyPage() {
       </div>
       <FamilyView
         members={membersWithAvoidances}
+        ingredientGroups={ingredientGroups}
         canManageLogins={isAdmin}
         canManage={canManage}
         balances={balances}

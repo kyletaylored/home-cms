@@ -6,8 +6,12 @@ import { db } from "@/lib/db/client";
 import { settings as settingsTable, SETTING_KEYS, familyMembers, uiPreferences } from "@/lib/db/schema";
 import { getGoogleOAuthSource } from "@/lib/auth/google-oauth-settings";
 import { isSmtpConfigured } from "@/lib/email/smtp-settings";
+import { listJobs } from "@/lib/jobs/runner";
+import { getBackupOverview } from "@/lib/backups/backup";
 import { PageHeader } from "@/components/page-header";
 import { SettingsForm } from "./settings-form";
+import { BackupsSection } from "./backups-section";
+import { ScheduledJobsSection } from "./scheduled-jobs-section";
 import { PageBody } from "@/components/page-body";
 
 const NEVER_SEND_TO_CLIENT: string[] = [
@@ -55,6 +59,9 @@ export default async function SettingsPage() {
   const navPref = member
     ? await db.query.uiPreferences.findFirst({ where: eq(uiPreferences.memberId, member.id) })
     : null;
+  const scheduledJobs = await listJobs();
+  const backupOverview = await getBackupOverview();
+  const hour12 = (settingsMap[SETTING_KEYS.TIME_FORMAT] || "12h") !== "24h";
 
   return (
     <PageBody width="form" className="space-y-8">
@@ -74,6 +81,8 @@ export default async function SettingsPage() {
           enabled: process.env.OTEL_ENABLED === "1",
           endpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT ?? null,
         }}
+        backupsSection={<BackupsSection initialOverview={backupOverview} hour12={hour12} />}
+        scheduledJobsSection={<ScheduledJobsSection initialJobs={scheduledJobs} hour12={hour12} />}
       />
     </PageBody>
   );

@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { DashboardGrid } from "./dashboard-grid";
+
+const baseProps = {
+  widgets: [],
+  catalog: [
+    { id: "clock", label: "Clock", defaultWidthCols: 1, defaultHeightRows: 1 },
+    { id: "weather", label: "Weather", defaultWidthCols: 1, defaultHeightRows: 1 },
+  ],
+  calendarItems: [],
+  monthItems: null,
+  today: "2026-12-24",
+  choreBoard: [],
+  forecast: null,
+  members: [],
+  balances: [],
+  lists: [],
+  birthdays: [],
+};
+
+describe("DashboardGrid", () => {
+  it("shows Edit widgets outside kiosk mode", () => {
+    const html = renderToStaticMarkup(<DashboardGrid {...baseProps} />);
+    expect(html).toContain("Edit widgets");
+  });
+
+  it("hides Edit widgets and remove buttons in kiosk mode", () => {
+    const html = renderToStaticMarkup(<DashboardGrid {...baseProps} isKiosk />);
+    expect(html).not.toContain("Edit widgets");
+    expect(html).not.toContain("Add widget");
+    expect(html).not.toContain("Remove ");
+  });
+});

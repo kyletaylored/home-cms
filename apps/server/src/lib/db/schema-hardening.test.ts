@@ -4,6 +4,9 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import {
   ingredientCatalog,
+  ingredientGroups,
+  ingredientGroupMemberships,
+  memberAvoidances,
   chores,
   calendarEvents,
   calendarViewPreferences,
@@ -159,5 +162,150 @@ describe("ui_preferences.memberId onDelete cascade", () => {
 
     const pref = await db.query.uiPreferences.findFirst({ where: eq(uiPreferences.memberId, memberId) });
     expect(pref).toBeUndefined();
+  });
+});
+
+describe("ingredient_groups, memberships, and member_avoidances constraints", () => {
+  it("cascades deleting a catalog item or group from ingredient_group_memberships", async () => {
+    const catalogId = await createCatalogItem(`Group Test Item ${randomUUID().slice(0, 8)}`);
+    const groupId = randomUUID();
+    await db.insert(ingredientGroups).values({
+      id: groupId,
+      slug: `test-group-${randomUUID().slice(0, 8)}`,
+      name: "Test Group",
+      isAllergen: 0,
+      isBuiltin: 0,
+      sortOrder: 99,
+    });
+    await db.insert(ingredientGroupMemberships).values({ catalogId, groupId });
+
+    await db.delete(ingredientCatalog).where(eq(ingredientCatalog.id, catalogId));
+    const afterCatalogDelete = await db
+      .select()
+      .from(ingredientGroupMemberships)
+      .where(eq(ingredientGroupMemberships.groupId, groupId));
+    expect(afterCatalogDelete).toHaveLength(0);
+
+    const catalogId2 = await createCatalogItem(`Group Test Item 2 ${randomUUID().slice(0, 8)}`);
+    await db.insert(ingredientGroupMemberships).values({ catalogId: catalogId2, groupId });
+    await db.delete(ingredientGroups).where(eq(ingredientGroups.id, groupId));
+    const afterGroupDelete = await db
+      .select()
+      .from(ingredientGroupMemberships)
+      .where(eq(ingredientGroupMemberships.catalogId, catalogId2));
+    expect(afterGroupDelete).toHaveLength(0);
+  });
+
+  it("blocks deleting a catalog item or group referenced by member_avoidances (onDelete restrict)", async () => {
+    const memberId = await createFamilyMember(`Allergy Member ${randomUUID().slice(0, 8)}`);
+    const catalogId = await createCatalogItem(`Restricted Food ${randomUUID().slice(0, 8)}`);
+    const groupId = randomUUID();
+    await db.insert(ingredientGroups).values({
+      id: groupId,
+      slug: `restricted-group-${randomUUID().slice(0, 8)}`,
+      name: "Restricted Group",
+      isAllergen: 1,
+      isBuiltin: 0,
+      sortOrder: 99,
+    });
+
+    await db.insert(memberAvoidances).values({
+      id: randomUUID(),
+      memberId,
+      catalogId,
+      groupId: null,
+      avoidanceValue: "Restricted Food",
+      severity: "avoid",
+    });
+    await db.insert(memberAvoidances).values({
+      id: randomUUID(),
+      memberId,
+      catalogId: null,
+      groupId,
+      avoidanceValue: "Restricted Group",
+      severity: "avoid",
+    });
+
+    await expect(db.delete(ingredientCatalog).where(eq(ingredientCatalog.id, catalogId))).rejects.toThrow();
+    await expect(db.delete(ingredientGroups).where(eq(ingredientGroups.id, groupId))).rejects.toThrow();
+
+    // Deleting the family member cascades and frees the restrictions.
+    await db.delete(familyMembers).where(eq(familyMembers.id, memberId));
+    const remaining = await db.select().from(memberAvoidances).where(eq(memberAvoidances.memberId, memberId));
+    expect(remaining).toHaveLength(0);
+    await expect(db.delete(ingredientCatalog).where(eq(ingredientCatalog.id, catalogId))).resolves.not.toThrow();
+    await expect(db.delete(ingredientGroups).where(eq(ingredientGroups.id, groupId))).resolves.not.toThrow();
+  });
+
+  it("enforces CHECK constraint preventing both catalogId and groupId on the same avoidance row", async () => {
+    const memberId = await createFamilyMember(`Check Member ${randomUUID().slice(0, 8)}`);
+    const catalogId = await createCatalogItem(`Check Food ${randomUUID().slice(0, 8)}`);
+    const groupId = randomUUID();
+    await db.insert(ingredientGroups).values({
+      id: groupId,
+      slug: `check-group-${randomUUID().slice(0, 8)}`,
+      name: "Check Group",
+      isAllergen: 0,
+      isBuiltin: 0,
+      sortOrder: 99,
+    });
+
+    await expect(
+      db.insert(memberAvoidances).values({
+        id: randomUUID(),
+        memberId,
+        catalogId,
+        groupId,
+        avoidanceValue: "Invalid Both",
+        severity: "avoid",
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("enforces partial unique indexes on (memberId, catalogId) and (memberId, groupId)", async () => {
+    const memberId = await createFamilyMember(`Unique Member ${randomUUID().slice(0, 8)}`);
+    const catalogId = await createCatalogItem(`Unique Food ${randomUUID().slice(0, 8)}`);
+
+    await db.insert(memberAvoidances).values({
+      id: randomUUID(),
+      memberId,
+      catalogId,
+      groupId: null,
+      avoidanceValue: "Unique Food",
+      severity: "avoid",
+    });
+
+    await expect(
+      db.insert(memberAvoidances).values({
+        id: randomUUID(),
+        memberId,
+        catalogId,
+        groupId: null,
+        avoidanceValue: "Unique Food",
+        severity: "dislike",
+      }),
+    ).rejects.toThrow();
+
+    // Multiple unmatched legacy rows (both null) are still allowed.
+    await expect(
+      db.insert(memberAvoidances).values([
+        {
+          id: randomUUID(),
+          memberId,
+          catalogId: null,
+          groupId: null,
+          avoidanceValue: "Legacy A",
+          severity: "avoid",
+        },
+        {
+          id: randomUUID(),
+          memberId,
+          catalogId: null,
+          groupId: null,
+          avoidanceValue: "Legacy B",
+          severity: "avoid",
+        },
+      ]),
+    ).resolves.not.toThrow();
   });
 });

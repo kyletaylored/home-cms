@@ -86,9 +86,17 @@ export async function addAvoidance(
   memberId: string,
   avoidanceValue: string,
   severity: "dislike" | "avoid" = "avoid",
+  links?: { catalogId?: string | null; groupId?: string | null },
 ) {
   const id = randomUUID();
-  await db.insert(memberAvoidances).values({ id, memberId, avoidanceValue, severity });
+  await db.insert(memberAvoidances).values({
+    id,
+    memberId,
+    avoidanceValue,
+    severity,
+    catalogId: links?.catalogId ?? null,
+    groupId: links?.groupId ?? null,
+  });
   return id;
 }
 

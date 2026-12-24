@@ -43,6 +43,7 @@ test("the wizard creates the household and the admin, who can then sign in", asy
   await page.getByRole("button", { name: "Add another person" }).click();
   await page.getByLabel("Name of person 2").fill("Alex");
   await page.getByRole("checkbox", { name: "Alex is a child" }).check();
+  await page.locator("li", { hasText: "Child" }).nth(1).getByRole("button", { name: "Dairy", exact: true }).click();
   await page.getByRole("button", { name: "Next" }).click();
 
   await expect(page.getByText("Step 4 of 4")).toBeVisible();
@@ -57,8 +58,9 @@ test("the wizard creates the household and the admin, who can then sign in", asy
   // Signed in straight away, with what's left to do on Home.
   await expect(page).toHaveURL(/\/dashboard$/);
   const checklist = page.getByRole("region", { name: "Finish setting up" });
-  await expect(checklist.getByText("1 of 4 done")).toBeVisible();
+  await expect(checklist.getByText("2 of 4 done")).toBeVisible();
   await expect(checklist.getByRole("link", { name: /Add your family \(done\)/ })).toBeVisible();
+  await expect(checklist.getByRole("link", { name: /Note foods people avoid \(done\)/ })).toBeVisible();
   const settings = (await (await page.request.get("/api/settings")).json()).data as Record<string, string>;
   expect(settings.household_timezone).toBe(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone));
 
@@ -74,10 +76,11 @@ test("the wizard creates the household and the admin, who can then sign in", asy
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
-  // The admin is the household's first family member.
+  // The admin is the household's first family member, and Alex's Dairy group avoidance was saved.
   await page.goto("/family");
   await expect(page.getByText(adminName).first()).toBeVisible();
   await expect(page.getByText("Alex", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Dairy", { exact: true }).first()).toBeVisible();
 
   // The packs picked during setup are there.
   await page.goto("/chores/manage");

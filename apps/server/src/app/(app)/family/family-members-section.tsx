@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Plus, Pencil, KeyRound } from "lucide-react";
-import { DEFAULT_MEMBER_COLOR, type CatalogItem } from "@home-cms/shared";
+import { useState } from "react";
+import { Plus, Pencil, KeyRound, TriangleAlert, X } from "lucide-react";
+import {
+  DEFAULT_MEMBER_COLOR,
+  type Avoidance,
+  type CatalogItem,
+  type IngredientGroup,
+} from "@home-cms/shared";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
@@ -25,6 +31,7 @@ import { IconPicker } from "@/components/ui/icon-picker";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { MemberAvatar } from "@/components/member-avatar";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { FoodPicker, type FoodPickerSelectionItem } from "@/components/food-picker";
 import { cn } from "@/lib/utils";
 import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
@@ -43,7 +50,7 @@ interface MemberWithAvoidances {
   icon: string | null;
   birthday: string | null;
   userId: string | null;
-  avoidances: Array<{ id: string; avoidanceValue: string; severity: string }>;
+  avoidances: Avoidance[];
 }
 
 type Draft = { name: string; icon: string; avatarColor: string; isKid: boolean; birthday: string };
@@ -64,94 +71,25 @@ function daysInMonth(monthIndex: number): number {
 
 const EMPTY_LOGIN_DRAFT = { username: "", password: "", role: "household_member" as Role };
 
-// Free-text avoidance input with catalog-backed suggestions — unlike a
-// pick-one-item combobox, typing something not in the catalog (e.g. "dairy"
-// to catch multiple matching ingredients) is still valid, since avoidance
-// matching is a substring match against the catalog, not an exact-item
-// reference (see apps/server/src/lib/recipes/filter-by-preferences.ts).
-function AvoidanceInput({
-  value,
-  onChange,
-  onSubmit,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  onSubmit: () => void;
-}) {
-  const [results, setResults] = useState<CatalogItem[]>([]);
-  const [open, setOpen] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (value.trim().length < 1) return;
-    debounceRef.current = setTimeout(async () => {
-      const res = await fetch(`/api/catalog?search=${encodeURIComponent(value)}&limit=6`);
-      const json = await res.json().catch(() => null);
-      setResults(json?.data ?? []);
-    }, 250);
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, [value]);
-
-  // Derived rather than synced via effect — clearing the box should hide
-  // stale results immediately, without waiting on a render->effect->setState
-  // round trip.
-  const visibleResults = value.trim().length < 1 ? [] : results;
-
-  return (
-    <div className="relative flex-1">
-      <Input
-        placeholder="Add avoidance"
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value);
-          setOpen(true);
-        }}
-        onFocus={() => visibleResults.length > 0 && setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            setOpen(false);
-            onSubmit();
-          }
-        }}
-        className="h-8"
-      />
-      {open && visibleResults.length > 0 && (
-        <div className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border bg-popover text-popover-foreground shadow-md">
-          {visibleResults.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="block min-h-(--touch-target) w-full px-3 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => {
-                onChange(item.name);
-                setOpen(false);
-              }}
-            >
-              {item.name} <span className="text-xs text-muted-foreground">({item.category})</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function FamilyMembersSection({
   members,
+  ingredientGroups = [],
+  canManage = true,
   canManageLogins = false,
 }: {
   members: MemberWithAvoidances[];
+  ingredientGroups?: IngredientGroup[];
+  canManage?: boolean;
   canManageLogins?: boolean;
 }) {
   const refresh = useReliableRefresh(members);
   const { toast } = useToast();
-  const [avoidanceDrafts, setAvoidanceDrafts] = useState<Record<string, string>>({});
+  const [pickerMemberId, setPickerMemberId] = useState<string | null>(null);
+  const [linkingAvoidance, setLinkingAvoidance] = useState<{
+    memberId: string;
+    memberName: string;
+    avoidance: Avoidance;
+  } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<Draft>(EMPTY_DRAFT);
   const [adding, setAdding] = useState(false);
@@ -237,20 +175,66 @@ export function FamilyMembersSection({
     refresh();
   }
 
-  async function addAvoidance(memberId: string) {
-    const value = avoidanceDrafts[memberId]?.trim();
-    if (!value) return;
-    const res = await fetch(`/api/family-members/${memberId}/avoidances`, {
-      method: "POST",
+  async function saveAvoidancePreferences(
+    member: MemberWithAvoidances,
+    selected: FoodPickerSelectionItem[],
+  ): Promise<boolean> {
+    const selectedKeys = new Set(selected.map((s) => `${s.kind}:${s.id}`));
+    const existingLinked = member.avoidances.filter((a) => a.groupId || a.catalogId);
+    const toRemove = existingLinked.filter((a) => {
+      const key = a.groupId ? `group:${a.groupId}` : `catalog:${a.catalogId}`;
+      return !selectedKeys.has(key);
+    });
+
+    if (selected.length > 0) {
+      const res = await fetch(`/api/family-members/${member.id}/avoidances/bulk`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: selected.map((item) => ({
+            ...(item.kind === "group" ? { groupId: item.id } : { catalogId: item.id }),
+            severity: item.severity,
+          })),
+        }),
+      });
+      if (!res.ok) {
+        toast({ title: "Failed to save food preferences", variant: "destructive" });
+        return false;
+      }
+    }
+
+    for (const removed of toRemove) {
+      const res = await fetch(`/api/family-members/${member.id}/avoidances/${removed.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        toast({ title: "Failed to remove food preference", variant: "destructive" });
+        return false;
+      }
+    }
+
+    refresh();
+    return true;
+  }
+
+  async function linkLegacyAvoidance(
+    memberId: string,
+    avoidanceId: string,
+    target: { kind: "group"; group: IngredientGroup } | { kind: "catalog"; item: CatalogItem },
+  ): Promise<boolean> {
+    const res = await fetch(`/api/family-members/${memberId}/avoidances/${avoidanceId}`, {
+      method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ avoidanceValue: value, severity: "avoid" }),
+      body: JSON.stringify(
+        target.kind === "group" ? { groupId: target.group.id } : { catalogId: target.item.id },
+      ),
     });
     if (!res.ok) {
-      toast({ title: "Failed to add avoidance", variant: "destructive" });
-      return;
+      toast({ title: "Failed to link food preference", variant: "destructive" });
+      return false;
     }
-    setAvoidanceDrafts((d) => ({ ...d, [memberId]: "" }));
     refresh();
+    return true;
   }
 
   async function removeAvoidance(memberId: string, avoidanceId: string) {
@@ -291,6 +275,25 @@ export function FamilyMembersSection({
 
   const dialogOpen = adding || editingId !== null;
   const grantingLoginMember = members.find((m) => m.id === grantingLoginId) ?? null;
+  const pickerMember = members.find((m) => m.id === pickerMemberId) ?? null;
+  const pickerInitialSelections: FoodPickerSelectionItem[] = (pickerMember?.avoidances ?? [])
+    .filter((a) => a.groupId || a.catalogId)
+    .map((a) =>
+      a.groupId
+        ? {
+            kind: "group" as const,
+            id: a.groupId,
+            name: a.avoidanceValue,
+            severity: a.severity,
+          }
+        : {
+            kind: "catalog" as const,
+            id: a.catalogId!,
+            name: a.avoidanceValue,
+            category: "other",
+            severity: a.severity,
+          },
+    );
 
   return (
     <div className="space-y-4">
@@ -341,43 +344,111 @@ export function FamilyMembersSection({
                 />
               </div>
             </CardHeader>
-            <CardContent className="space-y-2">
-              <ul className="flex flex-wrap gap-1">
-                {member.avoidances.map((avoidance) => (
-                  <li
-                    key={avoidance.id}
-                    className={cn(
-                      "flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs",
-                      avoidance.severity === "avoid"
-                        ? "border-destructive/30 text-destructive"
-                        : "border-border text-muted-foreground",
+            <CardContent className="space-y-3">
+              {(() => {
+                const linkedAvoidances = member.avoidances.filter((a) => !a.needsReview && (a.groupId || a.catalogId));
+                const unmatchedAvoidances = member.avoidances.filter((a) => a.needsReview || (!a.groupId && !a.catalogId));
+
+                return (
+                  <>
+                    <ul className="flex flex-wrap gap-1.5">
+                      {linkedAvoidances.map((avoidance) => (
+                        <li
+                          key={avoidance.id}
+                          className={cn(
+                            "flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs",
+                            avoidance.severity === "avoid"
+                              ? "border-destructive/30 text-destructive"
+                              : "border-border text-muted-foreground",
+                          )}
+                          title={`${avoidance.severity === "avoid" ? "Avoid" : "Dislike"}${avoidance.groupId ? " (group)" : ""}`}
+                        >
+                          <span>
+                            {avoidance.avoidanceValue}
+                            {avoidance.severity === "dislike" ? " (dislike)" : ""}
+                          </span>
+                          {avoidance.groupId && (
+                            <span className="text-muted-foreground">· group</span>
+                          )}
+                          {canManage && (
+                            <button
+                              type="button"
+                              className="inline-flex min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-sm hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              onClick={() => removeAvoidance(member.id, avoidance.id)}
+                              aria-label={`Remove ${avoidance.avoidanceValue} avoidance for ${member.name}`}
+                            >
+                              <X className="h-3 w-3" aria-hidden />
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                      {member.avoidances.length === 0 && (
+                        <li className="text-xs text-muted-foreground">No foods noted</li>
+                      )}
+                    </ul>
+
+                    {unmatchedAvoidances.length > 0 && (
+                      <div className="space-y-1.5 rounded-md border border-border bg-secondary/40 p-2">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+                          <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                          Needs review
+                        </p>
+                        <ul className="space-y-1">
+                          {unmatchedAvoidances.map((avoidance) => (
+                            <li key={avoidance.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <span className="flex items-center gap-1.5">
+                                <Badge variant={avoidance.severity === "avoid" ? "destructive" : "outline"}>
+                                  {avoidance.avoidanceValue}
+                                </Badge>
+                                <span className="text-muted-foreground">Not linked</span>
+                              </span>
+                              {canManage && (
+                                <div className="flex items-center gap-1">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() =>
+                                      setLinkingAvoidance({
+                                        memberId: member.id,
+                                        memberName: member.name,
+                                        avoidance,
+                                      })
+                                    }
+                                  >
+                                    Link
+                                  </Button>
+                                  <button
+                                    type="button"
+                                    className="inline-flex min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-sm text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    onClick={() => removeAvoidance(member.id, avoidance.id)}
+                                    aria-label={`Remove ${avoidance.avoidanceValue} avoidance for ${member.name}`}
+                                  >
+                                    <X className="h-3.5 w-3.5" aria-hidden />
+                                  </button>
+                                </div>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     )}
-                  >
-                    {avoidance.avoidanceValue}
-                    <button
-                      type="button"
-                      className="min-h-(--touch-target) min-w-(--touch-target) rounded-sm px-0.5 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      onClick={() => removeAvoidance(member.id, avoidance.id)}
-                      aria-label={`Remove ${avoidance.avoidanceValue} avoidance for ${member.name}`}
-                    >
-                      ×
-                    </button>
-                  </li>
-                ))}
-                {member.avoidances.length === 0 && (
-                  <li className="text-xs text-muted-foreground">No avoidances</li>
-                )}
-              </ul>
-              <div className="flex gap-2">
-                <AvoidanceInput
-                  value={avoidanceDrafts[member.id] ?? ""}
-                  onChange={(value) => setAvoidanceDrafts((d) => ({ ...d, [member.id]: value }))}
-                  onSubmit={() => addAvoidance(member.id)}
-                />
-                <Button size="sm" variant="outline" onClick={() => addAvoidance(member.id)}>
-                  Add
-                </Button>
-              </div>
+
+                    {canManage && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => setPickerMemberId(member.id)}
+                      >
+                        <Plus className="h-4 w-4" aria-hidden />
+                        Pick foods
+                      </Button>
+                    )}
+                  </>
+                );
+              })()}
             </CardContent>
           </Card>
         ))}
@@ -489,6 +560,36 @@ export function FamilyMembersSection({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {pickerMember && (
+        <FoodPicker
+          open={Boolean(pickerMember)}
+          onOpenChange={(open) => !open && setPickerMemberId(null)}
+          mode="preferences"
+          title={`Food preferences for ${pickerMember.name}`}
+          description="Pick whole groups first, or single ingredients. Choose avoid or dislike for each."
+          initialGroups={ingredientGroups}
+          initialSelections={pickerInitialSelections}
+          canAddToCatalog={canManage}
+          onSavePreferences={(items) => saveAvoidancePreferences(pickerMember, items)}
+        />
+      )}
+
+      {linkingAvoidance && (
+        <FoodPicker
+          open={Boolean(linkingAvoidance)}
+          onOpenChange={(open) => !open && setLinkingAvoidance(null)}
+          mode="link"
+          title={`Link “${linkingAvoidance.avoidance.avoidanceValue}” for ${linkingAvoidance.memberName}`}
+          description="Choose the matching group or ingredient from the shared list."
+          initialGroups={ingredientGroups}
+          initialSearch={linkingAvoidance.avoidance.avoidanceValue}
+          canAddToCatalog={canManage}
+          onLinkTarget={(target) =>
+            linkLegacyAvoidance(linkingAvoidance.memberId, linkingAvoidance.avoidance.id, target)
+          }
+        />
+      )}
 
       {canManageLogins && (
         <Dialog open={grantingLoginId !== null} onOpenChange={(open) => !open && setGrantingLoginId(null)}>

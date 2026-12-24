@@ -1,0 +1,53 @@
+import { runSyncCycle } from "@/lib/calendar/syncEngine";
+import {
+  BACKUP_JOB_ID,
+  getBackupJobSchedule,
+  isBackupEnabled,
+  runBackupJob,
+} from "@/lib/backups/backup";
+import { NOTIFICATION_RETENTION_DAYS, runCleanupJob } from "./cleanup";
+import type { JobDefinition } from "./types";
+
+/**
+ * Code-defined scheduled jobs — there are no user-written jobs.
+ */
+export const JOBS: readonly JobDefinition[] = [
+  {
+    id: "calendar-sync",
+    name: "Google Calendar sync",
+    description: "Pulls and pushes household events, meals, and tasks when Google Calendar is enabled and linked",
+    schedule: { kind: "interval", everyMinutes: 5 },
+    run: async () => {
+      const result = await runSyncCycle();
+      return {
+        summary: result.ran ? result.reason : `Skipped (${result.reason ?? "not configured"})`,
+      };
+    },
+  },
+  {
+    id: "cleanup",
+    name: "Database clean-up",
+    description: `Removes expired sessions, expired password reset links, and read notifications older than ${NOTIFICATION_RETENTION_DAYS} days`,
+    schedule: { kind: "daily", hour: 3, minute: 0 },
+    run: async (ctx) => {
+      const result = await runCleanupJob(ctx.now);
+      return { summary: result.summary };
+    },
+  },
+  {
+    id: BACKUP_JOB_ID,
+    name: "Automatic backup",
+    description: "Creates a verified .tar.gz archive of the database and uploads (excludes ENCRYPTION_KEY)",
+    schedule: { kind: "daily", hour: 2, minute: 0 },
+    resolveSchedule: getBackupJobSchedule,
+    isEnabled: isBackupEnabled,
+    run: async (ctx) => {
+      const result = await runBackupJob({ now: ctx.now, trigger: ctx.trigger });
+      return { summary: result.summary };
+    },
+  },
+];
+
+export function getJobDefinition(id: string, jobs: readonly JobDefinition[] = JOBS): JobDefinition | undefined {
+  return jobs.find((job) => job.id === id);
+}

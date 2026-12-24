@@ -27,9 +27,13 @@ test.describe("recipe journey", () => {
       await page.waitForLoadState("networkidle");
       // The name input has only a placeholder (no label), so it is found by placeholder.
       await page.getByPlaceholder("Recipe name").fill(name);
-      await page.getByLabel("Search ingredients...").fill("shrimp");
+      await page.getByRole("button", { name: "Pick ingredients", exact: true }).click();
+      const picker = page.getByRole("dialog");
+      await expect(picker).toBeVisible();
+      await picker.getByRole("searchbox", { name: "Search groups or ingredients" }).fill("shrimp");
       // "shrimp" is in the demo catalog and matches the seeded avoidance of Kid 2 (severity avoid).
-      await page.getByRole("button", { name: "shrimp (protein)", exact: true }).click();
+      await picker.getByRole("button", { name: /^shrimp\b/ }).click();
+      await picker.getByRole("button", { name: "Add 1 ingredient", exact: true }).click();
       await page.getByRole("button", { name: "Save recipe", exact: true }).click();
       await expect(page).toHaveURL(/\/recipes\/(?!new$)[^/]+$/);
       recipeId = new URL(page.url()).pathname.split("/").pop() ?? null;

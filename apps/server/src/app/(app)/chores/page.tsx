@@ -14,6 +14,7 @@ export default async function ChoresPage() {
   const canManage = hasRole(user, "family_manager");
 
   const [items, allMembers] = await Promise.all([getChoreBoard(), db.select().from(familyMembers)]);
+  const currentMemberId = allMembers.find((m) => m.userId === user.id)?.id ?? null;
 
   return (
     <PageBody>
@@ -33,7 +34,12 @@ export default async function ChoresPage() {
           </Button>
         )}
       </div>
-      <ChoresView items={items} members={allMembers} />
+      <ChoresView
+        items={items}
+        members={allMembers}
+        currentMemberId={currentMemberId}
+        canManage={canManage}
+      />
     </PageBody>
   );
 }

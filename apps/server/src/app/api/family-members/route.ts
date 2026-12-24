@@ -5,7 +5,8 @@ import { CreateFamilyMemberSchema, DEFAULT_MEMBER_COLOR } from "@home-cms/shared
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
-import { familyMembers, memberAvoidances } from "@/lib/db/schema";
+import { familyMembers } from "@/lib/db/schema";
+import { getMemberAvoidances } from "@/lib/recipes/avoidances";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -16,10 +17,7 @@ export async function GET(request: NextRequest) {
   const members = await db.select().from(familyMembers);
   const withAvoidances = await Promise.all(
     members.map(async (member) => {
-      const avoidances = await db
-        .select()
-        .from(memberAvoidances)
-        .where(eq(memberAvoidances.memberId, member.id));
+      const avoidances = await getMemberAvoidances(member.id);
       return { ...member, avoidances };
     }),
   );

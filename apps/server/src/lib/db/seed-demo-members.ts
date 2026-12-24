@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db } from "./client";
-import { familyMembers, memberAvoidances } from "./schema";
+import { familyMembers, ingredientCatalog, memberAvoidances } from "./schema";
 
 // The generic Parent/Kid 1/Kid 2 roster (with avoidances) the demo household
 // and several e2e specs build on. Deliberately NOT part of startup seeding:
@@ -18,34 +18,44 @@ export async function seedDemoMembers() {
       { id: kid2Id, name: "Kid 2", isKid: 1, avatarColor: "#2a8277" },
     ]);
 
+    const catalogRows = await db
+      .select({ id: ingredientCatalog.id, nameNormalized: ingredientCatalog.nameNormalized })
+      .from(ingredientCatalog);
+    const catalogIdByName = new Map(catalogRows.map((row) => [row.nameNormalized, row.id]));
+
     await db.insert(memberAvoidances).values([
       {
         id: randomUUID(),
         memberId: kid1Id,
+        catalogId: catalogIdByName.get("chicken drumstick") ?? null,
         avoidanceValue: "chicken drumstick",
         severity: "avoid",
       },
       {
         id: randomUUID(),
         memberId: kid1Id,
+        catalogId: catalogIdByName.get("chicken wing") ?? null,
         avoidanceValue: "chicken wing",
         severity: "avoid",
       },
       {
         id: randomUUID(),
         memberId: kid1Id,
+        catalogId: catalogIdByName.get("steak") ?? null,
         avoidanceValue: "steak",
         severity: "avoid",
       },
       {
         id: randomUUID(),
         memberId: kid2Id,
+        catalogId: catalogIdByName.get("shrimp") ?? null,
         avoidanceValue: "shrimp",
         severity: "avoid",
       },
       {
         id: randomUUID(),
         memberId: kid2Id,
+        catalogId: catalogIdByName.get("scallops") ?? null,
         avoidanceValue: "scallops",
         severity: "avoid",
       },

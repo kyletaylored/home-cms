@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import { eq } from "drizzle-orm";
 import { db } from "./client";
 import { ingredientCatalog, dashboardWidgetDefinitions } from "./schema";
+import { seedIngredientGroups, seedCatalogGroupMemberships } from "./seed-groups";
 import type { IngredientCategory } from "@home-cms/shared";
 
 // The full widget catalog — every widget type a member can add to their
@@ -306,20 +307,22 @@ export async function seedCatalog() {
   const existing = await db.select().from(ingredientCatalog).limit(1);
   if (existing.length > 0) {
     console.log("Ingredient catalog already seeded, skipping.");
-    return;
+  } else {
+    const items = buildSeedItems();
+    for (const item of items) {
+      await db.insert(ingredientCatalog).values({
+        id: randomUUID(),
+        name: item.name,
+        nameNormalized: item.name.toLowerCase().trim(),
+        category: item.category,
+        isBuiltin: 1,
+      });
+    }
+    console.log(`Seeded ${items.length} ingredient catalog items.`);
   }
 
-  const items = buildSeedItems();
-  for (const item of items) {
-    await db.insert(ingredientCatalog).values({
-      id: randomUUID(),
-      name: item.name,
-      nameNormalized: item.name.toLowerCase().trim(),
-      category: item.category,
-      isBuiltin: 1,
-    });
-  }
-  console.log(`Seeded ${items.length} ingredient catalog items.`);
+  await seedIngredientGroups();
+  await seedCatalogGroupMemberships();
 }
 
 // Per-row idempotent (not "skip if any row exists") so that adding a new

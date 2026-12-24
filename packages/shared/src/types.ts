@@ -9,6 +9,7 @@ import {
   UpdateRecipeSchema,
   IngredientSchema,
   RecipeComponentSchema,
+  IngredientGroupSchema,
   CatalogItemSchema,
   CreateCatalogItemSchema,
   MealRatingSchema,
@@ -21,6 +22,8 @@ import {
   ShoppingListSchema,
   AvoidanceSchema,
   CreateAvoidanceSchema,
+  BulkCreateAvoidancesSchema,
+  UpdateAvoidanceSchema,
   FamilyMemberSchema,
   CreateFamilyMemberSchema,
   UpdateFamilyMemberSchema,
@@ -64,6 +67,14 @@ import {
   GenerateRecipeRequestSchema,
   GeneratedRecipeSchema,
   PexelsPhotoSchema,
+  JobScheduleSchema,
+  ScheduledJobSchema,
+  BackupSettingsSchema,
+  UpdateBackupSettingsSchema,
+  BackupEntrySchema,
+  BackupLastRunSchema,
+  BackupOverviewSchema,
+  RunBackupResponseSchema,
 } from "./schemas";
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
@@ -75,6 +86,7 @@ export type CreateRecipe = z.infer<typeof CreateRecipeSchema>;
 export type UpdateRecipe = z.infer<typeof UpdateRecipeSchema>;
 export type Ingredient = z.infer<typeof IngredientSchema>;
 export type RecipeComponent = z.infer<typeof RecipeComponentSchema>;
+export type IngredientGroup = z.infer<typeof IngredientGroupSchema>;
 export type CatalogItem = z.infer<typeof CatalogItemSchema>;
 export type CreateCatalogItem = z.infer<typeof CreateCatalogItemSchema>;
 export type MealRating = z.infer<typeof MealRatingSchema>;
@@ -87,6 +99,8 @@ export type ShoppingItem = z.infer<typeof ShoppingItemSchema>;
 export type ShoppingList = z.infer<typeof ShoppingListSchema>;
 export type Avoidance = z.infer<typeof AvoidanceSchema>;
 export type CreateAvoidance = z.infer<typeof CreateAvoidanceSchema>;
+export type BulkCreateAvoidances = z.infer<typeof BulkCreateAvoidancesSchema>;
+export type UpdateAvoidance = z.infer<typeof UpdateAvoidanceSchema>;
 export type FamilyMember = z.infer<typeof FamilyMemberSchema>;
 export type CreateFamilyMember = z.infer<typeof CreateFamilyMemberSchema>;
 export type UpdateFamilyMember = z.infer<typeof UpdateFamilyMemberSchema>;
@@ -130,3 +144,11 @@ export type UnifiedCalendarItem = z.infer<typeof UnifiedCalendarItemSchema>;
 export type GenerateRecipeRequest = z.infer<typeof GenerateRecipeRequestSchema>;
 export type GeneratedRecipe = z.infer<typeof GeneratedRecipeSchema>;
 export type PexelsPhoto = z.infer<typeof PexelsPhotoSchema>;
+export type JobSchedule = z.infer<typeof JobScheduleSchema>;
+export type ScheduledJob = z.infer<typeof ScheduledJobSchema>;
+export type BackupSettings = z.infer<typeof BackupSettingsSchema>;
+export type UpdateBackupSettings = z.infer<typeof UpdateBackupSettingsSchema>;
+export type BackupEntry = z.infer<typeof BackupEntrySchema>;
+export type BackupLastRun = z.infer<typeof BackupLastRunSchema>;
+export type BackupOverview = z.infer<typeof BackupOverviewSchema>;
+export type RunBackupResponse = z.infer<typeof RunBackupResponseSchema>;

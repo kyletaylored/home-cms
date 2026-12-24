@@ -135,7 +135,7 @@ export const TOUCH_SCREENS: TouchScreen[] = [
   { name: "login", path: "/login", signedOut: true },
   { name: "forgot password", path: "/forgot-password", signedOut: true },
   { name: "dashboard", path: "/dashboard" },
-  { name: "dashboard, editing widgets", path: "/dashboard", open: async (page) => {
+  { name: "dashboard, editing widgets", path: "/dashboard", kiosk: false, open: async (page) => {
       await tapButton("Edit widgets")(page);
       await page.getByRole("button", { name: "Done", exact: true }).waitFor();
     } },

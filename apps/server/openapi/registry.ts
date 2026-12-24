@@ -13,6 +13,8 @@ import { registerMiscPaths } from "./paths/misc";
 import { registerDashboardPaths } from "./paths/dashboard";
 import { registerNotificationPaths } from "./paths/notifications";
 import { registerStarterPackPaths } from "./paths/starter-packs";
+import { registerJobPaths } from "./paths/jobs";
+import { registerBackupPaths } from "./paths/backups";
 
 registerAuthPaths(registry);
 registerFamilyMemberPaths(registry);
@@ -24,6 +26,8 @@ registerMiscPaths(registry);
 registerDashboardPaths(registry);
 registerNotificationPaths(registry);
 registerStarterPackPaths(registry);
+registerJobPaths(registry);
+registerBackupPaths(registry);
 
 export function generateOpenApiDocument() {
   const generator = new OpenApiGeneratorV31(registry.definitions);

@@ -294,17 +294,20 @@ test.describe("calendar journey", () => {
         expect(saved.data?.title).toBe(edited);
         expect(saved.data?.allDay).toBe(1);
 
-        // Delete asks for confirmation first; keeping the event leaves it in place.
+        // Delete asks for confirmation first; cancelling leaves the event in place.
         await page.getByText(edited, { exact: true }).first().click();
         await dialog.getByRole("button", { name: "Delete", exact: true }).click();
-        await dialog.getByRole("button", { name: "Keep event", exact: true }).click();
+        const confirmDialog = page.getByRole("alertdialog");
+        await expect(confirmDialog).toBeVisible();
+        await confirmDialog.getByRole("button", { name: "Cancel", exact: true }).click();
+        await expect(confirmDialog).toBeHidden();
         await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
         await expect(dialog).toBeHidden();
         await expect(page.getByText(edited, { exact: true }).first()).toBeVisible();
 
         await page.getByText(edited, { exact: true }).first().click();
         await dialog.getByRole("button", { name: "Delete", exact: true }).click();
-        await dialog.getByRole("button", { name: "Confirm delete", exact: true }).click();
+        await page.getByRole("alertdialog").getByRole("button", { name: "Delete event", exact: true }).click();
         await expect(dialog).toBeHidden();
         await expect(page.getByText(edited, { exact: true })).toBeHidden();
         expect(await findEventId(baseURL, date, edited)).toBeNull();

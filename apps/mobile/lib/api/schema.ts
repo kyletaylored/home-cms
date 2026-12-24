@@ -1551,7 +1551,10 @@ export interface paths {
             };
         };
         put?: never;
-        /** Add a food avoidance to a family member (family_manager or admin only) */
+        /**
+         * Add a food avoidance to a family member (family_manager or admin only)
+         * @description Links to a catalog ingredient (`catalogId`), an ingredient group (`groupId`), or (for legacy callers) free text (`avoidanceValue`). Linked entries upsert by (memberId, catalogId) or (memberId, groupId) — updating an existing link returns 200 instead of duplicating.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1565,7 +1568,9 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        avoidanceValue: string;
+                        catalogId?: string;
+                        groupId?: string;
+                        avoidanceValue?: string;
                         /** @enum {string} */
                         severity: "dislike" | "avoid";
                         reason?: string;
@@ -1573,6 +1578,22 @@ export interface paths {
                 };
             };
             responses: {
+                /** @description Updated existing linked avoidance */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Avoidance"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
                 /** @description Created */
                 201: {
                     headers: {
@@ -1581,6 +1602,134 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: components["schemas"]["Avoidance"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/family-members/{id}/avoidances/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add or update multiple food avoidances at once (family_manager or admin only)
+         * @description Saves several linked catalog ingredients and/or ingredient groups for a family member in one request, each with its own severity (`avoid` or `dislike`). Existing links for the same member are updated in place.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        items: {
+                            catalogId?: string;
+                            groupId?: string;
+                            /**
+                             * @default avoid
+                             * @enum {string}
+                             */
+                            severity?: "dislike" | "avoid";
+                            reason?: string;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved avoidances */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Avoidance"][];
                             error: {
                                 /** @example VALIDATION_ERROR */
                                 code: string;
@@ -1752,7 +1901,115 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update a family member's food avoidance (family_manager or admin only)
+         * @description Updates severity or reason, or converts a legacy unmatched text avoidance to link to a `catalogId` or `groupId`. If the member already has an avoidance for the target, merges them without downgrading `avoid` to `dislike`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    avoidanceId: string;
+                };
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        catalogId?: string | null;
+                        groupId?: string | null;
+                        /** @enum {string} */
+                        severity?: "dislike" | "avoid";
+                        reason?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated avoidance */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Avoidance"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/family-members/{id}/balance": {
@@ -2715,6 +2972,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ingredient-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List ingredient groups (allergens and dietary categories)
+         * @description Returns all allergen and dietary groups ordered with common allergens first, including the count of catalog ingredients in each group.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Ingredient groups with ingredient counts */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["IngredientGroup"][];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/catalog": {
         parameters: {
             query?: never;
@@ -2723,15 +3042,16 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Search the ingredient catalog
-         * @description `search` is required (min 1 char after trim) — this route has no unfiltered listing mode.
+         * Browse or search the ingredient catalog
+         * @description Supports searching by name (`search`), filtering by `category` or `groupId`, or browsing the full catalog when omitted. Each item includes its linked ingredient groups.
          */
         get: {
             parameters: {
-                query: {
-                    search: string;
+                query?: {
+                    search?: string;
                     category?: string;
-                    /** @description Defaults to 20, capped at 100 */
+                    groupId?: string;
+                    /** @description Defaults to 20 when searching or 500 when browsing, capped at 500 */
                     limit?: string;
                 };
                 header?: never;
@@ -2756,22 +3076,6 @@ export interface paths {
                         };
                     };
                 };
-                /** @description search is missing or empty */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: null;
-                            error: {
-                                /** @example VALIDATION_ERROR */
-                                code: string;
-                                message: string;
-                            };
-                        };
-                    };
-                };
                 /** @description Missing, expired, or invalid access token */
                 401: {
                     headers: {
@@ -2793,7 +3097,7 @@ export interface paths {
         put?: never;
         /**
          * Add a custom ingredient to the catalog (family_manager+)
-         * @description Idempotent by normalized name: if an item with the same lowercased/trimmed name already exists, returns that existing item with 200 instead of creating a duplicate (isBuiltin: 0 items only originate here; seeded items have isBuiltin: 1).
+         * @description Idempotent by normalized name: if an item with the same lowercased/trimmed name already exists, attaches any newly specified `groupIds` and returns that existing item with 200 instead of creating a duplicate (isBuiltin: 0 items only originate here; seeded items have isBuiltin: 1).
          */
         post: {
             parameters: {
@@ -2809,6 +3113,7 @@ export interface paths {
                         name: string;
                         /** @enum {string} */
                         category: "staple" | "spice" | "pantry" | "fresh" | "protein" | "grain" | "dairy" | "other";
+                        groupIds?: string[];
                     };
                 };
             };
@@ -4783,6 +5088,103 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chores/{id}/completions/{completionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Undo a chore completion
+         * @description Deletes a chore_completions row and cleans up any notifications emitted for it (sourceType: "chore_completion", sourceId: completionId) in one transaction. Because balances are always computed live from chore_completions + bank_transactions, removing the row automatically reverses either points or currency earned. family_manager and admin can undo any completion; a household_member can undo their own completion or one belonging to a non-login family member (shared kiosk profile), but gets 403 for another login-linked member's completion or an orphaned completion.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    completionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Completion undone */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: Record<string, never>;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -10614,6 +11016,578 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List code-defined scheduled jobs and their latest run state
+         * @description Admin only. Returns every job defined in code along with its persisted last run status, timestamps, duration, summary/error, and next scheduled run in the household time zone.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Scheduled jobs with current state */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ScheduledJob"][];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a scheduled job immediately
+         * @description Admin only. Runs the job synchronously and returns its updated state. Job execution failures are recorded on the job (`lastStatus: "failed"`, `lastError`) and returned as 200. Returns 409 if the job is already running and 404 if the job id is unknown.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Updated job state after the run finishes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ScheduledJob"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description The request conflicts with existing state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example CONFLICT */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get backup settings, status, disk warning, and stored backup archives
+         * @description Admin only. Returns backup configuration, effective destination path, whether backups share the same disk as the database (`sameDisk`), latest run status and integrity result, next scheduled run, and available `.tar.gz` archives.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current backup overview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BackupOverview"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update backup schedule, retention, and optional destination folder
+         * @description Admin only. Validates frequency (`hourly`, `daily`, `weekly`), retention count (`1`–`90`), and optional absolute destination directory (cannot point inside `uploads/` or at the database file).
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Backup settings fields to update */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateBackupSettings"];
+                };
+            };
+            responses: {
+                /** @description Updated backup overview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BackupOverview"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/backups/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a verified backup immediately
+         * @description Admin only. Runs the `backup` scheduled job synchronously using the shared job lock. Creates an online SQLite snapshot with `VACUUM INTO`, verifies it with `PRAGMA integrity_check`, archives the database and `uploads/` (excluding `ENCRYPTION_KEY` and `.env`) into a `.tar.gz`, and prunes older backups only after verification succeeds. Failures are recorded on the job, notify all admins, and are returned as 200 with `job.lastStatus: "failed"`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Completed backup job state and refreshed overview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["RunBackupResponse"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description The request conflicts with existing state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example CONFLICT */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backups/{filename}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a stored backup archive
+         * @description Admin only. Streams a single verified `.tar.gz` backup archive with `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, and `Cache-Control: no-store`. Strict filename and path checks reject traversal attempts and symlinks.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    filename: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Gzipped POSIX ustar backup archive */
+                200: {
+                    headers: {
+                        /** @description Attachment header with the validated archive filename */
+                        "Content-Disposition"?: string;
+                        /** @description Always nosniff */
+                        "X-Content-Type-Options"?: string;
+                        /** @description Always no-store */
+                        "Cache-Control"?: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/gzip": string;
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -10653,6 +11627,10 @@ export interface components {
             avoidanceValue: string;
             /** @enum {string} */
             severity: "dislike" | "avoid";
+            catalogId?: string | null;
+            groupId?: string | null;
+            matchedIngredientName?: string | null;
+            unmatched?: boolean;
         };
         Avoidance: {
             id: string;
@@ -10661,6 +11639,73 @@ export interface components {
             reason: string | null;
             /** @enum {string} */
             severity: "dislike" | "avoid";
+            catalogId?: string | null;
+            groupId?: string | null;
+            groupSlug?: string | null;
+            needsReview?: boolean;
+        };
+        BackupEntry: {
+            filename: string;
+            sizeBytes: number;
+            createdAt: string;
+        };
+        /** @enum {string} */
+        BackupFrequency: "hourly" | "daily" | "weekly";
+        BackupLastRun: {
+            /** @enum {string|null} */
+            status: "running" | "success" | "failed" | null;
+            startedAt: string | null;
+            finishedAt: string | null;
+            durationMs: number | null;
+            summary: string | null;
+            error: string | null;
+            /** @enum {string|null} */
+            integrityStatus: "ok" | "failed" | null;
+            latestSizeBytes: number | null;
+        };
+        BackupOverview: {
+            settings: {
+                enabled: boolean;
+                /** @enum {string} */
+                frequency: "hourly" | "daily" | "weekly";
+                retentionCount: number;
+                destinationDir: string | null;
+                envBackupDir: string | null;
+            };
+            effectiveDestinationDir: string;
+            defaultDestinationDir: string;
+            sameDisk: boolean;
+            sameDiskWarning: string | null;
+            destinationWritable: boolean;
+            destinationError: string | null;
+            scheduleLabel: string;
+            timeZone: string;
+            nextRunAt: string | null;
+            lastRun: {
+                /** @enum {string|null} */
+                status: "running" | "success" | "failed" | null;
+                startedAt: string | null;
+                finishedAt: string | null;
+                durationMs: number | null;
+                summary: string | null;
+                error: string | null;
+                /** @enum {string|null} */
+                integrityStatus: "ok" | "failed" | null;
+                latestSizeBytes: number | null;
+            };
+            backups: {
+                filename: string;
+                sizeBytes: number;
+                createdAt: string;
+            }[];
+        };
+        BackupSettings: {
+            enabled: boolean;
+            /** @enum {string} */
+            frequency: "hourly" | "daily" | "weekly";
+            retentionCount: number;
+            destinationDir: string | null;
+            envBackupDir: string | null;
         };
         BankTransaction: {
             id: string;
@@ -10674,6 +11719,18 @@ export interface components {
             note: string | null;
             recordedByMemberId: string | null;
             createdAt: string;
+        };
+        BulkCreateAvoidances: {
+            items: {
+                catalogId?: string;
+                groupId?: string;
+                /**
+                 * @default avoid
+                 * @enum {string}
+                 */
+                severity?: "dislike" | "avoid";
+                reason?: string;
+            }[];
         };
         CalendarEvent: {
             id: string;
@@ -10722,6 +11779,16 @@ export interface components {
             nameNormalized: string;
             category: string;
             isBuiltin: number;
+            groups?: {
+                id: string;
+                slug: string;
+                name: string;
+                isAllergen: number;
+                isBuiltin: number;
+                sortOrder: number;
+                ingredientCount?: number;
+            }[];
+            groupIds?: string[];
         };
         ChoreAssignment: {
             id: string;
@@ -10759,6 +11826,8 @@ export interface components {
             recurrence: string;
             due: boolean;
             done: boolean;
+            completionId?: string | null;
+            completedByMemberId?: string | null;
         };
         ChoreCompletion: {
             id: string;
@@ -10791,7 +11860,9 @@ export interface components {
             }[];
         };
         CreateAvoidance: {
-            avoidanceValue: string;
+            catalogId?: string;
+            groupId?: string;
+            avoidanceValue?: string;
             /** @enum {string} */
             severity: "dislike" | "avoid";
             reason?: string;
@@ -10809,6 +11880,7 @@ export interface components {
             name: string;
             /** @enum {string} */
             category: "staple" | "spice" | "pantry" | "fresh" | "protein" | "grain" | "dairy" | "other";
+            groupIds?: string[];
         };
         CreateChoreAssignment: {
             memberId: string;
@@ -10963,6 +12035,10 @@ export interface components {
                 reason: string | null;
                 /** @enum {string} */
                 severity: "dislike" | "avoid";
+                catalogId?: string | null;
+                groupId?: string | null;
+                groupSlug?: string | null;
+                needsReview?: boolean;
             }[];
         };
         ForgotPasswordRequest: {
@@ -11000,6 +12076,15 @@ export interface components {
             }[];
             instructions: string;
         };
+        IngredientGroup: {
+            id: string;
+            slug: string;
+            name: string;
+            isAllergen: number;
+            isBuiltin: number;
+            sortOrder: number;
+            ingredientCount?: number;
+        };
         Ingredient: {
             id: string;
             recipeId: string;
@@ -11010,6 +12095,22 @@ export interface components {
             name: string;
             nameNormalized: string;
             category: string;
+        };
+        JobSchedule: {
+            /** @enum {string} */
+            kind: "interval";
+            everyMinutes: number;
+        } | {
+            /** @enum {string} */
+            kind: "daily";
+            hour: number;
+            minute: number;
+        } | {
+            /** @enum {string} */
+            kind: "weekly";
+            dayOfWeek: number;
+            hour: number;
+            minute: number;
         };
         KidsPick: {
             id: string;
@@ -11048,6 +12149,10 @@ export interface components {
                     avoidanceValue: string;
                     /** @enum {string} */
                     severity: "dislike" | "avoid";
+                    catalogId?: string | null;
+                    groupId?: string | null;
+                    matchedIngredientName?: string | null;
+                    unmatched?: boolean;
                 }[];
             } | null;
         };
@@ -11119,6 +12224,10 @@ export interface components {
                     avoidanceValue: string;
                     /** @enum {string} */
                     severity: "dislike" | "avoid";
+                    catalogId?: string | null;
+                    groupId?: string | null;
+                    matchedIngredientName?: string | null;
+                    unmatched?: boolean;
                 }[];
             };
             leftoverSourceRecipeName?: string | null;
@@ -11203,6 +12312,10 @@ export interface components {
                 avoidanceValue: string;
                 /** @enum {string} */
                 severity: "dislike" | "avoid";
+                catalogId?: string | null;
+                groupId?: string | null;
+                matchedIngredientName?: string | null;
+                unmatched?: boolean;
             }[];
         };
         RedeemRewardRequest: {
@@ -11233,6 +12346,108 @@ export interface components {
             active: number;
             createdByMemberId: string | null;
             createdAt: string;
+        };
+        RunBackupResponse: {
+            job: {
+                id: string;
+                name: string;
+                description: string;
+                schedule: {
+                    /** @enum {string} */
+                    kind: "interval";
+                    everyMinutes: number;
+                } | {
+                    /** @enum {string} */
+                    kind: "daily";
+                    hour: number;
+                    minute: number;
+                } | {
+                    /** @enum {string} */
+                    kind: "weekly";
+                    dayOfWeek: number;
+                    hour: number;
+                    minute: number;
+                };
+                scheduleLabel: string;
+                timeZone: string;
+                /** @enum {string|null} */
+                lastStatus: "running" | "success" | "failed" | null;
+                lastStartedAt: string | null;
+                lastFinishedAt: string | null;
+                lastDurationMs: number | null;
+                lastSummary: string | null;
+                lastError: string | null;
+                nextRunAt: string;
+                running: boolean;
+            };
+            overview: {
+                settings: {
+                    enabled: boolean;
+                    /** @enum {string} */
+                    frequency: "hourly" | "daily" | "weekly";
+                    retentionCount: number;
+                    destinationDir: string | null;
+                    envBackupDir: string | null;
+                };
+                effectiveDestinationDir: string;
+                defaultDestinationDir: string;
+                sameDisk: boolean;
+                sameDiskWarning: string | null;
+                destinationWritable: boolean;
+                destinationError: string | null;
+                scheduleLabel: string;
+                timeZone: string;
+                nextRunAt: string | null;
+                lastRun: {
+                    /** @enum {string|null} */
+                    status: "running" | "success" | "failed" | null;
+                    startedAt: string | null;
+                    finishedAt: string | null;
+                    durationMs: number | null;
+                    summary: string | null;
+                    error: string | null;
+                    /** @enum {string|null} */
+                    integrityStatus: "ok" | "failed" | null;
+                    latestSizeBytes: number | null;
+                };
+                backups: {
+                    filename: string;
+                    sizeBytes: number;
+                    createdAt: string;
+                }[];
+            };
+        };
+        ScheduledJob: {
+            id: string;
+            name: string;
+            description: string;
+            schedule: {
+                /** @enum {string} */
+                kind: "interval";
+                everyMinutes: number;
+            } | {
+                /** @enum {string} */
+                kind: "daily";
+                hour: number;
+                minute: number;
+            } | {
+                /** @enum {string} */
+                kind: "weekly";
+                dayOfWeek: number;
+                hour: number;
+                minute: number;
+            };
+            scheduleLabel: string;
+            timeZone: string;
+            /** @enum {string|null} */
+            lastStatus: "running" | "success" | "failed" | null;
+            lastStartedAt: string | null;
+            lastFinishedAt: string | null;
+            lastDurationMs: number | null;
+            lastSummary: string | null;
+            lastError: string | null;
+            nextRunAt: string;
+            running: boolean;
         };
         ShoppingItem: {
             name: string;
@@ -11315,6 +12530,20 @@ export interface components {
             date: string;
             memberId: string | null;
             done: boolean;
+        };
+        UpdateAvoidance: {
+            catalogId?: string | null;
+            groupId?: string | null;
+            /** @enum {string} */
+            severity?: "dislike" | "avoid";
+            reason?: string | null;
+        };
+        UpdateBackupSettings: {
+            enabled?: boolean;
+            /** @enum {string} */
+            frequency?: "hourly" | "daily" | "weekly";
+            retentionCount?: number;
+            destinationDir?: string | null;
         };
         UpdateCalendarEvent: {
             title?: string;

@@ -1,11 +1,12 @@
 "use server";
 
-import { ApplyStarterPacksSchema, DEFAULT_MEMBER_COLOR, MEMBER_COLORS } from "@home-cms/shared";
+import { ApplyStarterPacksSchema, COMMON_ALLERGEN_SLUGS, DEFAULT_MEMBER_COLOR, MEMBER_COLORS } from "@home-cms/shared";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db/client";
-import { eq } from "drizzle-orm";
-import { users, familyMembers, settings, SETTING_KEYS } from "@/lib/db/schema";
+import { eq, inArray } from "drizzle-orm";
+import { users, familyMembers, ingredientGroups, memberAvoidances, settings, SETTING_KEYS } from "@/lib/db/schema";
+import { seedIngredientGroups } from "@/lib/db/seed-groups";
 import { provisionDefaultLayouts } from "@/lib/dashboard/provisionDefaultLayout";
 import { isSetupComplete } from "@/lib/db/settings";
 import { applyStarterPacks } from "@/lib/starter-packs/apply";
@@ -20,7 +21,15 @@ const SetupSchema = z.object({
   email: z.union([z.literal(""), z.string().email()]),
   password: z.string().min(8),
 });
-const FamilySchema = z.array(z.object({ name: z.string().trim().min(1).max(100), isKid: z.boolean() })).max(20);
+const FamilySchema = z
+  .array(
+    z.object({
+      name: z.string().trim().min(1).max(100),
+      isKid: z.boolean(),
+      avoidGroupSlugs: z.array(z.enum(COMMON_ALLERGEN_SLUGS)).max(COMMON_ALLERGEN_SLUGS.length).optional(),
+    }),
+  )
+  .max(20);
 
 const ALREADY_SET_UP = { error: "This household is already set up. Sign in instead." };
 
@@ -64,6 +73,23 @@ export async function completeSetup(formData: FormData): Promise<{ error: string
   const memberId = randomUUID();
   const passwordHash = await hashPassword(password);
 
+  const extraMembers = (family.success ? family.data : []).map((person, index) => ({
+    id: randomUUID(),
+    name: person.name,
+    isKid: person.isKid ? 1 : 0,
+    avatarColor: MEMBER_COLORS[(index + 1) % MEMBER_COLORS.length],
+    avoidGroupSlugs: person.avoidGroupSlugs ?? [],
+  }));
+  const requestedSlugs = [...new Set(extraMembers.flatMap((m) => m.avoidGroupSlugs))];
+  if (requestedSlugs.length > 0) {
+    try {
+      await seedIngredientGroups();
+    } catch (error) {
+      console.error("Couldn't seed ingredient groups during setup", error);
+      return { error: "Couldn't load the food allergen list to save your family's avoidances. Try again." };
+    }
+  }
+
   // One transaction, so an interrupted setup leaves nothing behind and can be run again. It checks once more that
   // setup is still open: someone else can finish it while the password above is being hashed.
   let created: boolean;
@@ -78,14 +104,38 @@ export async function completeSetup(formData: FormData): Promise<{ error: string
       tx.insert(familyMembers)
         .values([
           { id: memberId, name, isKid: 0, avatarColor: DEFAULT_MEMBER_COLOR, userId },
-          ...(family.success ? family.data : []).map((person, index) => ({
-            id: randomUUID(),
-            name: person.name,
-            isKid: person.isKid ? 1 : 0,
-            avatarColor: MEMBER_COLORS[(index + 1) % MEMBER_COLORS.length],
-          })),
+          ...extraMembers.map(({ id, name, isKid, avatarColor }) => ({ id, name, isKid, avatarColor })),
         ])
         .run();
+
+      if (requestedSlugs.length > 0) {
+        const groupRows = tx
+          .select()
+          .from(ingredientGroups)
+          .where(inArray(ingredientGroups.slug, requestedSlugs))
+          .all();
+        const groupBySlug = new Map(groupRows.map((g) => [g.slug, g]));
+        const missingSlugs = requestedSlugs.filter((slug) => !groupBySlug.has(slug));
+        if (missingSlugs.length > 0) {
+          throw new Error(`Missing ingredient groups during setup: ${missingSlugs.join(", ")}`);
+        }
+        const avoidanceRows = extraMembers.flatMap((member) =>
+          [...new Set(member.avoidGroupSlugs)].map((slug) => {
+            const group = groupBySlug.get(slug)!;
+            return {
+              id: randomUUID(),
+              memberId: member.id,
+              catalogId: null,
+              groupId: group.id,
+              avoidanceValue: group.name,
+              severity: "avoid" as const,
+            };
+          }),
+        );
+        if (avoidanceRows.length > 0) {
+          tx.insert(memberAvoidances).values(avoidanceRows).run();
+        }
+      }
 
       const values = [
         { key: SETTING_KEYS.HOUSEHOLD_NAME as string, value: householdName },

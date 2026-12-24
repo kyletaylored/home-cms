@@ -75,6 +75,29 @@ export type MealEntryKind = (typeof MEAL_ENTRY_KINDS)[number];
 export const AVOIDANCE_SEVERITIES = ["dislike", "avoid"] as const;
 export type AvoidanceSeverity = (typeof AVOIDANCE_SEVERITIES)[number];
 
+export const INGREDIENT_CATEGORY_LABELS: Record<IngredientCategory, string> = {
+  protein: "Protein",
+  dairy: "Dairy",
+  fresh: "Produce & fresh",
+  grain: "Grains & bread",
+  pantry: "Pantry",
+  spice: "Spices & seasonings",
+  staple: "Staples",
+  other: "Other",
+};
+
+export const COMMON_ALLERGEN_SLUGS = [
+  "dairy",
+  "eggs",
+  "peanuts",
+  "tree-nuts",
+  "shellfish",
+  "fish",
+  "gluten",
+  "soy",
+  "sesame",
+] as const;
+
 export const COMPLEXITY_LABELS: Record<number, string> = {
   1: "Open & heat",
   2: "Simple one-pan",
@@ -114,4 +137,13 @@ export type CalendarSourceType = (typeof CALENDAR_SOURCE_TYPES)[number];
 
 export const CALENDAR_SYNC_CONFLICT_SIDES = ["local", "google"] as const;
 export type CalendarSyncConflictSide = (typeof CALENDAR_SYNC_CONFLICT_SIDES)[number];
+
+export const SCHEDULED_JOB_STATUSES = ["running", "success", "failed"] as const;
+export type ScheduledJobStatus = (typeof SCHEDULED_JOB_STATUSES)[number];
+
+export const BACKUP_FREQUENCIES = ["hourly", "daily", "weekly"] as const;
+export type BackupFrequency = (typeof BACKUP_FREQUENCIES)[number];
+export const BACKUP_MIN_RETENTION = 1;
+export const BACKUP_MAX_RETENTION = 90;
+export const BACKUP_DEFAULT_RETENTION = 7;
 

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera } from "lucide-react";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { UserAvatar } from "@/components/user-avatar";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
@@ -79,9 +80,18 @@ export function AvatarUpload({
             : "Using your Gravatar (based on your email), or initials if none is set."}
         </p>
         {hasCustomPhoto && (
-          <Button type="button" variant="ghost" size="sm" onClick={handleRemove} className="h-9 px-2 text-xs">
-            Remove photo
-          </Button>
+          <ConfirmDelete
+            name="profile photo"
+            title="Remove profile photo"
+            description="This deletes your uploaded photo and switches back to your Gravatar or initials. It can't be undone."
+            actionLabel="Remove photo"
+            onConfirm={handleRemove}
+            trigger={
+              <Button type="button" variant="ghost" size="sm" className="h-9 px-2 text-xs">
+                Remove photo
+              </Button>
+            }
+          />
         )}
       </div>
     </div>

@@ -9,6 +9,10 @@ import {
   BANK_TRANSACTION_TYPES,
   CALENDAR_SOURCE_TYPES,
   CALENDAR_SYNC_CONFLICT_SIDES,
+  SCHEDULED_JOB_STATUSES,
+  BACKUP_FREQUENCIES,
+  BACKUP_MIN_RETENTION,
+  BACKUP_MAX_RETENTION,
 } from "./constants";
 
 // Auth
@@ -66,6 +70,10 @@ export const AvoidanceFlagSchema = z.object({
   memberName: z.string(),
   avoidanceValue: z.string(),
   severity: z.enum(["dislike", "avoid"]),
+  catalogId: z.string().nullable().optional(),
+  groupId: z.string().nullable().optional(),
+  matchedIngredientName: z.string().nullable().optional(),
+  unmatched: z.boolean().optional(),
 });
 
 // Recipes
@@ -127,6 +135,17 @@ export const RecipeComponentSchema = z.object({
   sortOrder: z.number(),
 });
 
+// Ingredient groups (allergens & dietary categories)
+export const IngredientGroupSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  name: z.string(),
+  isAllergen: z.number(),
+  isBuiltin: z.number(),
+  sortOrder: z.number(),
+  ingredientCount: z.number().optional(),
+});
+
 // Catalog
 export const CatalogItemSchema = z.object({
   id: z.string(),
@@ -134,10 +153,13 @@ export const CatalogItemSchema = z.object({
   nameNormalized: z.string(),
   category: z.string(),
   isBuiltin: z.number(),
+  groups: z.array(IngredientGroupSchema).optional(),
+  groupIds: z.array(z.string()).optional(),
 });
 export const CreateCatalogItemSchema = z.object({
   name: z.string().min(1),
   category: z.enum(INGREDIENT_CATEGORIES),
+  groupIds: z.array(z.string().min(1)).optional(),
 });
 
 // Meal ratings
@@ -224,12 +246,53 @@ export const AvoidanceSchema = z.object({
   avoidanceValue: z.string(),
   reason: z.string().nullable(),
   severity: z.enum(["dislike", "avoid"]),
+  catalogId: z.string().nullable().optional(),
+  groupId: z.string().nullable().optional(),
+  groupSlug: z.string().nullable().optional(),
+  needsReview: z.boolean().optional(),
 });
-export const CreateAvoidanceSchema = z.object({
-  avoidanceValue: z.string().min(1),
-  severity: z.enum(["dislike", "avoid"]),
-  reason: z.string().optional(),
+export const CreateAvoidanceSchema = z
+  .object({
+    catalogId: z.string().min(1).optional(),
+    groupId: z.string().min(1).optional(),
+    avoidanceValue: z.string().min(1).optional(),
+    severity: z.enum(["dislike", "avoid"]),
+    reason: z.string().optional(),
+  })
+  .refine(
+    (data) => Boolean(data.catalogId) || Boolean(data.groupId) || Boolean(data.avoidanceValue?.trim()),
+    { message: "Provide a catalogId, groupId, or avoidanceValue" },
+  )
+  .refine((data) => !(data.catalogId && data.groupId), {
+    message: "Provide either catalogId or groupId, not both",
+  });
+export const BulkCreateAvoidancesSchema = z.object({
+  items: z
+    .array(
+      z
+        .object({
+          catalogId: z.string().min(1).optional(),
+          groupId: z.string().min(1).optional(),
+          severity: z.enum(["dislike", "avoid"]).default("avoid"),
+          reason: z.string().optional(),
+        })
+        .refine((data) => Boolean(data.catalogId) !== Boolean(data.groupId), {
+          message: "Each item must specify exactly one of catalogId or groupId",
+        }),
+    )
+    .min(1)
+    .max(100),
 });
+export const UpdateAvoidanceSchema = z
+  .object({
+    catalogId: z.string().min(1).nullable().optional(),
+    groupId: z.string().min(1).nullable().optional(),
+    severity: z.enum(["dislike", "avoid"]).optional(),
+    reason: z.string().nullable().optional(),
+  })
+  .refine((data) => !(data.catalogId && data.groupId), {
+    message: "Provide either catalogId or groupId, not both",
+  });
 export const FamilyMemberSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -341,6 +404,11 @@ export const ChoreBoardItemSchema = z.object({
   recurrence: z.string(),
   due: z.boolean(),
   done: z.boolean(),
+  // Optional/nullable for backwards compatibility with older clients: the
+  // completion that marked this item done (and who did it), so the board can
+  // offer an Undo action.
+  completionId: z.string().nullable().optional(),
+  completedByMemberId: z.string().nullable().optional(),
 });
 
 // Chore completions — append-only event log, mirrors meal_ratings/kids_picks
@@ -726,6 +794,97 @@ export const ApiResponseSchema = <T extends z.ZodType>(dataSchema: T) =>
     data: dataSchema.nullable(),
     error: z.object({ code: z.string(), message: z.string() }).nullable(),
   });
+
+// Scheduled jobs
+export const JobScheduleSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("interval"),
+    everyMinutes: z.number().int().min(1),
+  }),
+  z.object({
+    kind: z.literal("daily"),
+    hour: z.number().int().min(0).max(23),
+    minute: z.number().int().min(0).max(59),
+  }),
+  z.object({
+    kind: z.literal("weekly"),
+    dayOfWeek: z.number().int().min(0).max(6), // 0=Sun..6=Sat
+    hour: z.number().int().min(0).max(23),
+    minute: z.number().int().min(0).max(59),
+  }),
+]);
+
+export const ScheduledJobSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  schedule: JobScheduleSchema,
+  scheduleLabel: z.string(),
+  timeZone: z.string(),
+  lastStatus: z.enum(SCHEDULED_JOB_STATUSES).nullable(),
+  lastStartedAt: z.string().nullable(),
+  lastFinishedAt: z.string().nullable(),
+  lastDurationMs: z.number().int().nullable(),
+  lastSummary: z.string().nullable(),
+  lastError: z.string().nullable(),
+  nextRunAt: z.string(),
+  running: z.boolean(),
+});
+
+// Automatic backups
+export const BackupFrequencySchema = z.enum(BACKUP_FREQUENCIES);
+
+export const BackupSettingsSchema = z.object({
+  enabled: z.boolean(),
+  frequency: BackupFrequencySchema,
+  retentionCount: z.number().int().min(BACKUP_MIN_RETENTION).max(BACKUP_MAX_RETENTION),
+  destinationDir: z.string().nullable(),
+  envBackupDir: z.string().nullable(),
+});
+
+export const UpdateBackupSettingsSchema = z.object({
+  enabled: z.boolean().optional(),
+  frequency: BackupFrequencySchema.optional(),
+  retentionCount: z.number().int().min(BACKUP_MIN_RETENTION).max(BACKUP_MAX_RETENTION).optional(),
+  destinationDir: z.string().max(1024).nullable().optional(),
+});
+
+export const BackupEntrySchema = z.object({
+  filename: z.string(),
+  sizeBytes: z.number().int().min(0),
+  createdAt: z.string(),
+});
+
+export const BackupLastRunSchema = z.object({
+  status: z.enum(SCHEDULED_JOB_STATUSES).nullable(),
+  startedAt: z.string().nullable(),
+  finishedAt: z.string().nullable(),
+  durationMs: z.number().int().nullable(),
+  summary: z.string().nullable(),
+  error: z.string().nullable(),
+  integrityStatus: z.enum(["ok", "failed"]).nullable(),
+  latestSizeBytes: z.number().int().min(0).nullable(),
+});
+
+export const BackupOverviewSchema = z.object({
+  settings: BackupSettingsSchema,
+  effectiveDestinationDir: z.string(),
+  defaultDestinationDir: z.string(),
+  sameDisk: z.boolean(),
+  sameDiskWarning: z.string().nullable(),
+  destinationWritable: z.boolean(),
+  destinationError: z.string().nullable(),
+  scheduleLabel: z.string(),
+  timeZone: z.string(),
+  nextRunAt: z.string().nullable(),
+  lastRun: BackupLastRunSchema,
+  backups: z.array(BackupEntrySchema),
+});
+
+export const RunBackupResponseSchema = z.object({
+  job: ScheduledJobSchema,
+  overview: BackupOverviewSchema,
+});
 
 // Pagination
 export const PaginatedSchema = <T extends z.ZodType>(itemSchema: T) =>
