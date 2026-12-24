@@ -2,31 +2,24 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ErrorPanel } from "@/components/error-panel";
+import { RouteError, type RouteErrorProps } from "@/components/route-error";
 
-export default function GlobalErrorBoundary({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function GlobalErrorBoundary(props: RouteErrorProps) {
+  const { error } = props;
+
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
-    <ErrorPanel
+    <RouteError
+      {...props}
       fullScreen
       title="Something went wrong"
-      description="An unexpected error occurred. You can try again, or head back to the home page."
-      actions={
-        <>
-          <Button variant="outline" onClick={() => (window.location.href = "/")}>
-            Home
-          </Button>
-          <Button onClick={() => reset()}>Try again</Button>
-        </>
+      secondaryAction={
+        <Button variant="outline" onClick={() => (window.location.href = "/")}>
+          Home
+        </Button>
       }
     />
   );

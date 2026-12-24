@@ -27,9 +27,21 @@ const slopRule = [
   ]),
 ];
 
+// Error pages show a plain sentence and the digest (components/route-error.tsx), never the error's own text:
+// it is Next's long generic message or raw technical detail.
+const errorTextRule = {
+  selector: "MemberExpression[object.name=/^(error|err|e)$/][property.name=/^(message|stack)$/], MemberExpression[object.property.name='error'][property.name=/^(message|stack)$/]",
+  message: "Don't show an error's message or stack on an error page. Use <RouteError>, which shows the error code.",
+};
+
 const config = [
   ...nextConfig,
   { files: ["src/**/*.{ts,tsx}"], ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"], rules: { "no-restricted-syntax": slopRule } },
+  {
+    // Repeats slopRule because a later no-restricted-syntax entry replaces the earlier one.
+    files: ["src/app/**/error.tsx", "src/app/global-error.tsx", "src/components/route-error.tsx"],
+    rules: { "no-restricted-syntax": [...slopRule, errorTextRule] },
+  },
   { ignores: [".next-e2e/**", "playwright-report/**", "test-results/**"] },
 ];
 

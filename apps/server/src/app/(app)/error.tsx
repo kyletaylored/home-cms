@@ -1,17 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { ErrorPanel } from "@/components/error-panel";
+import { RouteError, type RouteErrorProps } from "@/components/route-error";
 
-export default function Error({ error }: { error: Error & { digest?: string }; reset: () => void }) {
-  const router = useRouter();
-
-  return (
-    <ErrorPanel
-      title="Something went wrong"
-      description={error.message}
-      actions={<Button onClick={() => router.refresh()}>Try again</Button>}
-    />
-  );
+export default function Error(props: RouteErrorProps) {
+  return <RouteError {...props} title="Something went wrong" />;
 }
