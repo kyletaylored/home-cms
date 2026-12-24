@@ -6,7 +6,7 @@ description: Run Home CMS on TrueNAS SCALE 24.10 or newer with a custom app, a d
 import { Aside, Code } from '@astrojs/starlight/components';
 import compose from '../../../../../../docker/truenas/compose.yaml?raw';
 
-This guide installs Home CMS on TrueNAS SCALE 24.10 (Electric Eel) or newer using **Install via YAML**, TrueNAS's
+This guide installs Home CMS on TrueNAS SCALE 24.10 (Electric Eel) or newer using **Custom App via YAML**, TrueNAS's
 way of running a Docker Compose file as an app. Your family's data lives in a dataset on your own pool, and ZFS
 snapshots give you backups.
 
@@ -88,7 +88,7 @@ Google sign-in callbacks and password-reset links are built from it.
 ## 4. Install the app
 
 1. Go to **Apps**, click **Discover Apps**, open the three-dot menu at the top right, and choose
-   **Install via YAML**.
+   **Custom App via YAML** (some versions call it **Install via YAML**).
 2. Name the app `home-cms`.
 3. Paste the file below into **Custom Config** and replace the five values marked `FILL IN`, from `${` to `}`.
    Leave the quotes around them.
