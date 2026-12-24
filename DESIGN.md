@@ -456,7 +456,9 @@ There is no notification centre. Pick by how long the message matters:
 - Four layers: an inline error for a failed action, an unavailable state for one section that didn't
   load, an error boundary for a page, and the not-found page.
 - Every route group has an error boundary, so a failure stays inside the shell. It says what happened
-  and offers Try again.
+  and offers Try again. Its `error.tsx` renders `RouteError` (`components/route-error.tsx`).
+- An error page never shows the error's own message or stack. It shows a plain sentence, and the error
+  code from the server log when there is one.
 - A failed save keeps what the person typed and shows the reason in an alert. A toast alone is not enough.
 - Loading uses a skeleton the size of the content, with `aria-busy` and a Loading label. No spinner
   covers the page.

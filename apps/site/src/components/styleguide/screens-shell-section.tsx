@@ -363,13 +363,14 @@ export function OfflineAndErrorsSection() {
           />
         </Specimen>
         <Specimen
-          label="ErrorPanel, page failed"
-          source="app/error.tsx, app/(app)/error.tsx"
-          rule="Every page group has an error boundary, so a failure stays inside the shell. Say something went wrong, then offer Try again, which refetches the page. The root boundary also offers Home."
+          label="Page failed"
+          source="components/route-error.tsx"
+          rule="Every page group has an error boundary, so a failure stays inside the shell. Say something went wrong in plain words, never with the error's own message, then show the error code from the server log. Try again refetches the page. The root boundary also offers Home."
         >
           <ErrorPanel
             title="Something went wrong"
-            description="An unexpected error occurred. You can try again, or head back to the home page."
+            description="Try again, or reload the page if that doesn't help."
+            code="2338184127"
             actions={
               <>
                 <Button variant="outline">Home</Button>
