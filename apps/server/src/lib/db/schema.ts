@@ -677,6 +677,22 @@ export const settings = sqliteTable("settings", {
   value: text("value"),
 });
 
+// Persisted execution state for code-defined background jobs (calendar sync,
+// clean-up, and future scheduled backups). Job definitions and schedules live
+// in code (lib/jobs/registry.ts); this table stores only the latest run state
+// so missed runs can be caught up once on restart and admins can inspect runs
+// in Settings.
+export const scheduledJobs = sqliteTable("scheduled_jobs", {
+  id: text("id").primaryKey(),
+  lastStatus: text("last_status"), // 'running' | 'success' | 'failed' | null
+  lastStartedAt: text("last_started_at"), // ISO datetime, UTC
+  lastFinishedAt: text("last_finished_at"), // ISO datetime, UTC
+  lastDurationMs: integer("last_duration_ms"),
+  lastSummary: text("last_summary"),
+  lastError: text("last_error"),
+  updatedAt: text("updated_at").default(sql`(datetime('now'))`),
+});
+
 export type User = typeof users.$inferSelect;
 export type Recipe = typeof recipes.$inferSelect;
 export type NewRecipe = typeof recipes.$inferInsert;
@@ -710,6 +726,7 @@ export type Notification = typeof notifications.$inferSelect;
 export type UiPreference = typeof uiPreferences.$inferSelect;
 export type List = typeof lists.$inferSelect;
 export type ListItem = typeof listItems.$inferSelect;
+export type ScheduledJobRow = typeof scheduledJobs.$inferSelect;
 
 export const SETTING_KEYS = {
   HOUSEHOLD_NAME: "household_name",

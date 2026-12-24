@@ -9,6 +9,7 @@ import {
   BANK_TRANSACTION_TYPES,
   CALENDAR_SOURCE_TYPES,
   CALENDAR_SYNC_CONFLICT_SIDES,
+  SCHEDULED_JOB_STATUSES,
 } from "./constants";
 
 // Auth
@@ -785,6 +786,42 @@ export const ApiResponseSchema = <T extends z.ZodType>(dataSchema: T) =>
     data: dataSchema.nullable(),
     error: z.object({ code: z.string(), message: z.string() }).nullable(),
   });
+
+// Scheduled jobs
+export const JobScheduleSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("interval"),
+    everyMinutes: z.number().int().min(1),
+  }),
+  z.object({
+    kind: z.literal("daily"),
+    hour: z.number().int().min(0).max(23),
+    minute: z.number().int().min(0).max(59),
+  }),
+  z.object({
+    kind: z.literal("weekly"),
+    dayOfWeek: z.number().int().min(0).max(6), // 0=Sun..6=Sat
+    hour: z.number().int().min(0).max(23),
+    minute: z.number().int().min(0).max(59),
+  }),
+]);
+
+export const ScheduledJobSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  schedule: JobScheduleSchema,
+  scheduleLabel: z.string(),
+  timeZone: z.string(),
+  lastStatus: z.enum(SCHEDULED_JOB_STATUSES).nullable(),
+  lastStartedAt: z.string().nullable(),
+  lastFinishedAt: z.string().nullable(),
+  lastDurationMs: z.number().int().nullable(),
+  lastSummary: z.string().nullable(),
+  lastError: z.string().nullable(),
+  nextRunAt: z.string(),
+  running: z.boolean(),
+});
 
 // Pagination
 export const PaginatedSchema = <T extends z.ZodType>(itemSchema: T) =>

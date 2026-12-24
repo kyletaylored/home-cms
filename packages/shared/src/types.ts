@@ -67,6 +67,8 @@ import {
   GenerateRecipeRequestSchema,
   GeneratedRecipeSchema,
   PexelsPhotoSchema,
+  JobScheduleSchema,
+  ScheduledJobSchema,
 } from "./schemas";
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
@@ -136,3 +138,5 @@ export type UnifiedCalendarItem = z.infer<typeof UnifiedCalendarItemSchema>;
 export type GenerateRecipeRequest = z.infer<typeof GenerateRecipeRequestSchema>;
 export type GeneratedRecipe = z.infer<typeof GeneratedRecipeSchema>;
 export type PexelsPhoto = z.infer<typeof PexelsPhotoSchema>;
+export type JobSchedule = z.infer<typeof JobScheduleSchema>;
+export type ScheduledJob = z.infer<typeof ScheduledJobSchema>;

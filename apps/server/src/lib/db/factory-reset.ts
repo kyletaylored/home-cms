@@ -16,10 +16,12 @@ import {
   memberAvoidances,
   kidsPicks,
   settings,
+  scheduledJobs,
   DEFAULT_SETTINGS,
 } from "./schema";
 import { backfillAdminFamilyMembers } from "./backfill";
 import { UPLOADS_DIR, AVATAR_UPLOADS_DIR } from "@/lib/images/uploads";
+import { clearJobRunnerAnchors } from "@/lib/jobs/runner";
 
 export type FactoryResetMode = "data-only" | "full";
 
@@ -71,6 +73,8 @@ export async function factoryResetFull(): Promise<void> {
   await wipeHouseholdData();
   await db.delete(refreshTokens);
   await db.delete(users);
+  await db.delete(scheduledJobs);
+  clearJobRunnerAnchors();
   await db.delete(settings);
   await db.insert(settings).values(DEFAULT_SETTINGS);
 }
