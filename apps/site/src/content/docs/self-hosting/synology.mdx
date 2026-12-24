@@ -73,6 +73,11 @@ and start it.
 
 Visit `http://192.168.1.50:4663` from any device on your network (substitute your NAS's actual IP).
 
+## Updates
+
+From the project folder, run `docker compose pull` and then `docker compose up -d`. Home CMS updates its database when it starts, and saves a copy in `backups` in the data folder first. See
+[Updates](/self-hosting/docker-compose/#updates) for what to do if that fails or you want to go back.
+
 ## What's next?
 
 - [Connecting the mobile app](/mobile-app/connecting/)

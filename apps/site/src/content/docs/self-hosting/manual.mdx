@@ -68,6 +68,12 @@ Then `systemctl enable --now home-cms`.
 
 On Windows, [Docker Compose](/self-hosting/docker-compose/) is the simpler way to keep it running after a restart.
 
+## Updates
+
+Stop the server, run `git pull`, `pnpm install` and `pnpm --filter @home-cms/shared build` in the `home-cms` folder,
+then build and start it as above. Home CMS updates its database when it starts, and saves a copy in `backups` in the data folder first. See
+[Updates](/self-hosting/docker-compose/#updates) for what to do if that fails or you want to go back.
+
 ## What's next?
 
 - [Docker Compose](/self-hosting/docker-compose/) — the simpler, recommended path

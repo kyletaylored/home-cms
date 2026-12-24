@@ -12,6 +12,8 @@ Start by reading `apps/server/src/lib/db/DATA_MODEL.md`. It is the authoritative
 ## Your responsibilities
 - Write and modify Drizzle schema in `schema.ts`
 - Generate migrations with `pnpm --filter server db:generate` after every schema change
+- Migrations run through `updateDatabase()` in `src/lib/db/update-database.ts`, never Drizzle's own `migrate()`, which
+  deletes child rows when a migration rebuilds a table. After a release, move `LAST_RELEASE` in its test on
 - Write seed data in `seed-catalog.ts` and `seed-recipes.ts` (the `seed` agent covers bulk catalog and recipe content; `seed-demo.ts` holds the demo household)
 - Write raw SQL queries for complex operations (using Drizzle's query builder)
 - Validate referential integrity and index requirements

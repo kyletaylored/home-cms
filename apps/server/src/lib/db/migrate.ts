@@ -1,9 +1,23 @@
 import { pathToFileURL } from "node:url";
-import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import { APP_VERSION } from "@/lib/version";
 import { db } from "./client";
+import { DatabaseUpdateError, updateDatabase } from "./update-database";
 
 export function runMigrations() {
-  migrate(db, { migrationsFolder: "./drizzle" });
+  updateDatabase(db.$client, { migrationsFolder: "./drizzle", appVersion: APP_VERSION });
+}
+
+/**
+ * Stops the server when the database can't be updated. Without this, Next.js keeps running after the failed
+ * startup hook and answers every request with a 500.
+ */
+export function runMigrationsOrExit() {
+  try {
+    runMigrations();
+  } catch (error) {
+    console.error(error instanceof DatabaseUpdateError ? error.message : error);
+    process.exit(1);
+  }
 }
 
 // ESM equivalent of the CJS `require.main === module` check — true only
@@ -11,6 +25,6 @@ export function runMigrations() {
 // not when some other module imports `runMigrations` from it (e.g. the
 // test setup).
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  runMigrations();
+  runMigrationsOrExit();
   console.log("Migrations complete");
 }

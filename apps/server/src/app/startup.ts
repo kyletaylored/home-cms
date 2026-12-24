@@ -1,4 +1,4 @@
-import { runMigrations } from "@/lib/db/migrate";
+import { runMigrationsOrExit } from "@/lib/db/migrate";
 import { seedCatalog, seedDashboardWidgetDefinitions } from "@/lib/db/seed-catalog";
 import { seedRecipes } from "@/lib/db/seed-recipes";
 import { backfillAdminFamilyMembers } from "@/lib/db/backfill";
@@ -7,7 +7,7 @@ import { startSyncTimer } from "@/lib/calendar/syncEngine";
 import { APP_VERSION } from "@/lib/version";
 
 export async function runStartup() {
-  runMigrations();
+  runMigrationsOrExit();
   await seedCatalog();
   await seedRecipes();
   await seedDashboardWidgetDefinitions();

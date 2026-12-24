@@ -98,6 +98,60 @@ docker run --rm --volumes-from home-cms -v "${PWD}:/backup" alpine tar czf /back
 docker compose start
 ```
 
+## Updates
+
+A new version updates its database when it first starts. If there is anything to change, it saves a copy of the
+database first, in `backups` in the data folder, then makes all the changes or none of them. The three newest copies
+are kept.
+
+These copies protect you from an update that goes wrong. They are on the same disk as your data and don't include
+your photos, so they don't replace a backup.
+
+### Update errors
+
+If the database can't be updated, Home CMS stops and logs why. Your data is left as it was.
+
+- **"updating the database for version … failed":** go back to the version you ran before, keeping your database as it
+  is, then [report the message](https://github.com/kyletaylored/home-cms/issues).
+- **"couldn't save a copy of the database":** the update needs room for a second copy of the database, and write access
+  to the data folder. Fix that and start it again.
+- **"something else is using it":** two copies of Home CMS share this data folder. Stop the other one and start this one
+  again.
+- **"last used by a newer version":** older versions can't open a database that a newer one has updated. Run the newer
+  version again, or restore an older copy as described below.
+
+### Go back to an earlier version
+
+**First, change only the version.** Set the version number in the image tag, or run `git checkout` with the release's
+tag for a manual install, and start it with your current database. Many updates don't change the database, and then
+you are done with nothing lost.
+
+Restore an older copy only if the old version stops with **"last used by a newer version"**. Version 0.9.0-beta.1 can't
+tell, so look in the `backups` folder before you start that one: if there is a copy made since you updated from it,
+restore that copy.
+
+**Restoring loses everything entered after the copy was made.** Copies are named after the date and time of the update
+(in UTC), so check that before you start. If there are several, pick the oldest one made on or after the day you updated
+from the version you are going back to. If that one is no longer there, use a backup of your own.
+
+1. Stop Home CMS, so the database isn't open.
+2. In the data folder, move `home-cms.db` into a new, empty folder, along with `home-cms.db-wal` and `home-cms.db-shm`
+   if they are there. Don't leave those two behind: they belong to the newer database and can damage the old one.
+3. Copy the file you chose from `backups` into the data folder and name it `home-cms.db`. The user that runs Home CMS
+   must own it.
+4. Start the old version and check that your data is there.
+
+With the Docker volume from this guide, steps 1 to 3 are the following. Use `stop`, not `down`, because the other
+commands need the container to exist. In the last one, put the name you chose from the list in place of
+`home-cms-before-update-DATE.db`. It leaves your database alone if it can't find that file, or if there
+is already a folder called `replaced` from an earlier time. In that case, use another folder name in both places.
+
+```bash
+docker compose stop
+docker run --rm --volumes-from home-cms alpine ls -l /app/data/backups
+docker run --rm --volumes-from home-cms -w /app/data alpine sh -c "cp -p backups/home-cms-before-update-DATE.db restored.db && mkdir replaced && mv home-cms.db* replaced/ && mv restored.db home-cms.db"
+```
+
 ## Data folder errors
 
 Home CMS keeps its database and uploads in one folder, `/app/data` in the container. If it can't write there, it
