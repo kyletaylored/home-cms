@@ -689,6 +689,7 @@ export const SETTING_KEYS = {
   RUM_CLIENT_TOKEN: "rum_client_token",
   RUM_SITE: "rum_site",
   SETUP_COMPLETE: "setup_complete",
+  ONBOARDING_HIDDEN: "onboarding_hidden", // '1' once the "Finish setting up" card on Home is finished, or an admin hides it
 } as const;
 
 export const DEFAULT_SETTINGS: Array<{ key: string; value: string }> = [

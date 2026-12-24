@@ -7,6 +7,7 @@ import { settings, SETTING_KEYS } from "@/lib/db/schema";
 import { setSetting } from "@/lib/db/settings";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
+import { isValidTimeZone } from "@/lib/timezone";
 
 /**
  * Settings that must never leave the server or be written raw through this route: every encrypted secret
@@ -25,16 +26,6 @@ function publicSettings(rows: { key: string; value: string | null }[]): Record<s
     result[row.key] = row.value ?? "";
   }
   return result;
-}
-
-function isValidTimeZone(value: string): boolean {
-  if (!value) return false;
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone: value });
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 export async function GET(request: NextRequest) {

@@ -63,10 +63,13 @@ export async function applyStarterPacks(
     }
   }
 
-  if (newChores.length) await db.insert(chores).values(newChores);
-  if (newRewards.length) await db.insert(rewards).values(newRewards);
-  if (newLists.length) await db.insert(lists).values(newLists);
-  if (newListItems.length) await db.insert(listItems).values(newListItems);
+  // All or nothing: a list saved without its items would be skipped as "already there" on the next try.
+  db.transaction((tx) => {
+    if (newChores.length) tx.insert(chores).values(newChores).run();
+    if (newRewards.length) tx.insert(rewards).values(newRewards).run();
+    if (newLists.length) tx.insert(lists).values(newLists).run();
+    if (newListItems.length) tx.insert(listItems).values(newListItems).run();
+  });
 
   return { chores: newChores.length, rewards: newRewards.length, lists: newLists.length };
 }

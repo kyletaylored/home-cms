@@ -1,67 +1,124 @@
 "use server";
 
-import { ApplyStarterPacksSchema, DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
+import { ApplyStarterPacksSchema, DEFAULT_MEMBER_COLOR, MEMBER_COLORS } from "@home-cms/shared";
+import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db/client";
-import { users, familyMembers } from "@/lib/db/schema";
-import { SETTING_KEYS } from "@/lib/db/schema";
-import { setSetting, isSetupComplete } from "@/lib/db/settings";
+import { eq } from "drizzle-orm";
+import { users, familyMembers, settings, SETTING_KEYS } from "@/lib/db/schema";
+import { provisionDefaultLayouts } from "@/lib/dashboard/provisionDefaultLayout";
+import { isSetupComplete } from "@/lib/db/settings";
 import { applyStarterPacks } from "@/lib/starter-packs/apply";
 import { hashPassword } from "@/lib/auth/password";
+import { startSession } from "@/lib/auth/start-session";
+import { isValidTimeZone } from "@/lib/timezone";
 
-export async function completeSetup(formData: FormData): Promise<void> {
+const SetupSchema = z.object({
+  householdName: z.string().trim().min(1),
+  name: z.string().trim().min(1),
+  username: z.string().trim().min(1),
+  email: z.union([z.literal(""), z.string().email()]),
+  password: z.string().min(8),
+});
+const FamilySchema = z.array(z.object({ name: z.string().trim().min(1).max(100), isKid: z.boolean() })).max(20);
+
+const ALREADY_SET_UP = { error: "This household is already set up. Sign in instead." };
+
+function parseJson(value: FormDataEntryValue | null): unknown {
+  try {
+    return JSON.parse(String(value ?? "null"));
+  } catch {
+    return null;
+  }
+}
+
+/** Returns the problem instead of throwing it: a production build hides the message of an error thrown here. */
+export async function completeSetup(formData: FormData): Promise<{ error: string } | { success: true }> {
   // The real safety net against re-running the wizard against a live
   // household — independent of the (setup)/setup/layout.tsx redirect guard,
   // which only protects normal page navigation, not a form already loaded
   // in a stale tab/cached page. Without this, resubmitting would insert a
   // second admin user and silently overwrite the real household name.
   if (await isSetupComplete()) {
-    throw new Error("Setup has already been completed for this household.");
+    return ALREADY_SET_UP;
   }
 
-  const householdName = String(formData.get("householdName") ?? "").trim();
-  const name = String(formData.get("name") ?? "").trim();
-  const username = String(formData.get("username") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-
-  if (!householdName || !name || !username || password.length < 8) {
-    throw new Error("All fields are required and password must be at least 8 characters");
+  const text = (field: string) => String(formData.get(field) ?? "").trim();
+  const parsed = SetupSchema.safeParse({
+    householdName: text("householdName"),
+    name: text("name"),
+    username: text("username"),
+    email: text("email"),
+    password: String(formData.get("password") ?? ""),
+  });
+  if (!parsed.success) {
+    return parsed.error.issues.some((issue) => issue.path[0] === "email")
+      ? { error: "That email address doesn't look right. Check it, or leave it empty." }
+      : { error: "Fill in every field, with a password of at least 8 characters." };
   }
+  const { householdName, name, username, email, password } = parsed.data;
+  const family = FamilySchema.safeParse(parseJson(formData.get("family")));
+  const timeZone = text("timeZone");
 
   const userId = randomUUID();
-  const passwordHash = await hashPassword(password);
-  await db.insert(users).values({
-    id: userId,
-    name,
-    username,
-    passwordHash,
-    role: "admin",
-    email: email || null,
-  });
-
-  // Every login-capable user also gets a household roster entry, so
-  // authorship (recipes, ratings, and future chores) always has someone to
-  // attribute to.
   const memberId = randomUUID();
-  await db.insert(familyMembers).values({
-    id: memberId,
-    name,
-    isKid: 0,
-    avatarColor: DEFAULT_MEMBER_COLOR,
-    userId,
-  });
+  const passwordHash = await hashPassword(password);
 
-  await setSetting(SETTING_KEYS.HOUSEHOLD_NAME, householdName);
-  await setSetting(SETTING_KEYS.SETUP_COMPLETE, "1");
-
-  // Last, and never fatal: the account already works, and packs can be added later from each screen.
-  const packs = formData.get("starterPacks");
-  if (!packs) return;
+  // One transaction, so an interrupted setup leaves nothing behind and can be run again. It checks once more that
+  // setup is still open: someone else can finish it while the password above is being hashed.
+  let created: boolean;
   try {
-    const parsed = ApplyStarterPacksSchema.safeParse(JSON.parse(String(packs)));
-    if (parsed.success) await applyStarterPacks(parsed.data.packs, memberId);
+    created = db.transaction((tx) => {
+      const done = tx.select().from(settings).where(eq(settings.key, SETTING_KEYS.SETUP_COMPLETE)).get();
+      if (done?.value === "1") return false;
+
+      tx.insert(users).values({ id: userId, name, username, passwordHash, role: "admin", email: email || null }).run();
+      // Every login also gets a household roster entry, so authorship (recipes, ratings, chores) always has
+      // someone to attribute to. The admin has the first colour; everyone else gets the next one along.
+      tx.insert(familyMembers)
+        .values([
+          { id: memberId, name, isKid: 0, avatarColor: DEFAULT_MEMBER_COLOR, userId },
+          ...(family.success ? family.data : []).map((person, index) => ({
+            id: randomUUID(),
+            name: person.name,
+            isKid: person.isKid ? 1 : 0,
+            avatarColor: MEMBER_COLORS[(index + 1) % MEMBER_COLORS.length],
+          })),
+        ])
+        .run();
+
+      const values = [
+        { key: SETTING_KEYS.HOUSEHOLD_NAME as string, value: householdName },
+        { key: SETTING_KEYS.SETUP_COMPLETE as string, value: "1" },
+      ];
+      if (isValidTimeZone(timeZone)) values.push({ key: SETTING_KEYS.HOUSEHOLD_TIMEZONE, value: timeZone });
+      for (const row of values) {
+        tx.insert(settings).values(row).onConflictDoUpdate({ target: settings.key, set: { value: row.value } }).run();
+      }
+      return true;
+    });
+  } catch (error) {
+    console.error("Setup failed and was rolled back", error);
+    return { error: "Couldn't save your household. Try again." };
+  }
+  if (!created) return ALREADY_SET_UP;
+
+  // Never fatal from here: the account already works, and packs can be added later from each screen.
+  try {
+    const packs = ApplyStarterPacksSchema.safeParse(parseJson(formData.get("starterPacks")));
+    if (packs.success) await applyStarterPacks(packs.data.packs, memberId);
   } catch (error) {
     console.error("Couldn't add the starter packs during setup", error);
   }
+  try {
+    await provisionDefaultLayouts(); // otherwise only at startup, so the first Home screen wouldn't be the admin's own
+  } catch (error) {
+    console.error("Couldn't create the Home layout during setup", error);
+  }
+  try {
+    await startSession(userId, true);
+  } catch (error) {
+    console.error("Couldn't sign the new admin in after setup", error); // Home then sends them to sign in
+  }
+  return { success: true };
 }
