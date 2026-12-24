@@ -35,7 +35,7 @@ export function generateOpenApiDocument() {
       description:
         "REST API for Home CMS, a self-hosted family-hub CMS (meal planning, chores, rewards, " +
         "calendar, shopping lists). This spec is the authoritative source of truth for the API — " +
-        "see apps/server/CLAUDE.md for the policy on keeping it in sync with route handlers.",
+        "see apps/server/AGENTS.md for the policy on keeping it in sync with route handlers.",
     },
     servers: [{ url: "/api", description: "Same-origin, relative to the deployed server" }],
   });

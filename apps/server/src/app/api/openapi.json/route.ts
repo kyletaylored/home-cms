@@ -15,7 +15,7 @@ import openApiDocument from "../../../../openapi/openapi.json";
 // `next build`'s page-data collection step. Importing the static JSON
 // file instead means this route has zero Zod involvement at runtime, so
 // there's no bundler module-identity to get wrong. `pnpm
-// --filter server openapi:generate` (root CLAUDE.md rule 9) is the only
+// --filter server openapi:generate` (root AGENTS.md rule 9) is the only
 // thing that ever re-runs the Zod-based generator, and it must be re-run
 // and committed alongside any route change — exactly the existing policy,
 // just enforced by "regenerate the file" instead of "regenerate on every

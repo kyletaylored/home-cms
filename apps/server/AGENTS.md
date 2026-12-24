@@ -12,7 +12,7 @@ Next.js 16 (React 19) App Router server: web UI + REST API + SQLite/Drizzle data
 - `src/lib/planner/`, `src/lib/shopping/`, `src/lib/recipes/`, `src/lib/ai/`, `src/lib/calendar/` — business logic
 - `src/components/**` — shared React components (see the `web` agent)
 - `openapi/**` — OpenAPI 3.1 spec, generated from the same `@home-cms/shared` Zod schemas the
-  routes validate against; the project's authoritative API contract (see root `CLAUDE.md` rule 9).
+  routes validate against; the project's authoritative API contract (see root `AGENTS.md` rule 9).
   `openapi/common.ts` has the shared helpers (envelope wrapper, auth security scheme, error
   responses), `openapi/components.ts` auto-registers every shared Zod schema as a named component
   (`Schemas.X`), `openapi/paths/*.ts` hold one `register<Domain>Paths(registry)` function per
@@ -40,7 +40,7 @@ Next.js 16 (React 19) App Router server: web UI + REST API + SQLite/Drizzle data
 - Import all shared types/constants/schemas from `@home-cms/shared`, never redefine them locally
 - Prefer shadcn/ui components (`src/components/ui/`) over hand-rolled markup — look for an existing
   ShadCN Studio component (MCP tools or `npx shadcn@latest view`) before writing new JSX from scratch,
-  and install it with the shadcn CLI per `components.json` (see root `CLAUDE.md` rule 8 and the `web`
+  and install it with the shadcn CLI per `components.json` (see root `AGENTS.md` rule 8 and the `web`
   agent)
 - Adding/changing a route means updating its `openapi/paths/*.ts` entry in the same change and
-  regenerating (`pnpm --filter server openapi:generate`) — see root `CLAUDE.md` rule 9
+  regenerating (`pnpm --filter server openapi:generate`) — see root `AGENTS.md` rule 9
