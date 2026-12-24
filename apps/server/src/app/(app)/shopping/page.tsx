@@ -5,6 +5,7 @@ import { aggregateShoppingList } from "@/lib/shopping/aggregate";
 import { addWeeks, formatWeekRange } from "@/lib/date";
 import { householdWeekStart } from "@/lib/date-household";
 import { ShoppingListView } from "./shopping-list-view";
+import { PageBody } from "@/components/page-body";
 
 export default async function ShoppingPage(
   props: {
@@ -17,7 +18,7 @@ export default async function ShoppingPage(
   const list = await aggregateShoppingList(weekStart);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <PageBody width="reading">
       <div className="flex items-center gap-3">
         <Link
           href={`/shopping?week=${addWeeks(weekStart, -1)}`}
@@ -37,6 +38,6 @@ export default async function ShoppingPage(
       </div>
 
       <ShoppingListView list={list} />
-    </div>
+    </PageBody>
   );
 }

@@ -8,6 +8,7 @@ import { getGoogleOAuthSource } from "@/lib/auth/google-oauth-settings";
 import { isSmtpConfigured } from "@/lib/email/smtp-settings";
 import { PageHeader } from "@/components/page-header";
 import { SettingsForm } from "./settings-form";
+import { PageBody } from "@/components/page-body";
 
 const NEVER_SEND_TO_CLIENT: string[] = [
   SETTING_KEYS.KIDS_MODE_PIN_HASH,
@@ -56,7 +57,7 @@ export default async function SettingsPage() {
     : null;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <PageBody width="form" className="space-y-8">
       <PageHeader title="Settings" />
 
       <SettingsForm
@@ -74,6 +75,6 @@ export default async function SettingsPage() {
           endpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT ?? null,
         }}
       />
-    </div>
+    </PageBody>
   );
 }

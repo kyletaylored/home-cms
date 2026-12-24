@@ -5,6 +5,8 @@ import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments, familyMembers } from "@/lib/db/schema";
 import { ManageChoresSection } from "./manage-chores-section";
+import { PageHeader } from "@/components/page-header";
+import { PageBody } from "@/components/page-body";
 
 export default async function ManageChoresPage() {
   const user = await requireUser();
@@ -30,14 +32,13 @@ export default async function ManageChoresPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Manage chores</h1>
-        <p className="text-sm text-muted-foreground">
-          Create chores, set what they pay, and decide who does them and how often.
-        </p>
-      </div>
+    <PageBody width="reading">
+      <PageHeader
+        title="Manage chores"
+        description="Create chores, set what they pay, and decide who does them and how often."
+        parent={{ href: "/chores", label: "Chores" }}
+      />
       <ManageChoresSection chores={choresWithAssignments} members={allMembers} />
-    </div>
+    </PageBody>
   );
 }

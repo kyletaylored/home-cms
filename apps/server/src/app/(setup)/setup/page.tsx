@@ -8,8 +8,20 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  StarterPackPicker,
+  recommendedPacks,
+  toPackRequest,
+  type PackSelection,
+} from "@/components/starter-pack-picker";
 
 type Step = 1 | 2 | 3;
+
+const PACK_GROUPS = [
+  { kind: "chores", label: "Chores" },
+  { kind: "rewards", label: "Rewards" },
+  { kind: "lists", label: "Lists" },
+] as const;
 
 export default function SetupPage() {
   const router = useRouter();
@@ -19,6 +31,7 @@ export default function SetupPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [packs, setPacks] = useState<PackSelection>(recommendedPacks);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -31,6 +44,7 @@ export default function SetupPage() {
     formData.set("username", username);
     formData.set("email", email);
     formData.set("password", password);
+    formData.set("starterPacks", JSON.stringify(toPackRequest(packs)));
     try {
       await completeSetup(formData);
       router.push("/login");
@@ -41,7 +55,7 @@ export default function SetupPage() {
   }
 
   return (
-    <AuthCard title="Welcome to Home CMS" description={`Step ${step} of 3`} width="md">
+    <AuthCard title="Welcome to Home CMS" description={`Step ${step} of 3`} width={step === 3 ? "lg" : "md"}>
       {error && (
         <Alert variant="error" className="mb-4">
           {error}
@@ -100,11 +114,17 @@ export default function SetupPage() {
       )}
 
       {step === 3 && (
-        <div className="space-y-4">
-          <p className="text-sm">
-            Ready to create <span className="font-medium">{householdName}</span>&apos;s Home CMS account for{" "}
-            <span className="font-medium">{name}</span>.
+        <div className="space-y-6">
+          <p className="text-sm text-muted-foreground">
+            Pick what fits <span className="font-medium text-foreground">{householdName}</span>. You can change or
+            delete anything later, and some easy recipes are already in.
           </p>
+          {PACK_GROUPS.map(({ kind, label }) => (
+            <section key={kind} className="space-y-2" aria-label={label}>
+              <h2 className="text-base font-medium">{label}</h2>
+              <StarterPackPicker kind={kind} value={packs} onChange={setPacks} />
+            </section>
+          ))}
           <div className="flex gap-2">
             <Button variant="outline" className="w-full" onClick={() => setStep(2)} disabled={submitting}>
               Back

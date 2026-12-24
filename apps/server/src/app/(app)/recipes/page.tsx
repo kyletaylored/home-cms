@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SearchResults } from "@/components/search-results";
 import { EmptyState } from "@/components/empty-state";
 import { CUISINES } from "@home-cms/shared";
+import { PageBody } from "@/components/page-body";
 import { PageHeader } from "@/components/page-header";
 import { RecipeCard } from "@/components/recipe-card";
 import { Button } from "@/components/ui/button";
@@ -70,7 +71,7 @@ export default async function RecipesPage(
   }
 
   return (
-    <div className="space-y-6">
+    <PageBody>
       <PageHeader
         title="Recipes"
         actions={
@@ -139,7 +140,7 @@ export default async function RecipesPage(
             </Button>
           }
         >
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {items.map((recipe) => (
               <RecipeCard key={recipe.id} recipe={recipe} />
             ))}
@@ -160,6 +161,6 @@ export default async function RecipesPage(
           ))}
         </div>
       )}
-    </div>
+    </PageBody>
   );
 }

@@ -92,6 +92,9 @@ const FALLBACK_WIDGETS: DashboardWidgetRow[] = [
 
 const COLS = 4;
 const ROW_HEIGHT = 140;
+
+/** Text grows on big screens (globals.css), so the rows grow with it. Only called once the grid has a width. */
+const rootScale = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
 const NARROW_BREAKPOINT_PX = 640; // matches Tailwind's `sm`
 
 // Simple left-to-right, wrap-at-COLS shelf packing for widgets that predate
@@ -339,7 +342,7 @@ export function DashboardGrid({
             <GridLayout
               layout={layout}
               width={containerWidth}
-              gridConfig={{ cols: COLS, rowHeight: ROW_HEIGHT, margin: [16, 16], containerPadding: [0, 0] }}
+              gridConfig={{ cols: COLS, rowHeight: ROW_HEIGHT * rootScale(), margin: [16, 16], containerPadding: [0, 0] }}
               // Without `cancel`, dragging claims the touch and a tap on Remove never becomes a click.
               dragConfig={{ enabled: editing, cancel: "button, a, input, select" }}
               resizeConfig={{ enabled: editing }}

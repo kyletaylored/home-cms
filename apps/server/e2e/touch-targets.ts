@@ -161,6 +161,10 @@ export const TOUCH_SCREENS: TouchScreen[] = [
   { name: "chores", path: "/chores" },
   { name: "manage chores", path: "/chores/manage" },
   { name: "add chore", path: "/chores/manage", open: openDialog("Add chore") },
+  { name: "add a chore pack", path: "/chores/manage", open: async (page) => {
+    await openDialog("Add a pack")(page);
+    await page.getByRole("button", { name: /items in Outdoor/ }).click();
+  } },
   { name: "rewards", path: "/rewards" },
   { name: "record payout", path: "/rewards", open: openDialog("Record payout") },
   { name: "manage rewards", path: "/rewards/manage" },

@@ -5,6 +5,7 @@ import { db } from "@/lib/db/client";
 import { rewards, familyMembers } from "@/lib/db/schema";
 import { getBalance } from "@/lib/chores/getBalance";
 import { RewardsView } from "./rewards-view";
+import { PageBody } from "@/components/page-body";
 
 export default async function RewardsPage() {
   const user = await requireUser();
@@ -17,7 +18,7 @@ export default async function RewardsPage() {
   const balances = await Promise.all(members.map((m) => getBalance(m.id)));
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <PageBody>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Rewards</h1>
         <p className="text-sm text-muted-foreground">
@@ -30,6 +31,6 @@ export default async function RewardsPage() {
         balances={balances}
         canManage={canManage}
       />
-    </div>
+    </PageBody>
   );
 }

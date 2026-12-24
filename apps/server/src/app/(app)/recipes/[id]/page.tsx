@@ -24,6 +24,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { RatingForm } from "./rating-form";
 import { ImagePicker } from "./image-picker";
 import { buildRecipeJsonLd } from "./recipe-schema";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { PageBody } from "@/components/page-body";
 
 function parseSteps(instructions: string | null): string[] {
   if (!instructions) return [];
@@ -81,8 +83,10 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
   });
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <PageBody width="reading">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <Breadcrumbs parent={{ href: "/recipes", label: "Recipes" }} current={serialized.name} />
 
       <div className="relative overflow-hidden rounded-lg border">
         <RecipePhoto src={serialized.imageUrl} alt={serialized.name} variant="hero" />
@@ -155,6 +159,6 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
           members={members.map((m) => ({ id: m.id, name: m.name }))}
         />
       </section>
-    </div>
+    </PageBody>
   );
 }

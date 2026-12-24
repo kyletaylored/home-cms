@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus, Power } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ConfirmDelete } from "@/components/confirm-delete";
@@ -27,12 +26,15 @@ import { REWARD_CURRENCIES, type RewardCurrency } from "@home-cms/shared";
 import type { Reward } from "@/lib/db/schema";
 import { formatCents, formatPoints, currencySymbol } from "@/lib/format-currency";
 import { useUnits } from "@/lib/units/units-context";
+import { EmptyState } from "@/components/empty-state";
+import { StarterPacksDialog } from "@/components/starter-packs-dialog";
+import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 import { IconPicker } from "@/components/ui/icon-picker";
 
 const EMPTY_DRAFT = { name: "", description: "", icon: "", costType: "points" as RewardCurrency, cost: "" };
 
 export function ManageRewardsSection({ rewards }: { rewards: Reward[] }) {
-  const router = useRouter();
+  const refresh = useReliableRefresh(rewards);
   const { toast } = useToast();
   const { currency } = useUnits();
   const [adding, setAdding] = useState(false);
@@ -64,7 +66,7 @@ export function ManageRewardsSection({ rewards }: { rewards: Reward[] }) {
     }
     setAdding(false);
     setDraft(EMPTY_DRAFT);
-    router.refresh();
+    refresh();
   }
 
   async function toggleActive(reward: Reward) {
@@ -73,24 +75,33 @@ export function ManageRewardsSection({ rewards }: { rewards: Reward[] }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ active: reward.active ? 0 : 1 }),
     });
-    router.refresh();
+    refresh();
   }
 
   async function deleteReward(id: string) {
     await fetch(`/api/rewards/${id}`, { method: "DELETE" });
-    router.refresh();
+    refresh();
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <StarterPacksDialog kind="rewards" existingNames={rewards.map((r) => r.name)} onAdded={refresh} />
         <Button onClick={() => setAdding(true)}>
           <Plus className="h-4 w-4" />
           Add reward
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {rewards.length === 0 && (
+        <EmptyState
+          variant="first-use"
+          title="No rewards yet"
+          description="Add a pack to start with a ready-made set, or add rewards one at a time"
+        />
+      )}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {rewards.map((reward) => (
           <Card key={reward.id} className={reward.active ? undefined : "opacity-60"}>
             <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">

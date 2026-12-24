@@ -1,13 +1,18 @@
+import { useState } from "react";
 import { CalendarX, Check, ChefHat } from "lucide-react";
 import { MEMBER_COLORS } from "@home-cms/shared";
 import { Button } from "@/components/ui/button";
 import { MemberDot } from "@/components/member-dot";
 import { PageHeader } from "@/components/page-header";
+import { StarterPackPicker, type PackSelection } from "@/components/starter-pack-picker";
 import { EmptyState } from "@/components/empty-state";
 import { UserAvatar } from "@/components/user-avatar";
 import { Code, Section, Specimen } from "./specimen";
 
 export function PatternsSection() {
+  const [packs, setPacks] = useState<PackSelection>({
+    "small-treats": ["Pick dessert", "Choose the movie"],
+  });
   return (
     <Section id="patterns" title="Patterns" description="Small compositions that repeat across screens.">
       <div className="grid gap-6 md:grid-cols-2">
@@ -29,6 +34,29 @@ export function PatternsSection() {
               </>
             }
           />
+        </Specimen>
+        <Specimen
+          label="Breadcrumbs"
+          isNew
+          source="components/breadcrumbs.tsx"
+          rule="Any page below a main section passes parent to PageHeader. The arrow returns to where you were; the link goes to the section."
+          className="md:col-span-2"
+        >
+          <PageHeader
+            className="mb-0"
+            title="Manage chores"
+            description="Create chores, set what they pay, and decide who does them."
+            parent={{ href: "#patterns", label: "Chores" }}
+          />
+        </Specimen>
+        <Specimen
+          label="StarterPackPicker"
+          isNew
+          source="components/starter-pack-picker.tsx"
+          rule="Offer ready-made content as whole packs, one row each. Single items sit behind the row, ticked by default. Never a wall of pills."
+          className="md:col-span-2"
+        >
+          <StarterPackPicker kind="rewards" value={packs} onChange={setPacks} />
         </Specimen>
         <Specimen
           label="EmptyState"
@@ -212,6 +240,9 @@ const INDEX: [string, string, string][] = [
   ["IconPicker", "components/ui/icon-picker.tsx", "Choosing a member or reward icon"],
   ["MemberDot", "components/member-dot.tsx", "Showing whose something is"],
   ["PageHeader", "components/page-header.tsx", "The top of every page"],
+  ["PageBody", "components/page-body.tsx", "The width of a page: wide, reading or form"],
+  ["Breadcrumbs", "components/breadcrumbs.tsx", "Back button and parent link on pages below a main section"],
+  ["StarterPackPicker, StarterPacksDialog", "components/starter-pack-picker.tsx", "Adding ready-made chores, rewards and lists"],
   ["EmptyState", "components/empty-state.tsx", "Nothing to show: first use, filtered, all done, unavailable, no permission"],
   ["UserAvatar", "components/user-avatar.tsx", "A person's photo or initials"],
   ["RecipeCard", "components/recipe-card.tsx", "A recipe in a grid or planner cell; favourite, selected, incomplete, in the planner, with a menu"],

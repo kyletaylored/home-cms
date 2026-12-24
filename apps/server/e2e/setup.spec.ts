@@ -40,6 +40,11 @@ test("the wizard creates the household and the admin, who can then sign in", asy
 
   await expect(page.getByText("Step 3 of 3")).toBeVisible();
   await expect(page.getByText(household)).toBeVisible();
+  // Starter packs: the recommended ones are ticked. Add pet care, and leave out one item of the daily basics.
+  await expect(page.getByRole("checkbox", { name: /^Daily basics/ })).toBeChecked();
+  await page.getByRole("checkbox", { name: /^Pet care/ }).check();
+  await page.getByRole("button", { name: /items in Daily basics/ }).click();
+  await page.getByRole("checkbox", { name: "Get dressed" }).uncheck();
   await page.getByRole("button", { name: "Finish setup" }).click();
   await expect(page).toHaveURL(/\/login$/);
 
@@ -57,4 +62,12 @@ test("the wizard creates the household and the admin, who can then sign in", asy
   // The admin is the household's first family member.
   await page.goto("/family");
   await expect(page.getByText(adminName).first()).toBeVisible();
+
+  // The packs picked during setup are there.
+  await page.goto("/chores/manage");
+  await expect(page.getByText("Make bed", { exact: true })).toBeVisible();
+  await expect(page.getByText("Walk the dog", { exact: true })).toBeVisible();
+  await expect(page.getByText("Get dressed", { exact: true })).toHaveCount(0);
+  await page.goto("/lists");
+  await expect(page.getByText("Weekly reset", { exact: true })).toBeVisible();
 });

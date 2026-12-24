@@ -12,6 +12,7 @@ import { registerCalendarAndTaskPaths } from "./paths/calendar-tasks";
 import { registerMiscPaths } from "./paths/misc";
 import { registerDashboardPaths } from "./paths/dashboard";
 import { registerNotificationPaths } from "./paths/notifications";
+import { registerStarterPackPaths } from "./paths/starter-packs";
 
 registerAuthPaths(registry);
 registerFamilyMemberPaths(registry);
@@ -22,6 +23,7 @@ registerCalendarAndTaskPaths(registry);
 registerMiscPaths(registry);
 registerDashboardPaths(registry);
 registerNotificationPaths(registry);
+registerStarterPackPaths(registry);
 
 export function generateOpenApiDocument() {
   const generator = new OpenApiGeneratorV31(registry.definitions);
