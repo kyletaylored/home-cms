@@ -16,6 +16,7 @@ import {
   memberAvoidances,
   kidsPicks,
   settings,
+  scheduledJobs,
   DEFAULT_SETTINGS,
 } from "./schema";
 import { backfillAdminFamilyMembers } from "./backfill";
@@ -71,6 +72,7 @@ export async function factoryResetFull(): Promise<void> {
   await wipeHouseholdData();
   await db.delete(refreshTokens);
   await db.delete(users);
+  await db.delete(scheduledJobs);
   await db.delete(settings);
   await db.insert(settings).values(DEFAULT_SETTINGS);
 }

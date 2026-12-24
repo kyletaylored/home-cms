@@ -138,3 +138,6 @@ export type CalendarSourceType = (typeof CALENDAR_SOURCE_TYPES)[number];
 export const CALENDAR_SYNC_CONFLICT_SIDES = ["local", "google"] as const;
 export type CalendarSyncConflictSide = (typeof CALENDAR_SYNC_CONFLICT_SIDES)[number];
 
+export const SCHEDULED_JOB_STATUSES = ["running", "success", "failed"] as const;
+export type ScheduledJobStatus = (typeof SCHEDULED_JOB_STATUSES)[number];
+

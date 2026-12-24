@@ -73,6 +73,7 @@ export function SettingsForm({
   aiKeysConfigured,
   initialNavOrientation,
   otelStatus,
+  scheduledJobsSection,
 }: {
   initial: Record<string, string>;
   googleOAuthSource: GoogleOAuthSource;
@@ -80,6 +81,7 @@ export function SettingsForm({
   aiKeysConfigured: Record<AiProvider, boolean>;
   initialNavOrientation: "auto" | "vertical" | "horizontal";
   otelStatus: { enabled: boolean; endpoint: string | null };
+  scheduledJobsSection?: React.ReactNode;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -838,6 +840,8 @@ export function SettingsForm({
           </Button>
         </div>
       </SettingsSection>
+
+      {scheduledJobsSection}
 
       <SettingsSection title="Danger zone" tone="danger">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">

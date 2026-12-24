@@ -4,7 +4,7 @@ import { seedRecipes } from "@/lib/db/seed-recipes";
 import { backfillAdminFamilyMembers } from "@/lib/db/backfill";
 import { backfillMemberAvoidances } from "@/lib/db/seed-groups";
 import { provisionDefaultLayouts } from "@/lib/dashboard/provisionDefaultLayout";
-import { startSyncTimer } from "@/lib/calendar/syncEngine";
+import { startJobRunner } from "@/lib/jobs/runner";
 import { APP_VERSION } from "@/lib/version";
 
 export async function runStartup() {
@@ -15,9 +15,8 @@ export async function runStartup() {
   await seedDashboardWidgetDefinitions();
   await backfillAdminFamilyMembers();
   await provisionDefaultLayouts();
-  // No-ops per cycle if GCAL_ENABLED isn't set or no account has linked
-  // Google Calendar yet — cheap to always start, not worth conditioning on
-  // settings that can change at runtime via the Settings page.
-  startSyncTimer();
+  // Single runner for all code-defined background jobs (calendar sync, clean-up,
+  // and future scheduled backups). Calendar sync still no-ops when disabled or unlinked.
+  await startJobRunner();
   console.log(`Home CMS server ready — version ${APP_VERSION}`);
 }

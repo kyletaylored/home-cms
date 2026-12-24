@@ -10919,6 +10919,196 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List code-defined scheduled jobs and their latest run state
+         * @description Admin only. Returns every job defined in code along with its persisted last run status, timestamps, duration, summary/error, and next scheduled run in the household time zone.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Scheduled jobs with current state */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ScheduledJob"][];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a scheduled job immediately
+         * @description Admin only. Runs the job synchronously and returns its updated state. Job execution failures are recorded on the job (`lastStatus: "failed"`, `lastError`) and returned as 200. Returns 409 if the job is already running and 404 if the job id is unknown.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Updated job state after the run finishes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ScheduledJob"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description The request conflicts with existing state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example CONFLICT */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -11362,6 +11552,22 @@ export interface components {
             nameNormalized: string;
             category: string;
         };
+        JobSchedule: {
+            /** @enum {string} */
+            kind: "interval";
+            everyMinutes: number;
+        } | {
+            /** @enum {string} */
+            kind: "daily";
+            hour: number;
+            minute: number;
+        } | {
+            /** @enum {string} */
+            kind: "weekly";
+            dayOfWeek: number;
+            hour: number;
+            minute: number;
+        };
         KidsPick: {
             id: string;
             recipeId: string;
@@ -11596,6 +11802,38 @@ export interface components {
             active: number;
             createdByMemberId: string | null;
             createdAt: string;
+        };
+        ScheduledJob: {
+            id: string;
+            name: string;
+            description: string;
+            schedule: {
+                /** @enum {string} */
+                kind: "interval";
+                everyMinutes: number;
+            } | {
+                /** @enum {string} */
+                kind: "daily";
+                hour: number;
+                minute: number;
+            } | {
+                /** @enum {string} */
+                kind: "weekly";
+                dayOfWeek: number;
+                hour: number;
+                minute: number;
+            };
+            scheduleLabel: string;
+            timeZone: string;
+            /** @enum {string|null} */
+            lastStatus: "running" | "success" | "failed" | null;
+            lastStartedAt: string | null;
+            lastFinishedAt: string | null;
+            lastDurationMs: number | null;
+            lastSummary: string | null;
+            lastError: string | null;
+            nextRunAt: string;
+            running: boolean;
         };
         ShoppingItem: {
             name: string;
