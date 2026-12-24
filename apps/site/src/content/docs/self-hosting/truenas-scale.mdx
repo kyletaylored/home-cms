@@ -192,10 +192,13 @@ data, the backup works. Delete the scratch app and dataset afterwards.
 1. Take a manual snapshot of the `home-cms` dataset (Datasets, **Create Snapshot**).
 2. Edit the app, change the image tag to the new version, and save so it redeploys.
 
-Database migrations run automatically when the app starts, so there is nothing else to do.
+The app updates its database when it starts, so there is nothing else to do. It saves a copy of the database first,
+in `backups` in the dataset. If the update fails, the app stops and logs why, and your data is left as it was: see
+[Update errors](/self-hosting/docker-compose/#update-errors).
 
-To roll back, always restore the database too, because a new version may have changed it as soon as it started
-and migrations only run forward:
+To go back, first try only putting the old image tag back: many updates don't change the database. If the app then stops
+with "last used by a newer version", restore the database too. Version 0.9.0-beta.1 can't tell, so before going back to
+that one, look in `backups` in the dataset: if there is a copy made since you updated from it, restore the database.
 
 1. Stop the app (Apps, select `home-cms`, **Stop**), so the database is not open while it is replaced.
 2. Roll the dataset back to the snapshot you took before upgrading (the dataset's **Data Protection** card,

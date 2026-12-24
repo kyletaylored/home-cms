@@ -22,6 +22,10 @@ a first-class design concern" section for the process to follow.
   from `meal_ratings` rows. This avoids drift between a cached total and the ledger that produced
   it; don't add a stored aggregate column as a "fast path" without a strong reason, since it
   reintroduces exactly the class of bug this pattern avoids.
+- **Migrations run through `updateDatabase()`** (`update-database.ts`), not Drizzle's `migrate()`. SQLite ignores
+  `PRAGMA foreign_keys=OFF` inside a transaction, so under Drizzle's runner a migration that rebuilds a table deletes
+  every row that cascades from it. Ours turns foreign keys off first, checks the links before committing, and saves a
+  copy to `backups/` beside the database.
 - **The SQLite `ALTER TABLE` `ON DELETE` gotcha.** A column added to an existing table via `ALTER
   TABLE ... ADD COLUMN ... REFERENCES ...` can silently fail to get its `ON DELETE` action
   enforced — this codebase has been bitten by it once already. Every new FK, whether added via a
