@@ -164,6 +164,33 @@ Open your `NEXTAUTH_URL` in a browser, for example `http://192.168.1.70:4663`. T
 through creating the first admin account. After that you can add family members and sign in on any device on
 your network.
 
+## Set up the kitchen screen
+
+If you keep a tablet mounted in the kitchen or hallway, sign in once on it and open `/kiosk` on your server
+address, for example `http://192.168.1.70:4663/kiosk`. That turns on kiosk mode for that browser for a year and
+sends you to `/dashboard`: the navigation is trimmed down, and `/settings` and `/users` are blocked while the rest
+of the app stays interactive. Bookmark the `/kiosk` address or add it to the tablet's Home Screen so it is easy to
+reopen. (To turn kiosk mode off on that device later, type `/kiosk/exit` in the address bar.)
+
+### Keep the screen on
+
+On a plain `http://` address on your LAN, the app cannot keep the screen awake on its own because browsers only
+allow the Screen Wake Lock API over HTTPS. Set the tablet (or a kiosk browser) to stay awake instead:
+
+- **iPad (iPadOS):** Go to **Settings**, then **Display & Brightness**, then **Auto-Lock**, and choose **Never**.
+  If you want to keep the tablet locked inside the browser, turn on **Guided Access** under **Settings**, then
+  **Accessibility**.
+- **Android tablet:** Go to **Settings**, then **Display**, then **Screen timeout**, and pick the longest option.
+  If your tablet has no "Never" option, turn on **Stay awake** while charging in **Developer options**, or use a
+  kiosk browser such as [Fully Kiosk Browser](https://www.fully-kiosk.com/) with its keep-screen-on setting turned
+  on.
+- **Amazon Fire tablet:** Go to **Settings**, then **Display**, then **Display Sleep** (or **Screen Timeout**), and
+  pick the longest option. Because Fire tablets cap the built-in timeout, use a kiosk browser such as Fully Kiosk
+  Browser (or **Stay awake** while charging in **Developer options**) to keep the screen on.
+
+Keep the tablet plugged in and consider dimming or scheduling sleep overnight (for example in Fully Kiosk Browser)
+to reduce battery wear.
+
 ## Backups
 
 Everything worth keeping is in the `home-cms` dataset: the database, its `-wal` and `-shm` files (SQLite's
