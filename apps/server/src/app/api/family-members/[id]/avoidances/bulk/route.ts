@@ -25,7 +25,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   const body = await request.json().catch(() => null);
   const parsed = BulkCreateAvoidancesSchema.safeParse(body);
   if (!parsed.success) {
-    return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+    return err(ErrorCodes.VALIDATION_ERROR, "Invalid avoidance preferences", 400);
   }
 
   const groupIds = [...new Set(parsed.data.items.map((i) => i.groupId).filter((id): id is string => Boolean(id)))];
