@@ -1424,7 +1424,8 @@ app imports them). `startOtel()` only runs with `OTEL_ENABLED=1` and without
 `OTEL_SDK_DISABLED=true`.
 `buildResource()` describes the server: build defaults (service `home-cms`, version, commit), then the
 container and process detectors, then `OTEL_RESOURCE_ATTRIBUTES` and `OTEL_SERVICE_NAME`, each winning over
-the one before. `/api/health` isn't traced. Logs aren't exported; they go to stdout.
+the one before. `/api/health` isn't traced. Logs aren't exported: they go to the
+container's output, as JSON lines with the trace id while telemetry is on (`json-logs.ts` replaces the `console` methods).
 
 When enabled, it configures `@opentelemetry/sdk-node` with the OTLP HTTP trace and metric exporters
 and `getNodeAutoInstrumentations()`. The exporters read `OTEL_EXPORTER_OTLP_ENDPOINT` and

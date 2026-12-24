@@ -96,6 +96,7 @@ describe("startOtel", () => {
   afterEach(() => {
     vi.doUnmock("@opentelemetry/sdk-node");
     vi.doUnmock("@opentelemetry/auto-instrumentations-node");
+    vi.doUnmock("./json-logs");
     vi.restoreAllMocks();
   });
 
@@ -106,15 +107,25 @@ describe("startOtel", () => {
     const getNodeAutoInstrumentations = vi.fn((_config: Record<string, unknown>) => []);
     vi.doMock("@opentelemetry/sdk-node", () => ({ NodeSDK }));
     vi.doMock("@opentelemetry/auto-instrumentations-node", () => ({ getNodeAutoInstrumentations, getResourceDetectors: () => [] }));
+    const installJsonLogs = vi.fn();
+    vi.doMock("./json-logs", () => ({ installJsonLogs }));
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     vi.spyOn(process, "on").mockReturnValue(process);
     const { startOtel } = await import("./otel");
     await startOtel();
-    return { NodeSDK, getNodeAutoInstrumentations };
+    return { NodeSDK, getNodeAutoInstrumentations, installJsonLogs };
   }
 
   it("does nothing when telemetry is off", async () => {
-    expect((await start()).NodeSDK).not.toHaveBeenCalled();
+    const { NodeSDK, installJsonLogs } = await start();
+    expect(NodeSDK).not.toHaveBeenCalled();
+    expect(installJsonLogs).not.toHaveBeenCalled();
+  });
+
+  it("writes JSON logs under the same service name as the traces", async () => {
+    vi.stubEnv("OTEL_ENABLED", "1");
+    vi.stubEnv("OTEL_SERVICE_NAME", "kitchen");
+    expect((await start()).installJsonLogs).toHaveBeenCalledWith("kitchen");
   });
 
   it("leaves out health checks and doesn't export logs", async () => {
