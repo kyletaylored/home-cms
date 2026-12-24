@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookieOptions } from "@/lib/auth/cookie-secure";
-import { verifyAccessToken, rotateRefreshToken, accessTokenExpiry, durationToSeconds } from "@/lib/auth/jwt";
+import { verifyAccessToken, rotateRefreshTokenOnce, accessTokenExpiry, durationToSeconds } from "@/lib/auth/jwt";
 
 // Proxy (the renamed "middleware" file convention, Next.js 16+) always runs
 // on the Node.js runtime now — there's no Edge option anymore, and setting
@@ -40,7 +40,7 @@ export async function proxy(request: NextRequest) {
   const refreshToken = request.cookies.get("refreshToken")?.value;
   if (!refreshToken) return NextResponse.next();
 
-  const rotated = await rotateRefreshToken(refreshToken);
+  const rotated = await rotateRefreshTokenOnce(refreshToken);
   if (!rotated) return NextResponse.next();
 
   // Update the incoming request's own cookies too, so Server Components

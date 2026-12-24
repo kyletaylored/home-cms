@@ -1,14 +1,28 @@
 "use client";
 
-import { startTransition } from "react";
+import { startTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ErrorPanel } from "@/components/error-panel";
+import { serverIsUp } from "@/components/keep-fresh";
 
 /** The props Next passes to an `error.tsx` file. */
 export interface RouteErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
+}
+
+const RETRY_EVERY_MS = 30_000;
+
+/** Tries again by itself, so a kitchen screen recovers from a passing failure with nobody there to tap. */
+function AutoRetry({ retry }: { retry: () => void }) {
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      if (document.visibilityState === "visible" && (await serverIsUp())) retry();
+    }, RETRY_EVERY_MS);
+    return () => clearInterval(interval);
+  });
+  return null;
 }
 
 /**
@@ -43,6 +57,7 @@ export function RouteError({
         <>
           {secondaryAction}
           <Button onClick={retry}>Try again</Button>
+          <AutoRetry retry={retry} />
         </>
       }
     />

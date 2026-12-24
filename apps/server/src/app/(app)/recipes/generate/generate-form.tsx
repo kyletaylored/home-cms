@@ -118,7 +118,7 @@ export function GenerateForm() {
               key={option}
               type="button"
               onClick={() => toggleConstraint(option)}
-              className={`rounded-full border px-3 py-1 text-xs ${
+              className={`min-h-(--touch-target) min-w-(--touch-target) rounded-full border px-3 py-1 text-xs ${
                 constraints.includes(option) ? "bg-primary text-primary-foreground" : ""
               }`}
             >

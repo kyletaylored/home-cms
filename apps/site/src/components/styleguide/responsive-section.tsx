@@ -17,9 +17,9 @@ function Frame({ width, children }: { width: number; children: React.ReactNode }
 }
 
 const RULES: [string, string][] = [
-  ["Card grids", "Recipes: 1 column under 640, 2 from sm (640), 3 from lg (1024). Calendar week: 1, then 2 from sm, 7 from lg. Planner: 1 column, 7 from md (768)."],
+  ["Card grids", "Recipes: 1 column under 640, 2 from sm (640), 3 from lg (1024). Calendar week: 1, then 2 from sm, 4 from lg, 7 from xl (1280). Planner: 1 column, 4 from md (768), 7 from xl."],
   ["Buttons", "Rows of actions wrap (flex-wrap). Make the main action of a form w-full under sm with sm:w-auto."],
-  ["Form controls", "36px high and 14px text at every width today. Not yet built: 44px height and 16px text on phones, which stops iOS Safari zooming into a focused field."],
+  ["Form controls", "36px high with 14px text for a mouse. On a touch screen, 44px with 16px text, which stops iOS Safari zooming into a focused field, and 56px in kiosk mode. The pointer decides, not the width."],
   ["Calendar and planner", "Week and planner stack into a day list on phones; there is no separate agenda swap. Month keeps seven columns and scrolls sideways inside its own card (min width 640px). Agenda is a view the user picks."],
   ["Navigation", "Left rail from md (768). Below md: a header, four tabs plus More in a bottom bar, which opens a sheet. Kiosk shows its trimmed set as tabs."],
   ["Overflow", "Wide content (tables, the month grid) scrolls inside its own card. The page never scrolls sideways; smoke tests check every route at 375px."],

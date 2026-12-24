@@ -6,7 +6,7 @@ export default async function GenerateRecipePage() {
   await requireUser();
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader className="mb-0" title="Generate a recipe with AI" />
+      <PageHeader title="Generate a recipe with AI" />
       <GenerateForm />
     </div>
   );

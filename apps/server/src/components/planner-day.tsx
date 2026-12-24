@@ -1,4 +1,4 @@
-import { Plus, Recycle, UtensilsCrossed } from "lucide-react";
+import { MoreHorizontal, Plus, Recycle, UtensilsCrossed } from "lucide-react";
 import { MEAL_SLOTS, type MealSlot, type MealPlanEntry } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,13 @@ export const SLOT_LABELS: Record<MealSlot, string> = {
   dinner: "Dinner",
   snack: "Snack",
 };
+
+/** What a planned meal is called: the recipe's name, "Leftovers", or the text someone typed. */
+export function entryName(entry: MealPlanEntry): string {
+  if (entry.entryKind === "recipe") return entry.recipe?.name ?? "Meal";
+  if (entry.entryKind === "leftovers") return "Leftovers";
+  return entry.freeformLabel ?? "Meal";
+}
 
 /** One planned meal: a recipe card, a leftovers note or a free-text meal. */
 export function PlannerEntryCard({ entry }: { entry: MealPlanEntry }) {
@@ -41,7 +48,8 @@ export function PlannerEntryCard({ entry }: { entry: MealPlanEntry }) {
 
 /**
  * One day of the weekly planner: weekday and date, the day's meals grouped by slot, and an add button.
- * Today gets the accent outline and accent text. The caller supplies the drag and drop handlers.
+ * Today gets the accent outline and accent text. The caller supplies the drag and drop handlers, and `onEditEntry`
+ * for the button beside each meal: dragging is a mouse shortcut, so moving a meal must also work by tapping.
  */
 export function PlannerDayColumn({
   label,
@@ -50,6 +58,7 @@ export function PlannerDayColumn({
   entries,
   onAdd,
   onDrop,
+  onEditEntry,
   onEntryDragStart,
   onEntryDragEnd,
 }: {
@@ -59,6 +68,7 @@ export function PlannerDayColumn({
   entries: MealPlanEntry[];
   onAdd?: () => void;
   onDrop?: () => void;
+  onEditEntry?: (entry: MealPlanEntry) => void;
   onEntryDragStart?: (entryId: string) => void;
   onEntryDragEnd?: () => void;
 }) {
@@ -81,14 +91,26 @@ export function PlannerDayColumn({
         if (slotEntries.length === 0) return null;
         return (
           <div key={slot} className="space-y-2">
-            <span className="text-xs text-muted-foreground">{SLOT_LABELS[slot]}</span>
-            {slotEntries.map((entry) => (
+            {slotEntries.map((entry, i) => (
               <div
                 key={entry.id}
                 draggable={!!onEntryDragStart}
                 onDragStart={() => onEntryDragStart?.(entry.id)}
                 onDragEnd={onEntryDragEnd}
               >
+                <div className="flex min-h-7 items-center justify-between">
+                  <span className="text-xs text-muted-foreground">{i === 0 ? SLOT_LABELS[slot] : ""}</span>
+                  {onEditEntry && (
+                    <button
+                      type="button"
+                      onClick={() => onEditEntry(entry)}
+                      aria-label={`Move or remove ${entryName(entry)}`}
+                      className="-mr-1 flex h-7 min-h-(--touch-target) w-7 min-w-(--touch-target) items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <MoreHorizontal className="h-4 w-4" aria-hidden />
+                    </button>
+                  )}
+                </div>
                 <PlannerEntryCard entry={entry} />
               </div>
             ))}
@@ -98,7 +120,7 @@ export function PlannerDayColumn({
       <button
         type="button"
         onClick={onAdd}
-        className="mt-auto flex h-11 items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mt-auto flex h-11 min-h-(--touch-target) items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label={`Add a meal for ${label}`}
       >
         <Plus className="h-4 w-4" />

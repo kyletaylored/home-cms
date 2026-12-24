@@ -30,7 +30,7 @@ export function ColorPicker({
         onClick={() => setOpen((o) => !o)}
         disabled={disabled}
         className={cn(
-          "flex h-9 w-14 items-center justify-center rounded-md border border-input transition-opacity hover:opacity-90 disabled:pointer-events-none disabled:opacity-50",
+          "flex h-9 min-h-(--touch-target) w-14 items-center justify-center rounded-md border border-input transition-opacity hover:opacity-90 disabled:pointer-events-none disabled:opacity-50",
           FOCUS,
         )}
         style={{ backgroundColor: value }}
@@ -38,7 +38,7 @@ export function ColorPicker({
         aria-expanded={open}
       />
       {open && !disabled && (
-        <div className="mt-2 w-56 space-y-2 rounded-md border border-input bg-card p-3 shadow-sm">
+        <div className="mt-2 w-56 pointer-coarse:w-72 kiosk:w-88 space-y-2 rounded-md border border-input bg-card p-3 shadow-sm">
           <div className="grid grid-cols-5 gap-2">
             {PRESET_COLORS.map((color, i) => (
               <button
@@ -49,7 +49,7 @@ export function ColorPicker({
                   setOpen(false);
                 }}
                 className={cn(
-                  "h-7 w-7 rounded-full border-2 transition-colors hover:border-muted-foreground",
+                  "h-7 w-7 min-h-(--touch-target) min-w-(--touch-target) rounded-full border-2 transition-colors hover:border-muted-foreground",
                   FOCUS,
                   value === color ? "border-foreground" : "border-transparent",
                 )}
@@ -70,7 +70,7 @@ export function ColorPicker({
               type="color"
               value={value}
               onChange={(e) => onChange(e.target.value)}
-              className="h-7 flex-1"
+              className="h-7 min-h-(--touch-target) flex-1"
             />
           </label>
         </div>

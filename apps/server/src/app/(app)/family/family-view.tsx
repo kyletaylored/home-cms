@@ -50,7 +50,7 @@ export function FamilyView({
             type="button"
             onClick={() => setActiveTab(tab)}
             className={cn(
-              "rounded-md px-4 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm",
+              "min-h-(--touch-target) rounded-md px-4 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm",
               activeTab === tab
                 ? "bg-card font-medium shadow-sm"
                 : "font-medium text-muted-foreground",

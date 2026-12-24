@@ -57,7 +57,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <PageHeader title="Settings" className="mb-0" />
+      <PageHeader title="Settings" />
 
       <SettingsForm
         initial={settingsMap}

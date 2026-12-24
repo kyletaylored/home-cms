@@ -138,9 +138,9 @@ export function CalendarAndPlannerSection() {
         <Specimen
           label="Planner day"
           source="components/planner-day.tsx"
-          rule="Meals sit under their slot name. Recipes, leftovers and free text share one card size."
+          rule="Meals sit under their slot name. Recipes, leftovers and free text share one card size. The button beside each meal moves or removes it by tap."
         >
-          <PlannerDayColumn label="Wed" dayNumber={17} isToday={false} entries={PLAN_ENTRIES} />
+          <PlannerDayColumn label="Wed" dayNumber={17} isToday={false} entries={PLAN_ENTRIES} onEditEntry={() => {}} />
         </Specimen>
         <Specimen
           label="Planner today and empty"
@@ -152,11 +152,11 @@ export function CalendarAndPlannerSection() {
         <Specimen
           label="Phone"
           source="components/planner-day.tsx"
-          rule="Below 768px the seven columns stack into one list, a day per card, full width."
+          rule="Below 768px the seven columns stack into one list, a day per card, full width. A tablet shows four per row."
         >
           <div className={`${PHONE} space-y-3`}>
-            <PlannerDayColumn label="Tue" dayNumber={16} isToday entries={PLAN_ENTRIES.slice(0, 1)} />
-            <PlannerDayColumn label="Wed" dayNumber={17} isToday={false} entries={PLAN_ENTRIES} />
+            <PlannerDayColumn label="Tue" dayNumber={16} isToday entries={PLAN_ENTRIES.slice(0, 1)} onEditEntry={() => {}} />
+            <PlannerDayColumn label="Wed" dayNumber={17} isToday={false} entries={PLAN_ENTRIES} onEditEntry={() => {}} />
           </div>
         </Specimen>
       </div>

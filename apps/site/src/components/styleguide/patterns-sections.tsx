@@ -227,6 +227,8 @@ const INDEX: [string, string, string][] = [
   ["SettingsSection", "components/settings-section.tsx", "One titled card of related settings; tone=\"danger\" for resets"],
   ["ErrorPanel", "components/error-panel.tsx", "RouteError and the not-found page"],
   ["RouteError", "components/route-error.tsx", "Every error.tsx: plain words, the error code and Try again"],
+  ["KeepFresh", "components/keep-fresh.tsx", "In the signed-in layout: refreshes a page nobody has touched for a while, so a wall screen stays current"],
+  ["WidgetLink", "components/dashboard/widget-link.tsx", "The link at the foot of a dashboard widget"],
   ["PageSkeleton", "components/page-skeleton.tsx", "A page's loading state in loading.tsx"],
   ["ShoppingGroup", "components/shopping-group.tsx", "A group of tall, tickable shopping rows with a picked-up count"],
   ["PlannerDayColumn, PlannerEntryCard", "components/planner-day.tsx", "One day of the weekly planner, and one planned meal"],

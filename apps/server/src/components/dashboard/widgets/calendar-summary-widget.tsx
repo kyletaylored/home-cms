@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
+import { WidgetLink } from "../widget-link";
 
 const KIND_LABEL: Record<UnifiedCalendarItem["kind"], string> = {
   event: "Event",
@@ -61,9 +61,9 @@ export function CalendarSummaryWidget({ items, today }: { items: UnifiedCalendar
             </ul>
           </div>
         )}
-        <Link href="/calendar" className="inline-block text-xs font-medium text-primary underline">
+        <WidgetLink href="/calendar">
           Open calendar
-        </Link>
+        </WidgetLink>
       </CardContent>
     </Card>
   );

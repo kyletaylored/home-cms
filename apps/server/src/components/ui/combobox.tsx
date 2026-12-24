@@ -83,7 +83,7 @@ function Combobox({
           disabled={disabled}
           {...aria}
           className={cn(
-            "flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-secondary px-3 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive aria-invalid:ring-destructive disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-9 min-h-(--touch-target) w-full items-center justify-between gap-2 rounded-md border border-input bg-secondary px-3 py-2 text-left text-sm pointer-coarse:text-base kiosk:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive aria-invalid:ring-destructive disabled:cursor-not-allowed disabled:opacity-50",
             className,
           )}
         >

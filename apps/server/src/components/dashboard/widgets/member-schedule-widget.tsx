@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { initials } from "@/lib/avatar-shared";
 import { itemColor } from "@/lib/calendar/item-meta";
 import { DEFAULT_MEMBER_COLOR, NEUTRAL_ITEM_COLOR, type UnifiedCalendarItem } from "@home-cms/shared";
+import { WidgetLink } from "../widget-link";
 
 // The Cozyla/Skylight-style "Today's Schedule" widget: one column per
 // family member, today's items as colored chips. Reuses itemColor
@@ -98,9 +98,9 @@ export function MemberScheduleWidget({
             </div>
           )}
         </div>
-        <Link href="/calendar" className="mt-3 inline-block text-xs font-medium text-primary underline">
+        <WidgetLink href="/calendar" className="mt-3">
           Open calendar
-        </Link>
+        </WidgetLink>
       </CardContent>
     </Card>
   );

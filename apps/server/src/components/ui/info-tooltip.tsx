@@ -18,7 +18,7 @@ export function InfoTooltip({ children, className }: { children: React.ReactNode
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         onBlur={() => setOpen(false)}
-        className="flex h-4 w-4 items-center justify-center rounded-full border border-muted-foreground/40 text-[10px] font-semibold leading-none text-muted-foreground hover:border-primary hover:text-primary"
+        className="relative flex h-4 w-4 after:absolute after:left-1/2 after:top-1/2 after:size-(--touch-target) after:-translate-x-1/2 after:-translate-y-1/2 after:content-[''] items-center justify-center rounded-full border border-muted-foreground/40 text-[10px] font-semibold leading-none text-muted-foreground hover:border-primary hover:text-primary"
       >
         i
       </button>

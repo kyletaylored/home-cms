@@ -69,7 +69,7 @@ export function IngredientAutocomplete({
             <button
               key={item.id}
               type="button"
-              className="block w-full px-3 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+              className="block min-h-(--touch-target) w-full px-3 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 onSelect(item);

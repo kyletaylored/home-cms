@@ -51,7 +51,7 @@ function WeekdayPicker({
               onChange(active ? value.filter((d) => d !== day) : [...value, day].sort())
             }
             className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-full border text-xs font-medium transition-colors",
+              "flex h-10 w-10 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-full border text-xs font-medium transition-colors",
               active
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-transparent text-muted-foreground hover:bg-secondary",
@@ -256,7 +256,7 @@ export function ManageChoresSection({
                 <button
                   type="button"
                   onClick={() => setExpandedChoreId(expanded ? null : chore.id)}
-                  className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-4"
+                  className="flex min-h-(--touch-target) min-w-0 flex-1 items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-4"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-xl sm:h-12 sm:w-12">
                     {chore.icon ?? "🧹"}
@@ -292,7 +292,7 @@ export function ManageChoresSection({
                   <button
                     type="button"
                     onClick={() => setExpandedChoreId(expanded ? null : chore.id)}
-                    className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex h-10 w-10 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-label={expanded ? "Collapse" : "Expand"}
                   >
                     {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -316,7 +316,7 @@ export function ManageChoresSection({
                             </span>
                             <button
                               type="button"
-                              className="text-xs text-muted-foreground hover:text-destructive"
+                              className="min-h-(--touch-target) min-w-(--touch-target) text-xs text-muted-foreground hover:text-destructive"
                               onClick={() => removeAssignment(chore.id, assignment.id)}
                             >
                               Remove
@@ -338,7 +338,7 @@ export function ManageChoresSection({
                           type="button"
                           onClick={() => setAssignDraft((d) => ({ ...d, memberId: member.id }))}
                           className={cn(
-                            "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors hover:bg-secondary",
+                            "flex min-h-(--touch-target) items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors hover:bg-secondary",
                             assignDraft.memberId === member.id
                               ? "border-primary bg-secondary ring-1 ring-primary"
                               : "border-border",
@@ -486,7 +486,7 @@ export function ManageChoresSection({
                         disabled={alreadyExists}
                         onClick={() => toggleTemplate(key)}
                         className={cn(
-                          "flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors",
+                          "flex min-h-(--touch-target) items-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors",
                           alreadyExists
                             ? "cursor-not-allowed border-muted text-muted-foreground opacity-50"
                             : selected

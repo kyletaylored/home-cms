@@ -6,8 +6,11 @@
  *   specs whose title contains the `@obscura` tag, i.e. server-rendered checks. Name tests like
  *   `test("dashboard renders @obscura", ...)`.
  * - `chromium-desktop` (1280x800), `chromium-tablet` (768x1024), `chromium-phone` (375x812): real Chromium. They run
- *   EVERY spec, tagged or not. Anything that needs hydration (forms, dialogs, client navigation, layout) must be
- *   untagged so it runs on Chromium only.
+ *   EVERY spec, tagged or not, except touch.spec.ts. Anything that needs hydration (forms, dialogs, client
+ *   navigation, layout) must be untagged so it runs on Chromium only.
+ * - The tablet emulates a touch screen: `pointer: coarse` matches and `tap()` works. `chromium-tablet-landscape`
+ *   (1024x768) is the same tablet turned round. Both run touch.spec.ts, and landscape runs nothing else, to keep
+ *   CI short.
  * - All projects start logged in via e2e/.auth/admin.json (written by e2e/global-setup.ts).
  *
  * Servers: an isolated Next PRODUCTION build (`next build --webpack` into .next-e2e, then `next start`) on :3100 over
@@ -44,12 +47,21 @@ const SETUP_SPEC = /setup\.spec\.ts$/;
 // it is watchable.
 const RECORD = !!process.env.E2E_RECORD;
 
-const chromium = (name: string, width: number, height: number, trace: "on" | "retain-on-failure") => ({
+const TOUCH_SPEC = /touch\.spec\.ts$/;
+
+const chromium = (
+  name: string,
+  width: number,
+  height: number,
+  trace: "on" | "retain-on-failure",
+  { hasTouch = false } = {},
+) => ({
   name,
-  testIgnore: SETUP_SPEC,
+  testIgnore: hasTouch ? SETUP_SPEC : [SETUP_SPEC, TOUCH_SPEC],
   use: {
     ...devices["Desktop Chrome"],
     viewport: { width, height },
+    hasTouch,
     storageState,
     screenshot: "on" as const,
     trace,
@@ -78,7 +90,11 @@ export default defineConfig<object, WorkerOptions>({
       use: { storageState, cdpUrl },
     },
     chromium("chromium-desktop", 1280, 800, "on"),
-    chromium("chromium-tablet", 768, 1024, "retain-on-failure"),
+    chromium("chromium-tablet", 768, 1024, "retain-on-failure", { hasTouch: true }),
+    {
+      ...chromium("chromium-tablet-landscape", 1024, 768, "retain-on-failure", { hasTouch: true }),
+      testMatch: TOUCH_SPEC,
+    },
     chromium("chromium-phone", 375, 812, "retain-on-failure"),
     {
       // C1: the setup wizard, on its own server with an empty database and no session.

@@ -76,7 +76,7 @@ function Alert({ className, variant = "info", title, action, dismissible, onDism
             setOpen(false);
             onDismiss?.();
           }}
-          className="-m-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="-m-2 flex h-9 w-9 min-h-(--touch-target) min-w-(--touch-target) shrink-0 items-center justify-center rounded-md transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <X className="h-4 w-4" aria-hidden />
         </button>

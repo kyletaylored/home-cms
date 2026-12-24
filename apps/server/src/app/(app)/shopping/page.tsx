@@ -21,7 +21,7 @@ export default async function ShoppingPage(
       <div className="flex items-center gap-3">
         <Link
           href={`/shopping?week=${addWeeks(weekStart, -1)}`}
-          className="flex h-11 w-11 items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary"
+          className="flex h-11 w-11 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary"
           aria-label="Previous week"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -29,7 +29,7 @@ export default async function ShoppingPage(
         <h1 className="text-2xl font-semibold tracking-tight">{formatWeekRange(weekStart)}</h1>
         <Link
           href={`/shopping?week=${addWeeks(weekStart, 1)}`}
-          className="flex h-11 w-11 items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary"
+          className="flex h-11 w-11 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary"
           aria-label="Next week"
         >
           <ChevronRight className="h-4 w-4" />

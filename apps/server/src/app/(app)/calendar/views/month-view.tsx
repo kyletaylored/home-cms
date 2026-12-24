@@ -50,21 +50,18 @@ export function MonthView({
             const visible = dayItems.slice(0, MAX_VISIBLE_PER_DAY);
             const hiddenCount = dayItems.length - visible.length;
             return (
-              // The cell itself isn't a button: event chips are buttons too, and buttons can't nest.
-              // The day number is the keyboard-reachable control; clicking empty cell space also opens the day.
+              // The cell itself isn't a button: event chips are buttons too, and buttons can't nest. The day number
+              // is the button, and its ::after stretches over the cell so a tap anywhere opens the day. Chips sit
+              // above that for a mouse; they are too small for a finger, so on touch the tap goes to the day.
               <div
                 key={date}
-                onClick={() => onSelectDate(date)}
-                className={`flex min-h-24 cursor-pointer flex-col items-stretch gap-1 border-b border-r border-border p-1.5 text-left last:border-r-0 hover:bg-secondary/50 ${
+                className={`relative flex min-h-24 cursor-pointer flex-col items-stretch gap-1 border-b border-r border-border p-1.5 text-left last:border-r-0 hover:bg-secondary/50 ${
                   inMonth ? "" : "opacity-40"
                 }`}
               >
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelectDate(date);
-                  }}
+                  onClick={() => onSelectDate(date)}
                   aria-label={new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
                     weekday: "long",
                     month: "long",
@@ -72,7 +69,7 @@ export function MonthView({
                     year: "numeric",
                     timeZone: "UTC",
                   })}
-                  className={`flex min-h-8 min-w-8 items-center justify-center self-start rounded-full text-xs font-medium tabular-nums ${isToday ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+                  className={`flex min-h-8 min-w-8 items-center justify-center self-start rounded-full text-xs font-medium tabular-nums after:absolute after:inset-0 after:content-[''] ${isToday ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
                 >
                   {Number(date.slice(8, 10))}
                 </button>
@@ -92,11 +89,8 @@ export function MonthView({
                       <button
                         type="button"
                         key={`${item.kind}-${item.id}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSelectEvent(item.id);
-                        }}
-                        className={`${chipClass} transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring`}
+                        onClick={() => onSelectEvent(item.id)}
+                        className={`${chipClass} relative z-10 transition-colors pointer-coarse:pointer-events-none kiosk:pointer-events-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring`}
                       >
                         {inner}
                       </button>

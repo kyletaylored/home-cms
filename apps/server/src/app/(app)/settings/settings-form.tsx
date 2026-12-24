@@ -434,7 +434,7 @@ export function SettingsForm({
           that&apos;s always portrait but should still show the sidebar).
         </p>
         <Select value={navOrientation} onValueChange={handleChangeNavOrientation} disabled={savingNavOrientation}>
-          <SelectTrigger className="w-64">
+          <SelectTrigger className="w-80 max-w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -753,7 +753,7 @@ export function SettingsForm({
             placeholder="Home CMS <noreply@example.com>"
           />
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-(--touch-target) items-center gap-2 text-sm">
           <input type="checkbox" checked={smtpSecure} onChange={(e) => setSmtpSecure(e.target.checked)} />
           Use TLS (port 465)
         </label>
@@ -790,7 +790,7 @@ export function SettingsForm({
         <div className="space-y-4 border-t pt-4">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium">Datadog RUM (browser monitoring)</p>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex min-h-(--touch-target) items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={rumEnabled}

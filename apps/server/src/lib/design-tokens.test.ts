@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BREAKPOINTS, ELEVATION, FOCUS_RING, ICON_SIZE, MEMBER_COLORS, RADIUS, SEMANTIC, THEME, Z_INDEX, type ThemeMode, type ThemeRole } from "@home-cms/shared";
+import { BREAKPOINTS, ELEVATION, FOCUS_RING, ICON_SIZE, MEMBER_COLORS, RADIUS, SEMANTIC, THEME, TOUCH_TARGET, Z_INDEX, type ThemeMode, type ThemeRole } from "@home-cms/shared";
 
 // globals.css holds the theme as CSS variables (shadcn's names); THEME in @home-cms/shared is the source
 // of truth that mobile also reads. This keeps the two from drifting. See DESIGN.md.
@@ -130,6 +130,11 @@ describe("interaction and layout tokens", () => {
     expect(ICON_SIZE.inline).toBeLessThan(ICON_SIZE.nav);
     expect(ICON_SIZE.nav).toBeLessThan(ICON_SIZE.touch);
     expect(ELEVATION.flat.shadow).toBe("none");
+  });
+
+  it("globals.css sizes touch targets from TOUCH_TARGET", () => {
+    const values = [...css.matchAll(/--touch-target:\s*([^;]+);/g)].map((m) => m[1]);
+    expect(values).toEqual(["auto", `${TOUCH_TARGET.default / 16}rem`, `${TOUCH_TARGET.kiosk / 16}rem`]);
   });
 
   it("globals.css turns animation off under prefers-reduced-motion", () => {

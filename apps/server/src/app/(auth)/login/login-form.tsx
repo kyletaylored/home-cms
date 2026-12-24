@@ -65,12 +65,12 @@ export function LoginForm({ initialError }: { initialError?: string }) {
         </Field>
         <a
           href="/forgot-password"
-          className="inline-block rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-(--touch-target) items-center rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Forgot password?
         </a>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex min-h-(--touch-target) items-center gap-2 pointer-coarse:gap-4">
         <Checkbox id="remember-me" checked={rememberMe} onCheckedChange={(v) => setRememberMe(v === true)} />
         <Label htmlFor="remember-me">Remember me</Label>
       </div>

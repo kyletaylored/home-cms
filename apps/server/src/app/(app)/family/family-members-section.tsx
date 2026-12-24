@@ -118,7 +118,7 @@ function AvoidanceInput({
             onSubmit();
           }
         }}
-        className="h-8 text-sm"
+        className="h-8"
       />
       {open && visibleResults.length > 0 && (
         <div className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border bg-popover text-popover-foreground shadow-md">
@@ -126,7 +126,7 @@ function AvoidanceInput({
             <button
               key={item.id}
               type="button"
-              className="block w-full px-3 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+              className="block min-h-(--touch-target) w-full px-3 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 onChange(item.name);
@@ -356,7 +356,7 @@ export function FamilyMembersSection({
                     {avoidance.avoidanceValue}
                     <button
                       type="button"
-                      className="rounded-sm px-0.5 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="min-h-(--touch-target) min-w-(--touch-target) rounded-sm px-0.5 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       onClick={() => removeAvoidance(member.id, avoidance.id)}
                       aria-label={`Remove ${avoidance.avoidanceValue} avoidance for ${member.name}`}
                     >
@@ -420,7 +420,7 @@ export function FamilyMembersSection({
                   onChange={(avatarColor) => setEditDraft((d) => ({ ...d, avatarColor }))}
                 />
               </label>
-              <label className="mb-2 flex items-center gap-2 text-sm">
+              <label className="flex min-h-(--touch-target) min-w-(--touch-target) items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={editDraft.isKid}

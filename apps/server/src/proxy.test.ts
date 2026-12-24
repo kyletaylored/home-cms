@@ -50,6 +50,35 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+describe("proxy: parallel requests after the access token expired", () => {
+  it("share one rotation, so none of them loses the session", async () => {
+    const userId = await createUser();
+    const refresh = randomUUID();
+    await storeRefreshToken(refresh, userId);
+    const responses = await Promise.all([1, 2, 3].map(() => proxy(req("/dashboard", { refreshToken: refresh }))));
+    const next = responses.map((r) => r.cookies.get("refreshToken")?.value);
+    expect(next[0]).toBeTruthy();
+    expect(next[0]).not.toBe(refresh);
+    expect(new Set(next).size).toBe(1);
+    expect(await db.select().from(refreshTokens).where(eq(refreshTokens.userId, userId))).toHaveLength(1);
+  });
+
+  it("stop sharing it after a few seconds, so an old token can't be replayed", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const userId = await createUser();
+      const refresh = randomUUID();
+      await storeRefreshToken(refresh, userId);
+      await proxy(req("/dashboard", { refreshToken: refresh }));
+      vi.advanceTimersByTime(11_000);
+      const late = await proxy(req("/dashboard", { refreshToken: refresh }));
+      expect(late.cookies.get("accessToken")).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("proxy: access token", () => {
   it("passes a request with a valid access token through without setting cookies", async () => {
     const userId = await createUser();

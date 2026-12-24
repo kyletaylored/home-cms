@@ -259,7 +259,7 @@ test.describe("calendar journey", () => {
   // One test per view: clicking an event opens the "Edit event" dialog, where the title and all-day flag are edited
   // and saved, then the event is deleted through the confirm step.
   for (const view of ["day", "week", "month", "agenda"] as const) {
-    test(`${view} view: an event can be edited and deleted from the UI`, async ({ page, baseURL }) => {
+    test(`${view} view: an event can be edited and deleted from the UI`, async ({ page, baseURL, hasTouch }) => {
       const date = pickDate();
       const title = `UiEdit ${id8()}`;
       const edited = `${title} edited`;
@@ -271,6 +271,12 @@ test.describe("calendar journey", () => {
       try {
         await page.goto(`/calendar?view=${view}&date=${date}`);
         await page.waitForLoadState("networkidle");
+        if (view === "month" && hasTouch) {
+          // Month chips are too small for a finger, so a tap on one opens its day, and the event opens from there.
+          const box = (await page.getByText(title, { exact: true }).first().boundingBox())!;
+          await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+          await expect(page).toHaveURL(new RegExp(`view=day&date=${date}`));
+        }
         await page.getByText(title, { exact: true }).first().click();
 
         const dialog = page.getByRole("dialog");

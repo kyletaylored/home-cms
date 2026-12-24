@@ -15,6 +15,10 @@ export interface Forecast {
 const FORECAST_CACHE_TTL_MS = 20 * 60 * 1000; // 20 minutes — weather doesn't need per-request freshness
 const GEOCODE_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // a ZIP's coordinates never change day to day
 
+const FETCH_TIMEOUT_MS = 5_000;
+const RETRY_AFTER_FAILURE_MS = 60_000; // an internet outage must not slow every page load by the timeout
+
+let failedAt = -Infinity;
 let forecastCache: { zip: string; forecast: Forecast; fetchedAt: number } | null = null;
 let geocodeCache: { zip: string; lat: string; lon: string; fetchedAt: number } | null = null;
 
@@ -26,7 +30,9 @@ async function geocodeZip(zip: string): Promise<{ lat: string; lon: string } | n
     return geocodeCache;
   }
 
-  const res = await fetch(`https://api.zippopotam.us/us/${encodeURIComponent(zip)}`);
+  const res = await fetch(`https://api.zippopotam.us/us/${encodeURIComponent(zip)}`, {
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
   if (!res.ok) return null;
 
   const json = (await res.json()) as { places?: Array<{ latitude?: string; longitude?: string }> };
@@ -38,6 +44,10 @@ async function geocodeZip(zip: string): Promise<{ lat: string; lon: string } | n
   return result;
 }
 
+/**
+ * The current weather, the last known one when the weather service can't be reached, or null. Never throws: the
+ * dashboard waits for this, and an internet outage must not take down a page that otherwise works on the LAN.
+ */
 export async function getForecast(): Promise<Forecast | null> {
   const zip = await getSetting(SETTING_KEYS.HOUSEHOLD_LOCATION);
   if (!zip) return null;
@@ -46,11 +56,22 @@ export async function getForecast(): Promise<Forecast | null> {
     return forecastCache.forecast;
   }
 
+  if (Date.now() - failedAt < RETRY_AFTER_FAILURE_MS) return forecastCache?.forecast ?? null;
+
+  try {
+    return await fetchForecast(zip);
+  } catch {
+    failedAt = Date.now();
+    return forecastCache?.forecast ?? null;
+  }
+}
+
+async function fetchForecast(zip: string): Promise<Forecast | null> {
   const coords = await geocodeZip(zip);
   if (!coords) return forecastCache?.forecast ?? null;
 
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(coords.lat)}&longitude=${encodeURIComponent(coords.lon)}&current=temperature_2m,weather_code,is_day`;
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!res.ok) return forecastCache?.forecast ?? null;
 
   const json = (await res.json()) as {
