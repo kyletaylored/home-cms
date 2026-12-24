@@ -1,0 +1,47 @@
+# Home CMS for TrueNAS (Apps > Discover Apps > ⋮ > Install via YAML), 24.10 or newer.
+# Guide: https://kyletaylored.github.io/home-cms/self-hosting/truenas-scale/
+#
+# Replace the 5 values marked FILL IN, from "${" to "}". Leave the quotes. TrueNAS won't install the app
+# while one is missing. Keep your filled-in copy private: it holds your secrets.
+
+services:
+  home-cms:
+    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.1
+    # The TrueNAS "apps" user. It must own the dataset below.
+    user: "568:568"
+    restart: unless-stopped
+    ports:
+      # If 3000 is taken, change the left number here, the port in NEXTAUTH_URL and the port in x-portals.
+      - "3000:3000"
+    volumes:
+      - type: bind
+        # FILL IN 1 of 5: the path of your dataset, such as /mnt/tank/home-cms
+        source: "${HOME_CMS_DATASET:?FILL IN the path of your dataset}"
+        target: /app/data
+        bind:
+          # A mistyped path stops the install instead of quietly creating an empty folder.
+          create_host_path: false
+    environment:
+      DATABASE_PATH: /app/data/home-cms.db
+      # FILL IN 2, 3 and 4 of 5: run `openssl rand -hex 32` once for each, and use three different values.
+      JWT_SECRET: "${JWT_SECRET:?FILL IN the first openssl output}"
+      NEXTAUTH_SECRET: "${NEXTAUTH_SECRET:?FILL IN the second openssl output}"
+      # Save this one in your password manager. Saved API keys can't be read without it.
+      ENCRYPTION_KEY: "${ENCRYPTION_KEY:?FILL IN the third openssl output}"
+      # FILL IN 5 of 5: the address your family will type, such as http://192.168.1.70:3000 (no slash at the end)
+      NEXTAUTH_URL: "${NEXTAUTH_URL:?FILL IN the address of Home CMS}"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+# The Web UI button on the app's page. TrueNAS's own apps use this, but its docs don't cover it for custom apps.
+# TrueNAS reads it only when the app is first installed, and replaces 0.0.0.0 with your server's address.
+x-portals:
+  - name: Web UI
+    scheme: http
+    host: 0.0.0.0
+    port: 3000
+    path: /

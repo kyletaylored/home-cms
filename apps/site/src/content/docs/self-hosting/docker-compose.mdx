@@ -76,6 +76,21 @@ docker run --rm -v home_cms_data:/data -v "$(pwd)":/backup alpine \
   tar czf /backup/home-cms-backup.tar.gz -C /data .
 ```
 
+## Data folder errors
+
+Home CMS keeps its database and uploads in one folder, `/app/data` in the container. If it can't write there, it
+stops and logs why:
+
+```text
+Home CMS can't start: it can't create or write its data folder /app/data (EACCES).
+It is running as user id 1001, group id 1001, and that user must own the folder.
+```
+
+- **`EACCES` or `EPERM`:** the folder belongs to another user. The named volume above has the right owner. If you
+  mount a folder from the host instead, run `sudo chown -R 1001:1001 <host folder>`, with the ids from the message.
+- **`ENOSPC` or `EDQUOT`:** the disk or its quota is full.
+- **`EROFS`:** the folder is mounted read-only.
+
 ## What's next?
 
 - [Manual Install](/self-hosting/manual/) — running without Docker

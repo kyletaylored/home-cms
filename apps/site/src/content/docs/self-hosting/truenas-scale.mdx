@@ -3,7 +3,8 @@ title: TrueNAS SCALE
 description: Run Home CMS on TrueNAS SCALE 24.10 or newer with a custom app, a dataset for your data, and ZFS snapshots for backups.
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Code } from '@astrojs/starlight/components';
+import compose from '../../../../../../docker/truenas/compose.yaml?raw';
 
 This guide installs Home CMS on TrueNAS SCALE 24.10 (Electric Eel) or newer using **Install via YAML**, TrueNAS's
 way of running a Docker Compose file as an app. Your family's data lives in a dataset on your own pool, and ZFS
@@ -36,14 +37,13 @@ folder appears as `/app/data`. It will hold `home-cms.db` (plus `home-cms.db-wal
 ## 2. Set who owns the dataset
 
 The container does not run as root. By default it runs as user ID **1001**. A new dataset is owned by root, so
-Home CMS cannot create its database and the app keeps restarting with "permission denied". Choose **one** of
-these options.
+Home CMS cannot create its database and the app never becomes healthy. Choose **one** of these options.
 
-**Option A: run the container as the TrueNAS apps user (568).** The YAML below already does this with
-`user: "568:568"`. Give that user the dataset in the shell:
+**Option A (recommended): run the container as the TrueNAS apps user (568).** The YAML below already does this
+with `user: "568:568"`. Give that user the dataset in the shell:
 
 ```bash
-chown -R 568:568 /mnt/<pool>/home-cms
+sudo chown -R 568:568 /mnt/<pool>/home-cms
 ```
 
 You can do the same in the UI under Datasets, **Permissions**, **Edit**, with user and group set to `apps`.
@@ -51,7 +51,7 @@ You can do the same in the UI under Datasets, **Permissions**, **Edit**, with us
 **Option B: keep the image's own user (1001).** Remove the `user:` line from the YAML and run:
 
 ```bash
-chown -R 1001:1001 /mnt/<pool>/home-cms
+sudo chown -R 1001:1001 /mnt/<pool>/home-cms
 ```
 
 <Aside type="note">
@@ -90,35 +90,24 @@ Google sign-in callbacks and password-reset links are built from it.
 1. Go to **Apps**, click **Discover Apps**, open the three-dot menu at the top right, and choose
    **Install via YAML**.
 2. Name the app `home-cms`.
-3. Paste the following and replace the `<...>` values.
+3. Paste the file below into **Custom Config** and replace the five values marked `FILL IN`, from `${` to `}`.
+   Leave the quotes around them.
+4. If you chose Option B, delete the `user:` line.
+5. Click **Save**. TrueNAS pulls the image and starts it. The first start can take a minute, and the app shows
+   as **Running** once its health check passes.
 
-```yaml
-services:
-  home-cms:
-    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.1
-    container_name: home-cms
-    user: "568:568" # Option A. Delete this line if you chose Option B.
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    volumes:
-      - /mnt/<pool>/home-cms:/app/data
-    environment:
-      DATABASE_PATH: /app/data/home-cms.db
-      JWT_SECRET: "<first openssl output>"
-      NEXTAUTH_SECRET: "<second openssl output>"
-      ENCRYPTION_KEY: "<third openssl output>"
-      NEXTAUTH_URL: "http://192.168.1.70:3000"
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 15s
-```
+<Code code={compose} lang="yaml" title="docker/truenas/compose.yaml" />
 
-If port 3000 is already used by another app, change only the left number (for example `"3100:3000"`) and use that
-port in `NEXTAUTH_URL` too.
+This is [`docker/truenas/compose.yaml`](https://github.com/kyletaylored/home-cms/blob/main/docker/truenas/compose.yaml)
+from the repository. Every change to it is tested by running it with an image built
+from the same commit.
+
+A filled-in line looks like `NEXTAUTH_URL: "http://192.168.1.70:3000"`. If you miss one, the app does not
+install, and TrueNAS 25.10.1 or newer tells you which value is missing. TrueNAS removes the comments when it saves, so
+they are gone when you edit the app later.
+
+If port 3000 is already used by another app, change the left number under `ports:` (for example `"3100:3000"`),
+and use the same port in `NEXTAUTH_URL` and under `x-portals:`.
 
 ### Which image tag to use
 
@@ -129,13 +118,41 @@ The image is published at `ghcr.io/kyletaylored/home-cms`.
 - **After 1.0:** switch to `:1`, which follows the 1.x releases without surprise major upgrades.
 - Avoid `:latest` for a family install, since it moves whenever a new release is published.
 
-Click **Save**. TrueNAS pulls the image and starts it. The first start can take a minute.
-
 <Aside>
 Optional: `COOKIE_SECURE`. Home CMS marks its login cookies secure when the request came in over HTTPS, and
 trusts the `x-forwarded-proto` header from a reverse proxy. If you serve Home CMS over HTTPS through a reverse proxy, set
 `COOKIE_SECURE=true` so the flag never depends on the proxy's headers. Over plain HTTP on your LAN, leave it unset.
 </Aside>
+
+### The Web UI button
+
+The `x-portals:` part of the file gives the app a **Web UI** button on its page in TrueNAS. It opens the server
+address you use for TrueNAS itself, with the port from the file. If that differs from your `NEXTAUTH_URL` (for
+example `truenas.local` and an IP address), use the `NEXTAUTH_URL` address for Home CMS instead.
+
+TrueNAS reads this part only when the app is first installed. To change the button later, delete the app and
+install it again with the same YAML and secrets. Your data stays in the dataset.
+
+<Aside type="note" title="Not in the TrueNAS docs">
+TrueNAS's own apps define their buttons this way and custom apps go through the same code, but the TrueNAS
+documentation does not describe it for custom apps. If a TrueNAS update ignores it, only the button is lost.
+</Aside>
+
+### The app icon (optional, unofficial)
+
+TrueNAS has no setting for a custom app's icon, so Home CMS shows a generic one. You can add the icon by editing a
+file that TrueNAS manages. This is not supported by TrueNAS, and deleting and reinstalling the app undoes it.
+
+1. In the shell, run this once:
+
+   ```bash
+   sudo sed -i 's|^metadata:$|&\n  icon: https://kyletaylored.github.io/home-cms/home-cms-icon.png|' \
+     /mnt/.ix-apps/app_configs/home-cms/metadata.yaml
+   ```
+
+2. Edit the app and click **Save** without changing anything. TrueNAS then rebuilds its app list from that file.
+
+Do not edit `/mnt/.ix-apps/metadata.yaml` instead, as some forum posts suggest: TrueNAS overwrites it.
 
 ## 5. First run
 
@@ -157,10 +174,10 @@ A ZFS snapshot captures the dataset at one instant, so the database and its log 
 **Test a restore once.** Clone a snapshot to a scratch dataset (Datasets, select the snapshot, **Clone to New
 Dataset**; snapshots are listed under the dataset's **Data Protection** card, **Manage Snapshots**), then install a second copy of the app from the same YAML with these changes:
 
-- a different app name, and change `container_name` (for example `home-cms-restore-test`) or delete that line,
-  since two containers cannot share a name
-- a different left port number, such as `"3100:3000"`, and the same port in that copy's `NEXTAUTH_URL`
-- the `volumes:` line pointing at the clone
+- a different app name, for example `home-cms-restore-test`
+- a different left port number, such as `"3100:3000"`, and the same port in that copy's `NEXTAUTH_URL` and
+  `x-portals:`
+- `source:` under `volumes:` pointing at the clone
 - the same `ENCRYPTION_KEY`
 
 Sign in to the test copy in a private browser window: browsers share cookies across ports on the same host, so
@@ -193,9 +210,24 @@ matches the address in your browser bar (same `http`/`https`, host, and port): w
 scheme it came in on, Home CMS uses the scheme in `NEXTAUTH_URL`, so an `https://` value on a plain-HTTP install
 causes this loop. Google sign-in and reset links are built from it too.
 
-**The app restarts over and over, and the logs say permission denied.** The dataset is not owned by the user the
-container runs as. Go back to step 2: the owner must be `568` if the YAML has `user: "568:568"`, or `1001` if you
-removed that line. Make sure you ran `chown` on the dataset path that is in the `volumes:` line.
+**The app restarts over and over, or never gets past Deploying.** Open the app's logs. If the dataset has the
+wrong owner, they say:
+
+```text
+Home CMS can't start: it can't create or write its data folder /app/data (EACCES).
+It is running as user id 568, group id 568, and that user must own the folder.
+```
+
+Go back to step 2 and run `chown` for the user ID in the message, on the dataset path from the `source:` line. If
+the message names a file inside the folder, `chown` was run without `-R`. Version `0.9.0-beta.1` does not have this
+message. It keeps running, never becomes healthy, and logs `EACCES: permission denied`.
+
+**The app does not install, and the error says `FILL IN`.** The value it names still has its placeholder. Replace
+everything from `${` to `}`.
+
+**The app does not install, and the error says the bind source path does not exist.** The dataset path is
+mistyped. Compare the `source:` line with the path shown under **Datasets**. TrueNAS may only say that the "up"
+action failed; the reason is then in `/var/log/app_lifecycle.log`.
 
 **The page will not load at all.** Check that the app shows as running under Apps, that the port in the YAML is
 not used by another app, and that you are using the IP or hostname from the Network page.

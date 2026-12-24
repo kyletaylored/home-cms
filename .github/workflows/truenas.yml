@@ -1,0 +1,52 @@
+name: TrueNAS app
+
+# Runs docker/truenas/compose.yaml with an image built from this commit: healthy with the right dataset owner,
+# a clear message with the wrong one. Never pushes an image. The file itself is also parsed by the server unit tests.
+on:
+  pull_request:
+    paths:
+      - "docker/Dockerfile"
+      - "docker/truenas/**"
+      - ".dockerignore"
+      - "apps/server/drizzle/**"
+      - "apps/server/next.config.mjs"
+      - "apps/server/package.json"
+      - "apps/server/src/instrumentation.ts"
+      - "apps/server/src/app/startup.ts"
+      - "apps/server/src/app/api/health/**"
+      - "apps/server/src/lib/db/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/truenas.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: truenas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose:
+    name: Run the TrueNAS compose file
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build the image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile
+          load: true
+          tags: home-cms-truenas-check:ci
+          # Reuses the layers docker-dev.yml caches on main.
+          cache-from: type=gha,scope=linux-amd64
+
+      - name: Run it with the TrueNAS compose file
+        run: bash docker/truenas/check.sh home-cms-truenas-check:ci
