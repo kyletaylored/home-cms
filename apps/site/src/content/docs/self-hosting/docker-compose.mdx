@@ -13,7 +13,7 @@ with Docker installed.
 ```yaml
 services:
   home-cms:
-    image: home-cms/server:latest
+    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.1
     container_name: home-cms
     ports:
       - "${PORT:-4663}:3000"
@@ -40,6 +40,16 @@ services:
 volumes:
   home_cms_data:
 ```
+
+### Which image tag to use
+
+The published image is `ghcr.io/kyletaylored/home-cms`.
+
+- **Now (beta):** prereleases don't move `:latest`, so use a pinned tag such as `0.9.0-beta.1` (image tags drop the
+  `v` that release names have). The
+  [package page on GitHub](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms) lists every published
+  tag.
+- **After 1.0:** switch to `:1`, which follows the 1.x releases without surprise major upgrades.
 
 ## Environment variables
 
@@ -88,7 +98,7 @@ docker compose logs -f home-cms
 # Stop the container
 docker compose down
 
-# Update to the latest image
+# Update to a new version (change the image tag in docker-compose.yml first while on beta)
 docker compose pull
 docker compose up -d
 

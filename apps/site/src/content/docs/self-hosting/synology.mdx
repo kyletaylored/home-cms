@@ -33,7 +33,7 @@ Paste the following into `/volume1/docker/home-cms/docker-compose.yml`:
 ```yaml
 services:
   home-cms:
-    image: home-cms/server:latest
+    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.1
     container_name: home-cms
     ports:
       - "4663:3000"
@@ -75,7 +75,9 @@ Visit `http://192.168.1.50:4663` from any device on your network (substitute you
 
 ## Updates
 
-From the project folder, run `docker compose pull` and then `docker compose up -d`. Home CMS updates its database when it starts, and saves a copy in `backups` in the data folder first. See
+From the project folder, update the image tag in `docker-compose.yml` to the new version (while on beta, see
+[Which image tag to use](/self-hosting/docker-compose/#which-image-tag-to-use)), then run `docker compose pull` and
+`docker compose up -d`. Home CMS updates its database when it starts, and saves a copy in `backups` in the data folder first. See
 [Updates](/self-hosting/docker-compose/#updates) for what to do if that fails or you want to go back.
 
 ## What's next?
