@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
 import type { CalendarEvent } from "@home-cms/shared";
@@ -69,7 +70,7 @@ function toDraft(event: CalendarEvent): Draft {
 // Mounted with key={eventId} so every event starts from fresh state.
 // Edit / delete dialog for a standalone calendar event, opened from any view.
 // Loads the full row (the unified feed only carries title/date/member), PATCHes
-// on save, and soft-deletes via DELETE after an inline confirm step.
+// on save, and soft-deletes via DELETE after confirming in an AlertDialog.
 export function EventDialog({
   eventId,
   members,
@@ -85,7 +86,6 @@ export function EventDialog({
   const [draft, setDraft] = useState<Draft | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   useEffect(() => {
     if (!eventId) return;
@@ -179,7 +179,7 @@ export function EventDialog({
         </DialogHeader>
         {loadFailed && <p className="text-sm text-destructive">Couldn&apos;t load this event.</p>}
         {!draft && !loadFailed && <p className="text-sm text-muted-foreground">Loading...</p>}
-        {draft && !confirmingDelete && (
+        {draft && (
           <div className="space-y-3">
             <label className="block text-sm">
               Title
@@ -248,32 +248,26 @@ export function EventDialog({
             </label>
           </div>
         )}
-        {draft && confirmingDelete && (
-          <p className="text-sm">
-            Delete &ldquo;{draft.title}&rdquo;? This removes it from the calendar for everyone.
-          </p>
-        )}
         <DialogFooter>
-          {draft && !confirmingDelete && (
+          {draft && (
             <>
-              <Button variant="destructive" className="sm:mr-auto" onClick={() => setConfirmingDelete(true)} disabled={saving}>
-                Delete
-              </Button>
+              <ConfirmDelete
+                name={draft.title}
+                title={`Delete ${draft.title}`}
+                description="This removes the event from the calendar for everyone. It can't be undone."
+                actionLabel="Delete event"
+                onConfirm={remove}
+                trigger={
+                  <Button variant="destructive" className="sm:mr-auto" disabled={saving}>
+                    Delete
+                  </Button>
+                }
+              />
               <Button variant="ghost" onClick={onClose}>
                 Cancel
               </Button>
               <Button onClick={save} disabled={saving || invalid}>
                 {saving ? "Saving..." : "Save"}
-              </Button>
-            </>
-          )}
-          {draft && confirmingDelete && (
-            <>
-              <Button variant="ghost" onClick={() => setConfirmingDelete(false)} disabled={saving}>
-                Keep event
-              </Button>
-              <Button variant="destructive" onClick={remove} disabled={saving}>
-                {saving ? "Deleting..." : "Confirm delete"}
               </Button>
             </>
           )}

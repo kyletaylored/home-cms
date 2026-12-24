@@ -52,6 +52,8 @@ interface DashboardData {
   birthdays: UpcomingBirthday[];
   /** Whether the viewer can open admin pages such as /settings. */
   isAdmin?: boolean;
+  /** Hides widget editing and blocks removing widgets on a shared kiosk screen. */
+  isKiosk?: boolean;
 }
 
 // The seam a dynamic layout snaps into: adding a widget type is a registry
@@ -191,6 +193,8 @@ export function DashboardGrid({
   );
 
   const isFallback = !hasRealLayout;
+  const isKiosk = data.isKiosk ?? false;
+  const canEdit = editing && !isKiosk;
   const rowsById = useMemo(() => Object.fromEntries(rows.map((r) => [r.id, r])), [rows]);
   const availableToAdd = catalog.filter((c) => !rows.some((r) => r.widgetDefinitionId === c.id));
 
@@ -207,7 +211,7 @@ export function DashboardGrid({
   );
 
   async function persistLayout(nextLayout: Layout) {
-    if (isFallback) return; // nothing real to persist until a layout row exists
+    if (isFallback || isKiosk) return; // nothing real to persist until a layout row exists
     setRows((prev) =>
       prev.map((row) => {
         const entry = nextLayout.find((l) => l.i === row.id);
@@ -245,6 +249,7 @@ export function DashboardGrid({
   }
 
   async function handleRemove(id: string) {
+    if (isKiosk) return;
     setBusy(true);
     const res = await fetch(`/api/dashboard/layout/widgets/${encodeURIComponent(id)}`, { method: "DELETE" });
     setBusy(false);
@@ -252,6 +257,7 @@ export function DashboardGrid({
   }
 
   async function handleAdd(widgetDefinitionId: string) {
+    if (isKiosk) return;
     setBusy(true);
     const res = await fetch("/api/dashboard/layout/widgets", {
       method: "POST",
@@ -285,48 +291,50 @@ export function DashboardGrid({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-end gap-2">
-        {editing && (
-          <div className="relative">
-            <Button variant="outline" size="sm" onClick={() => setPicking((p) => !p)} disabled={busy}>
-              <Plus className="h-4 w-4" />
-              Add widget
-            </Button>
-            {picking && (
-              <div className="absolute right-0 top-full z-20 mt-2 w-56 rounded-md border border-border bg-card p-2 shadow-sm">
-                {availableToAdd.length === 0 ? (
-                  <p className="p-2 text-xs text-muted-foreground">All widgets are already on your dashboard</p>
-                ) : (
-                  availableToAdd.map((entry) => (
-                    <button
-                      key={entry.id}
-                      type="button"
-                      onClick={() => handleAdd(entry.id)}
-                      disabled={busy}
-                      className="block min-h-(--touch-target) w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-secondary"
-                    >
-                      {entry.label}
-                    </button>
-                  ))
-                )}
-              </div>
-            )}
-          </div>
-        )}
-        <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing((e) => !e)}>
-          {editing ? (
-            <>
-              <Check className="h-4 w-4" />
-              Done
-            </>
-          ) : (
-            <>
-              <Pencil className="h-4 w-4" />
-              Edit widgets
-            </>
+      {!isKiosk && (
+        <div className="flex items-center justify-end gap-2">
+          {canEdit && (
+            <div className="relative">
+              <Button variant="outline" size="sm" onClick={() => setPicking((p) => !p)} disabled={busy}>
+                <Plus className="h-4 w-4" />
+                Add widget
+              </Button>
+              {picking && (
+                <div className="absolute right-0 top-full z-20 mt-2 w-56 rounded-md border border-border bg-card p-2 shadow-sm">
+                  {availableToAdd.length === 0 ? (
+                    <p className="p-2 text-xs text-muted-foreground">All widgets are already on your dashboard</p>
+                  ) : (
+                    availableToAdd.map((entry) => (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        onClick={() => handleAdd(entry.id)}
+                        disabled={busy}
+                        className="block min-h-(--touch-target) w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-secondary"
+                      >
+                        {entry.label}
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
           )}
-        </Button>
-      </div>
+          <Button variant={canEdit ? "default" : "outline"} size="sm" onClick={() => setEditing((e) => !e)}>
+            {canEdit ? (
+              <>
+                <Check className="h-4 w-4" />
+                Done
+              </>
+            ) : (
+              <>
+                <Pencil className="h-4 w-4" />
+                Edit widgets
+              </>
+            )}
+          </Button>
+        </div>
+      )}
 
       {isFallback || isNarrow ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -344,8 +352,8 @@ export function DashboardGrid({
               width={containerWidth}
               gridConfig={{ cols: COLS, rowHeight: ROW_HEIGHT * rootScale(), margin: [16, 16], containerPadding: [0, 0] }}
               // Without `cancel`, dragging claims the touch and a tap on Remove never becomes a click.
-              dragConfig={{ enabled: editing, cancel: "button, a, input, select" }}
-              resizeConfig={{ enabled: editing }}
+              dragConfig={{ enabled: canEdit, cancel: "button, a, input, select" }}
+              resizeConfig={{ enabled: canEdit }}
               autoSize
               onDragStop={(nextLayout) => persistLayout(nextLayout)}
               onResizeStop={(nextLayout) => persistLayout(nextLayout)}
@@ -358,9 +366,9 @@ export function DashboardGrid({
                 return (
                   <div
                     key={item.i}
-                    className={editing ? "relative h-full ring-2 ring-transparent hover:ring-border" : "relative h-full"}
+                    className={canEdit ? "relative h-full ring-2 ring-transparent hover:ring-border" : "relative h-full"}
                   >
-                    {editing && (
+                    {canEdit && (
                       <button
                         type="button"
                         onClick={() => handleRemove(row.id)}

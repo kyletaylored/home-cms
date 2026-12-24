@@ -20,6 +20,7 @@ import {
   TabsTrigger,
   TabsContent,
 } from "@/components/ui/tabs";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { useReliableRefresh } from "@/lib/use-reliable-refresh";
@@ -58,6 +59,10 @@ export function PlannerGrid({
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
   const recipeEntries = entries.filter((e) => e.entryKind === "recipe" && e.recipe);
+  const editingName = editing ? entryName(editing) : "meal";
+  const linkedLeftovers = editing
+    ? entries.filter((e) => e.entryKind === "leftovers" && e.leftoverSourceEntryId === editing.id)
+    : [];
 
   async function openPicker(day: number) {
     setPickerDay(day);
@@ -165,10 +170,23 @@ export function PlannerGrid({
             ))}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={handleRemove} disabled={saving} className="text-destructive sm:mr-auto">
-              <Trash2 />
-              Remove from plan
-            </Button>
+            <ConfirmDelete
+              name={editingName}
+              title={`Remove ${editingName}`}
+              description={
+                linkedLeftovers.length > 0
+                  ? `This removes ${editingName} from this week's plan, and ${linkedLeftovers.length} ${linkedLeftovers.length === 1 ? "leftover entry linked to it" : "leftover entries linked to it"} will show as an unknown meal. It can't be undone.`
+                  : `This removes ${editingName} from this week's plan. It can't be undone.`
+              }
+              actionLabel="Remove from plan"
+              onConfirm={handleRemove}
+              trigger={
+                <Button variant="outline" disabled={saving} className="text-destructive sm:mr-auto">
+                  <Trash2 />
+                  Remove from plan
+                </Button>
+              }
+            />
             <Button variant="ghost" onClick={() => setEditing(null)}>
               Cancel
             </Button>

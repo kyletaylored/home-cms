@@ -82,6 +82,18 @@ test.describe("kiosk mode", () => {
     expect(undersized, "kiosk nav links under 56px").toEqual([]);
   });
 
+  test("kiosk mode hides Edit widgets and remove buttons on the dashboard @obscura", async ({ page }) => {
+    await page.goto("/dashboard");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("button", { name: "Edit widgets", exact: true })).toBeVisible();
+
+    await page.goto("/kiosk");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("heading", { name: "Home", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Edit widgets", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Remove / })).toHaveCount(0);
+  });
+
   test("/kiosk/exit removes the cookie and restores the full nav @obscura", async ({ page, context }) => {
     // Full nav before entering kiosk mode, so the restore check is a real comparison.
     await page.goto("/dashboard");
