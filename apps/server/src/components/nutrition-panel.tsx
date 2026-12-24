@@ -32,13 +32,17 @@ export function NutritionPanel({ weekStart }: { weekStart: string }) {
         ]);
         if (!planRes.ok) throw new Error("Failed to load meal plan");
         // /api/settings is admin-only; a 403 simply means goals aren't readable by this role.
+        if (!settingsRes.ok && settingsRes.status !== 403) throw new Error("Failed to load settings");
         const settingsJson = settingsRes.ok ? await settingsRes.json() : null;
         const planJson = await planRes.json();
         if (cancelled) return;
 
         let parsedGoals: NutritionGoals = {};
         try {
-          parsedGoals = JSON.parse(settingsJson?.data?.nutrition_goals ?? "{}");
+          const parsed: unknown = JSON.parse(settingsJson?.data?.nutrition_goals ?? "{}");
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            parsedGoals = parsed as NutritionGoals;
+          }
         } catch {
           parsedGoals = {};
         }

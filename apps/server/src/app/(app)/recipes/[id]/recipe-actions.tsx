@@ -28,10 +28,18 @@ interface RecipeDraft {
   servings: number;
   prepMinutes: string;
   cookMinutes: string;
-  complexity: number;
+  complexity: number | null;
   cuisine: string;
   kidFriendly: boolean;
   foodGroups: string[];
+}
+
+function parseNonNegativeInt(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const num = Number(trimmed);
+  if (!Number.isFinite(num)) return null;
+  return Math.max(0, Math.floor(num));
 }
 
 function toDraft(recipe: Recipe): RecipeDraft {
@@ -42,7 +50,7 @@ function toDraft(recipe: Recipe): RecipeDraft {
     servings: recipe.servings,
     prepMinutes: recipe.prepMinutes !== null ? String(recipe.prepMinutes) : "",
     cookMinutes: recipe.cookMinutes !== null ? String(recipe.cookMinutes) : "",
-    complexity: recipe.complexity ?? 2,
+    complexity: recipe.complexity ?? null,
     cuisine: recipe.cuisine ?? CUISINES[0],
     kidFriendly: recipe.kidFriendly === 1,
     foodGroups: recipe.foodGroups,
@@ -87,8 +95,8 @@ export function RecipeDetailActions({ recipe }: { recipe: Recipe }) {
           description: draft.description.trim() || null,
           instructions: draft.instructions.trim() || null,
           servings: Math.max(1, draft.servings || 1),
-          prepMinutes: draft.prepMinutes.trim() ? Number(draft.prepMinutes) : null,
-          cookMinutes: draft.cookMinutes.trim() ? Number(draft.cookMinutes) : null,
+          prepMinutes: parseNonNegativeInt(draft.prepMinutes),
+          cookMinutes: parseNonNegativeInt(draft.cookMinutes),
           complexity: draft.complexity,
           cuisine: draft.cuisine,
           kidFriendly: draft.kidFriendly ? 1 : 0,
@@ -222,10 +230,16 @@ export function RecipeDetailActions({ recipe }: { recipe: Recipe }) {
                 {(control) => (
                   <select
                     {...control}
-                    value={draft.complexity}
-                    onChange={(e) => setDraft((d) => ({ ...d, complexity: Number(e.target.value) }))}
+                    value={draft.complexity ?? ""}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        complexity: e.target.value === "" ? null : Number(e.target.value),
+                      }))
+                    }
                     className="flex h-9 min-h-(--touch-target) w-full rounded-md border border-input bg-transparent px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
+                    <option value="">Not set</option>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <option key={n} value={n}>
                         {n}
@@ -264,8 +278,14 @@ export function RecipeDetailActions({ recipe }: { recipe: Recipe }) {
             </div>
 
             <div>
-              <p className="mb-2 text-sm font-medium">Food groups</p>
-              <div className="flex flex-wrap gap-2">
+              <p id="edit-recipe-food-groups-label" className="mb-2 text-sm font-medium">
+                Food groups
+              </p>
+              <div
+                role="group"
+                aria-labelledby="edit-recipe-food-groups-label"
+                className="flex flex-wrap gap-2"
+              >
                 {FOOD_GROUPS.map((group) => (
                   <FilterChip
                     key={group}

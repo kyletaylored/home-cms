@@ -31,4 +31,13 @@ describe("getActiveProviderStatus", () => {
     expect(status).toEqual({ provider: "openai", configured: false });
     expect(Object.keys(status).sort()).toEqual(["configured", "provider"]);
   });
+
+  it("returns unconfigured instead of throwing when stored ciphertext cannot be decrypted", async () => {
+    await setSetting(SETTING_KEYS.AI_ACTIVE_PROVIDER, "gemini");
+    await setSetting(SETTING_KEYS.GEMINI_API_KEY_ENC, "not-valid-ciphertext");
+    await setSetting(SETTING_KEYS.GEMINI_API_KEY_IV, "not-a-valid-iv");
+
+    const status = await getActiveProviderStatus();
+    expect(status).toEqual({ provider: "gemini", configured: false });
+  });
 });

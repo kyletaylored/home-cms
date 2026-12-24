@@ -20,13 +20,18 @@ export async function getActiveProvider(): Promise<AiProvider> {
 
 export async function getActiveProviderStatus(): Promise<{ provider: AiProvider; configured: boolean }> {
   const provider = await getActiveProvider();
-  const key =
-    provider === "openai"
-      ? await retrieveOpenAIKey()
-      : provider === "anthropic"
-        ? await retrieveAnthropicKey()
-        : await retrieveGeminiKey();
-  return { provider, configured: Boolean(key) };
+  try {
+    const key =
+      provider === "openai"
+        ? await retrieveOpenAIKey()
+        : provider === "anthropic"
+          ? await retrieveAnthropicKey()
+          : await retrieveGeminiKey();
+    return { provider, configured: Boolean(key) };
+  } catch {
+    // Missing/rotated ENCRYPTION_KEY or corrupt ciphertext should degrade cleanly rather than 500ing the page.
+    return { provider, configured: false };
+  }
 }
 
 export interface GenerateParams {
