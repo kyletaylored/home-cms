@@ -176,9 +176,23 @@ test.describe("lists journey", () => {
     await deleteList(page, keep);
   });
 
-  test("renaming a list", async () => {
-    // The lists UI has no rename control (ListsView only offers create, delete, and item add/check/remove), so there
-    // is nothing to drive yet. Left as an explicit skip so the gap stays visible in the report.
-    test.skip(true, `No rename control on /lists (${test.info().project.name}). Add one, then drive it here.`);
+  test("renaming a list", async ({ page }) => {
+    const original = uniqueName("Weekend");
+    const renamed = uniqueName("Camping");
+
+    await openLists(page);
+    await createList(page, original);
+
+    await page.getByRole("button", { name: `Edit ${original}`, exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Edit list" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByLabel("Name", { exact: true }).fill(renamed);
+    await dialog.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(dialog).toBeHidden();
+
+    await expect(listCard(page, renamed)).toBeVisible();
+    await expect(listCard(page, original)).toHaveCount(0);
+
+    await deleteList(page, renamed);
   });
 });

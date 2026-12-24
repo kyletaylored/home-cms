@@ -7,9 +7,26 @@ import { retrieveAnthropicKey } from "@/lib/ai/anthropic";
 export type AiProvider = "gemini" | "openai" | "anthropic";
 const PROVIDERS: AiProvider[] = ["gemini", "openai", "anthropic"];
 
+export const AI_PROVIDER_LABELS: Record<AiProvider, string> = {
+  gemini: "Gemini",
+  openai: "OpenAI",
+  anthropic: "Anthropic",
+};
+
 export async function getActiveProvider(): Promise<AiProvider> {
   const value = await getSetting(SETTING_KEYS.AI_ACTIVE_PROVIDER);
   return PROVIDERS.includes(value as AiProvider) ? (value as AiProvider) : "gemini";
+}
+
+export async function getActiveProviderStatus(): Promise<{ provider: AiProvider; configured: boolean }> {
+  const provider = await getActiveProvider();
+  const key =
+    provider === "openai"
+      ? await retrieveOpenAIKey()
+      : provider === "anthropic"
+        ? await retrieveAnthropicKey()
+        : await retrieveGeminiKey();
+  return { provider, configured: Boolean(key) };
 }
 
 export interface GenerateParams {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, ClipboardList, X } from "lucide-react";
+import { Plus, Pencil, ClipboardList, X } from "lucide-react";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -38,8 +38,37 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
   const failed = (title: string) => toast({ title, variant: "destructive" });
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [editingListId, setEditingListId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState(EMPTY_DRAFT);
   const [saving, setSaving] = useState(false);
   const [itemDrafts, setItemDrafts] = useState<Record<string, string>>({});
+
+  function openEdit(list: ListWithItems) {
+    setEditDraft({ name: list.name, icon: list.icon ?? "" });
+    setEditingListId(list.id);
+  }
+
+  async function saveEdit() {
+    if (!editingListId || !editDraft.name.trim()) return;
+    setSaving(true);
+    try {
+      const iconValue = editDraft.icon.trim();
+      const res = await send(`/api/lists/${editingListId}`, {
+        method: "PATCH",
+        headers: json,
+        body: JSON.stringify({
+          name: editDraft.name.trim(),
+          ...(iconValue ? { icon: iconValue } : {}),
+        }),
+      });
+      if (!res?.ok) return failed("Failed to update list");
+      const { data } = (await res.json()) as { data: List };
+      updateList(editingListId, (list) => ({ ...list, name: data.name, icon: data.icon }));
+      setEditingListId(null);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   /** fetch that resolves to null on a network error instead of throwing. */
   async function send(url: string, init: RequestInit): Promise<Response | null> {
@@ -141,18 +170,29 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-xl" aria-hidden>
                   {list.icon ?? <ClipboardList className="h-5 w-5 text-muted-foreground" />}
                 </span>
-                <ConfirmDelete
-                  className="h-8 w-8"
-                  name={list.name}
-                  title={`Delete ${list.name}`}
-                  description={
-                    sortedItems.length > 0
-                      ? `This deletes the list and its ${sortedItems.length} ${sortedItems.length === 1 ? "item" : "items"}. It can't be undone.`
-                      : "This deletes the list. It can't be undone."
-                  }
-                  actionLabel="Delete list"
-                  onConfirm={() => deleteList(list.id)}
-                />
+                <div className="flex gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => openEdit(list)}
+                  >
+                    <Pencil className="h-4 w-4" aria-hidden />
+                    <span className="sr-only">Edit {list.name}</span>
+                  </Button>
+                  <ConfirmDelete
+                    className="h-8 w-8"
+                    name={list.name}
+                    title={`Delete ${list.name}`}
+                    description={
+                      sortedItems.length > 0
+                        ? `This deletes the list and its ${sortedItems.length} ${sortedItems.length === 1 ? "item" : "items"}. It can't be undone.`
+                        : "This deletes the list. It can't be undone."
+                    }
+                    actionLabel="Delete list"
+                    onConfirm={() => deleteList(list.id)}
+                  />
+                </div>
               </div>
               <p className="text-base font-medium">{list.name}</p>
               <p className="text-sm tabular-nums text-muted-foreground">
@@ -212,6 +252,37 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
           New list
         </button>
       </div>
+
+      <Dialog open={editingListId !== null} onOpenChange={(open) => !open && setEditingListId(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit list</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <label className="block text-sm">
+              Name
+              <Input value={editDraft.name} onChange={(e) => setEditDraft((d) => ({ ...d, name: e.target.value }))} />
+            </label>
+            <label className="block text-sm">
+              Icon (optional)
+              <Input
+                placeholder="🧳"
+                className="w-20"
+                value={editDraft.icon}
+                onChange={(e) => setEditDraft((d) => ({ ...d, icon: e.target.value }))}
+              />
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setEditingListId(null)}>
+              Cancel
+            </Button>
+            <Button onClick={saveEdit} disabled={saving || !editDraft.name.trim()}>
+              {saving ? "Saving" : "Save"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent>

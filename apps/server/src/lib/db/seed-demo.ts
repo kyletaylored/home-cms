@@ -2,7 +2,7 @@
 import "./demo-guard-env";
 import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "./client";
 import {
   users,
@@ -36,6 +36,12 @@ function addDays(dateStr: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+const DEMO_RECIPE_IMAGES: Record<string, string> = {
+  "Cheese Quesadillas": "/demo-recipes/cheese-quesadillas.jpg",
+  "Tuna Mac and Cheese": "/demo-recipes/tuna-mac-and-cheese.jpg",
+  "Honey Garlic Chicken Bowls": "/demo-recipes/honey-garlic-chicken-bowls.jpg",
+};
+
 // Builds a realistic, click-around-able household on top of the existing
 // seedCatalog()/seedRecipes() baseline (ingredient catalog, 15 recipes)
 // plus seedDemoMembers() (the generic Parent/Kid 1/Kid 2 members + avoidances) rather than
@@ -49,6 +55,14 @@ export async function seedDemo() {
   await seedRecipes();
   await seedDemoMembers();
   await seedDashboardWidgetDefinitions();
+
+  // Attach local demo cover photos only in demo/e2e seeding (leaving real installs untouched).
+  for (const [name, imageUrl] of Object.entries(DEMO_RECIPE_IMAGES)) {
+    await db
+      .update(recipes)
+      .set({ imageUrl })
+      .where(and(eq(recipes.name, name), isNull(recipes.imageUrl)));
+  }
 
   await setSetting(SETTING_KEYS.HOUSEHOLD_NAME, "The Demo Family");
   await setSetting(SETTING_KEYS.SETUP_COMPLETE, "1");

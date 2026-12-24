@@ -6,6 +6,7 @@ import { CUISINES, FOOD_GROUPS, COMPONENT_ROLES } from "@home-cms/shared";
 import type { CatalogItem } from "@home-cms/shared";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { RecipeIngredientRow } from "@/components/recipe-ingredient-row";
@@ -112,7 +113,17 @@ export function NewRecipeForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <Input placeholder="Recipe name" value={name} onChange={(e) => setName(e.target.value)} required />
+      <Field label="Name" required>
+        {(control) => (
+          <Input
+            {...control}
+            placeholder="Recipe name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+        )}
+      </Field>
       <Textarea
         placeholder="Description"
         aria-label="Description"

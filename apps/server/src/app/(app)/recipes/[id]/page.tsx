@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { NEED_TO_BUY_CATEGORIES } from "@home-cms/shared";
+import { hasRole } from "@/lib/auth/rbac";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import {
@@ -23,6 +24,7 @@ import { AvoidanceFlagList } from "@/components/avoidance-flag";
 import { Card, CardContent } from "@/components/ui/card";
 import { RatingForm } from "./rating-form";
 import { ImagePicker } from "./image-picker";
+import { RecipeDetailActions } from "./recipe-actions";
 import { buildRecipeJsonLd } from "./recipe-schema";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PageBody } from "@/components/page-body";
@@ -37,7 +39,8 @@ function parseSteps(instructions: string | null): string[] {
 
 export default async function RecipeDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  await requireUser();
+  const user = await requireUser();
+  const canManage = hasRole(user, "family_manager");
 
   const recipe = await db.query.recipes.findFirst({ where: eq(recipesTable.id, params.id) });
   if (!recipe) notFound();
@@ -95,7 +98,11 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
         </div>
       </div>
 
-      <PageHeader title={serialized.name} description={serialized.description} />
+      <PageHeader
+        title={serialized.name}
+        description={serialized.description}
+        actions={canManage ? <RecipeDetailActions recipe={serialized} /> : undefined}
+      />
 
       <Card>
         <CardContent className="pt-6">

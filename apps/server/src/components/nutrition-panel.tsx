@@ -17,38 +17,47 @@ export function NutritionPanel({ weekStart }: { weekStart: string }) {
   const [goals, setGoals] = useState<NutritionGoals>({});
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
       setLoading(true);
-      const [settingsRes, planRes] = await Promise.all([
-        fetch("/api/settings"),
-        fetch(`/api/meal-plans?week_start=${weekStart}`),
-      ]);
-      const settingsJson = await settingsRes.json();
-      const planJson = await planRes.json();
-      if (cancelled) return;
-
-      let parsedGoals: NutritionGoals = {};
+      setError(false);
       try {
-        parsedGoals = JSON.parse(settingsJson.data?.nutrition_goals ?? "{}");
-      } catch {
-        parsedGoals = {};
-      }
+        const [settingsRes, planRes] = await Promise.all([
+          fetch("/api/settings"),
+          fetch(`/api/meal-plans?week_start=${weekStart}`),
+        ]);
+        if (!planRes.ok) throw new Error("Failed to load meal plan");
+        // /api/settings is admin-only; a 403 simply means goals aren't readable by this role.
+        const settingsJson = settingsRes.ok ? await settingsRes.json() : null;
+        const planJson = await planRes.json();
+        if (cancelled) return;
 
-      const entries: MealPlanEntry[] = planJson.data?.entries ?? [];
-      const groupCounts: Record<string, number> = {};
-      for (const entry of entries) {
-        for (const group of entry.recipe?.foodGroups ?? []) {
-          groupCounts[group] = (groupCounts[group] ?? 0) + 1;
+        let parsedGoals: NutritionGoals = {};
+        try {
+          parsedGoals = JSON.parse(settingsJson?.data?.nutrition_goals ?? "{}");
+        } catch {
+          parsedGoals = {};
         }
-      }
 
-      setGoals(parsedGoals);
-      setCounts(groupCounts);
-      setLoading(false);
+        const entries: MealPlanEntry[] = planJson.data?.entries ?? [];
+        const groupCounts: Record<string, number> = {};
+        for (const entry of entries) {
+          for (const group of entry.recipe?.foodGroups ?? []) {
+            groupCounts[group] = (groupCounts[group] ?? 0) + 1;
+          }
+        }
+
+        setGoals(parsedGoals);
+        setCounts(groupCounts);
+      } catch {
+        if (!cancelled) setError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     }
 
     load();
@@ -73,10 +82,14 @@ export function NutritionPanel({ weekStart }: { weekStart: string }) {
       {open && (
         <div className="space-y-3 border-t border-border px-4 py-4">
           {loading && <p className="text-sm text-muted-foreground">Loading</p>}
-          {!loading && trackedGroups.length === 0 && (
+          {!loading && error && (
+            <p className="text-sm text-muted-foreground">Could not load nutrition coverage</p>
+          )}
+          {!loading && !error && trackedGroups.length === 0 && (
             <p className="text-sm text-muted-foreground">No nutrition goals set</p>
           )}
           {!loading &&
+            !error &&
             trackedGroups.map((group) => {
               const goal = goals[`${group}_per_week`] ?? 0;
               const count = counts[group] ?? 0;
