@@ -12,7 +12,7 @@ Every feature you ship must work across all three operating systems without OS-s
 Sometimes code mentions "POSIX" — for example, **POSIX ustar** archives or **POSIX directory `fsync`**. Those refer to two very different things:
 
 - **POSIX ustar (file format — works everywhere):** Home CMS writes `.tar.gz` backups using a pure-TypeScript POSIX ustar writer/reader in `apps/server/src/lib/backups/tar.ts` backed by Node's built-in `node:zlib`. It does **not** shell out to a `tar` binary, so backup creation, verification, and extraction produce the exact same archive bytes on Linux, macOS, and Windows.
-- **POSIX directory `fsync` (OS syscall — POSIX only):** Flushing a file with `fsyncSync(fd)` works on every OS. Opening a *directory* handle with `openSync(dirPath, "r")` to `fsyncSync` metadata after a rename only works on POSIX filesystems (Linux and macOS); Windows throws because it cannot open directories that way. Home CMS calls directory `fsync` only where the OS supports it (see `flushDirIfSupported` in `apps/server/src/lib/backups/backup.ts` and `saveCopy` in `apps/server/src/lib/db/update-database.ts`).
+- **POSIX directory `fsync` (OS syscall — POSIX only):** Flushing a file with `fsyncSync(fd)` works on every OS. Opening a *directory* handle with `openSync(dirPath, "r")` to `fsyncSync` metadata after creating or renaming files only works on POSIX filesystems (Linux and macOS); Windows throws because it cannot open directories that way. Home CMS calls directory `fsync` only where the OS supports it (see `flushDirIfSupported` in `apps/server/src/lib/backups/backup.ts` and `saveCopy` in `apps/server/src/lib/db/update-database.ts`).
 
 ## Contributor rules
 
@@ -88,7 +88,9 @@ function isInsideOrEqual(target: string, parent: string): boolean {
 
 ### 5. Cross-platform tests
 
-Unit and integration tests must pass on both Windows and Linux CI without platform skips, unless a test is strictly verifying an OS-specific API (for example, asserting a POSIX `uid`/`gid` error message format). When writing tests that touch the filesystem:
+Unit and integration tests should pass on both Windows and Linux without platform skips, unless a test is strictly verifying an OS-specific API (for example, asserting a POSIX `uid`/`gid` error message format).
+
+Note that **CI currently runs on Linux only** (there is no Windows CI job yet), so contributors should review Windows-specific paths, open-handle cleanup, and OS-fallback code carefully — and run tests locally on Windows when possible. When writing tests that touch the filesystem:
 
 - Create isolated temp directories with `mkdtempSync(join(tmpdir(), "..."))`.
 - Close every SQLite connection and stream before cleaning up the temp directory in `afterEach`.

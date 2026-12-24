@@ -80,7 +80,7 @@ export default defineConfig({
         {
           label: "Contributing",
           items: [
-            { label: "Getting Started", slug: "contributing/getting-started" },
+            { label: "Contributor Setup", slug: "contributing/getting-started" },
             { label: "Cross-Platform Compatibility", slug: "contributing/cross-platform" },
           ],
         },

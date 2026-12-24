@@ -234,7 +234,7 @@ Home CMS images are published to GitHub Container Registry at
 [`ghcr.io/kyletaylored/home-cms`](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms). How you pick up a
 newer image depends on which tag you use:
 
-- **Now (prerelease betas):** tags are pinned, like `0.9.0-beta.1` (drop the `v` from GitHub release names).
+- **Now (prerelease betas):** tags are pinned, like `0.9.0-beta.2` (drop the `v` from GitHub release names).
   Prereleases **do not** move `:latest` or `:1`. Check the
   [package page on GitHub](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms) for new tags, edit the app
   in TrueNAS, update the tag, and click **Save**.
@@ -249,6 +249,7 @@ newer image depends on which tag you use:
       home-cms:
         image: ghcr.io/kyletaylored/home-cms:1
         pull_policy: always
+        # ...keep your existing settings
     ```
 
   - **Pull from the TrueNAS shell:** run this command with your tag, then restart the app in the Apps UI:
@@ -262,8 +263,9 @@ newer image depends on which tag you use:
 TrueNAS Custom Apps do **not** check for or install image updates on their own.
 
 **Recommended default:** upgrade manually after taking a ZFS snapshot, paired with a daily periodic snapshot task
-(see [Backups](#backups)). Home CMS also saves an automatic pre-migration copy of the database in `backups/` inside the
-dataset before applying any schema changes, so you always have a clean rollback point.
+(see [Backups](#backups)). Before applying schema changes, Home CMS also saves a pre-migration copy of the database in
+`backups/` inside the dataset (it keeps only the **3 newest database copies** and does **not** include `uploads/`), so
+ZFS snapshots remain your full rollback point.
 
 If you still want unattended updates after 1.0 ships, you can run [Watchtower](https://containrrr.dev/watchtower/)
 in opt-in label mode alongside `:1` so only explicitly labeled containers update. Add the label to `home-cms` and
@@ -281,9 +283,15 @@ services:
     image: containrrr/watchtower:latest
     restart: unless-stopped
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    # Runs in UTC unless you set TZ (for example TZ: America/Chicago)
+    environment:
+      TZ: UTC
     command: --label-enable --cleanup --schedule "0 0 4 * * *"
 ```
+
+Even mounted read-only (`:ro`), access to `/var/run/docker.sock` gives Watchtower root-equivalent control over the
+Docker host, and `--schedule` is evaluated in UTC unless `TZ` is set.
 
 <Aside type="caution" title="Unattended updates and database migrations">
 Home CMS applies database migrations automatically on startup. If Watchtower pulls an update overnight and a migration
