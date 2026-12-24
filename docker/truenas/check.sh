@@ -5,7 +5,7 @@
 #   3. a dataset with the right owner gives a healthy app
 # and that the image also starts with no volume and no DATABASE_PATH.
 #
-# Usage: docker/truenas/check.sh <image>   (PORT=3100 to use another host port)
+# Usage: docker/truenas/check.sh <image>   (PORT=8080 to use another host port)
 set -euo pipefail
 
 # Git Bash on Windows would rewrite the Linux paths below.
@@ -14,7 +14,7 @@ export MSYS_NO_PATHCONV=1 MSYS2_ENV_CONV_EXCL="*"
 export COMPOSE_DISABLE_ENV_FILE=1
 
 IMAGE="${1:?usage: check.sh <image>}"
-PORT="${PORT:-3000}"
+PORT="${PORT:-4663}"
 cd "$(dirname "$0")"
 
 PROJECT="home-cms-truenas-check"

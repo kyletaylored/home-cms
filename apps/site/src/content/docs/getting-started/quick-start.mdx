@@ -3,6 +3,8 @@ title: Quick Start
 description: Get Home CMS running in five steps.
 ---
 
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
 This is the fastest path from zero to a running Home CMS server. It assumes Docker and Docker
 Compose are already installed — see [Requirements](/getting-started/requirements/) if not.
 
@@ -16,14 +18,14 @@ services:
     image: home-cms/server:latest
     container_name: home-cms
     ports:
-      - "3000:3000"
+      - "${PORT:-4663}:3000"
     volumes:
       - home_cms_data:/app/data
     environment:
       DATABASE_PATH: /app/data/home-cms.db
       JWT_SECRET: ${JWT_SECRET}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
-      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:${PORT:-4663}}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
     restart: unless-stopped
 volumes:
@@ -32,16 +34,51 @@ volumes:
 
 ## 2. Create a .env file
 
-In the same directory, create a `.env` file with three required secrets:
+In the same directory, run this once. It creates a `.env` file with three random secrets:
+
+<Tabs syncKey="os">
+<TabItem label="Linux, macOS or NAS">
 
 ```bash
+cat > .env <<EOF
 JWT_SECRET=$(openssl rand -hex 32)
 NEXTAUTH_SECRET=$(openssl rand -hex 32)
 ENCRYPTION_KEY=$(openssl rand -hex 32)
+EOF
 ```
 
-If your shell doesn't support command substitution in a `.env` file, run each `openssl rand` command
-separately and paste the output in.
+</TabItem>
+<TabItem label="Windows (PowerShell)">
+
+```powershell wrap
+function New-Key { $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | ForEach-Object { $_.ToString('x2') }) }
+"JWT_SECRET=$(New-Key)", "NEXTAUTH_SECRET=$(New-Key)", "ENCRYPTION_KEY=$(New-Key)" | Set-Content .env
+```
+
+</TabItem>
+</Tabs>
+
+Open `.env` and check that each line ends in 64 random letters and digits. Then save `ENCRYPTION_KEY` in a
+password manager: saved API keys and passwords can't be read without it.
+
+<Aside type="caution" title="Run it only once">
+Running it again replaces the whole file. Anything else in it is lost, and saved API keys can no longer be read.
+</Aside>
+
+<Aside type="danger" title="Does your .env contain the text $(openssl rand -hex 32)?">
+An earlier version of this page caused that. Docker Compose uses the text as it is, so your secrets are the same as
+everyone else's and someone could forge a login. Copy any other settings out of `.env`, run the command above, add
+them back, and then run `docker compose up -d` so the container picks up the new secrets.
+</Aside>
+
+### Use a different port
+
+Home CMS uses port 4663 (HOME on a phone keypad). If another app already has it, add a line with the port you want
+to `.env`, and use that port in the addresses below:
+
+```ini
+PORT=8080
+```
 
 ## 3. Start the container
 
@@ -51,7 +88,7 @@ docker compose up -d
 
 ## 4. Open the web UI
 
-Visit `http://localhost:3000` (or `http://<your-server-ip>:3000` from another device on your
+Visit `http://localhost:4663` (or `http://<your-server-ip>:4663` from another device on your
 network).
 
 ## 5. Complete the setup wizard

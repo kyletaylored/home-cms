@@ -60,7 +60,7 @@ export default function ConnectScreen() {
 
         <TextInput
           className="rounded-md border border-gray-300 px-3 py-2"
-          placeholder="http://192.168.1.100:3000"
+          placeholder="http://192.168.1.100:4663"
           value={serverUrl}
           onChangeText={setServerUrl}
           autoCapitalize="none"

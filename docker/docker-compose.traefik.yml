@@ -1,7 +1,7 @@
 # Reverse proxy fronting the whole stack behind friendly *.localhost
 # hostnames instead of raw ports. *.localhost always resolves to 127.0.0.1
 # in modern browsers (RFC 6761) — no DNS or /etc/hosts changes needed.
-# Direct ports (3000, 1080, 5000, ...) still work too; this is an additional
+# Direct ports (4663, 1080, 5000, ...) still work too; this is an additional
 # front door, not a replacement.
 #
 # Uses Traefik's static file provider (traefik/dynamic.yml), not the Docker

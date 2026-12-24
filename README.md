@@ -45,14 +45,34 @@ deviates from the original plan.
 
 ## Quick start (Docker)
 
+Create `docker/.env` with three random secrets. Do this once: with new secrets, saved API keys and
+passwords can no longer be read.
+
+Linux and macOS:
+
 ```bash
-JWT_SECRET=$(openssl rand -hex 32) \
-NEXTAUTH_SECRET=$(openssl rand -hex 32) \
-ENCRYPTION_KEY=$(openssl rand -hex 32) \
+cat > docker/.env <<EOF
+JWT_SECRET=$(openssl rand -hex 32)
+NEXTAUTH_SECRET=$(openssl rand -hex 32)
+ENCRYPTION_KEY=$(openssl rand -hex 32)
+EOF
+```
+
+Windows (PowerShell):
+
+```powershell
+function New-Key { $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | ForEach-Object { $_.ToString('x2') }) }
+"JWT_SECRET=$(New-Key)", "NEXTAUTH_SECRET=$(New-Key)", "ENCRYPTION_KEY=$(New-Key)" | Set-Content docker/.env
+```
+
+Then start it:
+
+```bash
 docker compose -f docker/docker-compose.yml up -d
 ```
 
-Then open `http://localhost:3000` and complete the setup wizard. See the
+Then open `http://localhost:4663` and complete the setup wizard. To use another port, add a line such as
+`PORT=8080` to `docker/.env` and run the last command again. See the
 [self-hosting docs](https://kyletaylored.github.io/home-cms/self-hosting/docker-compose/) for
 the full environment variable reference (including `COOKIE_SECURE`, which is auto-detected from the
 request scheme so plain `http://` LAN installs can log in), NAS-specific guides (Synology, Unraid, TrueNAS SCALE), and
@@ -111,6 +131,9 @@ make dev     # pnpm dev — every app's dev server, in parallel
 make build   # pnpm build — production build of every app
 make run     # builds apps/server, then runs the standalone production server (like docker/Dockerfile)
 ```
+
+Windows has no `make`: use `pnpm dev` and `pnpm build` instead, and the [Docker quick start](#quick-start-docker) in
+place of `make run`, or run `make` inside WSL.
 
 ## CI/CD
 

@@ -3,6 +3,8 @@ title: Unraid
 description: Running Home CMS on Unraid via the Docker tab.
 ---
 
+import GenerateKey from '../../../components/docs/GenerateKey.astro';
+
 ## Prerequisites
 
 - Unraid 6.9 or later with the Docker service enabled (Settings → Docker)
@@ -20,6 +22,13 @@ Unraid convention keeps persistent container data under `/mnt/user/appdata`:
 mkdir -p /mnt/user/appdata/home-cms/data
 ```
 
+## Generate your secrets
+
+Run this once each for `JWT_SECRET`, `NEXTAUTH_SECRET` and `ENCRYPTION_KEY`, in the Unraid terminal or on your
+own computer, and keep the results:
+
+<GenerateKey />
+
 ## Add the container
 
 **Option A — Docker Compose (via the Compose Manager plugin):**
@@ -32,7 +41,7 @@ services:
     image: home-cms/server:latest
     container_name: home-cms
     ports:
-      - "3000:3000"
+      - "4663:3000"
     volumes:
       - /mnt/user/appdata/home-cms/data:/app/data
     environment:
@@ -48,14 +57,17 @@ services:
 Docker → Add Container, then set:
 
 - Repository: `home-cms/server:latest`
-- Port: `3000:3000`
+- Port: `4663:3000` (host port, then container port)
 - Path: `/mnt/user/appdata/home-cms/data` → `/app/data`
 - Variables: `DATABASE_PATH=/app/data/home-cms.db`, `JWT_SECRET`, `NEXTAUTH_SECRET`,
-  `ENCRYPTION_KEY` (generate all three the same way, with `openssl rand -hex 32`)
+  `ENCRYPTION_KEY` (the three values you generated)
+
+If another app already uses 4663, change the left number of the port (for example `"8080:3000"`) and use that number
+in the address. The right number stays 3000.
 
 ## Access the web UI
 
-Visit `http://192.168.1.60:3000` from any device on your network (substitute your Unraid server's
+Visit `http://192.168.1.60:4663` from any device on your network (substitute your Unraid server's
 actual IP).
 
 ## What's next?

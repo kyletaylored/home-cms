@@ -30,9 +30,11 @@ describe("docker/truenas/compose.yaml", () => {
   });
 
   // Same rules as TrueNAS's own check (truenas/apps_validation, portals.py): a portal that breaks them is dropped silently.
-  it("defines a Web UI button that opens the published port", () => {
+  it("sets the port in one place, for the published port and the Web UI button", () => {
+    expect(compose["x-port"]).toBe(4663);
+    expect(app.ports).toEqual([{ target: 3000, published: compose["x-port"] }]);
     expect(compose["x-portals"]).toEqual([
-      { name: "Web UI", scheme: "http", host: "0.0.0.0", port: Number(app.ports[0].split(":")[0]), path: "/" },
+      { name: "Web UI", scheme: "http", host: "0.0.0.0", port: compose["x-port"], path: "/" },
     ]);
   });
 });

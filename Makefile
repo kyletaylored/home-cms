@@ -51,7 +51,7 @@ up:
 	}
 	COMPOSE_BAKE=true docker compose $(COMPOSE_FILES) --env-file docker/.env up -d --build
 	@echo ""
-	@echo "home-cms:       http://app.localhost   (direct: http://localhost:$${PORT:-3000})"
+	@echo "home-cms:       http://app.localhost   (direct: http://localhost:$${PORT:-4663})"
 	@echo "maildev UI:     http://mail.localhost  (direct: http://localhost:1080, SMTP: localhost:1025)"
 	@echo "otel collector: localhost:4317 (gRPC) / localhost:4318 (HTTP) — idle unless OTEL_ENABLED=1"
 

@@ -17,5 +17,7 @@ Astro 4 + Starlight site: custom marketing landing page plus a full documentatio
 ## Rules
 
 - Every docs page needs frontmatter `title` + `description`, an intro paragraph, and (for technical pages) at least one code block
+- Every command readers run needs a Windows equivalent when it differs there: use synced tabs (`<Tabs syncKey="os">`),
+  and `src/components/docs/GenerateKey.astro` for random keys. PowerShell commands must work in Windows PowerShell 5.1
 - No placeholder content — NAS guides and API reference pages must be complete and accurate
 - API reference content must mirror the API endpoint table in the root PRD exactly

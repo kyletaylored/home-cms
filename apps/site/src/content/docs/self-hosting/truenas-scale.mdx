@@ -4,6 +4,7 @@ description: Run Home CMS on TrueNAS SCALE 24.10 or newer with a custom app, a d
 ---
 
 import { Aside, Code } from '@astrojs/starlight/components';
+import GenerateKey from '../../../components/docs/GenerateKey.astro';
 import compose from '../../../../../../docker/truenas/compose.yaml?raw';
 
 This guide installs Home CMS on TrueNAS SCALE 24.10 (Electric Eel) or newer using **Custom App via YAML**, TrueNAS's
@@ -14,7 +15,6 @@ snapshots give you backups.
 
 - TrueNAS SCALE 24.10 or newer, with a pool selected for apps (Apps, then Settings, then Choose Pool).
 - Access to the TrueNAS web UI, including the shell (System Settings, then Shell).
-- A way to generate random keys. The TrueNAS shell has `openssl`, so you can do it there.
 
 ## Find your server's local IP
 
@@ -62,19 +62,17 @@ Option A, switch to Option B.
 
 ## 3. Generate your secrets
 
-Run this three times in the TrueNAS shell, once each for the first three values in the table below, and keep the
-results. `NEXTAUTH_URL` is not generated: it is the address of your server.
+Run this three times, in the TrueNAS shell or on your own computer, once each for the first three values in the
+table below. Keep the results. `NEXTAUTH_URL` is not generated: it is the address of your server.
 
-```bash
-openssl rand -hex 32
-```
+<GenerateKey />
 
 | Variable | What it is |
 | --- | --- |
 | `JWT_SECRET` | Signs login tokens for the app. |
 | `NEXTAUTH_SECRET` | Signs sign-in sessions (used by Google sign-in and calendar linking). |
 | `ENCRYPTION_KEY` | Encrypts saved API keys and tokens in the database. Must be 64 hex characters (32 bytes), exactly what the command above prints. |
-| `NEXTAUTH_URL` | The exact address your family types into the browser, such as `http://192.168.1.70:3000`. No trailing slash. |
+| `NEXTAUTH_URL` | The exact address your family types into the browser, such as `http://192.168.1.70:4663`. No trailing slash. |
 
 <Aside type="caution" title="Save ENCRYPTION_KEY in a password manager">
 Anything Home CMS encrypts (such as saved Gemini or Google keys) can only be read with this key. If you lose it,
@@ -102,12 +100,18 @@ This is [`docker/truenas/compose.yaml`](https://github.com/kyletaylored/home-cms
 from the repository. Every change to it is tested by running it with an image built
 from the same commit.
 
-A filled-in line looks like `NEXTAUTH_URL: "http://192.168.1.70:3000"`. If you miss one, the app does not
+A filled-in line looks like `NEXTAUTH_URL: "http://192.168.1.70:4663"`. If you miss one, the app does not
 install, and TrueNAS 25.10.1 or newer tells you which value is missing. TrueNAS removes the comments when it saves, so
 they are gone when you edit the app later.
 
-If port 3000 is already used by another app, change the left number under `ports:` (for example `"3100:3000"`),
-and use the same port in `NEXTAUTH_URL` and under `x-portals:`.
+### Use a different port
+
+Home CMS uses port 4663 (HOME on a phone keypad). If another app already has it, change the number on the `x-port:`
+line near the top before you save, and use the same number in `NEXTAUTH_URL`. The published port and the Web UI button
+both follow `x-port:`.
+
+After the first save, TrueNAS writes the number out in each place. To change it later, edit the number after
+`published:` and the one in `NEXTAUTH_URL`.
 
 ### Which image tag to use
 
@@ -156,7 +160,7 @@ Do not edit `/mnt/.ix-apps/metadata.yaml` instead, as some forum posts suggest: 
 
 ## 5. First run
 
-Open your `NEXTAUTH_URL` in a browser, for example `http://192.168.1.70:3000`. The setup wizard walks you
+Open your `NEXTAUTH_URL` in a browser, for example `http://192.168.1.70:4663`. The setup wizard walks you
 through creating the first admin account. After that you can add family members and sign in on any device on
 your network.
 
@@ -175,8 +179,7 @@ A ZFS snapshot captures the dataset at one instant, so the database and its log 
 Dataset**; snapshots are listed under the dataset's **Data Protection** card, **Manage Snapshots**), then install a second copy of the app from the same YAML with these changes:
 
 - a different app name, for example `home-cms-restore-test`
-- a different left port number, such as `"3100:3000"`, and the same port in that copy's `NEXTAUTH_URL` and
-  `x-portals:`
+- a different `x-port:` number, such as `4664`, and the same port in that copy's `NEXTAUTH_URL`
 - `source:` under `volumes:` pointing at the clone
 - the same `ENCRYPTION_KEY`
 
