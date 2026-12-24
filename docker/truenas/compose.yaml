@@ -1,4 +1,4 @@
-# Home CMS for TrueNAS (Apps > Discover Apps > ⋮ > Install via YAML), 24.10 or newer.
+# Home CMS for TrueNAS (Apps > Discover Apps > ⋮ > Custom App via YAML), 24.10 or newer.
 # Guide: https://kyletaylored.github.io/home-cms/self-hosting/truenas-scale/
 #
 # Replace the 5 values marked FILL IN, from "${" to "}". Leave the quotes. TrueNAS won't install the app
