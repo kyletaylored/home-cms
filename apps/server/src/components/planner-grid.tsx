@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Recycle, UtensilsCrossed, Plus } from "lucide-react";
 import { MEAL_SLOTS, type MealSlot, type MealPlanEntry, type Recipe } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
+import { PlannerDayColumn, SLOT_LABELS } from "@/components/planner-day";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -24,41 +24,6 @@ import { useToast } from "@/components/ui/use-toast";
 import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const SLOT_LABELS: Record<MealSlot, string> = {
-  breakfast: "Breakfast",
-  lunch: "Lunch",
-  dinner: "Dinner",
-  snack: "Snack",
-};
-
-function EntryCard({ entry }: { entry: MealPlanEntry }) {
-  if (entry.entryKind === "recipe" && entry.recipe) {
-    return <RecipeCard recipe={entry.recipe} size="compact" />;
-  }
-  if (entry.entryKind === "leftovers") {
-    return (
-      <div className="flex min-h-16 flex-col justify-center gap-1 rounded-lg border border-border bg-card p-2 text-xs">
-        <span className="flex items-center gap-2 font-medium">
-          <Recycle className="h-4 w-4 text-muted-foreground" /> Leftovers
-        </span>
-        <span className="line-clamp-2 text-muted-foreground">
-          {entry.leftoverSourceRecipeName ?? "Unknown meal"}
-        </span>
-      </div>
-    );
-  }
-  if (entry.entryKind === "freeform") {
-    return (
-      <div className="flex min-h-16 flex-col justify-center gap-1 rounded-lg border border-border bg-card p-2 text-xs">
-        <span className="flex items-center gap-2 font-medium">
-          <UtensilsCrossed className="h-4 w-4 text-muted-foreground" /> {entry.freeformLabel ?? "Meal"}
-        </span>
-      </div>
-    );
-  }
-  return null;
-}
-
 function dayNumber(weekStart: string, day: number): number {
   const [y, m, d] = weekStart.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + day)).getUTCDate();
@@ -137,54 +102,19 @@ export function PlannerGrid({
   return (
     <>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-7">
-        {DAY_LABELS.map((label, day) => {
-          const dayEntries = entries.filter((e) => e.dayOfWeek === day);
-          const isToday = today === isoDayOffset(weekStart, day);
-          return (
-            <div
-              key={day}
-              className={`flex min-h-40 flex-col gap-3 overflow-hidden rounded-xl border bg-card p-3 ${isToday ? "border-primary" : "border-border"}`}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={() => handleDrop(day)}
-            >
-              <span className="flex items-baseline gap-2 text-sm">
-                <span className={isToday ? "font-medium text-primary" : "font-medium"}>{label}</span>
-                <span className={`tabular-nums ${isToday ? "text-primary" : "text-muted-foreground"}`}>
-                  {dayNumber(weekStart, day)}
-                </span>
-              </span>
-              {MEAL_SLOTS.map((slot) => {
-                const slotEntries = dayEntries.filter((e) => e.mealSlot === slot);
-                if (slotEntries.length === 0) return null;
-                return (
-                  <div key={slot} className="space-y-2">
-                    <span className="text-xs text-muted-foreground">
-                      {SLOT_LABELS[slot]}
-                    </span>
-                    {slotEntries.map((entry) => (
-                      <div
-                        key={entry.id}
-                        draggable
-                        onDragStart={() => setDraggingId(entry.id)}
-                        onDragEnd={() => setDraggingId(null)}
-                      >
-                        <EntryCard entry={entry} />
-                      </div>
-                    ))}
-                  </div>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => openPicker(day)}
-                className="mt-auto flex h-11 items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={`Add a meal for ${label}`}
-              >
-                <Plus className="h-4 w-4" />
-              </button>
-            </div>
-          );
-        })}
+        {DAY_LABELS.map((label, day) => (
+          <PlannerDayColumn
+            key={day}
+            label={label}
+            dayNumber={dayNumber(weekStart, day)}
+            isToday={today === isoDayOffset(weekStart, day)}
+            entries={entries.filter((e) => e.dayOfWeek === day)}
+            onAdd={() => openPicker(day)}
+            onDrop={() => handleDrop(day)}
+            onEntryDragStart={setDraggingId}
+            onEntryDragEnd={() => setDraggingId(null)}
+          />
+        ))}
       </div>
 
       <Dialog open={pickerDay !== null} onOpenChange={(open) => !open && setPickerDay(null)}>

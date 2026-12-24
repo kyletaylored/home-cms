@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2, Power } from "lucide-react";
+import { Plus, Power } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -104,10 +105,14 @@ export function ManageRewardsSection({ rewards }: { rewards: Reward[] }) {
                   <Power className="h-4 w-4" />
                   <span className="sr-only">{reward.active ? "Retire" : "Restore"} {reward.name}</span>
                 </Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => deleteReward(reward.id)}>
-                  <Trash2 className="h-4 w-4" />
-                  <span className="sr-only">Delete {reward.name}</span>
-                </Button>
+                <ConfirmDelete
+                  className="h-8 w-8"
+                  name={reward.name}
+                  title={`Delete ${reward.name}`}
+                  description="This removes the reward from the list. To keep it for later, retire it instead. Deleting can't be undone."
+                  actionLabel="Delete reward"
+                  onConfirm={() => deleteReward(reward.id)}
+                />
               </div>
             </CardHeader>
             <CardContent>

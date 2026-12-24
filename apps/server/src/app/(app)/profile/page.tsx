@@ -1,5 +1,6 @@
 import { requireUser } from "@/lib/auth/session";
 import { resolveAvatarSrc } from "@/lib/avatar";
+import { PageHeader } from "@/components/page-header";
 import { AvatarUpload } from "./avatar-upload";
 import { ProfileForm } from "./profile-form";
 import { GoogleCalendarLink } from "./google-calendar-link";
@@ -9,7 +10,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
+      <PageHeader title="Profile" className="mb-0" />
 
       <section>
         <h2 className="mb-3 text-base font-medium">Your information</h2>

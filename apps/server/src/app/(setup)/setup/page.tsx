@@ -3,6 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { completeSetup } from "./actions";
+import { AuthCard } from "@/components/auth-card";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 type Step = 1 | 2 | 3;
 
@@ -36,122 +41,80 @@ export default function SetupPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-secondary/30 px-4">
-      <div className="w-full max-w-md rounded-xl border bg-card p-8 shadow-sm">
-        <h1 className="mb-1 flex items-center gap-2 text-2xl font-semibold">
-          <span aria-hidden>🌿</span> Welcome to Home CMS
-        </h1>
-        <p className="mb-6 text-sm text-muted-foreground">
-          Step {step} of 3
-        </p>
+    <AuthCard title="Welcome to Home CMS" description={`Step ${step} of 3`} width="md">
+      {error && (
+        <Alert variant="error" className="mb-4">
+          {error}
+        </Alert>
+      )}
 
-        {error && (
-          <p className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-            {error}
-          </p>
-        )}
+      {step === 1 && (
+        <div className="space-y-4">
+          <Field label="What should we call your household?">
+            {(c) => (
+              <Input {...c} value={householdName} onChange={(e) => setHouseholdName(e.target.value)} placeholder="Our Family" />
+            )}
+          </Field>
+          <Button className="w-full" disabled={!householdName.trim()} onClick={() => setStep(2)}>
+            Next
+          </Button>
+        </div>
+      )}
 
-        {step === 1 && (
-          <div className="space-y-4">
-            <label className="block text-sm font-medium">
-              What should we call your household?
-              <input
-                className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                value={householdName}
-                onChange={(e) => setHouseholdName(e.target.value)}
-                placeholder="Our Family"
-              />
-            </label>
-            <button
-              className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
-              disabled={!householdName.trim()}
-              onClick={() => setStep(2)}
-            >
-              Next
-            </button>
-          </div>
-        )}
-
-        {step === 2 && (
-          <div className="space-y-4">
-            <label className="block text-sm font-medium">
-              Your name
-              <input
-                className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-            <label className="block text-sm font-medium">
-              Username
-              <input
-                className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-              />
-            </label>
-            <label className="block text-sm font-medium">
-              Email <span className="font-normal text-muted-foreground">(optional, for password recovery)</span>
-              <input
-                type="email"
-                className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-            <label className="block text-sm font-medium">
-              Password
-              <input
+      {step === 2 && (
+        <div className="space-y-4">
+          <Field label="Your name">
+            {(c) => <Input {...c} value={name} onChange={(e) => setName(e.target.value)} />}
+          </Field>
+          <Field label="Username">
+            {(c) => <Input {...c} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />}
+          </Field>
+          <Field label="Email" helper="Optional, for password recovery">
+            {(c) => <Input {...c} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />}
+          </Field>
+          <Field label="Password">
+            {(c) => (
+              <Input
+                {...c}
                 type="password"
-                className="mt-1 w-full rounded-md border bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters"
+                autoComplete="new-password"
               />
-            </label>
-            <div className="flex gap-2">
-              <button
-                className="w-full rounded-md border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={() => setStep(1)}
-              >
-                Back
-              </button>
-              <button
-                className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
-                disabled={!name.trim() || !username.trim() || password.length < 8}
-                onClick={() => setStep(3)}
-              >
-                Next
-              </button>
-            </div>
+            )}
+          </Field>
+          <div className="flex gap-2">
+            <Button variant="outline" className="w-full" onClick={() => setStep(1)}>
+              Back
+            </Button>
+            <Button
+              className="w-full"
+              disabled={!name.trim() || !username.trim() || password.length < 8}
+              onClick={() => setStep(3)}
+            >
+              Next
+            </Button>
           </div>
-        )}
+        </div>
+      )}
 
-        {step === 3 && (
-          <div className="space-y-4">
-            <p className="text-sm">
-              Ready to create <strong>{householdName}</strong>&apos;s Home CMS
-              account for <strong>{name}</strong>.
-            </p>
-            <div className="flex gap-2">
-              <button
-                className="w-full rounded-md border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={() => setStep(2)}
-                disabled={submitting}
-              >
-                Back
-              </button>
-              <button
-                className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
-                onClick={handleSubmit}
-                disabled={submitting}
-              >
-                {submitting ? "Creating..." : "Finish setup"}
-              </button>
-            </div>
+      {step === 3 && (
+        <div className="space-y-4">
+          <p className="text-sm">
+            Ready to create <span className="font-medium">{householdName}</span>&apos;s Home CMS account for{" "}
+            <span className="font-medium">{name}</span>.
+          </p>
+          <div className="flex gap-2">
+            <Button variant="outline" className="w-full" onClick={() => setStep(2)} disabled={submitting}>
+              Back
+            </Button>
+            <Button className="w-full" onClick={handleSubmit} loading={submitting}>
+              {submitting ? "Creating..." : "Finish setup"}
+            </Button>
           </div>
-        )}
-      </div>
-    </main>
+        </div>
+      )}
+    </AuthCard>
   );
 }

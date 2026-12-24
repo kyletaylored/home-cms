@@ -67,6 +67,26 @@ export const STYLEGUIDE_GROUPS = [
     ],
   },
   {
+    label: "Product patterns",
+    items: [
+      { id: "app-shell", title: "App shell and navigation" },
+      { id: "recipe-card", title: "Recipe card" },
+      { id: "recipe-detail", title: "Recipe detail" },
+      { id: "recipe-form", title: "Recipe form" },
+      { id: "shopping-list", title: "Shopping list" },
+      { id: "calendar-and-planner", title: "Calendar and planner" },
+      { id: "chores", title: "Chores" },
+      { id: "rewards", title: "Rewards" },
+      { id: "family-management", title: "Family management" },
+      { id: "settings", title: "Settings" },
+      { id: "search-results", title: "Search results" },
+      { id: "notifications", title: "Notifications" },
+      { id: "confirmation-flows", title: "Confirmation flows" },
+      { id: "onboarding", title: "Onboarding and sign-in" },
+      { id: "offline-and-errors", title: "Offline and errors" },
+    ],
+  },
+  {
     label: "Guidelines",
     items: [
       { id: "accessibility", title: "Accessibility" },

@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { SearchResults } from "@/components/search-results";
+import { EmptyState } from "@/components/empty-state";
 import { CUISINES } from "@home-cms/shared";
+import { PageHeader } from "@/components/page-header";
 import { RecipeCard } from "@/components/recipe-card";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/session";
@@ -49,6 +52,13 @@ export default async function RecipesPage(
   const items = await Promise.all(rows.map((r) => serializeRecipe(r)));
   const total = totalRows[0]?.count ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / limit));
+  const hasFilters = Boolean(
+    searchParams.search ||
+    searchParams.cuisine ||
+    searchParams.complexity_min ||
+    searchParams.complexity_max ||
+    searchParams.kid_friendly,
+  );
 
   function buildQuery(overrides: Record<string, string | undefined>) {
     const params = new URLSearchParams();
@@ -61,17 +71,20 @@ export default async function RecipesPage(
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Recipes</h1>
-        <div className="flex gap-2">
-          <Link href="/recipes/generate">
-            <Button variant="outline">Generate with AI</Button>
-          </Link>
-          <Link href="/recipes/new">
-            <Button>New recipe</Button>
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        className="mb-0"
+        title="Recipes"
+        actions={
+          <>
+            <Link href="/recipes/generate">
+              <Button variant="outline">Generate with AI</Button>
+            </Link>
+            <Link href="/recipes/new">
+              <Button>New recipe</Button>
+            </Link>
+          </>
+        }
+      />
 
       <form className="flex flex-wrap items-center gap-2" action="/recipes">
         <input
@@ -105,15 +118,35 @@ export default async function RecipesPage(
         </Button>
       </form>
 
-      {items.length === 0 && (
-        <p className="text-sm text-muted-foreground">No recipes match your filters.</p>
+      {total === 0 && !hasFilters ? (
+        <EmptyState
+          variant="first-use"
+          title="No recipes yet"
+          description="Add a family favourite, or generate one from what's in the pantry."
+          action={
+            <Button asChild>
+              <Link href="/recipes/new">Add a recipe</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <SearchResults
+          query={searchParams.search ?? ""}
+          count={total}
+          noun="recipe"
+          clearAction={
+            <Button asChild variant="outline">
+              <Link href="/recipes">Clear filters</Link>
+            </Button>
+          }
+        >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map((recipe) => (
+              <RecipeCard key={recipe.id} recipe={recipe} />
+            ))}
+          </div>
+        </SearchResults>
       )}
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((recipe) => (
-          <RecipeCard key={recipe.id} recipe={recipe} />
-        ))}
-      </div>
 
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">

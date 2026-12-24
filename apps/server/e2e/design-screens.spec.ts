@@ -1,0 +1,112 @@
+/**
+ * Captures the real app screens for the design system page (apps/site/src/components/styleguide/screen-shots.tsx).
+ *
+ * Writes apps/site/public/design/screens/<slug>-<width>.jpg at 1280, 768 and 375 px (viewport screenshots, JPEG
+ * quality 80). Skipped unless DESIGN_SCREENS=1, so the normal e2e run never writes images. Run with:
+ *   pnpm --filter server e2e:screens
+ *
+ * Only the chromium-desktop project captures; the other Chromium projects skip, so each screen is written once.
+ * `setup` needs the empty-database server on :3101, so that script also selects the `setup` project (its own specs
+ * are filtered out by --grep).
+ */
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { Page } from "@playwright/test";
+import { test, expect } from "./fixtures";
+
+const ENABLED = process.env.DESIGN_SCREENS === "1";
+const OUT_DIR = fileURLToPath(new URL("../../site/public/design/screens/", import.meta.url));
+const AUTH_FILE = fileURLToPath(new URL("./.auth/admin.json", import.meta.url));
+const EMPTY_STORAGE = { cookies: [], origins: [] };
+const EMPTY_BASE_URL = "http://localhost:3101";
+
+const VIEWPORTS = [
+  { width: 1280, height: 800 },
+  { width: 768, height: 1024 },
+  { width: 375, height: 812 },
+] as const;
+
+type Server = "demo" | "empty";
+type Screen = {
+  slug: string;
+  /** A path, or "first-recipe" for the first demo recipe's detail page. */
+  path: string;
+  /** Signed in with the demo admin (true) or signed out (false). */
+  signedIn: boolean;
+  server: Server;
+};
+
+const SCREENS: Screen[] = [
+  { slug: "dashboard", path: "/dashboard", signedIn: true, server: "demo" },
+  { slug: "recipes", path: "/recipes", signedIn: true, server: "demo" },
+  { slug: "recipe-detail", path: "first-recipe", signedIn: true, server: "demo" },
+  { slug: "recipe-new", path: "/recipes/new", signedIn: true, server: "demo" },
+  { slug: "shopping", path: "/shopping", signedIn: true, server: "demo" },
+  { slug: "calendar", path: "/calendar", signedIn: true, server: "demo" },
+  { slug: "planner", path: "/planner", signedIn: true, server: "demo" },
+  { slug: "chores", path: "/chores", signedIn: true, server: "demo" },
+  { slug: "chores-manage", path: "/chores/manage", signedIn: true, server: "demo" },
+  { slug: "rewards", path: "/rewards", signedIn: true, server: "demo" },
+  { slug: "family", path: "/family", signedIn: true, server: "demo" },
+  { slug: "settings", path: "/settings", signedIn: true, server: "demo" },
+  { slug: "setup", path: "/setup", signedIn: false, server: "empty" },
+  { slug: "login", path: "/login", signedIn: false, server: "demo" },
+  { slug: "not-found", path: "/this-page-does-not-exist", signedIn: true, server: "demo" },
+];
+
+/** The first recipe detail link on /recipes, mirroring the lookup in e2e/smoke.spec.ts. */
+async function firstRecipePath(page: Page): Promise<string> {
+  await page.goto("/recipes");
+  await page.waitForLoadState("networkidle");
+  const href = await page.locator('a[href^="/recipes/"]').evaluateAll((links) =>
+    links
+      .map((link) => link.getAttribute("href"))
+      .find((h) => h !== null && /^\/recipes\/[^/]+$/.test(h) && h !== "/recipes/new" && h !== "/recipes/generate"),
+  );
+  if (!href) throw new Error("no recipe detail link found on /recipes");
+  return href;
+}
+
+test.describe("design screens", () => {
+  test.skip(!ENABLED, "Capture only: run `pnpm --filter server e2e:screens` (sets DESIGN_SCREENS=1)");
+
+  for (const screen of SCREENS) {
+    test(`design screens ${screen.slug}`, async ({ browser, baseURL }, testInfo) => {
+      test.skip(testInfo.project.name !== "chromium-desktop", "captured once, in chromium-desktop");
+
+      const context = await browser.newContext({
+        baseURL: screen.server === "empty" ? EMPTY_BASE_URL : baseURL,
+        storageState: screen.signedIn ? AUTH_FILE : EMPTY_STORAGE,
+        reducedMotion: "reduce",
+        viewport: VIEWPORTS[0],
+      });
+      try {
+        const page = await context.newPage();
+        mkdirSync(OUT_DIR, { recursive: true });
+
+        let path = screen.path;
+        if (path === "first-recipe") path = await firstRecipePath(page);
+
+        for (const { width, height } of VIEWPORTS) {
+          await page.setViewportSize({ width, height });
+          const response = await page.goto(path);
+          expect(response?.status(), `HTTP status for ${path} at ${width}px`).toBeLessThan(500);
+          await page.waitForLoadState("networkidle");
+          await page.evaluate(() => document.fonts.ready);
+          // A redirect (to /login when signed out, or /setup) would capture the wrong screen.
+          expect(new URL(page.url()).pathname, `final URL for ${screen.slug}`).toBe(path);
+
+          await page.screenshot({
+            path: join(OUT_DIR, `${screen.slug}-${width}.jpg`),
+            type: "jpeg",
+            quality: 80,
+            fullPage: false,
+          });
+        }
+      } finally {
+        await context.close();
+      }
+    });
+  }
+});
