@@ -3,6 +3,8 @@ title: Synology NAS
 description: Running Home CMS on Synology DSM via Container Manager.
 ---
 
+import GenerateKey from '../../../components/docs/GenerateKey.astro';
+
 ## Prerequisites
 
 - DSM 7.2 or later with **Container Manager** installed (Package Center → Container Manager)
@@ -16,7 +18,7 @@ You'll use this to reach the web UI and to connect the mobile app.
 
 ## Create the project directory
 
-SSH into your NAS and create a folder under your chosen shared folder (commonly `docker`):
+SSH into your NAS (Windows 10 and 11 include `ssh` in PowerShell) and create a folder under your chosen shared folder (commonly `docker`):
 
 ```bash
 ssh admin@192.168.1.50
@@ -34,7 +36,7 @@ services:
     image: home-cms/server:latest
     container_name: home-cms
     ports:
-      - "3000:3000"
+      - "4663:3000"
     volumes:
       - /volume1/docker/home-cms/data:/app/data
     environment:
@@ -45,9 +47,15 @@ services:
     restart: unless-stopped
 ```
 
-Generate all three secrets on any machine with `openssl rand -hex 32`, then paste the values in
-directly — DSM's Container Manager doesn't read `.env` files from a compose project the same way
+Generate all three secrets on any machine by running this once for each:
+
+<GenerateKey />
+
+Then paste the values in directly — DSM's Container Manager doesn't read `.env` files from a compose project the same way
 plain Docker Compose does.
+
+If another app already uses 4663, change the left number of the port (for example `"8080:3000"`) and use that number
+in the address. The right number stays 3000.
 
 ## Start the container
 
@@ -63,7 +71,7 @@ and start it.
 
 ## Access the web UI
 
-Visit `http://192.168.1.50:3000` from any device on your network (substitute your NAS's actual IP).
+Visit `http://192.168.1.50:4663` from any device on your network (substitute your NAS's actual IP).
 
 ## What's next?
 

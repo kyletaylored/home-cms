@@ -6,7 +6,8 @@ services:
       dockerfile: docker/Dockerfile
     container_name: home-cms
     ports:
-      - "${PORT:-3000}:3000"
+      # The port on your computer. Set PORT in .env to change it. The container always listens on 3000.
+      - "${PORT:-4663}:3000"
     volumes:
       - home_cms_data:/app/data
     environment:
@@ -16,7 +17,7 @@ services:
       JWT_REFRESH_EXPIRY: ${JWT_REFRESH_EXPIRY:-7d}
       JWT_REMEMBER_EXPIRY: ${JWT_REMEMBER_EXPIRY:-90d}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
-      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:${PORT:-4663}}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       # Optional — "true"/"false" forces the Secure flag on login cookies. Unset = auto-detect from the
       # request scheme (plain http:// LAN installs work; https / X-Forwarded-Proto https gets Secure).

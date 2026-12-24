@@ -1,0 +1,18 @@
+---
+// The command that prints one random 64-character key, for each kind of computer. Used by every install guide.
+import { Code, TabItem, Tabs } from "@astrojs/starlight/components";
+
+const openssl = "openssl rand -hex 32";
+// Works in the PowerShell 5.1 that ships with Windows, which has no openssl.
+const powershell =
+  "$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | ForEach-Object { $_.ToString('x2') })";
+---
+
+<Tabs syncKey="os">
+  <TabItem label="Linux, macOS or NAS">
+    <Code code={openssl} lang="bash" />
+  </TabItem>
+  <TabItem label="Windows (PowerShell)">
+    <Code code={powershell} lang="powershell" wrap />
+  </TabItem>
+</Tabs>

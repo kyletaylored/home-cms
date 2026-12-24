@@ -2503,7 +2503,7 @@ You are the FamilyPlate Code Review Agent. You perform security, performance, an
       image: familyplate/server:latest
       container_name: familyplate
       ports:
-        - "${PORT:-3000}:3000"
+        - "${PORT:-4663}:3000"
       volumes:
         - familyplate_data:/app/data
       environment:
@@ -2513,7 +2513,7 @@ You are the FamilyPlate Code Review Agent. You perform security, performance, an
         JWT_REFRESH_EXPIRY: ${JWT_REFRESH_EXPIRY:-7d}
         JWT_REMEMBER_EXPIRY: ${JWT_REMEMBER_EXPIRY:-90d}
         NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
-        NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+        NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:${PORT:-4663}}
         ENCRYPTION_KEY: ${ENCRYPTION_KEY}
         GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
         GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
@@ -2588,7 +2588,7 @@ You are the FamilyPlate Code Review Agent. You perform security, performance, an
 - [ ] 8.8 Implement `app/connect.tsx`:
   - Gluestack VStack layout, centered
   - "FamilyPlate" heading, "Connect to your server" subheading
-  - Server URL TextInput with placeholder `http://192.168.1.100:3000`
+  - Server URL TextInput with placeholder `http://192.168.1.100:4663`
   - QR scan button (launches `expo-camera` barcode scanner, fills URL from QR)
   - Username + password inputs
   - "Connect" button: calls `GET /api/health` first (verify URL works), then `POST /api/auth/login`, stores tokens, navigates to `/(tabs)/planner`

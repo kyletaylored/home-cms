@@ -3,6 +3,8 @@ title: Manual Install
 description: Running Home CMS without Docker.
 ---
 
+import GenerateKey from '../../../components/docs/GenerateKey.astro';
+
 Docker is the supported path, but Home CMS is a standard Next.js application and can run
 directly on a machine with Node.js installed.
 
@@ -10,7 +12,8 @@ directly on a machine with Node.js installed.
 
 - Node.js 20 or later
 - pnpm 9 (`npm install -g pnpm`)
-- Build tools for `better-sqlite3` (on Debian/Ubuntu: `apt install python3 make g++`)
+- Build tools for `better-sqlite3` (on Debian/Ubuntu: `apt install python3 make g++`). Windows normally
+  downloads a ready-built copy; if it has to compile, install the Visual Studio Build Tools
 
 ## Steps
 
@@ -21,14 +24,26 @@ pnpm install
 pnpm --filter @home-cms/shared build
 
 cd apps/server
-cp .env.example .env
-# edit .env and fill in JWT_SECRET, NEXTAUTH_SECRET, ENCRYPTION_KEY
-
-pnpm build
-pnpm start
+cp ../../.env.example .env
 ```
 
-The server listens on port 3000 by default — set `PORT` in `.env` to change it.
+These commands also work in Windows PowerShell. If it says that running scripts is disabled, run
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once and try again.
+
+Next, generate three random keys by running this once for each:
+
+<GenerateKey />
+
+Open `.env` and fill in `JWT_SECRET`, `NEXTAUTH_SECRET` and `ENCRYPTION_KEY` with them. Set `NEXTAUTH_URL` to
+the address people will type, such as `http://192.168.1.50:4663`. Then build and start:
+
+```bash
+pnpm build
+pnpm start --port 4663
+```
+
+To use another port, change the number after `--port`, and the one in `NEXTAUTH_URL` in `.env`. A `PORT` line in
+`.env` has no effect here.
 
 ## Running as a background service
 
@@ -41,7 +56,7 @@ After=network.target
 
 [Service]
 WorkingDirectory=/opt/home-cms/apps/server
-ExecStart=/usr/bin/pnpm start
+ExecStart=/usr/bin/pnpm start --port 4663
 Restart=always
 EnvironmentFile=/opt/home-cms/apps/server/.env
 
@@ -50,6 +65,8 @@ WantedBy=multi-user.target
 ```
 
 Then `systemctl enable --now home-cms`.
+
+On Windows, [Docker Compose](/self-hosting/docker-compose/) is the simpler way to keep it running after a restart.
 
 ## What's next?
 
