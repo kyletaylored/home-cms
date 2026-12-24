@@ -53,7 +53,7 @@ try {
     // Without this, a change inside a shared schema extended with `allOf` is only a vague warning.
     "--flatten-allof",
     // Any value above 0 makes `x-sunset` mandatory on a deprecation, so nothing can be deprecated and
-    // then removed straight away. The minimum notice itself isn't decided yet (issue 87).
+    // then removed straight away. There is no longer minimum notice while the project is on v1.
     "--deprecation-days-stable=1",
   ]);
 } finally {

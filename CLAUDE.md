@@ -89,8 +89,7 @@ let schema design fall out of the UI as an afterthought:
        `apps/server/openapi/breaking-changes.md` in the same PR, and say so in the PR body.
      - **CI** ("API contract" job) runs `openapi:check` (generated files are current; every route has an
        operation and the reverse) and `openapi:breaking` (oasdiff against the base branch).
-     - Not decided yet: which server versions a mobile build supports, and so the minimum sunset notice
-       ([issue 87](https://github.com/kyletaylored/home-cms/issues/87)). Ask Kyle; don't assume one.
+     - There is no supported-version range or minimum sunset notice while we're on v1: any date will do.
 10. **[`DESIGN.md`](DESIGN.md) is the design system for web and mobile** — read it before adding or
     changing a screen, and check new UI against the design system page on the docs site (`apps/site`, `/design/`), which renders
     the app's real components. Tokens

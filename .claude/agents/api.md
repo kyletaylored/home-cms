@@ -93,7 +93,7 @@ The spec in `apps/server/openapi/` is the source of truth for the REST API. Chan
 An installed mobile app can be older or newer than the server, so a change must not break calls that already work.
 
 - **Additive by default**: new paths, optional request fields and new response fields are fine. Breaking: removing or renaming anything, a new required parameter or body field, a changed type, a response field that becomes optional or nullable, a new enum value in a response.
-- **Deprecate, then remove**: add `deprecated: true` and `"x-sunset": "YYYY-MM-DD"` to the operation (or to a field, with `.openapi({ … })`), and say in its description what replaces it. Remove it in a later PR, after that date. The minimum notice isn't decided (issue 87): ask for a date rather than picking one.
+- **Deprecate, then remove**: add `deprecated: true` and `"x-sunset": "YYYY-MM-DD"` to the operation (or to a field, with `.openapi({ … })`), and say in its description what replaces it. Remove it in a later PR, after that date. There is no minimum notice while the project is on v1, so any date will do.
 - **Intended break**: CI prints one line per change. Add each to `apps/server/openapi/breaking-changes.md` in the same PR and write the reason after `Reason:`. Never acknowledge a break you weren't asked to make; report it instead.
 - **Checking locally**: `pnpm --filter server openapi:breaking` compares with `origin/main` and needs [oasdiff](https://github.com/oasdiff/oasdiff/releases) on PATH or in `OASDIFF_BIN`. CI runs it either way.
 
