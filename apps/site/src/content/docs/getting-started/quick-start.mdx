@@ -15,7 +15,7 @@ Create a new directory for Home CMS and save this as `docker-compose.yml`:
 ```yaml
 services:
   home-cms:
-    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.1
+    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.2
     container_name: home-cms
     ports:
       - "${PORT:-4663}:3000"
@@ -33,7 +33,7 @@ volumes:
 ```
 
 <Aside type="note" title="Pinned beta tag">
-Prereleases don't publish a `:latest` tag yet, so this file pins `0.9.0-beta.1`. Check the
+Prereleases don't publish a `:latest` tag yet, so this file pins `0.9.0-beta.2`. Check the
 [package page on GitHub](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms) for newer tags (image tags
 drop the leading `v` from release names). Once 1.0 ships, you can switch to `:1`.
 </Aside>
