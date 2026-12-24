@@ -3,18 +3,19 @@ import {
   accessSync,
   closeSync,
   constants as fsConstants,
+  createReadStream,
   existsSync,
   fsyncSync,
   lstatSync,
   mkdirSync,
   openSync,
   readdirSync,
-  readFileSync,
+  realpathSync,
   renameSync,
   rmSync,
   statSync,
 } from "node:fs";
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, parse as parsePath, relative, resolve, sep } from "node:path";
 import Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
 import {
@@ -36,6 +37,7 @@ import { familyMembers, scheduledJobs, SETTING_KEYS, users } from "@/lib/db/sche
 import { getSetting, setSetting } from "@/lib/db/settings";
 import { hasRole } from "@/lib/auth/rbac";
 import { computeNextRun, formatSchedule, resolveTimeZone } from "@/lib/jobs/schedule";
+import { redactErrorMessage } from "@/lib/jobs/redact";
 import type { JobTrigger } from "@/lib/jobs/types";
 import { emitNotification } from "@/lib/notifications/emit";
 import { APP_VERSION } from "@/lib/version";
@@ -48,6 +50,8 @@ export const BACKUP_DB_ENTRY_NAME = "home-cms.db";
 export const BACKUP_MANIFEST_ENTRY_NAME = "backup-manifest.json";
 export const BACKUP_DEFAULT_HOUR = 2;
 export const BACKUP_DEFAULT_MINUTE = 0;
+export const BACKUP_TEMP_DIR_PREFIX = ".home-cms-backup-tmp-";
+export const BACKUP_MAX_DEST_LENGTH = 1024;
 
 const SAFE_BACKUP_FILENAME_RE = /^home-cms-backup-[A-Za-z0-9._-]+\.tar\.gz$/;
 const MAX_NOTIFICATION_BODY_LEN = 240;
@@ -101,9 +105,9 @@ export function parseRetentionCount(raw: string | null | undefined): number {
 }
 
 export function isValidRetentionSettingString(raw: string): boolean {
-  if (!/^\d+$/.test(raw.trim())) return false;
-  const parsed = Number.parseInt(raw.trim(), 10);
-  return parsed >= BACKUP_MIN_RETENTION && parsed <= BACKUP_MAX_RETENTION;
+  if (!/^[1-9]\d*$/.test(raw)) return false;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isSafeInteger(parsed) && parsed >= BACKUP_MIN_RETENTION && parsed <= BACKUP_MAX_RETENTION;
 }
 
 export function scheduleForBackupFrequency(frequency: BackupFrequency): JobSchedule {
@@ -128,6 +132,24 @@ function isInsideOrEqual(target: string, parent: string): boolean {
   return normTarget === normParent || normTarget.startsWith(normParent + sep);
 }
 
+function resolveWithRealAncestors(targetPath: string): string {
+  const abs = resolve(targetPath);
+  const missing: string[] = [];
+  let current = abs;
+  while (!existsSync(current)) {
+    const parent = dirname(current);
+    if (parent === current) return abs;
+    missing.unshift(basename(current));
+    current = parent;
+  }
+  try {
+    const realBase = realpathSync(current);
+    return missing.length > 0 ? join(realBase, ...missing) : realBase;
+  } catch {
+    return abs;
+  }
+}
+
 /**
  * Validates an optional custom backup destination directory.
  * Returns null if valid (including empty/null meaning "use default"), or a
@@ -141,6 +163,9 @@ export function validateBackupDestination(
   const trimmed = rawDir.trim();
   if (!trimmed) return null;
 
+  if (trimmed.length > BACKUP_MAX_DEST_LENGTH) {
+    return `Backup folder path must be ${BACKUP_MAX_DEST_LENGTH} characters or fewer`;
+  }
   if (trimmed.includes("\0")) {
     return "Backup folder path cannot contain null characters";
   }
@@ -150,11 +175,25 @@ export function validateBackupDestination(
 
   const paths = getBackupPaths(databasePathOverride);
   const resolved = resolve(trimmed);
+  if (parsePath(resolved).root === resolved) {
+    return "Backup folder cannot be the filesystem root";
+  }
 
-  if (resolved.toLowerCase() === paths.databasePath.toLowerCase()) {
+  const realTarget = resolveWithRealAncestors(resolved);
+  const realDbPath = resolveWithRealAncestors(paths.databasePath);
+  const realUploadsDir = resolveWithRealAncestors(paths.uploadsDir);
+
+  if (parsePath(realTarget).root === realTarget) {
+    return "Backup folder cannot be the filesystem root";
+  }
+  if (
+    process.platform === "win32"
+      ? realTarget.toLowerCase() === realDbPath.toLowerCase()
+      : realTarget === realDbPath
+  ) {
     return "Backup folder cannot be the database file";
   }
-  if (isInsideOrEqual(resolved, paths.uploadsDir)) {
+  if (isInsideOrEqual(realTarget, realUploadsDir)) {
     return "Backup folder cannot be inside the uploads folder";
   }
 
@@ -321,9 +360,12 @@ export function formatBackupTimestamp(date: Date): string {
   return date.toISOString().replace(/[:.]/g, "-");
 }
 
-function computeFileSha256(filePath: string): string {
+async function computeFileSha256(filePath: string): Promise<string> {
   const hash = createHash("sha256");
-  hash.update(readFileSync(filePath));
+  const rs = createReadStream(filePath);
+  for await (const chunk of rs) {
+    hash.update(chunk);
+  }
   return hash.digest("hex");
 }
 
@@ -475,9 +517,12 @@ export async function createVerifiedBackup(options: CreateBackupOptions = {}): P
 
   mkdirSync(destDir, { recursive: true });
 
-  // Clean up leftover partial backup files from prior interrupted runs.
+  // Clean up leftover partial archives and orphaned temp work directories from interrupted runs.
   for (const name of readdirSync(destDir)) {
-    if (name.startsWith(BACKUP_FILE_PREFIX) && name.endsWith(".partial")) {
+    if (
+      (name.startsWith(BACKUP_FILE_PREFIX) && name.endsWith(".partial")) ||
+      name.startsWith(BACKUP_TEMP_DIR_PREFIX)
+    ) {
       discardPath(join(destDir, name));
     }
   }
@@ -486,7 +531,7 @@ export async function createVerifiedBackup(options: CreateBackupOptions = {}): P
   const filename = `${BACKUP_FILE_PREFIX}${timestamp}${BACKUP_FILE_SUFFIX}`;
   const finalPath = resolve(destDir, filename);
   const partialPath = `${finalPath}.partial`;
-  const tempWorkDir = join(destDir, `.home-cms-backup-tmp-${randomUUID()}`);
+  const tempWorkDir = join(destDir, `${BACKUP_TEMP_DIR_PREFIX}${randomUUID()}`);
   const snapshotPath = join(tempWorkDir, BACKUP_DB_ENTRY_NAME);
 
   mkdirSync(tempWorkDir, { recursive: true });
@@ -515,7 +560,7 @@ export async function createVerifiedBackup(options: CreateBackupOptions = {}): P
     options.afterSnapshot?.();
 
     const dbStat = statSync(snapshotPath);
-    const databaseSha256 = computeFileSha256(snapshotPath);
+    const databaseSha256 = await computeFileSha256(snapshotPath);
 
     // 3. Collect uploads (excluding symlinks and .env* files).
     const uploadFiles = collectUploadFiles(paths.uploadsDir);
@@ -654,9 +699,9 @@ export async function runBackupJob(ctx: { now: Date; trigger: JobTrigger }): Pro
     });
     return { summary: result.summary };
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
+    const reason = redactErrorMessage(error);
     await notifyAdminsBackupFailed(reason, ctx.trigger).catch((notifyError) => {
-      console.error("Failed to notify admins about backup failure:", notifyError);
+      console.error("Failed to notify admins about backup failure:", redactErrorMessage(notifyError));
     });
     throw error;
   }
@@ -705,7 +750,7 @@ export async function getBackupOverview(now: Date = new Date()): Promise<BackupO
   const destinationCheck = rawValidationError
     ? { writable: false, error: rawValidationError }
     : checkDestinationWritable(effectiveDestinationDir);
-  const backups = listBackupFiles(effectiveDestinationDir);
+  const backups = rawValidationError ? [] : listBackupFiles(effectiveDestinationDir);
 
   const timeZone = resolveTimeZone(await getSetting(SETTING_KEYS.HOUSEHOLD_TIMEZONE));
   const schedule = scheduleForBackupFrequency(settings.frequency);

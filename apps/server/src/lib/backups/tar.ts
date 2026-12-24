@@ -96,18 +96,35 @@ function buildHeader(rawName: string, size: number, mode: number, mtime: Date): 
 
 async function writeChunk(stream: NodeJS.WritableStream, chunk: Buffer): Promise<void> {
   if (chunk.length === 0) return;
+  const writable = stream as NodeJS.WritableStream & { destroyed?: boolean; writableEnded?: boolean };
+  if (writable.destroyed || writable.writableEnded) {
+    throw new Error("Archive output stream closed before writing completed");
+  }
   if (!stream.write(chunk)) {
+    if (writable.destroyed || writable.writableEnded) {
+      throw new Error("Archive output stream closed before writing completed");
+    }
     await new Promise<void>((res, rej) => {
-      const onDrain = () => {
+      const cleanup = () => {
+        stream.off("drain", onDrain);
         stream.off("error", onError);
+        stream.off("close", onClose);
+      };
+      const onDrain = () => {
+        cleanup();
         res();
       };
       const onError = (err: Error) => {
-        stream.off("drain", onDrain);
+        cleanup();
         rej(err);
+      };
+      const onClose = () => {
+        cleanup();
+        rej(new Error("Archive output stream closed before drain"));
       };
       stream.once("drain", onDrain);
       stream.once("error", onError);
+      stream.once("close", onClose);
     });
   }
 }

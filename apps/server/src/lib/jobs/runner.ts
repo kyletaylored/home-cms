@@ -4,10 +4,12 @@ import { db } from "@/lib/db/client";
 import { scheduledJobs, SETTING_KEYS, type ScheduledJobRow } from "@/lib/db/schema";
 import { getSetting } from "@/lib/db/settings";
 import { JOBS, getJobDefinition } from "./registry";
+import { redactErrorMessage } from "./redact";
 import { computeNextRun, formatSchedule, isRunMissed, resolveTimeZone } from "./schedule";
 import type { JobDefinition, JobTrigger } from "./types";
 
-const MAX_ERROR_LENGTH = 2000;
+export { redactErrorMessage };
+
 const DEFAULT_POLL_INTERVAL_MS = 30_000;
 const STATE_KEY = Symbol.for("home-cms.jobRunner");
 
@@ -41,20 +43,24 @@ function parseDate(value: string | null): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-const SECRET_QUERY_OR_PAIR_RE =
-  /(\b(?:access_token|refresh_token|client_secret|api_key|apikey|token|secret|password|passwd)["']?\s*[:=]\s*["']?)[^"'\s,&;}\]]+/gi;
-const BEARER_RE = /\bBearer\s+\S+/gi;
-const URL_USERINFO_RE = /(https?:\/\/)[^/\s:@]+:[^/\s@]+@/gi;
+async function safeResolveSchedule(def: JobDefinition): Promise<JobSchedule> {
+  if (!def.resolveSchedule) return def.schedule;
+  try {
+    return await def.resolveSchedule();
+  } catch (error) {
+    console.warn(`Failed to resolve schedule for job "${def.id}", falling back to default:`, redactErrorMessage(error));
+    return def.schedule;
+  }
+}
 
-export function redactErrorMessage(error: unknown): string {
-  const raw = error instanceof Error ? error.message : String(error);
-  const redacted = raw
-    .replace(BEARER_RE, "Bearer [redacted]")
-    .replace(URL_USERINFO_RE, "$1[redacted]@")
-    .replace(SECRET_QUERY_OR_PAIR_RE, "$1[redacted]");
-  return redacted.length > MAX_ERROR_LENGTH
-    ? `${redacted.slice(0, MAX_ERROR_LENGTH - 3)}...`
-    : redacted;
+async function safeIsEnabled(def: JobDefinition): Promise<boolean> {
+  if (!def.isEnabled) return true;
+  try {
+    return await def.isEnabled();
+  } catch (error) {
+    console.warn(`Failed to check enabled state for job "${def.id}", skipping tick:`, redactErrorMessage(error));
+    return false;
+  }
 }
 
 export async function getHouseholdTimeZone(): Promise<string> {
@@ -143,7 +149,7 @@ export async function listJobs(options: ListJobsOptions = {}): Promise<Scheduled
 
   return Promise.all(
     jobs.map(async (def) => {
-      const resolvedSchedule = def.resolveSchedule ? await def.resolveSchedule() : def.schedule;
+      const resolvedSchedule = await safeResolveSchedule(def);
       return toJobSnapshot(
         def,
         byId.get(def.id),
@@ -265,7 +271,7 @@ export async function runJob(id: string, options: RunJobOptions = {}): Promise<R
   }
 
   const row = await db.query.scheduledJobs.findFirst({ where: eq(scheduledJobs.id, id) });
-  const resolvedSchedule = def.resolveSchedule ? await def.resolveSchedule() : def.schedule;
+  const resolvedSchedule = await safeResolveSchedule(def);
   return {
     started: true,
     job: toJobSnapshot(def, row, timeZone, options.now ?? new Date(), false, resolvedSchedule),
@@ -294,9 +300,9 @@ export async function tickScheduledJobs(options: TickOptions = {}): Promise<stri
 
   for (const def of jobs) {
     if (state.runningJobs.has(def.id)) continue;
-    if (def.isEnabled && !(await def.isEnabled())) continue;
+    if (!(await safeIsEnabled(def))) continue;
 
-    const schedule = def.resolveSchedule ? await def.resolveSchedule() : def.schedule;
+    const schedule = await safeResolveSchedule(def);
 
     // Re-read this job's row right before evaluating `isRunMissed` so if
     // another tick or manual "Run now" completed it while an earlier job ran,

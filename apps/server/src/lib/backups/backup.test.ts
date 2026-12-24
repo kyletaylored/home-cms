@@ -6,11 +6,12 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { gunzipSync } from "node:zlib";
+import { join, parse as parsePath } from "node:path";
+import { gunzipSync, gzipSync } from "node:zlib";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
@@ -22,9 +23,12 @@ import { updateDatabase } from "@/lib/db/update-database";
 import {
   BACKUP_DB_ENTRY_NAME,
   BACKUP_MANIFEST_ENTRY_NAME,
+  BACKUP_TEMP_DIR_PREFIX,
   createVerifiedBackup,
+  getBackupOverview,
   isSafeBackupFilename,
   isSameDisk,
+  isValidRetentionSettingString,
   listBackupFiles,
   notifyAdminsBackupFailed,
   pruneOldBackups,
@@ -74,19 +78,44 @@ describe("tar.gz POSIX ustar archive", () => {
     expect(parsed[1].data.equals(payload)).toBe(true);
   });
 
-  it("refuses to extract traversal paths", async () => {
+  it("refuses to extract traversal paths from a crafted tar.gz archive", async () => {
     const dir = makeTempDir("home-cms-tar-slip-");
     const extractDir = join(dir, "out");
     const archivePath = join(dir, "evil.tar.gz");
 
+    // Build a valid POSIX ustar archive bypassing the writer guard to test the extractor directly.
+    const payload = Buffer.from("escaped!");
+    const header = Buffer.alloc(512, 0);
+    header.write("../escape.txt", 0, 100, "utf8");
+    header.write("0000644\0", 100, 8, "ascii");
+    header.write("0000000\0", 108, 8, "ascii");
+    header.write("0000000\0", 116, 8, "ascii");
+    header.write(payload.length.toString(8).padStart(11, "0") + "\0", 124, 12, "ascii");
+    header.write("00000000000\0", 136, 12, "ascii");
+    header.fill(0x20, 148, 156);
+    header[156] = "0".charCodeAt(0);
+    header.write("ustar\0", 257, 6, "ascii");
+    header.write("00", 263, 2, "ascii");
+    let checksum = 0;
+    for (let i = 0; i < 512; i++) checksum += header[i];
+    header.write(checksum.toString(8).padStart(6, "0"), 148, 6, "ascii");
+    header[154] = 0;
+    header[155] = 0x20;
+
+    const paddedPayload = Buffer.alloc(512, 0);
+    payload.copy(paddedPayload);
+    const eof = Buffer.alloc(1024, 0);
+    writeFileSync(archivePath, gzipSync(Buffer.concat([header, paddedPayload, eof])));
+
+    await expect(extractTarGzArchive(archivePath, extractDir)).rejects.toThrow(/unsafe archive path/i);
+    expect(existsSync(join(dir, "escape.txt"))).toBe(false);
+
+    // Also confirm the writer itself rejects traversal paths.
     await expect(
-      writeTarGzArchive(archivePath, [
+      writeTarGzArchive(join(dir, "blocked-write.tar.gz"), [
         { name: "../escape.txt", kind: "buffer", data: Buffer.from("nope") },
       ]),
     ).rejects.toThrow(/Invalid archive entry path/);
-
-    // Verify extractTarGzArchive also rejects non-existent/empty traversal safely
-    expect(existsSync(extractDir)).toBe(false);
   });
 });
 
@@ -247,12 +276,18 @@ describe("integrity check, retention pruning, and failure notifications", () => 
     const preUpdateFile = join(backupDir, "home-cms-before-update-2026-01-01T00-00-00-000Z.db");
     writeFileSync(preUpdateFile, "pre-update-snapshot");
 
+    // Plant an orphaned temp work dir from a prior crashed backup — must be cleaned up.
+    const orphanTempDir = join(backupDir, `${BACKUP_TEMP_DIR_PREFIX}orphaned-run`);
+    mkdirSync(orphanTempDir, { recursive: true });
+    writeFileSync(join(orphanTempDir, BACKUP_DB_ENTRY_NAME), "stale-db-copy");
+
     const t1 = new Date("2026-12-20T02:00:00.000Z");
     const t2 = new Date("2026-12-21T02:00:00.000Z");
     const t3 = new Date("2026-12-22T02:00:00.000Z");
     const t4 = new Date("2026-12-23T02:00:00.000Z");
 
     await createVerifiedBackup({ databasePath: dbPath, destinationDir: backupDir, retentionCount: 2, now: t1 });
+    expect(existsSync(orphanTempDir)).toBe(false);
     await createVerifiedBackup({ databasePath: dbPath, destinationDir: backupDir, retentionCount: 2, now: t2 });
     await createVerifiedBackup({ databasePath: dbPath, destinationDir: backupDir, retentionCount: 2, now: t3 });
 
@@ -367,18 +402,88 @@ describe("same-disk warning and path validation", () => {
     expect(isSameDisk(dataDir, nonExistentSubdir)).toBe(true);
   });
 
-  it("rejects unsafe destination folders and traversal filenames", () => {
+  it("redacts secrets in backup failure notifications", async () => {
+    const adminUserId = randomUUID();
+    const adminMemberId = randomUUID();
+    await db.insert(users).values({
+      id: adminUserId,
+      name: "Redact Admin",
+      username: `redact-admin-${adminUserId.slice(0, 8)}`,
+      passwordHash: "hash",
+      role: "admin",
+    });
+    await db.insert(familyMembers).values({
+      id: adminMemberId,
+      name: "Redact Admin",
+      userId: adminUserId,
+    });
+
+    // Clear any leftover setting before testing direct redaction via runBackupJob.
+    await setSetting(SETTING_KEYS.BACKUP_DESTINATION_DIR, "relative/not-absolute");
+    await expect(
+      runBackupJob({ now: new Date("2026-12-24T02:00:00.000Z"), trigger: "schedule" }),
+    ).rejects.toThrow();
+
+    const overview = await getBackupOverview();
+    expect(overview.backups).toEqual([]);
+    expect(overview.destinationError).toMatch(/absolute path/i);
+
+    // Also test a real secret-bearing error thrown during the backup path (non-directory file with token= in path).
+    const secretDir = makeTempDir("home-cms-redact-");
+    const secretFilePath = join(secretDir, "token=super-secret-value");
+    writeFileSync(secretFilePath, "not-a-directory");
+    await setSetting(SETTING_KEYS.BACKUP_DESTINATION_DIR, secretFilePath);
+    await db.delete(notifications);
+
+    await expect(
+      runBackupJob({ now: new Date("2026-12-24T02:00:00.000Z"), trigger: "schedule" }),
+    ).rejects.toThrow();
+
+    await setSetting(SETTING_KEYS.BACKUP_DESTINATION_DIR, "");
+
+    const notifs = await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.memberId, adminMemberId));
+    expect(notifs).toHaveLength(1);
+    expect(notifs[0].body).not.toContain("super-secret-value");
+    expect(notifs[0].body).toContain("[redacted]");
+  });
+
+  it("rejects unsafe destination folders, root paths, symlinks, invalid retention strings, and traversal filenames", () => {
     const dataDir = makeTempDir("home-cms-val-");
     const dbPath = join(dataDir, "home-cms.db");
     const uploadsDir = join(dataDir, "uploads", "recipes");
+    mkdirSync(uploadsDir, { recursive: true });
+    writeFileSync(dbPath, "placeholder");
 
     expect(validateBackupDestination("", dbPath)).toBeNull();
     expect(validateBackupDestination(null, dbPath)).toBeNull();
     expect(validateBackupDestination("relative/backups", dbPath)).toMatch(/absolute/i);
     expect(validateBackupDestination(join(dataDir, "bad\0dir"), dbPath)).toMatch(/null/i);
+    expect(validateBackupDestination(parsePath(dataDir).root, dbPath)).toMatch(/root/i);
+    expect(validateBackupDestination(join(dataDir, "a".repeat(1030)), dbPath)).toMatch(/1024/);
     expect(validateBackupDestination(dbPath, dbPath)).toMatch(/database file/i);
     expect(validateBackupDestination(uploadsDir, dbPath)).toMatch(/uploads/i);
     expect(validateBackupDestination(join(dataDir, "backups"), dbPath)).toBeNull();
+
+    // Symlink pointing into uploads/ must be rejected.
+    const symlinkDir = join(makeTempDir("home-cms-sym-"), "to-uploads");
+    try {
+      symlinkSync(uploadsDir, symlinkDir, "junction");
+      expect(validateBackupDestination(symlinkDir, dbPath)).toMatch(/uploads/i);
+    } catch {
+      // Unprivileged Windows environments may disallow symlinks.
+    }
+
+    // Strict retention string validation (no leading zeros, whitespace, or out-of-range values).
+    expect(isValidRetentionSettingString("1")).toBe(true);
+    expect(isValidRetentionSettingString("7")).toBe(true);
+    expect(isValidRetentionSettingString("90")).toBe(true);
+    expect(isValidRetentionSettingString("0")).toBe(false);
+    expect(isValidRetentionSettingString("03")).toBe(false);
+    expect(isValidRetentionSettingString(" 7 ")).toBe(false);
+    expect(isValidRetentionSettingString("91")).toBe(false);
 
     expect(isSafeBackupFilename("home-cms-backup-2026-12-24T02-00-00-000Z.tar.gz")).toBe(true);
     expect(isSafeBackupFilename("../home-cms-backup-2026-12-24T02-00-00-000Z.tar.gz")).toBe(false);

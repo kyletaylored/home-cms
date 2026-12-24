@@ -155,12 +155,15 @@ These steps work both when recovering in place and when moving to a **new machin
    docker compose create
    ```
 
-4. **Extract the backup into the data folder**, removing any stale `-wal` or `-shm` files from the
-   previous database and ensuring user `1001:1001` owns the restored files:
+4. **Extract the backup into the data folder**, verifying the archive first before removing the
+   current database, clearing any stale `-wal` or `-shm` files, and ensuring user `1001:1001` owns
+   the restored files (on TrueNAS installs using `docker/truenas/compose.yaml`, the container runs as
+   `568:568` instead of `1001:1001`):
 
    ```bash
    docker run --rm --volumes-from home-cms -v "${PWD}:/restore:ro" alpine sh -c '
      set -eu
+     tar -tzf /restore/home-cms-backup-DATE.tar.gz >/dev/null
      rm -f /app/data/home-cms.db /app/data/home-cms.db-wal /app/data/home-cms.db-shm
      rm -rf /app/data/uploads
      tar -xzf /restore/home-cms-backup-DATE.tar.gz -C /app/data

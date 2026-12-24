@@ -25,7 +25,7 @@ export async function PATCH(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const parsed = UpdateBackupSettingsSchema.safeParse(body);
   if (!parsed.success) {
-    return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+    return err(ErrorCodes.VALIDATION_ERROR, "Invalid backup settings", 400);
   }
 
   const updated = await updateBackupSettings(parsed.data);

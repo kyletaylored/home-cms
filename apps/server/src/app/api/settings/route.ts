@@ -93,7 +93,8 @@ export async function PATCH(request: NextRequest) {
   }
 
   for (const [key, value] of Object.entries(parsed.data)) {
-    await setSetting(key, value);
+    const storedValue = key === SETTING_KEYS.BACKUP_DESTINATION_DIR ? value.trim() : value;
+    await setSetting(key, storedValue);
   }
 
   return ok(publicSettings(await db.select().from(settings)));
