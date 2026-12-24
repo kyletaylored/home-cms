@@ -89,7 +89,7 @@ export default defineConfig<object, WorkerOptions>({
   ],
   webServer: [
     {
-      command: "npm run e2e:server",
+      command: "pnpm run e2e:server",
       url: `${baseURL}/login`,
       reuseExistingServer: !process.env.CI,
       timeout: 600_000, // includes `next build`
@@ -101,7 +101,7 @@ export default defineConfig<object, WorkerOptions>({
     ...(needsEmptyServer
       ? [
           {
-            command: "npm run e2e:start:empty",
+            command: "pnpm run e2e:start:empty",
             url: `http://localhost:${EMPTY_PORT}/setup`,
             reuseExistingServer: false,
             timeout: 120_000,
