@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Plus } from "lucide-react";
 import { completeSetup } from "./actions";
 import { AuthCard } from "@/components/auth-card";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,7 +17,8 @@ import {
   type PackSelection,
 } from "@/components/starter-pack-picker";
 
-type Step = 1 | 2 | 3;
+type Step = 1 | 2 | 3 | 4;
+type Person = { key: number; name: string; isKid: boolean };
 
 const PACK_GROUPS = [
   { kind: "chores", label: "Chores" },
@@ -31,9 +34,14 @@ export default function SetupPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [people, setPeople] = useState<Person[]>([{ key: 0, name: "", isKid: false }]);
   const [packs, setPacks] = useState<PackSelection>(recommendedPacks);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  function updatePerson(key: number, change: Partial<Person>) {
+    setPeople((prev) => prev.map((person) => (person.key === key ? { ...person, ...change } : person)));
+  }
 
   async function handleSubmit() {
     setError(null);
@@ -44,18 +52,21 @@ export default function SetupPage() {
     formData.set("username", username);
     formData.set("email", email);
     formData.set("password", password);
+    const family = people.filter((person) => person.name.trim());
+    formData.set("family", JSON.stringify(family.map(({ name, isKid }) => ({ name: name.trim(), isKid }))));
+    formData.set("timeZone", Intl.DateTimeFormat().resolvedOptions().timeZone);
     formData.set("starterPacks", JSON.stringify(toPackRequest(packs)));
-    try {
-      await completeSetup(formData);
-      router.push("/login");
-    } catch (e) {
+    const result = await completeSetup(formData).catch(() => ({ error: "Something went wrong. Try again." }));
+    if ("error" in result) {
       setSubmitting(false);
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(result.error);
+      return;
     }
+    router.push("/dashboard");
   }
 
   return (
-    <AuthCard title="Welcome to Home CMS" description={`Step ${step} of 3`} width={step === 3 ? "lg" : "md"}>
+    <AuthCard title="Welcome to Home CMS" description={`Step ${step} of 4`} width={step === 4 ? "lg" : "md"}>
       {error && (
         <Alert variant="error" className="mb-4">
           {error}
@@ -114,6 +125,53 @@ export default function SetupPage() {
       )}
 
       {step === 3 && (
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Who else lives with you? You&apos;re already on the list. They don&apos;t need a login, and you can add
+            them later.
+          </p>
+          <ul className="space-y-3">
+            {people.map((person, index) => (
+              <li key={person.key} className="flex items-center gap-3">
+                <Input
+                  aria-label={`Name of person ${index + 1}`}
+                  placeholder="Name"
+                  maxLength={100}
+                  value={person.name}
+                  onChange={(e) => updatePerson(person.key, { name: e.target.value })}
+                />
+                <label className="flex min-h-(--touch-target) shrink-0 items-center gap-2 text-sm">
+                  <Checkbox
+                    aria-label={`${person.name.trim() || `Person ${index + 1}`} is a child`}
+                    checked={person.isKid}
+                    onCheckedChange={(checked) => updatePerson(person.key, { isKid: checked === true })}
+                  />
+                  Child
+                </label>
+              </li>
+            ))}
+          </ul>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={people.length >= 20}
+            onClick={() => setPeople((prev) => [...prev, { key: prev.length, name: "", isKid: prev[prev.length - 1].isKid }])}
+          >
+            <Plus className="h-4 w-4" />
+            Add another person
+          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" className="w-full" onClick={() => setStep(2)}>
+              Back
+            </Button>
+            <Button className="w-full" onClick={() => setStep(4)}>
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {step === 4 && (
         <div className="space-y-6">
           <p className="text-sm text-muted-foreground">
             Pick what fits <span className="font-medium text-foreground">{householdName}</span>. You can change or
@@ -126,7 +184,7 @@ export default function SetupPage() {
             </section>
           ))}
           <div className="flex gap-2">
-            <Button variant="outline" className="w-full" onClick={() => setStep(2)} disabled={submitting}>
+            <Button variant="outline" className="w-full" onClick={() => setStep(3)} disabled={submitting}>
               Back
             </Button>
             <Button className="w-full" onClick={handleSubmit} loading={submitting}>

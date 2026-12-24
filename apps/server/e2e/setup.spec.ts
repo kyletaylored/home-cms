@@ -24,13 +24,13 @@ test("the wizard creates the household and the admin, who can then sign in", asy
   await page.goto("/setup");
   await page.waitForLoadState("networkidle");
 
-  await expect(page.getByText("Step 1 of 3")).toBeVisible();
+  await expect(page.getByText("Step 1 of 4")).toBeVisible();
   const next = page.getByRole("button", { name: "Next" });
   await expect(next).toBeDisabled();
   await page.getByLabel("What should we call your household?").fill(household);
   await next.click();
 
-  await expect(page.getByText("Step 2 of 3")).toBeVisible();
+  await expect(page.getByText("Step 2 of 4")).toBeVisible();
   await page.getByLabel("Your name").fill(adminName);
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Password", { exact: true }).fill("short");
@@ -38,7 +38,14 @@ test("the wizard creates the household and the admin, who can then sign in", asy
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Next" }).click();
 
-  await expect(page.getByText("Step 3 of 3")).toBeVisible();
+  await expect(page.getByText("Step 3 of 4")).toBeVisible();
+  await page.getByLabel("Name of person 1").fill("Robin");
+  await page.getByRole("button", { name: "Add another person" }).click();
+  await page.getByLabel("Name of person 2").fill("Alex");
+  await page.getByRole("checkbox", { name: "Alex is a child" }).check();
+  await page.getByRole("button", { name: "Next" }).click();
+
+  await expect(page.getByText("Step 4 of 4")).toBeVisible();
   await expect(page.getByText(household)).toBeVisible();
   // Starter packs: the recommended ones are ticked. Add pet care, and leave out one item of the daily basics.
   await expect(page.getByRole("checkbox", { name: /^Daily basics/ })).toBeChecked();
@@ -46,12 +53,20 @@ test("the wizard creates the household and the admin, who can then sign in", asy
   await page.getByRole("button", { name: /items in Daily basics/ }).click();
   await page.getByRole("checkbox", { name: "Get dressed" }).uncheck();
   await page.getByRole("button", { name: "Finish setup" }).click();
-  await expect(page).toHaveURL(/\/login$/);
+
+  // Signed in straight away, with what's left to do on Home.
+  await expect(page).toHaveURL(/\/dashboard$/);
+  const checklist = page.getByRole("region", { name: "Finish setting up" });
+  await expect(checklist.getByText("1 of 4 done")).toBeVisible();
+  await expect(checklist.getByRole("link", { name: /Add your family \(done\)/ })).toBeVisible();
+  const settings = (await (await page.request.get("/api/settings")).json()).data as Record<string, string>;
+  expect(settings.household_timezone).toBe(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone));
 
   // Setup is one-shot: the wizard is gone once an admin exists.
   await page.goto("/setup");
   await expect(page).not.toHaveURL(/\/setup$/);
 
+  await page.context().clearCookies();
   await page.goto("/login");
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Username or email").fill(username);
@@ -62,6 +77,7 @@ test("the wizard creates the household and the admin, who can then sign in", asy
   // The admin is the household's first family member.
   await page.goto("/family");
   await expect(page.getByText(adminName).first()).toBeVisible();
+  await expect(page.getByText("Alex", { exact: true }).first()).toBeVisible();
 
   // The packs picked during setup are there.
   await page.goto("/chores/manage");
@@ -70,4 +86,12 @@ test("the wizard creates the household and the admin, who can then sign in", asy
   await expect(page.getByText("Get dressed", { exact: true })).toHaveCount(0);
   await page.goto("/lists");
   await expect(page.getByText("Weekly reset", { exact: true })).toBeVisible();
+
+  // Hiding the checklist lasts.
+  await page.goto("/dashboard");
+  await checklist.getByRole("button", { name: "Hide this" }).click();
+  await expect(checklist).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
+  await expect(checklist).toHaveCount(0);
 });

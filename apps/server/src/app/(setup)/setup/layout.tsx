@@ -13,7 +13,8 @@ export const dynamic = "force-dynamic";
 
 export default async function SetupLayout({ children }: { children: React.ReactNode }) {
   if (await isSetupComplete()) {
-    redirect("/login");
+    // "/" sends someone signed in to Home (setup has just signed them in) and anyone else to sign in.
+    redirect("/");
   }
   return children;
 }

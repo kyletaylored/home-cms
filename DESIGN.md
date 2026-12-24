@@ -458,7 +458,7 @@ There is no notification centre. Pick by how long the message matters:
   with a spinner while it sends.
 - Errors show in an alert above the fields: what failed, then what to do. A confirmation shows in a
   success alert.
-- Setup runs in three short steps and says where you are. Back is the outline button, Next the primary.
+- Setup runs in four short steps and says where you are. Back is the outline button, Next the primary.
 - Optional fields say so in their helper text.
 
 ### Offline and errors
