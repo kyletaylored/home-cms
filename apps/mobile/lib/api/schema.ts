@@ -11588,6 +11588,277 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get current version, latest available release, and update-check setting
+         * @description Admin only. Returns the running app version, release channel (`stable` or `prerelease`), whether daily automatic update checks are enabled, the latest known release from GitHub (if any), a validated release-notes link, and the next scheduled check time. Never sends household data when checking GitHub and never updates automatically.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current update status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["UpdateStatus"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Enable or disable daily automatic update checks
+         * @description Admin only. Toggles the scheduled `update-check` job on or off. Manual checks remain available via `POST /updates/check`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Update-check preference */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCheckSettings"];
+                };
+            };
+            responses: {
+                /** @description Updated status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["UpdateStatus"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/updates/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check GitHub Releases for a newer version immediately
+         * @description Admin only. Runs the `update-check` scheduled job synchronously using the shared job lock. Sends no household data, cookies, tokens, or instance identifiers. Network, timeout, and response-format failures are handled gracefully and returned as 200 with `status.lastOutcome: "unavailable"`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Completed update-check job state and status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["UpdateCheckRunResponse"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description The request conflicts with existing state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example CONFLICT */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -12562,6 +12833,60 @@ export interface components {
             filterTasks?: boolean;
             filterChores?: boolean;
         };
+        UpdateCheckRunResponse: {
+            job: {
+                id: string;
+                name: string;
+                description: string;
+                schedule: {
+                    /** @enum {string} */
+                    kind: "interval";
+                    everyMinutes: number;
+                } | {
+                    /** @enum {string} */
+                    kind: "daily";
+                    hour: number;
+                    minute: number;
+                } | {
+                    /** @enum {string} */
+                    kind: "weekly";
+                    dayOfWeek: number;
+                    hour: number;
+                    minute: number;
+                };
+                scheduleLabel: string;
+                timeZone: string;
+                /** @enum {string|null} */
+                lastStatus: "running" | "success" | "failed" | null;
+                lastStartedAt: string | null;
+                lastFinishedAt: string | null;
+                lastDurationMs: number | null;
+                lastSummary: string | null;
+                lastError: string | null;
+                nextRunAt: string;
+                running: boolean;
+            };
+            status: {
+                currentVersion: string;
+                /** @enum {string} */
+                channel: "stable" | "prerelease";
+                enabled: boolean;
+                updateAvailable: boolean;
+                latestVersion: string | null;
+                latestTag: string | null;
+                latestIsPrerelease: boolean | null;
+                releaseNotesUrl: string | null;
+                publishedAt: string | null;
+                lastCheckedAt: string | null;
+                /** @enum {string|null} */
+                lastOutcome: "up_to_date" | "update_available" | "unavailable" | "skipped" | null;
+                lastNote: string | null;
+                nextCheckAt: string | null;
+            };
+        };
+        UpdateCheckSettings: {
+            enabled: boolean;
+        };
         UpdateChoreAssignment: {
             /** @enum {string} */
             recurrence?: "once" | "daily" | "weekly";
@@ -12635,6 +12960,23 @@ export interface components {
         };
         UpdateSettings: {
             [key: string]: string;
+        };
+        UpdateStatus: {
+            currentVersion: string;
+            /** @enum {string} */
+            channel: "stable" | "prerelease";
+            enabled: boolean;
+            updateAvailable: boolean;
+            latestVersion: string | null;
+            latestTag: string | null;
+            latestIsPrerelease: boolean | null;
+            releaseNotesUrl: string | null;
+            publishedAt: string | null;
+            lastCheckedAt: string | null;
+            /** @enum {string|null} */
+            lastOutcome: "up_to_date" | "update_available" | "unavailable" | "skipped" | null;
+            lastNote: string | null;
+            nextCheckAt: string | null;
         };
         UpdateTask: {
             title?: string;

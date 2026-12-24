@@ -92,6 +92,15 @@ export async function PATCH(request: NextRequest) {
     }
   }
 
+  if (parsed.data[SETTING_KEYS.UPDATE_CHECK_STATE] !== undefined) {
+    return err(ErrorCodes.VALIDATION_ERROR, "Cannot set update_check_state via this endpoint", 400);
+  }
+
+  const updateCheckEnabled = parsed.data[SETTING_KEYS.UPDATE_CHECK_ENABLED];
+  if (updateCheckEnabled !== undefined && updateCheckEnabled !== "0" && updateCheckEnabled !== "1") {
+    return err(ErrorCodes.VALIDATION_ERROR, "update_check_enabled must be '0' or '1'", 400);
+  }
+
   for (const [key, value] of Object.entries(parsed.data)) {
     const storedValue = key === SETTING_KEYS.BACKUP_DESTINATION_DIR ? value.trim() : value;
     await setSetting(key, storedValue);

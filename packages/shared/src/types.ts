@@ -75,6 +75,9 @@ import {
   BackupLastRunSchema,
   BackupOverviewSchema,
   RunBackupResponseSchema,
+  UpdateCheckSettingsSchema,
+  UpdateStatusSchema,
+  UpdateCheckRunResponseSchema,
 } from "./schemas";
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
@@ -152,3 +155,6 @@ export type BackupEntry = z.infer<typeof BackupEntrySchema>;
 export type BackupLastRun = z.infer<typeof BackupLastRunSchema>;
 export type BackupOverview = z.infer<typeof BackupOverviewSchema>;
 export type RunBackupResponse = z.infer<typeof RunBackupResponseSchema>;
+export type UpdateCheckSettings = z.infer<typeof UpdateCheckSettingsSchema>;
+export type UpdateStatus = z.infer<typeof UpdateStatusSchema>;
+export type UpdateCheckRunResponse = z.infer<typeof UpdateCheckRunResponseSchema>;

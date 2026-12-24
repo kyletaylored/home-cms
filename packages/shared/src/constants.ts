@@ -141,6 +141,14 @@ export type CalendarSyncConflictSide = (typeof CALENDAR_SYNC_CONFLICT_SIDES)[num
 export const SCHEDULED_JOB_STATUSES = ["running", "success", "failed"] as const;
 export type ScheduledJobStatus = (typeof SCHEDULED_JOB_STATUSES)[number];
 
+export const UPDATE_CHECK_OUTCOMES = [
+  "up_to_date",
+  "update_available",
+  "unavailable",
+  "skipped",
+] as const;
+export type UpdateCheckOutcome = (typeof UPDATE_CHECK_OUTCOMES)[number];
+
 export const BACKUP_FREQUENCIES = ["hourly", "daily", "weekly"] as const;
 export type BackupFrequency = (typeof BACKUP_FREQUENCIES)[number];
 export const BACKUP_MIN_RETENTION = 1;

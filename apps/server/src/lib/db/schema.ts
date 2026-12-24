@@ -773,6 +773,8 @@ export const SETTING_KEYS = {
   BACKUP_FREQUENCY: "backup_frequency", // 'hourly' | 'daily' | 'weekly', default 'daily'
   BACKUP_RETENTION_COUNT: "backup_retention_count", // integer string 1..90, default '7'
   BACKUP_DESTINATION_DIR: "backup_destination_dir", // optional absolute path override; empty = default backups/ or BACKUP_DIR env
+  UPDATE_CHECK_ENABLED: "update_check_enabled", // '1' | '0', default '1'
+  UPDATE_CHECK_STATE: "update_check_state", // JSON cache of the latest GitHub release check (no secrets)
 } as const;
 
 export const DEFAULT_SETTINGS: Array<{ key: string; value: string }> = [
@@ -800,4 +802,5 @@ export const DEFAULT_SETTINGS: Array<{ key: string; value: string }> = [
   { key: SETTING_KEYS.BACKUP_FREQUENCY, value: "daily" },
   { key: SETTING_KEYS.BACKUP_RETENTION_COUNT, value: "7" },
   { key: SETTING_KEYS.BACKUP_DESTINATION_DIR, value: "" },
+  { key: SETTING_KEYS.UPDATE_CHECK_ENABLED, value: "1" },
 ];

@@ -10,6 +10,7 @@ import {
   CALENDAR_SOURCE_TYPES,
   CALENDAR_SYNC_CONFLICT_SIDES,
   SCHEDULED_JOB_STATUSES,
+  UPDATE_CHECK_OUTCOMES,
   BACKUP_FREQUENCIES,
   BACKUP_MIN_RETENTION,
   BACKUP_MAX_RETENTION,
@@ -884,6 +885,32 @@ export const BackupOverviewSchema = z.object({
 export const RunBackupResponseSchema = z.object({
   job: ScheduledJobSchema,
   overview: BackupOverviewSchema,
+});
+
+// Update checks
+export const UpdateCheckSettingsSchema = z.object({
+  enabled: z.boolean(),
+});
+
+export const UpdateStatusSchema = z.object({
+  currentVersion: z.string(),
+  channel: z.enum(["stable", "prerelease"]),
+  enabled: z.boolean(),
+  updateAvailable: z.boolean(),
+  latestVersion: z.string().nullable(),
+  latestTag: z.string().nullable(),
+  latestIsPrerelease: z.boolean().nullable(),
+  releaseNotesUrl: z.string().nullable(),
+  publishedAt: z.string().nullable(),
+  lastCheckedAt: z.string().nullable(),
+  lastOutcome: z.enum(UPDATE_CHECK_OUTCOMES).nullable(),
+  lastNote: z.string().nullable(),
+  nextCheckAt: z.string().nullable(),
+});
+
+export const UpdateCheckRunResponseSchema = z.object({
+  job: ScheduledJobSchema,
+  status: UpdateStatusSchema,
 });
 
 // Pagination
