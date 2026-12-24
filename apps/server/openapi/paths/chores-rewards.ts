@@ -216,6 +216,31 @@ export function registerChoreAndRewardPaths(registry: OpenAPIRegistry) {
   });
 
   registry.registerPath({
+    method: "delete",
+    path: "/chores/{id}/completions/{completionId}",
+    tags: ["Chores"],
+    summary: "Undo a chore completion",
+    description:
+      "Deletes a chore_completions row and cleans up any notifications emitted for it (sourceType: " +
+      "\"chore_completion\", sourceId: completionId) in one transaction. Because balances are always " +
+      "computed live from chore_completions + bank_transactions, removing the row automatically " +
+      "reverses either points or currency earned. family_manager and admin can undo any completion; " +
+      "a household_member can undo their own completion or one belonging to a non-login family " +
+      "member (shared kiosk profile), but gets 403 for another login-linked member's completion or " +
+      "an orphaned completion.",
+    security: bearerAuth,
+    request: {
+      params: z.object({ id: z.string(), completionId: z.string() }),
+    },
+    responses: {
+      200: jsonResponse(z.object({}), "Completion undone"),
+      401: commonErrors[401],
+      403: commonErrors[403],
+      404: notFound,
+    },
+  });
+
+  registry.registerPath({
     method: "get",
     path: "/chores/board",
     tags: ["Chores"],

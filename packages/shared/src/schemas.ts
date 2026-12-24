@@ -341,6 +341,11 @@ export const ChoreBoardItemSchema = z.object({
   recurrence: z.string(),
   due: z.boolean(),
   done: z.boolean(),
+  // Optional/nullable for backwards compatibility with older clients: the
+  // completion that marked this item done (and who did it), so the board can
+  // offer an Undo action.
+  completionId: z.string().nullable().optional(),
+  completedByMemberId: z.string().nullable().optional(),
 });
 
 // Chore completions — append-only event log, mirrors meal_ratings/kids_picks

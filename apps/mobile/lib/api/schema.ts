@@ -4788,6 +4788,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/chores/{id}/completions/{completionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Undo a chore completion
+         * @description Deletes a chore_completions row and cleans up any notifications emitted for it (sourceType: "chore_completion", sourceId: completionId) in one transaction. Because balances are always computed live from chore_completions + bank_transactions, removing the row automatically reverses either points or currency earned. family_manager and admin can undo any completion; a household_member can undo their own completion or one belonging to a non-login family member (shared kiosk profile), but gets 403 for another login-linked member's completion or an orphaned completion.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    completionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Completion undone */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: Record<string, never>;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/chores/board": {
         parameters: {
             query?: never;
@@ -10759,6 +10856,8 @@ export interface components {
             recurrence: string;
             due: boolean;
             done: boolean;
+            completionId?: string | null;
+            completedByMemberId?: string | null;
         };
         ChoreCompletion: {
             id: string;

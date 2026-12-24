@@ -15,6 +15,24 @@ describe("ChoreCard", () => {
     expect(html).toContain("line-through");
     expect(html).toContain("Dishes");
   });
+
+  it("renders a sibling Undo button with aria-describedby when done and onUndo is provided", () => {
+    const html = renderToStaticMarkup(
+      <ChoreCard
+        name="Dishes"
+        icon={null}
+        reward="5 pts"
+        color="#336699"
+        done
+        onTap={() => {}}
+        onUndo={() => {}}
+      />,
+    );
+    expect(html).toContain("disabled");
+    expect(html).toContain("line-through");
+    expect(html).toContain("Undo");
+    expect(html).toContain("aria-describedby=");
+  });
 });
 
 describe("ChoreGroupHeader", () => {
