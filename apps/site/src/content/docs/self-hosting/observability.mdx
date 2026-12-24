@@ -14,12 +14,12 @@ letting that forward the data.
 
 :::caution[Upgrading from 0.9.0-beta.1]
 The default service name changed from `home-cms-server` to `home-cms`. If your `docker-compose.yml` has an
-`OTEL_SERVICE_NAME` line that ends in `home-cms-server`, remove that line, or your traces keep the old name while logs
-and container metrics get the new one. To keep the old name everywhere, keep the line and
+`OTEL_SERVICE_NAME` line that ends in `home-cms-server`, remove that line, or your traces and logs keep the old name while
+container metrics get the new one. To keep the old name everywhere, keep the line and
 [change the label too](#service-version-and-environment).
 
-The version, Git and container details, the image labels and the health check filter described on this page also came
-after that release.
+The version, Git and container details, the image labels, the health check filter and the JSON logs described on this page
+also came after that release.
 :::
 
 ## Turn it on
@@ -106,9 +106,27 @@ Requests to `/api/health` aren't traced, so container health checks don't fill u
 
 ## Logs
 
-Home CMS doesn't export logs over OTLP. It writes plain text to the container's output, where `docker logs home-cms`, a
-Datadog Agent with log collection turned on, or a Collector with a file log receiver can read it. The lines don't carry
-a trace id, so match them to traces by service and time.
+Home CMS doesn't export logs over OTLP. It writes them to the container's output, where `docker logs home-cms`, a
+Datadog Agent with log collection turned on, or a Collector with a file log receiver can read them.
+
+With telemetry on, each log line is JSON. Lines written while handling a request carry the `trace_id` and `span_id` of
+that request, so your backend can take you from a log to its trace:
+
+```json
+{
+  "timestamp": "2027-01-15T18:04:11.482Z",
+  "level": "error",
+  "message": "⨯ no such table: settings",
+  "service": "home-cms",
+  "trace_id": "0af7651916cd43dd8448eb211c80319c",
+  "span_id": "b7ad6b7169203331",
+  "error": { "kind": "SqliteError", "message": "no such table: settings", "stack": "…" }
+}
+```
+
+It's spread out here to be readable; the real output is one line per log. With telemetry off, logs stay plain text, and
+so do the few lines written before telemetry starts and OpenTelemetry's own `OTEL_LOG_LEVEL` messages. Startup and
+scheduled jobs have no request, so their lines usually have no trace id.
 
 ## Recipe: Datadog Agent
 
@@ -151,10 +169,11 @@ Datadog links traces, logs and container metrics through three tags:
 
 - **`service` and `version`** match without any setup. Traces carry them, and the published image has the
   `com.datadoghq.tags.service` and `com.datadoghq.tags.version` labels that the Agent uses for logs and container metrics.
+  Datadog reads the trace ids in the logs without any extra setup.
 - **`env`** comes from your Agent's own `env` setting. If it has none, set
   `OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=homelab` (Agent 7.58 or newer).
 
-If you change `OTEL_SERVICE_NAME`, change the label too, or logs and traces no longer line up:
+If you change `OTEL_SERVICE_NAME`, change the label too, or the container metrics keep the old name:
 
 ```yaml
 services:

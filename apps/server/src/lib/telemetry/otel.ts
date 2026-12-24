@@ -1,3 +1,4 @@
+import { installJsonLogs } from "./json-logs";
 import { buildResourceAttributes, isHealthCheck, isOtelEnabled } from "./config";
 
 /** Describes this server to the backend. Each step wins over the one before it: build defaults, detectors, environment. */
@@ -36,12 +37,13 @@ export async function startOtel(): Promise<void> {
   const { OTLPMetricExporter } = await import("@opentelemetry/exporter-metrics-otlp-http");
   const { PeriodicExportingMetricReader } = await import("@opentelemetry/sdk-metrics");
 
+  const resource = await buildResource();
   const sdk = new NodeSDK({
-    resource: await buildResource(),
+    resource,
     autoDetectResources: false, // buildResource already did
     traceExporter: new OTLPTraceExporter(),
     metricReaders: [new PeriodicExportingMetricReader({ exporter: new OTLPMetricExporter() })],
-    // Logs only go to stdout. Without this the SDK would also set up its default log exporter.
+    // Logs only go to the container's output, as JSON lines (json-logs.ts). Without this the SDK would also set up its default log exporter.
     logRecordProcessors: [],
     instrumentations: [
       getNodeAutoInstrumentations({
@@ -53,6 +55,7 @@ export async function startOtel(): Promise<void> {
   });
 
   sdk.start();
+  installJsonLogs(String(resource.attributes["service.name"]));
   console.log(
     `OpenTelemetry started (endpoint=${process.env.OTEL_EXPORTER_OTLP_ENDPOINT || "http://localhost:4318"})`,
   );
