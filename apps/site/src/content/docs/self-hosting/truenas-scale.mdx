@@ -228,6 +228,72 @@ The app updates its database when it starts, so there is nothing else to do. It 
 in `backups` in the dataset. If the update fails, the app stops and logs why, and your data is left as it was: see
 [Update errors](/self-hosting/docker-compose/#update-errors).
 
+### Fetching the latest image from GHCR
+
+Home CMS images are published to GitHub Container Registry at
+[`ghcr.io/kyletaylored/home-cms`](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms). How you pick up a
+newer image depends on which tag you use:
+
+- **Now (prerelease betas):** tags are pinned, like `0.9.0-beta.1` (drop the `v` from GitHub release names).
+  Prereleases **do not** move `:latest` or `:1`. Check the
+  [package page on GitHub](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms) for new tags, edit the app
+  in TrueNAS, update the tag, and click **Save**.
+- **After 1.0 (stable moving tags):** `:1` tracks the latest `1.x` release without surprise major upgrades, and
+  `:latest` tracks the latest stable release. Once you are on a moving tag, TrueNAS may reuse a cached image unless you
+  force a pull. Use either option below:
+  - **Add `pull_policy: always` in Compose YAML:** add this line under `services.home-cms` so editing the app and
+    clicking **Save** (or redeploying) always pulls the newest digest for your tag:
+
+    ```yaml
+    services:
+      home-cms:
+        image: ghcr.io/kyletaylored/home-cms:1
+        pull_policy: always
+    ```
+
+  - **Pull from the TrueNAS shell:** run this command with your tag, then restart the app in the Apps UI:
+
+    ```bash
+    sudo docker pull ghcr.io/kyletaylored/home-cms:<tag>
+    ```
+
+### Automatic updates (optional)
+
+TrueNAS Custom Apps do **not** check for or install image updates on their own.
+
+**Recommended default:** upgrade manually after taking a ZFS snapshot, paired with a daily periodic snapshot task
+(see [Backups](#backups)). Home CMS also saves an automatic pre-migration copy of the database in `backups/` inside the
+dataset before applying any schema changes, so you always have a clean rollback point.
+
+If you still want unattended updates after 1.0 ships, you can run [Watchtower](https://containrrr.dev/watchtower/)
+in opt-in label mode alongside `:1` so only explicitly labeled containers update. Add the label to `home-cms` and
+deploy Watchtower in the same YAML (or as a separate Custom App):
+
+```yaml
+services:
+  home-cms:
+    image: ghcr.io/kyletaylored/home-cms:1
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+    # ...keep your existing user, restart, ports, volumes, environment, and healthcheck
+
+  watchtower:
+    image: containrrr/watchtower:latest
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --label-enable --cleanup --schedule "0 0 4 * * *"
+```
+
+<Aside type="caution" title="Unattended updates and database migrations">
+Home CMS applies database migrations automatically on startup. If Watchtower pulls an update overnight and a migration
+fails, the app stops to protect your data until you check the logs and roll back or fix it. Only enable Watchtower if
+you have daily ZFS periodic snapshots configured, keep `ENCRYPTION_KEY` stored safely, and pin to `:1` (not `:latest`)
+so major versions never install unattended.
+</Aside>
+
+### Rolling back
+
 To go back, first try only putting the old image tag back: many updates don't change the database. If the app then stops
 with "last used by a newer version", restore the database too. Version 0.9.0-beta.1 can't tell, so before going back to
 that one, look in `backups` in the dataset: if there is a copy made since you updated from it, restore the database.

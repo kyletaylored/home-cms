@@ -1,0 +1,122 @@
+---
+title: Getting Started
+description: Set up the Home CMS monorepo locally, run the demo server, and follow the pull request workflow.
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+Home CMS is a pnpm monorepo managed with Turborepo. This guide walks through setting up a local development environment, running the required checks before opening a pull request, and following our branch and PR conventions.
+
+## Monorepo layout
+
+| Path | What it is |
+| --- | --- |
+| `apps/server` | Next.js 16 (React 19), SQLite with Drizzle ORM, shadcn/ui, Tailwind CSS 4, REST API, and OpenAPI spec |
+| `apps/mobile` | Expo SDK 51 React Native companion app with NativeWind v4 (React 18 — intentionally separate from the server's React 19) |
+| `apps/site` | Astro 7 + Starlight marketing landing page and documentation site (including the [design system](/design/) page) |
+| `packages/shared` | Shared Zod schemas, TypeScript types, design tokens, and constants used by both `server` and `mobile` |
+
+## Prerequisites
+
+- **Node.js LTS** (the repository pins `engines.node >= 18` and runs `lts/*` in CI; Node 20+ is recommended). Use [fnm](https://github.com/Schniz/fnm) (recommended) or `nvm` to manage versions.
+- **pnpm 9** (the exact version is pinned via `packageManager` in the root `package.json`, currently `pnpm@9.0.0`).
+- **Build tools for `better-sqlite3`**, only if a prebuilt binary isn't downloaded for your platform (Debian/Ubuntu: `python3 make g++`; Windows: Visual Studio Build Tools).
+
+If you manage Node with `fnm` and it isn't automatically activated in a fresh shell, load it before running `pnpm`:
+
+<Tabs syncKey="os">
+<TabItem label="Linux / macOS (Bash)">
+
+```bash
+eval "$(fnm env --shell bash)"
+```
+
+</TabItem>
+<TabItem label="Windows (PowerShell)">
+
+```powershell
+fnm env --shell powershell | Out-String | Invoke-Expression
+```
+
+</TabItem>
+</Tabs>
+
+## Local setup
+
+Clone the repository, install dependencies, build the shared package, and start the server against a seeded demo database:
+
+```bash
+git clone https://github.com/kyletaylored/home-cms.git
+cd home-cms
+pnpm install
+pnpm --filter @home-cms/shared build
+pnpm --filter server demo
+```
+
+`pnpm --filter server demo` resets `./data/demo.db`, runs migrations, seeds sample household data, and starts Next.js in dev mode with demo-only secrets.
+
+To run the other workspaces locally:
+
+```bash
+# Docs site (apps/site)
+pnpm --filter site dev
+
+# Mobile companion app (apps/mobile)
+pnpm --filter mobile start
+```
+
+<Aside type="note" title="Never commit .env files">
+Keep real secrets and API keys in local `.env` files (already gitignored). Never log, print, or commit them.
+</Aside>
+
+## Required checks before a pull request
+
+Run each check individually so failures are easy to spot. Build `@home-cms/shared` first whenever you clone a fresh worktree or change anything in `packages/shared`.
+
+```bash
+pnpm --filter @home-cms/shared build
+pnpm --filter server check-types
+pnpm --filter server lint
+pnpm --filter server test
+pnpm --filter server openapi:check
+```
+
+Depending on what your change touches, also run:
+
+- **Mobile (`apps/mobile`):**
+
+  ```bash
+  pnpm --filter mobile check-types
+  pnpm --filter mobile test
+  ```
+
+- **Docs site (`apps/site`):**
+
+  ```bash
+  pnpm --filter site build
+  ```
+
+- **REST API changes:** regenerate and commit `apps/server/openapi/openapi.json`, `openapi.yaml`, and `apps/mobile/lib/api/schema.ts` with `pnpm --filter server openapi:generate` before running `openapi:check`.
+- **Database schema changes:** run `pnpm --filter server db:generate` after editing `schema.ts` and commit the generated Drizzle migration.
+- **Screen / UI changes:** run the Playwright end-to-end specs covering the changed screens (`pnpm --filter server test:e2e`).
+
+<Aside type="tip" title="Running Playwright on Windows">
+On Windows, run Playwright commands (`test:e2e`, `e2e:screens`, `e2e:record`) from **Bash** (for example Git Bash), because PowerShell does not see the installed Playwright browsers. End-to-end tests use ports `3100` and `3101`, so run one set at a time.
+</Aside>
+
+## Pull request stacking convention
+
+When working through a batch of related issues — especially changes that touch shared areas like `apps/server/drizzle/`, `apps/server/openapi/*`, or `apps/mobile/lib/api/schema.ts` — prefer **stacked pull requests** over separate conflicting branches:
+
+1. Chain branches in order: `A` from `origin/main`, `B` from `A`, `C` from `B`.
+2. Open each intermediate PR against its parent branch (`A` → `main`, `B` → `A`, `C` → `B`) so every PR shows only its own focused diff.
+3. Open one **stack PR** from the top branch against `main` (`C` → `main`, titled e.g. `Stack: ...`) that lists `Closes #<n>` for every issue in the stack and links each intermediate PR in order.
+4. Keep stacks cohesive (roughly 3–6 issues) and keep CI green on the top stack PR. If a fix lands on an earlier branch, merge or rebase it up the stack.
+
+Standalone one-off fixes can still use a single small PR directly against `main`.
+
+## What's next?
+
+- [Cross-Platform Compatibility](/contributing/cross-platform/) — rules for keeping Home CMS working identically on Linux, macOS, and Windows
+- [Design system](/design/) — live specimens of the app's UI components and design tokens
+- [Docker Compose](/self-hosting/docker-compose/) — how Home CMS runs in production
