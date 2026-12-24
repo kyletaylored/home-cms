@@ -77,6 +77,32 @@ describe("computeNextRun", () => {
     expect(nextDay.toISOString()).toBe("2026-11-02T07:30:00.000Z");
   });
 
+  it("picks the first occurrence during DST fall-back in UTC+0 and positive-offset time zones", () => {
+    // Europe/London 2026-10-25: 02:00 BST (+1) -> 01:00 GMT (+0)
+    const londonBefore = new Date("2026-10-25T00:00:00.000Z"); // 01:00 BST
+    const londonFirst = computeNextRun({ kind: "daily", hour: 1, minute: 30 }, londonBefore, "Europe/London");
+    expect(londonFirst.toISOString()).toBe("2026-10-25T00:30:00.000Z"); // 01:30 BST, not 01:30Z GMT
+    expect(
+      computeNextRun({ kind: "daily", hour: 1, minute: 30 }, londonFirst, "Europe/London").toISOString(),
+    ).toBe("2026-10-26T01:30:00.000Z");
+
+    // Europe/Berlin 2026-10-25: 03:00 CEST (+2) -> 02:00 CET (+1)
+    const berlinBefore = new Date("2026-10-25T00:00:00.000Z"); // 02:00 CEST
+    const berlinFirst = computeNextRun({ kind: "daily", hour: 2, minute: 30 }, berlinBefore, "Europe/Berlin");
+    expect(berlinFirst.toISOString()).toBe("2026-10-25T00:30:00.000Z"); // 02:30 CEST, not 01:30Z CET
+    expect(
+      computeNextRun({ kind: "daily", hour: 2, minute: 30 }, berlinFirst, "Europe/Berlin").toISOString(),
+    ).toBe("2026-10-26T01:30:00.000Z");
+
+    // Australia/Sydney 2026-04-05: 03:00 AEDT (+11) -> 02:00 AEST (+10)
+    const sydneyBefore = new Date("2026-04-04T15:00:00.000Z"); // 02:00 AEDT
+    const sydneyFirst = computeNextRun({ kind: "daily", hour: 2, minute: 30 }, sydneyBefore, "Australia/Sydney");
+    expect(sydneyFirst.toISOString()).toBe("2026-04-04T15:30:00.000Z"); // 02:30 AEDT, not 16:30Z AEST
+    expect(
+      computeNextRun({ kind: "daily", hour: 2, minute: 30 }, sydneyFirst, "Australia/Sydney").toISOString(),
+    ).toBe("2026-04-05T16:30:00.000Z");
+  });
+
   it("computes weekly schedules across week and month boundaries", () => {
     // 2026-01-28 is Wednesday (weekday 3). Target Sunday (0) at 04:00 UTC -> Feb 1, 2026.
     const wed = new Date("2026-01-28T10:00:00.000Z");

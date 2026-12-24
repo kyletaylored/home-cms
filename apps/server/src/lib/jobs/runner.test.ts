@@ -17,8 +17,10 @@ import { JOBS } from "./registry";
 import {
   listJobs,
   recoverStaleRunningJobs,
+  redactErrorMessage,
   resetJobRunnerStateForTests,
   runJob,
+  startJobRunner,
   tickScheduledJobs,
 } from "./runner";
 import type { JobDefinition } from "./types";
@@ -211,9 +213,81 @@ describe("job runner locking and persistence", () => {
         expect(okOutcome.job.lastError).toBeNull();
         expect(okOutcome.job.lastSummary).toBe("recovered");
       }
+
+      // Failing again must clear the stale lastSummary from the previous success.
+      shouldFail = true;
+      const secondFailOutcome = await runJob("flaky-job", { jobs: testJobs });
+      expect(secondFailOutcome.started).toBe(true);
+      if (secondFailOutcome.started) {
+        expect(secondFailOutcome.job.lastStatus).toBe("failed");
+        expect(secondFailOutcome.job.lastSummary).toBeNull();
+        expect(secondFailOutcome.job.lastError).toBe("boom");
+      }
     } finally {
       consoleSpy.mockRestore();
     }
+  });
+
+  it("redacts bearer tokens, URL credentials, and secret key-value pairs from persisted errors", async () => {
+    const raw =
+      "Request failed: Authorization: Bearer eyJhbGciOi.secret.sig " +
+      "https://admin:s3cr3t@example.com/hook?api_key=ak_123&access_token=at_456 " +
+      '{"client_secret":"cs_789","refresh_token":"rt_000","password":"pw_111","token":"tk_222"}';
+    const redacted = redactErrorMessage(new Error(raw));
+
+    expect(redacted).not.toContain("eyJhbGciOi.secret.sig");
+    expect(redacted).not.toContain("admin:s3cr3t");
+    expect(redacted).not.toContain("ak_123");
+    expect(redacted).not.toContain("at_456");
+    expect(redacted).not.toContain("cs_789");
+    expect(redacted).not.toContain("rt_000");
+    expect(redacted).not.toContain("pw_111");
+    expect(redacted).not.toContain("tk_222");
+    expect(redacted).toContain("Bearer [redacted]");
+    expect(redacted).toContain("https://[redacted]@example.com");
+    expect(redactErrorMessage(new Error("Reset token expired"))).toBe("Reset token expired");
+  });
+
+  it("re-reads DB state inside tickScheduledJobs so a job completed mid-tick is not run twice", async () => {
+    const now = new Date("2026-07-15T10:00:00.000Z");
+    const oldStarted = "2026-07-12T03:00:00.000Z";
+    await db.insert(scheduledJobs).values([
+      { id: "first-job", lastStatus: "success", lastStartedAt: oldStarted },
+      { id: "second-job", lastStatus: "success", lastStartedAt: oldStarted },
+    ]);
+
+    const secondRun = vi.fn();
+    const testJobs: JobDefinition[] = [
+      {
+        id: "first-job",
+        name: "First job",
+        description: "Simulates another trigger completing second-job mid-tick",
+        schedule: { kind: "daily", hour: 3, minute: 0 },
+        run: async () => {
+          await db
+            .update(scheduledJobs)
+            .set({ lastStatus: "success", lastStartedAt: now.toISOString(), lastFinishedAt: now.toISOString() })
+            .where(eq(scheduledJobs.id, "second-job"));
+        },
+      },
+      {
+        id: "second-job",
+        name: "Second job",
+        description: "Should be skipped once DB shows it already ran",
+        schedule: { kind: "daily", hour: 3, minute: 0 },
+        run: secondRun,
+      },
+    ];
+
+    const ran = await tickScheduledJobs({ jobs: testJobs, trigger: "schedule", now });
+    expect(ran).toEqual(["first-job"]);
+    expect(secondRun).not.toHaveBeenCalled();
+  });
+
+  it("coalesces concurrent startJobRunner calls", async () => {
+    await Promise.all([startJobRunner(60_000), startJobRunner(60_000)]);
+    // Clean up interval left by startJobRunner (beforeEach also resets).
+    resetJobRunnerStateForTests();
   });
 
   it("recovers stale running rows after restart", async () => {

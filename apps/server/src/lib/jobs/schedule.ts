@@ -64,10 +64,14 @@ function getOffsetMs(utcMs: number, timeZone: string): number {
   return asUtc - roundedUtc;
 }
 
+const DAY_MS = 24 * 60 * 60_000;
+
 /**
  * Converts a local wall-clock date/time in `timeZone` to a UTC Date.
- * Refines twice so DST transitions resolve cleanly: on a fall-back overlap it
- * picks the first occurrence; on a spring-forward gap it advances past the gap.
+ * Probes offsets before, at, and after the target to handle every time zone
+ * (including UTC+0 and positive-offset zones like Europe/London, Europe/Berlin,
+ * and Australia/Sydney): on a fall-back overlap it picks the earliest valid
+ * occurrence; on a spring-forward gap it advances just past the gap.
  */
 export function zonedWallClockToUtc(
   year: number,
@@ -79,21 +83,35 @@ export function zonedWallClockToUtc(
 ): Date {
   const tz = resolveTimeZone(timeZone);
   const utcGuess = Date.UTC(year, month - 1, day, hour, minute, 0, 0);
-  const candidate1 = utcGuess - getOffsetMs(utcGuess, tz);
-  const candidate2 = utcGuess - getOffsetMs(candidate1, tz);
-  const check = getZonedParts(new Date(candidate2), tz);
+  const offsets = new Set([
+    getOffsetMs(utcGuess - DAY_MS, tz),
+    getOffsetMs(utcGuess, tz),
+    getOffsetMs(utcGuess + DAY_MS, tz),
+  ]);
 
-  if (
-    check.year === year &&
-    check.month === month &&
-    check.day === day &&
-    check.hour === hour &&
-    check.minute === minute
-  ) {
-    return new Date(candidate2);
+  const candidates: number[] = [];
+  const matches: number[] = [];
+  for (const offset of offsets) {
+    const candidate = utcGuess - offset;
+    candidates.push(candidate);
+    const check = getZonedParts(new Date(candidate), tz);
+    if (
+      check.year === year &&
+      check.month === month &&
+      check.day === day &&
+      check.hour === hour &&
+      check.minute === minute
+    ) {
+      matches.push(candidate);
+    }
+  }
+
+  if (matches.length > 0) {
+    // Fall-back overlap (or normal exact match): pick the earliest occurrence.
+    return new Date(Math.min(...matches));
   }
   // Spring-forward gap: the requested local time did not exist; run just after the gap.
-  return new Date(Math.max(candidate1, candidate2));
+  return new Date(Math.max(...candidates));
 }
 
 function addCalendarDays(year: number, month: number, day: number, delta: number) {

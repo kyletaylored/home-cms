@@ -15,6 +15,7 @@ interface RunnerState {
   runningJobs: Set<string>;
   firstSeenAt: Map<string, Date>;
   intervalHandle: ReturnType<typeof setInterval> | null;
+  startPromise: Promise<void> | null;
 }
 
 // Stored on globalThis so instrumentation/startup and route bundles in the same
@@ -25,6 +26,7 @@ function getRunnerState(): RunnerState {
     runningJobs: new Set<string>(),
     firstSeenAt: new Map<string, Date>(),
     intervalHandle: null,
+    startPromise: null,
   });
 }
 
@@ -39,9 +41,20 @@ function parseDate(value: string | null): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-function truncateError(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
-  return message.length > MAX_ERROR_LENGTH ? `${message.slice(0, MAX_ERROR_LENGTH - 3)}...` : message;
+const SECRET_QUERY_OR_PAIR_RE =
+  /(\b(?:access_token|refresh_token|client_secret|api_key|apikey|token|secret|password|passwd)["']?\s*[:=]\s*["']?)[^"'\s,&;}\]]+/gi;
+const BEARER_RE = /\bBearer\s+\S+/gi;
+const URL_USERINFO_RE = /(https?:\/\/)[^/\s:@]+:[^/\s@]+@/gi;
+
+export function redactErrorMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  const redacted = raw
+    .replace(BEARER_RE, "Bearer [redacted]")
+    .replace(URL_USERINFO_RE, "$1[redacted]@")
+    .replace(SECRET_QUERY_OR_PAIR_RE, "$1[redacted]");
+  return redacted.length > MAX_ERROR_LENGTH
+    ? `${redacted.slice(0, MAX_ERROR_LENGTH - 3)}...`
+    : redacted;
 }
 
 export async function getHouseholdTimeZone(): Promise<string> {
@@ -158,13 +171,18 @@ export async function runJob(id: string, options: RunJobOptions = {}): Promise<R
   state.runningJobs.add(id);
 
   let claimed = false;
+  let timeZone = "UTC";
   try {
+    // Resolve timezone before claiming the persisted row so a settings read
+    // error can never leave the job stuck in `running`.
+    timeZone = options.timeZone ? resolveTimeZone(options.timeZone) : await getHouseholdTimeZone();
+
     const startedAt = options.now ?? new Date();
     const startedIso = startedAt.toISOString();
 
-    // Claim the persisted row inside a synchronous SQLite transaction so a
+    // Claim the persisted row inside an IMMEDIATE SQLite transaction so a
     // pre-existing `running` row cannot be overwritten or double-run.
-    claimed = db.$client.transaction(() => {
+    const claim = db.$client.transaction(() => {
       const existing = db.$client
         .prepare("SELECT last_status FROM scheduled_jobs WHERE id = ?")
         .get(id) as { last_status: string | null } | undefined;
@@ -185,11 +203,11 @@ export async function runJob(id: string, options: RunJobOptions = {}): Promise<R
         )
         .run(id, startedIso, startedIso);
       return true;
-    })();
+    });
+    claimed = claim.immediate();
 
     if (!claimed) return { started: false, reason: "already_running" };
 
-    const timeZone = options.timeZone ? resolveTimeZone(options.timeZone) : await getHouseholdTimeZone();
     const wallStart = Date.now();
     const trigger: JobTrigger = options.trigger ?? "manual";
 
@@ -214,7 +232,7 @@ export async function runJob(id: string, options: RunJobOptions = {}): Promise<R
       const finishedAt = options.now ? new Date(options.now.getTime() + (Date.now() - wallStart)) : new Date();
       const finishedIso = finishedAt.toISOString();
       const durationMs = Math.max(0, Date.now() - wallStart);
-      const message = truncateError(error);
+      const message = redactErrorMessage(error);
 
       console.error(`Scheduled job "${id}" failed:`, message);
       await db
@@ -223,6 +241,7 @@ export async function runJob(id: string, options: RunJobOptions = {}): Promise<R
           lastStatus: "failed",
           lastFinishedAt: finishedIso,
           lastDurationMs: durationMs,
+          lastSummary: null,
           lastError: message,
           updatedAt: finishedIso,
         })
@@ -232,7 +251,6 @@ export async function runJob(id: string, options: RunJobOptions = {}): Promise<R
     state.runningJobs.delete(id);
   }
 
-  const timeZone = options.timeZone ? resolveTimeZone(options.timeZone) : await getHouseholdTimeZone();
   const row = await db.query.scheduledJobs.findFirst({ where: eq(scheduledJobs.id, id) });
   return {
     started: true,
@@ -258,14 +276,15 @@ export async function tickScheduledJobs(options: TickOptions = {}): Promise<stri
   const timeZone = options.timeZone ? resolveTimeZone(options.timeZone) : await getHouseholdTimeZone();
   const state = getRunnerState();
 
-  const rows = await db.select().from(scheduledJobs);
-  const byId = new Map(rows.map((row) => [row.id, row]));
   const ranIds: string[] = [];
 
   for (const def of jobs) {
     if (state.runningJobs.has(def.id)) continue;
 
-    const row = byId.get(def.id);
+    // Re-read this job's row right before evaluating `isRunMissed` so if
+    // another tick or manual "Run now" completed it while an earlier job ran,
+    // we don't execute it a second time.
+    const row = await db.query.scheduledJobs.findFirst({ where: eq(scheduledJobs.id, def.id) });
     if (row?.lastStatus === "running") continue;
 
     const lastStarted = parseDate(row?.lastStartedAt ?? null);
@@ -298,29 +317,37 @@ export async function tickScheduledJobs(options: TickOptions = {}): Promise<stri
 export async function startJobRunner(pollIntervalMs = DEFAULT_POLL_INTERVAL_MS): Promise<void> {
   const state = getRunnerState();
   if (state.intervalHandle) return;
+  if (state.startPromise) return state.startPromise;
 
-  const now = new Date();
-  for (const def of JOBS) {
-    if (!state.firstSeenAt.has(def.id)) state.firstSeenAt.set(def.id, now);
-  }
+  state.startPromise = (async () => {
+    const now = new Date();
+    for (const def of JOBS) {
+      if (!state.firstSeenAt.has(def.id)) state.firstSeenAt.set(def.id, now);
+    }
 
-  const recovered = await recoverStaleRunningJobs(now);
-  if (recovered > 0) {
-    console.warn(`Recovered ${recovered} interrupted scheduled job(s) from previous run`);
-  }
+    const recovered = await recoverStaleRunningJobs(now);
+    if (recovered > 0) {
+      console.warn(`Recovered ${recovered} interrupted scheduled job(s) from previous run`);
+    }
 
-  state.intervalHandle = setInterval(() => {
-    tickScheduledJobs({ trigger: "schedule" }).catch((error) =>
-      console.error("Scheduled job tick failed:", error),
+    if (state.intervalHandle) return;
+    state.intervalHandle = setInterval(() => {
+      tickScheduledJobs({ trigger: "schedule" }).catch((error) =>
+        console.error("Scheduled job tick failed:", error),
+      );
+    }, pollIntervalMs);
+    state.intervalHandle.unref?.();
+
+    // Catch up any runs missed while the server was offline, once each, without
+    // blocking server startup on a slow network call.
+    tickScheduledJobs({ trigger: "catchup", now }).catch((error) =>
+      console.error("Scheduled job catch-up failed:", error),
     );
-  }, pollIntervalMs);
-  state.intervalHandle.unref?.();
+  })().finally(() => {
+    state.startPromise = null;
+  });
 
-  // Catch up any runs missed while the server was offline, once each, without
-  // blocking server startup on a slow network call.
-  tickScheduledJobs({ trigger: "catchup", now }).catch((error) =>
-    console.error("Scheduled job catch-up failed:", error),
-  );
+  return state.startPromise;
 }
 
 export function stopJobRunner(): void {
@@ -331,9 +358,15 @@ export function stopJobRunner(): void {
   }
 }
 
+/** Clears in-memory first-seen anchors (e.g. after a full factory reset). */
+export function clearJobRunnerAnchors(): void {
+  getRunnerState().firstSeenAt.clear();
+}
+
 export function resetJobRunnerStateForTests(): void {
   stopJobRunner();
   const state = getRunnerState();
   state.runningJobs.clear();
   state.firstSeenAt.clear();
+  state.startPromise = null;
 }

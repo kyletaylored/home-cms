@@ -81,10 +81,14 @@ export function ScheduledJobsSection({
   const [actionErrors, setActionErrors] = useState<Record<string, string>>({});
 
   async function refreshJobs() {
-    const res = await fetch("/api/jobs");
-    const json = await res.json().catch(() => null);
-    if (res.ok && Array.isArray(json?.data)) {
-      setJobs(json.data);
+    try {
+      const res = await fetch("/api/jobs");
+      const json = await res.json().catch(() => null);
+      if (res.ok && Array.isArray(json?.data)) {
+        setJobs(json.data);
+      }
+    } catch {
+      // Best-effort refresh — keep the more specific action error visible.
     }
   }
 
@@ -172,7 +176,7 @@ export function ScheduledJobsSection({
                     <dt>Last run:</dt>
                     <dd className="text-foreground">
                       {formatTimestamp(job.lastStartedAt, job.timeZone, hour12)}
-                      {duration && job.lastStatus !== "running" ? ` (${duration})` : ""}
+                      {duration && !job.running ? ` (${duration})` : ""}
                     </dd>
                   </div>
                   <div className="flex gap-1">
