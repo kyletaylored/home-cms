@@ -1,12 +1,16 @@
-import { Check, Home } from "lucide-react";
+import { useId } from "react";
+import { Check, Home, Undo2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { MemberAvatar } from "@/components/member-avatar";
 import { MemberDot } from "@/components/member-dot";
 
 /**
  * One chore as a large tap target (96px tall). Tapping marks it done; a done chore is struck through
- * with a check, disabled, and keeps its owner's dot. The reward text ("10 pts · $1.00") is passed in
- * already formatted so the card does no data work.
+ * with a check, disabled, and keeps its owner's dot. When `onUndo` is passed for a done chore, a
+ * separate Undo button sits beside the disabled card so accidental taps on a shared screen can be
+ * reversed without making the whole card tappable again. The reward text ("10 pts · $1.00") is
+ * passed in already formatted so the card does no data work.
  */
 export function ChoreCard({
   name,
@@ -16,6 +20,8 @@ export function ChoreCard({
   done,
   celebrating = false,
   onTap,
+  onUndo,
+  undoing = false,
 }: {
   name: string;
   icon: string | null;
@@ -25,7 +31,49 @@ export function ChoreCard({
   done: boolean;
   celebrating?: boolean;
   onTap: () => void;
+  /** When provided on a done chore, renders a sibling Undo button. */
+  onUndo?: () => void;
+  undoing?: boolean;
 }) {
+  const nameId = useId();
+
+  if (done && onUndo) {
+    return (
+      <div className="flex min-h-24 w-full items-center gap-2 rounded-xl border border-border bg-card pr-3 shadow-sm">
+        <button
+          type="button"
+          onClick={onTap}
+          disabled
+          aria-pressed
+          className="flex min-h-24 min-w-0 flex-1 cursor-default items-center gap-4 p-4 text-left"
+        >
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-secondary text-3xl">
+            <Check className="h-5 w-5 text-primary" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-2 text-base font-medium text-muted-foreground line-through">
+              {color && <MemberDot color={color} />}
+              <span id={nameId} className="truncate">{name}</span>
+            </p>
+            <p className="mt-1 text-sm tabular-nums text-muted-foreground">{reward}</p>
+          </div>
+        </button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          loading={undoing}
+          onClick={onUndo}
+          aria-describedby={nameId}
+          className="shrink-0"
+        >
+          <Undo2 className="h-4 w-4" aria-hidden="true" />
+          Undo
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <button
       type="button"

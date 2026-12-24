@@ -24,7 +24,7 @@ export function Toaster() {
         // Errors announce assertively (foreground); everything else politely (background).
         <Toast key={id} type={props.variant === "destructive" ? "foreground" : "background"} {...props}>
           <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <div className="grid flex-1 gap-1">
+          <div className="grid min-w-0 flex-1 gap-1">
             {title && <ToastTitle>{title}</ToastTitle>}
             {description && <ToastDescription>{description}</ToastDescription>}
           </div>

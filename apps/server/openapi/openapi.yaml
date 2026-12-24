@@ -806,6 +806,14 @@ components:
           type: boolean
         done:
           type: boolean
+        completionId:
+          type:
+            - string
+            - "null"
+        completedByMemberId:
+          type:
+            - string
+            - "null"
       required:
         - chore
         - assignmentId
@@ -10148,6 +10156,129 @@ paths:
                       code:
                         type: string
                         example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /chores/{id}/completions/{completionId}:
+    delete:
+      tags:
+        - Chores
+      summary: Undo a chore completion
+      description: "Deletes a chore_completions row and cleans up any notifications
+        emitted for it (sourceType: \"chore_completion\", sourceId:
+        completionId) in one transaction. Because balances are always computed
+        live from chore_completions + bank_transactions, removing the row
+        automatically reverses either points or currency earned. family_manager
+        and admin can undo any completion; a household_member can undo their own
+        completion or one belonging to a non-login family member (shared kiosk
+        profile), but gets 403 for another login-linked member's completion or
+        an orphaned completion."
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+        - schema:
+            type: string
+          required: true
+          name: completionId
+          in: path
+      responses:
+        "200":
+          description: Completion undone
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties: {}
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "404":
+          description: No resource exists with the given id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:

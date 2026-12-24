@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -9,6 +9,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/components/ui/use-toast";
 import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
 import { ChoreCard as ChoreCardView, ChoreGroupHeader } from "@/components/chore-card";
@@ -25,6 +26,8 @@ interface ChoreItem {
   recurrence: string;
   due: boolean;
   done: boolean;
+  completionId?: string | null;
+  completedByMemberId?: string | null;
 }
 
 
@@ -40,11 +43,15 @@ function ChoreCard({
   color,
   celebrating,
   onTap,
+  onUndo,
+  undoing = false,
 }: {
   item: ChoreItem;
   color: string | null;
   celebrating: boolean;
   onTap: () => void;
+  onUndo?: () => void;
+  undoing?: boolean;
 }) {
   const { currency } = useUnits();
   return (
@@ -56,16 +63,36 @@ function ChoreCard({
       done={item.done}
       celebrating={celebrating}
       onTap={onTap}
+      onUndo={onUndo}
+      undoing={undoing}
     />
   );
 }
 
-export function ChoresView({ items, members }: { items: ChoreItem[]; members: FamilyMember[] }) {
+export function ChoresView({
+  items,
+  members,
+  currentMemberId = null,
+  canManage = false,
+}: {
+  items: ChoreItem[];
+  members: FamilyMember[];
+  currentMemberId?: string | null;
+  canManage?: boolean;
+}) {
   const refresh = useReliableRefresh(items);
   const { toast } = useToast();
   const [pending, setPending] = useState<ChoreItem | null>(null); // "Anyone" chore awaiting a who-did-this pick
   const [saving, setSaving] = useState(false);
   const [celebratingKey, setCelebratingKey] = useState<string | null>(null);
+  const [undoingId, setUndoingId] = useState<string | null>(null);
+  const celebrateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (celebrateTimerRef.current) clearTimeout(celebrateTimerRef.current);
+    };
+  }, []);
 
   const dueItems = items.filter((i) => i.due && !i.done);
   const doneItems = items.filter((i) => i.due && i.done);
@@ -80,6 +107,51 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
     }
   }
 
+  function canUndoItem(item: ChoreItem): boolean {
+    if (!item.completionId) return false;
+    if (canManage) return true;
+    if (!item.completedByMemberId) return false;
+    if (item.completedByMemberId === currentMemberId) return true;
+    const owner = members.find((m) => m.id === item.completedByMemberId);
+    return owner ? owner.userId === null : false;
+  }
+
+  async function undoCompletion(choreId: string, completionId: string, choreName: string) {
+    const cancelledRefresh = celebrateTimerRef.current !== null;
+    if (celebrateTimerRef.current) {
+      clearTimeout(celebrateTimerRef.current);
+      celebrateTimerRef.current = null;
+      setCelebratingKey(null);
+    }
+    setUndoingId(completionId);
+    try {
+      const res = await fetch(`/api/chores/${choreId}/completions/${completionId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        if (res.status === 404) {
+          toast({ title: "Already undone", variant: "info" });
+          refresh();
+          return;
+        }
+        if (res.status === 403) {
+          toast({ title: "You don't have permission to undo that chore", variant: "destructive" });
+        } else {
+          toast({ title: "Couldn't undo that chore", variant: "destructive" });
+        }
+        if (cancelledRefresh) refresh();
+        return;
+      }
+      toast({ title: `Undid "${choreName}"`, variant: "info" });
+      refresh();
+    } catch {
+      toast({ title: "Couldn't undo that chore", variant: "destructive" });
+      if (cancelledRefresh) refresh();
+    } finally {
+      setUndoingId(null);
+    }
+  }
+
   async function complete(item: ChoreItem, memberId: string) {
     const key = `${item.chore.id}-${item.memberId ?? "anyone"}`;
     setCelebratingKey(key);
@@ -89,6 +161,7 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ memberId }),
     });
+    const json = (await res.json().catch(() => null)) as { data?: { id?: string } | null } | null;
     setSaving(false);
     setPending(null);
     if (!res.ok) {
@@ -96,7 +169,24 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
       toast({ title: "Couldn't mark that chore done", variant: "destructive" });
       return;
     }
-    setTimeout(() => {
+    const completionId = json?.data?.id;
+    const memberName = members.find((m) => m.id === memberId)?.name;
+    toast({
+      title: `Marked "${item.chore.name}" done`,
+      description: memberName ? `For ${memberName}` : undefined,
+      variant: "success",
+      action: completionId ? (
+        <ToastAction
+          altText={`Undo ${item.chore.name}`}
+          onClick={() => void undoCompletion(item.chore.id, completionId, item.chore.name)}
+        >
+          Undo
+        </ToastAction>
+      ) : undefined,
+    });
+    if (celebrateTimerRef.current) clearTimeout(celebrateTimerRef.current);
+    celebrateTimerRef.current = setTimeout(() => {
+      celebrateTimerRef.current = null;
       setCelebratingKey(null);
       refresh();
     }, 450);
@@ -169,6 +259,12 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
                 }
                 celebrating={false}
                 onTap={() => {}}
+                onUndo={
+                  canUndoItem(item) && item.completionId
+                    ? () => void undoCompletion(item.chore.id, item.completionId!, item.chore.name)
+                    : undefined
+                }
+                undoing={item.completionId != null && undoingId === item.completionId}
               />
             ))}
           </div>

@@ -10,6 +10,8 @@ export interface ChoreBoardItem {
   recurrence: string;
   due: boolean;
   done: boolean;
+  completionId: string | null;
+  completedByMemberId: string | null;
 }
 
 // Computes "what's on the chore board today" — due-today resolution plus
@@ -55,13 +57,19 @@ export async function getChoreBoard(): Promise<ChoreBoardItem[]> {
 
     return targets.map(({ assignment, memberId }) => {
       const due = assignment ? isDueToday(assignment) : true;
-      const completedToday = memberId
-        ? todaysCompletions.some((c) => c.choreId === chore.id && c.completedByMemberId === memberId)
-        : todaysCompletions.some((c) => c.choreId === chore.id);
-      const completedEver =
-        assignment?.recurrence === "once" && memberId
-          ? onceCompletions.some((c) => c.choreId === chore.id && c.completedByMemberId === memberId)
-          : false;
+      const isOnce = assignment?.recurrence === "once";
+      const matching = isOnce
+        ? memberId
+          ? onceCompletions.filter((c) => c.choreId === chore.id && c.completedByMemberId === memberId)
+          : []
+        : memberId
+          ? todaysCompletions.filter((c) => c.choreId === chore.id && c.completedByMemberId === memberId)
+          : todaysCompletions.filter((c) => c.choreId === chore.id);
+
+      const latest = matching
+        .slice()
+        .sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""))
+        .at(-1);
 
       return {
         chore,
@@ -69,7 +77,9 @@ export async function getChoreBoard(): Promise<ChoreBoardItem[]> {
         memberId,
         recurrence: assignment?.recurrence ?? "once",
         due,
-        done: assignment?.recurrence === "once" ? completedEver : completedToday,
+        done: Boolean(latest),
+        completionId: latest?.id ?? null,
+        completedByMemberId: latest?.completedByMemberId ?? null,
       };
     });
   });

@@ -163,4 +163,94 @@ test.describe("chore and reward journey", () => {
       if (kidId) await api(baseURL, "DELETE", `/api/family-members/${kidId}`);
     }
   });
+
+  test("undoes a chore completed by mistake from the toast and from Done today", async ({ page, baseURL }) => {
+    const tag = id8();
+    const kidName = `Kid ${tag}`;
+    const choreName = `UndoChore ${tag}`;
+
+    try {
+      const member = await api<{ id: string }>(baseURL, "POST", "/api/family-members", {
+        name: kidName,
+        isKid: 1,
+      });
+      const chore = await api<{ id: string }>(baseURL, "POST", "/api/chores", {
+        name: choreName,
+        pointsValue: 6,
+      });
+      await api(baseURL, "POST", `/api/chores/${chore.id}/assignments`, {
+        memberId: member.id,
+        recurrence: "daily",
+      });
+
+      // 1. Complete the chore and undo immediately from the toast.
+      await page.goto("/chores");
+      await page.waitForLoadState("networkidle");
+      const [firstComplete] = await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/complete") && r.request().method() === "POST"),
+        page.getByRole("button", { name: choreName }).click(),
+      ]);
+      expect(firstComplete.status()).toBe(201);
+
+      const undoToast = page
+        .getByRole("region", { name: /Notifications/ })
+        .getByRole("listitem")
+        .filter({ hasText: choreName });
+      const undoToastBtn = undoToast.getByRole("button", { name: "Undo", exact: true });
+      await expect(undoToastBtn).toBeVisible();
+      const [toastUndo] = await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/completions/") && r.request().method() === "DELETE"),
+        undoToastBtn.click(),
+      ]);
+      expect(toastUndo.status()).toBe(200);
+
+      const afterToastUndo = await api<{ points: number; currencyCents: number }>(
+        baseURL,
+        "GET",
+        `/api/family-members/${member.id}/balance`,
+      );
+      expect(afterToastUndo.points).toBe(0);
+
+      // 2. Complete again, reload, and undo from the Done today card.
+      await page.reload();
+      await page.waitForLoadState("networkidle");
+      const card = page.getByRole("button", { name: choreName });
+      await expect(card).toHaveAttribute("aria-pressed", "false");
+      const [secondComplete] = await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/complete") && r.request().method() === "POST"),
+        card.click(),
+      ]);
+      expect(secondComplete.status()).toBe(201);
+
+      await page.reload();
+      await page.waitForLoadState("networkidle");
+      await expect(page.getByRole("button", { name: choreName })).toHaveAttribute("aria-pressed", "true");
+
+      const doneCardUndo = page
+        .getByRole("button", { name: choreName })
+        .locator("..")
+        .getByRole("button", { name: "Undo", exact: true });
+      const [cardUndo] = await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/completions/") && r.request().method() === "DELETE"),
+        doneCardUndo.click(),
+      ]);
+      expect(cardUndo.status()).toBe(200);
+
+      const afterCardUndo = await api<{ points: number; currencyCents: number }>(
+        baseURL,
+        "GET",
+        `/api/family-members/${member.id}/balance`,
+      );
+      expect(afterCardUndo.points).toBe(0);
+
+      await page.reload();
+      await page.waitForLoadState("networkidle");
+      await expect(page.getByRole("button", { name: choreName })).toHaveAttribute("aria-pressed", "false");
+    } finally {
+      const choreId = await findIdByName(baseURL, "/api/chores", choreName);
+      if (choreId) await api(baseURL, "DELETE", `/api/chores/${choreId}`);
+      const kidId = await findIdByName(baseURL, "/api/family-members", kidName);
+      if (kidId) await api(baseURL, "DELETE", `/api/family-members/${kidId}`);
+    }
+  });
 });
