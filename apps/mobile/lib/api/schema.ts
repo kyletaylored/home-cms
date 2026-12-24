@@ -4116,7 +4116,7 @@ export interface paths {
         };
         /**
          * Get the aggregated shopping list for a given week
-         * @description Aggregates ingredients across that week's "dinner" entries only (leftovers/freeform entries contribute nothing). Quantities are summed when every source uses the same unit; otherwise they're joined as a literal "3 cups + 2 tbsp" string and the item is flagged ambiguous: true. Items are split into needToBuy vs. checkPantry by ingredient category (staples default to needToBuy). If no plan exists yet for week_start, returns an empty list rather than 404 — unlike GET /meal-plans, this endpoint never creates a plan as a side effect.
+         * @description Aggregates ingredients across that week's "dinner" entries only (leftovers/freeform entries contribute nothing). Quantities are summed when every source uses the same unit; otherwise they're joined as a literal "3 cups + 2 tbsp" string and the item is flagged ambiguous: true. Items are split into needToBuy vs. checkPantry by ingredient category (staples default to needToBuy), and merged with persisted household tick state from shopping_list_checks. If no plan exists yet for week_start, returns an empty list rather than 404 — unlike GET /meal-plans, this endpoint never creates a plan as a side effect.
          */
         get: {
             parameters: {
@@ -4181,6 +4181,105 @@ export interface paths {
             };
         };
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shopping-list/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set whether a shopping list item is ticked for a week
+         * @description Idempotently marks a catalog ingredient as picked up (checked: true, upserting a shopping_list_checks row attributed to the caller's linked family member) or unticked (checked: false, deleting the row). Ticks are shared across the household for the week and survive reloads and meal-plan edits. Never creates a meal plan as a side effect.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetShoppingCheck"];
+                };
+            };
+            responses: {
+                /** @description Updated check state for the item and week */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ShoppingCheckState"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Ingredient not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -12720,12 +12819,28 @@ export interface components {
             nextRunAt: string;
             running: boolean;
         };
+        SetShoppingCheck: {
+            weekStart: string;
+            catalogId: string;
+            checked: boolean;
+        };
+        ShoppingCheckState: {
+            weekStart: string;
+            catalogId: string;
+            checked: boolean;
+            checkedAt: string | null;
+            checkedByMemberId: string | null;
+        };
         ShoppingItem: {
             name: string;
             quantity: string;
             category: string;
             ambiguous: boolean;
             sourceRecipes: string[];
+            catalogId?: string;
+            checked?: boolean;
+            checkedAt?: string | null;
+            checkedByMemberId?: string | null;
         };
         ShoppingList: {
             weekStart: string;
@@ -12735,6 +12850,10 @@ export interface components {
                 category: string;
                 ambiguous: boolean;
                 sourceRecipes: string[];
+                catalogId?: string;
+                checked?: boolean;
+                checkedAt?: string | null;
+                checkedByMemberId?: string | null;
             }[];
             checkPantry: {
                 name: string;
@@ -12742,6 +12861,10 @@ export interface components {
                 category: string;
                 ambiguous: boolean;
                 sourceRecipes: string[];
+                catalogId?: string;
+                checked?: boolean;
+                checkedAt?: string | null;
+                checkedByMemberId?: string | null;
             }[];
         };
         SmtpSettingsRequest: {

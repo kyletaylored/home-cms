@@ -16,6 +16,7 @@ import {
   dashboardLayoutWidgets,
   notifications,
   uiPreferences,
+  shoppingListChecks,
 } from "@/lib/db/schema";
 import { createCatalogItem, createRecipe, addIngredient, createFamilyMember } from "@/test/fixtures";
 
@@ -306,6 +307,71 @@ describe("ingredient_groups, memberships, and member_avoidances constraints", ()
           severity: "avoid",
         },
       ]),
+    ).resolves.not.toThrow();
+  });
+});
+
+describe("shopping_list_checks constraints and cascades", () => {
+  it("cascades deleting an unused catalog item from shopping_list_checks", async () => {
+    const catalogId = await createCatalogItem(`Tick Cascade ${randomUUID().slice(0, 8)}`);
+    const checkId = randomUUID();
+    await db.insert(shoppingListChecks).values({
+      id: checkId,
+      weekStart: "2026-03-02",
+      catalogId,
+    });
+
+    await db.delete(ingredientCatalog).where(eq(ingredientCatalog.id, catalogId));
+
+    const remaining = await db.query.shoppingListChecks.findFirst({
+      where: eq(shoppingListChecks.id, checkId),
+    });
+    expect(remaining).toBeUndefined();
+  });
+
+  it("nulls checkedByMemberId while preserving the tick when the family member is deleted", async () => {
+    const memberId = await createFamilyMember(`Shopper ${randomUUID().slice(0, 8)}`);
+    const catalogId = await createCatalogItem(`Tick Keep ${randomUUID().slice(0, 8)}`);
+    const checkId = randomUUID();
+    await db.insert(shoppingListChecks).values({
+      id: checkId,
+      weekStart: "2026-03-09",
+      catalogId,
+      checkedByMemberId: memberId,
+    });
+
+    await db.delete(familyMembers).where(eq(familyMembers.id, memberId));
+
+    const row = await db.query.shoppingListChecks.findFirst({
+      where: eq(shoppingListChecks.id, checkId),
+    });
+    expect(row).toBeDefined();
+    expect(row?.checkedByMemberId).toBeNull();
+  });
+
+  it("enforces unique (weekStart, catalogId) pairs", async () => {
+    const catalogId = await createCatalogItem(`Tick Unique ${randomUUID().slice(0, 8)}`);
+    await db.insert(shoppingListChecks).values({
+      id: randomUUID(),
+      weekStart: "2026-03-16",
+      catalogId,
+    });
+
+    await expect(
+      db.insert(shoppingListChecks).values({
+        id: randomUUID(),
+        weekStart: "2026-03-16",
+        catalogId,
+      }),
+    ).rejects.toThrow();
+
+    // Same item in a different week is allowed.
+    await expect(
+      db.insert(shoppingListChecks).values({
+        id: randomUUID(),
+        weekStart: "2026-03-23",
+        catalogId,
+      }),
     ).resolves.not.toThrow();
   });
 });

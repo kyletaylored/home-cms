@@ -20,6 +20,8 @@ import {
   UpdateEntrySchema,
   ShoppingItemSchema,
   ShoppingListSchema,
+  SetShoppingCheckSchema,
+  ShoppingCheckStateSchema,
   AvoidanceSchema,
   CreateAvoidanceSchema,
   BulkCreateAvoidancesSchema,
@@ -100,6 +102,8 @@ export type CreateEntry = z.infer<typeof CreateEntrySchema>;
 export type UpdateEntry = z.infer<typeof UpdateEntrySchema>;
 export type ShoppingItem = z.infer<typeof ShoppingItemSchema>;
 export type ShoppingList = z.infer<typeof ShoppingListSchema>;
+export type SetShoppingCheck = z.infer<typeof SetShoppingCheckSchema>;
+export type ShoppingCheckState = z.infer<typeof ShoppingCheckStateSchema>;
 export type Avoidance = z.infer<typeof AvoidanceSchema>;
 export type CreateAvoidance = z.infer<typeof CreateAvoidanceSchema>;
 export type BulkCreateAvoidances = z.infer<typeof BulkCreateAvoidancesSchema>;
