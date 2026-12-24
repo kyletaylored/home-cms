@@ -1,5 +1,5 @@
 import { and, eq, notInArray } from "drizzle-orm";
-import type { ScheduledJob, ScheduledJobStatus } from "@home-cms/shared";
+import type { JobSchedule, ScheduledJob, ScheduledJobStatus } from "@home-cms/shared";
 import { db } from "@/lib/db/client";
 import { scheduledJobs, SETTING_KEYS, type ScheduledJobRow } from "@/lib/db/schema";
 import { getSetting } from "@/lib/db/settings";
@@ -67,6 +67,7 @@ function toJobSnapshot(
   timeZone: string,
   now: Date,
   inProcessRunning: boolean,
+  resolvedSchedule: JobSchedule = def.schedule,
 ): ScheduledJob {
   const state = getRunnerState();
   const lastStarted = parseDate(row?.lastStartedAt ?? null);
@@ -74,18 +75,18 @@ function toJobSnapshot(
   const running = inProcessRunning || lastStatus === "running";
 
   const anchor = lastStarted ?? state.firstSeenAt.get(def.id) ?? now;
-  const candidateNext = computeNextRun(def.schedule, anchor, timeZone);
+  const candidateNext = computeNextRun(resolvedSchedule, anchor, timeZone);
   const nextRun =
     running || candidateNext.getTime() <= now.getTime()
-      ? computeNextRun(def.schedule, now, timeZone)
+      ? computeNextRun(resolvedSchedule, now, timeZone)
       : candidateNext;
 
   return {
     id: def.id,
     name: def.name,
     description: def.description,
-    schedule: def.schedule,
-    scheduleLabel: formatSchedule(def.schedule),
+    schedule: resolvedSchedule,
+    scheduleLabel: formatSchedule(resolvedSchedule),
     timeZone,
     lastStatus,
     lastStartedAt: row?.lastStartedAt ?? null,
@@ -140,7 +141,19 @@ export async function listJobs(options: ListJobsOptions = {}): Promise<Scheduled
   const rows = await db.select().from(scheduledJobs);
   const byId = new Map(rows.map((row) => [row.id, row]));
 
-  return jobs.map((def) => toJobSnapshot(def, byId.get(def.id), timeZone, now, state.runningJobs.has(def.id)));
+  return Promise.all(
+    jobs.map(async (def) => {
+      const resolvedSchedule = def.resolveSchedule ? await def.resolveSchedule() : def.schedule;
+      return toJobSnapshot(
+        def,
+        byId.get(def.id),
+        timeZone,
+        now,
+        state.runningJobs.has(def.id),
+        resolvedSchedule,
+      );
+    }),
+  );
 }
 
 export interface RunJobOptions {
@@ -252,9 +265,10 @@ export async function runJob(id: string, options: RunJobOptions = {}): Promise<R
   }
 
   const row = await db.query.scheduledJobs.findFirst({ where: eq(scheduledJobs.id, id) });
+  const resolvedSchedule = def.resolveSchedule ? await def.resolveSchedule() : def.schedule;
   return {
     started: true,
-    job: toJobSnapshot(def, row, timeZone, options.now ?? new Date(), false),
+    job: toJobSnapshot(def, row, timeZone, options.now ?? new Date(), false, resolvedSchedule),
   };
 }
 
@@ -280,6 +294,9 @@ export async function tickScheduledJobs(options: TickOptions = {}): Promise<stri
 
   for (const def of jobs) {
     if (state.runningJobs.has(def.id)) continue;
+    if (def.isEnabled && !(await def.isEnabled())) continue;
+
+    const schedule = def.resolveSchedule ? await def.resolveSchedule() : def.schedule;
 
     // Re-read this job's row right before evaluating `isRunMissed` so if
     // another tick or manual "Run now" completed it while an earlier job ran,
@@ -298,8 +315,8 @@ export async function tickScheduledJobs(options: TickOptions = {}): Promise<stri
         continue;
       }
       if (trigger === "catchup") continue;
-      if (!isRunMissed(def.schedule, firstSeen, now, timeZone)) continue;
-    } else if (!isRunMissed(def.schedule, lastStarted, now, timeZone)) {
+      if (!isRunMissed(schedule, firstSeen, now, timeZone)) continue;
+    } else if (!isRunMissed(schedule, lastStarted, now, timeZone)) {
       continue;
     }
 

@@ -8,6 +8,11 @@ import { setSetting } from "@/lib/db/settings";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 import { isValidTimeZone } from "@/lib/timezone";
+import {
+  isValidBackupFrequency,
+  isValidRetentionSettingString,
+  validateBackupDestination,
+} from "@/lib/backups/backup";
 
 /**
  * Settings that must never leave the server or be written raw through this route: every encrypted secret
@@ -62,6 +67,29 @@ export async function PATCH(request: NextRequest) {
   const timezone = parsed.data[SETTING_KEYS.HOUSEHOLD_TIMEZONE];
   if (timezone !== undefined && !isValidTimeZone(timezone)) {
     return err(ErrorCodes.VALIDATION_ERROR, "household_timezone must be an IANA time zone, like America/Chicago", 400);
+  }
+
+  const backupEnabled = parsed.data[SETTING_KEYS.BACKUP_ENABLED];
+  if (backupEnabled !== undefined && backupEnabled !== "0" && backupEnabled !== "1") {
+    return err(ErrorCodes.VALIDATION_ERROR, "backup_enabled must be '0' or '1'", 400);
+  }
+
+  const backupFrequency = parsed.data[SETTING_KEYS.BACKUP_FREQUENCY];
+  if (backupFrequency !== undefined && !isValidBackupFrequency(backupFrequency)) {
+    return err(ErrorCodes.VALIDATION_ERROR, "backup_frequency must be hourly, daily, or weekly", 400);
+  }
+
+  const backupRetention = parsed.data[SETTING_KEYS.BACKUP_RETENTION_COUNT];
+  if (backupRetention !== undefined && !isValidRetentionSettingString(backupRetention)) {
+    return err(ErrorCodes.VALIDATION_ERROR, "backup_retention_count must be an integer between 1 and 90", 400);
+  }
+
+  const backupDest = parsed.data[SETTING_KEYS.BACKUP_DESTINATION_DIR];
+  if (backupDest !== undefined) {
+    const destError = validateBackupDestination(backupDest);
+    if (destError) {
+      return err(ErrorCodes.VALIDATION_ERROR, destError, 400);
+    }
   }
 
   for (const [key, value] of Object.entries(parsed.data)) {

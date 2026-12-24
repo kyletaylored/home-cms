@@ -17,5 +17,9 @@ export interface JobDefinition {
   name: string;
   description: string;
   schedule: JobSchedule;
+  /** Optional dynamic schedule override (e.g. backup frequency configured in Settings). */
+  resolveSchedule?: () => Promise<JobSchedule>;
+  /** Optional enable check. When false, scheduled ticks skip the job (manual runs still work). */
+  isEnabled?: () => Promise<boolean>;
   run: (ctx: JobContext) => Promise<JobResult | void>;
 }

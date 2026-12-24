@@ -10,6 +10,9 @@ import {
   CALENDAR_SOURCE_TYPES,
   CALENDAR_SYNC_CONFLICT_SIDES,
   SCHEDULED_JOB_STATUSES,
+  BACKUP_FREQUENCIES,
+  BACKUP_MIN_RETENTION,
+  BACKUP_MAX_RETENTION,
 } from "./constants";
 
 // Auth
@@ -821,6 +824,61 @@ export const ScheduledJobSchema = z.object({
   lastError: z.string().nullable(),
   nextRunAt: z.string(),
   running: z.boolean(),
+});
+
+// Automatic backups
+export const BackupFrequencySchema = z.enum(BACKUP_FREQUENCIES);
+
+export const BackupSettingsSchema = z.object({
+  enabled: z.boolean(),
+  frequency: BackupFrequencySchema,
+  retentionCount: z.number().int().min(BACKUP_MIN_RETENTION).max(BACKUP_MAX_RETENTION),
+  destinationDir: z.string().nullable(),
+  envBackupDir: z.string().nullable(),
+});
+
+export const UpdateBackupSettingsSchema = z.object({
+  enabled: z.boolean().optional(),
+  frequency: BackupFrequencySchema.optional(),
+  retentionCount: z.number().int().min(BACKUP_MIN_RETENTION).max(BACKUP_MAX_RETENTION).optional(),
+  destinationDir: z.string().max(1024).nullable().optional(),
+});
+
+export const BackupEntrySchema = z.object({
+  filename: z.string(),
+  sizeBytes: z.number().int().min(0),
+  createdAt: z.string(),
+});
+
+export const BackupLastRunSchema = z.object({
+  status: z.enum(SCHEDULED_JOB_STATUSES).nullable(),
+  startedAt: z.string().nullable(),
+  finishedAt: z.string().nullable(),
+  durationMs: z.number().int().nullable(),
+  summary: z.string().nullable(),
+  error: z.string().nullable(),
+  integrityStatus: z.enum(["ok", "failed"]).nullable(),
+  latestSizeBytes: z.number().int().min(0).nullable(),
+});
+
+export const BackupOverviewSchema = z.object({
+  settings: BackupSettingsSchema,
+  effectiveDestinationDir: z.string(),
+  defaultDestinationDir: z.string(),
+  sameDisk: z.boolean(),
+  sameDiskWarning: z.string().nullable(),
+  destinationWritable: z.boolean(),
+  destinationError: z.string().nullable(),
+  scheduleLabel: z.string(),
+  timeZone: z.string(),
+  nextRunAt: z.string().nullable(),
+  lastRun: BackupLastRunSchema,
+  backups: z.array(BackupEntrySchema),
+});
+
+export const RunBackupResponseSchema = z.object({
+  job: ScheduledJobSchema,
+  overview: BackupOverviewSchema,
 });
 
 // Pagination

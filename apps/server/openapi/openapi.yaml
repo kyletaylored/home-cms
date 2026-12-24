@@ -181,6 +181,248 @@ components:
         - avoidanceValue
         - reason
         - severity
+    BackupEntry:
+      type: object
+      properties:
+        filename:
+          type: string
+        sizeBytes:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+      required:
+        - filename
+        - sizeBytes
+        - createdAt
+    BackupFrequency:
+      type: string
+      enum:
+        - hourly
+        - daily
+        - weekly
+    BackupLastRun:
+      type: object
+      properties:
+        status:
+          type:
+            - string
+            - "null"
+          enum:
+            - running
+            - success
+            - failed
+            - null
+        startedAt:
+          type:
+            - string
+            - "null"
+        finishedAt:
+          type:
+            - string
+            - "null"
+        durationMs:
+          type:
+            - integer
+            - "null"
+        summary:
+          type:
+            - string
+            - "null"
+        error:
+          type:
+            - string
+            - "null"
+        integrityStatus:
+          type:
+            - string
+            - "null"
+          enum:
+            - ok
+            - failed
+            - null
+        latestSizeBytes:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+      required:
+        - status
+        - startedAt
+        - finishedAt
+        - durationMs
+        - summary
+        - error
+        - integrityStatus
+        - latestSizeBytes
+    BackupOverview:
+      type: object
+      properties:
+        settings:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+            frequency:
+              type: string
+              enum:
+                - hourly
+                - daily
+                - weekly
+            retentionCount:
+              type: integer
+              minimum: 1
+              maximum: 90
+            destinationDir:
+              type:
+                - string
+                - "null"
+            envBackupDir:
+              type:
+                - string
+                - "null"
+          required:
+            - enabled
+            - frequency
+            - retentionCount
+            - destinationDir
+            - envBackupDir
+        effectiveDestinationDir:
+          type: string
+        defaultDestinationDir:
+          type: string
+        sameDisk:
+          type: boolean
+        sameDiskWarning:
+          type:
+            - string
+            - "null"
+        destinationWritable:
+          type: boolean
+        destinationError:
+          type:
+            - string
+            - "null"
+        scheduleLabel:
+          type: string
+        timeZone:
+          type: string
+        nextRunAt:
+          type:
+            - string
+            - "null"
+        lastRun:
+          type: object
+          properties:
+            status:
+              type:
+                - string
+                - "null"
+              enum:
+                - running
+                - success
+                - failed
+                - null
+            startedAt:
+              type:
+                - string
+                - "null"
+            finishedAt:
+              type:
+                - string
+                - "null"
+            durationMs:
+              type:
+                - integer
+                - "null"
+            summary:
+              type:
+                - string
+                - "null"
+            error:
+              type:
+                - string
+                - "null"
+            integrityStatus:
+              type:
+                - string
+                - "null"
+              enum:
+                - ok
+                - failed
+                - null
+            latestSizeBytes:
+              type:
+                - integer
+                - "null"
+              minimum: 0
+          required:
+            - status
+            - startedAt
+            - finishedAt
+            - durationMs
+            - summary
+            - error
+            - integrityStatus
+            - latestSizeBytes
+        backups:
+          type: array
+          items:
+            type: object
+            properties:
+              filename:
+                type: string
+              sizeBytes:
+                type: integer
+                minimum: 0
+              createdAt:
+                type: string
+            required:
+              - filename
+              - sizeBytes
+              - createdAt
+      required:
+        - settings
+        - effectiveDestinationDir
+        - defaultDestinationDir
+        - sameDisk
+        - sameDiskWarning
+        - destinationWritable
+        - destinationError
+        - scheduleLabel
+        - timeZone
+        - nextRunAt
+        - lastRun
+        - backups
+    BackupSettings:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        frequency:
+          type: string
+          enum:
+            - hourly
+            - daily
+            - weekly
+        retentionCount:
+          type: integer
+          minimum: 1
+          maximum: 90
+        destinationDir:
+          type:
+            - string
+            - "null"
+        envBackupDir:
+          type:
+            - string
+            - "null"
+      required:
+        - enabled
+        - frequency
+        - retentionCount
+        - destinationDir
+        - envBackupDir
     BankTransaction:
       type: object
       properties:
@@ -2249,6 +2491,267 @@ components:
         - active
         - createdByMemberId
         - createdAt
+    RunBackupResponse:
+      type: object
+      properties:
+        job:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            description:
+              type: string
+            schedule:
+              oneOf:
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - interval
+                    everyMinutes:
+                      type: integer
+                      minimum: 1
+                  required:
+                    - kind
+                    - everyMinutes
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - daily
+                    hour:
+                      type: integer
+                      minimum: 0
+                      maximum: 23
+                    minute:
+                      type: integer
+                      minimum: 0
+                      maximum: 59
+                  required:
+                    - kind
+                    - hour
+                    - minute
+                - type: object
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - weekly
+                    dayOfWeek:
+                      type: integer
+                      minimum: 0
+                      maximum: 6
+                    hour:
+                      type: integer
+                      minimum: 0
+                      maximum: 23
+                    minute:
+                      type: integer
+                      minimum: 0
+                      maximum: 59
+                  required:
+                    - kind
+                    - dayOfWeek
+                    - hour
+                    - minute
+            scheduleLabel:
+              type: string
+            timeZone:
+              type: string
+            lastStatus:
+              type:
+                - string
+                - "null"
+              enum:
+                - running
+                - success
+                - failed
+                - null
+            lastStartedAt:
+              type:
+                - string
+                - "null"
+            lastFinishedAt:
+              type:
+                - string
+                - "null"
+            lastDurationMs:
+              type:
+                - integer
+                - "null"
+            lastSummary:
+              type:
+                - string
+                - "null"
+            lastError:
+              type:
+                - string
+                - "null"
+            nextRunAt:
+              type: string
+            running:
+              type: boolean
+          required:
+            - id
+            - name
+            - description
+            - schedule
+            - scheduleLabel
+            - timeZone
+            - lastStatus
+            - lastStartedAt
+            - lastFinishedAt
+            - lastDurationMs
+            - lastSummary
+            - lastError
+            - nextRunAt
+            - running
+        overview:
+          type: object
+          properties:
+            settings:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                frequency:
+                  type: string
+                  enum:
+                    - hourly
+                    - daily
+                    - weekly
+                retentionCount:
+                  type: integer
+                  minimum: 1
+                  maximum: 90
+                destinationDir:
+                  type:
+                    - string
+                    - "null"
+                envBackupDir:
+                  type:
+                    - string
+                    - "null"
+              required:
+                - enabled
+                - frequency
+                - retentionCount
+                - destinationDir
+                - envBackupDir
+            effectiveDestinationDir:
+              type: string
+            defaultDestinationDir:
+              type: string
+            sameDisk:
+              type: boolean
+            sameDiskWarning:
+              type:
+                - string
+                - "null"
+            destinationWritable:
+              type: boolean
+            destinationError:
+              type:
+                - string
+                - "null"
+            scheduleLabel:
+              type: string
+            timeZone:
+              type: string
+            nextRunAt:
+              type:
+                - string
+                - "null"
+            lastRun:
+              type: object
+              properties:
+                status:
+                  type:
+                    - string
+                    - "null"
+                  enum:
+                    - running
+                    - success
+                    - failed
+                    - null
+                startedAt:
+                  type:
+                    - string
+                    - "null"
+                finishedAt:
+                  type:
+                    - string
+                    - "null"
+                durationMs:
+                  type:
+                    - integer
+                    - "null"
+                summary:
+                  type:
+                    - string
+                    - "null"
+                error:
+                  type:
+                    - string
+                    - "null"
+                integrityStatus:
+                  type:
+                    - string
+                    - "null"
+                  enum:
+                    - ok
+                    - failed
+                    - null
+                latestSizeBytes:
+                  type:
+                    - integer
+                    - "null"
+                  minimum: 0
+              required:
+                - status
+                - startedAt
+                - finishedAt
+                - durationMs
+                - summary
+                - error
+                - integrityStatus
+                - latestSizeBytes
+            backups:
+              type: array
+              items:
+                type: object
+                properties:
+                  filename:
+                    type: string
+                  sizeBytes:
+                    type: integer
+                    minimum: 0
+                  createdAt:
+                    type: string
+                required:
+                  - filename
+                  - sizeBytes
+                  - createdAt
+          required:
+            - settings
+            - effectiveDestinationDir
+            - defaultDestinationDir
+            - sameDisk
+            - sameDiskWarning
+            - destinationWritable
+            - destinationError
+            - scheduleLabel
+            - timeZone
+            - nextRunAt
+            - lastRun
+            - backups
+      required:
+        - job
+        - overview
     ScheduledJob:
       type: object
       properties:
@@ -2651,6 +3154,26 @@ components:
           type:
             - string
             - "null"
+    UpdateBackupSettings:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        frequency:
+          type: string
+          enum:
+            - hourly
+            - daily
+            - weekly
+        retentionCount:
+          type: integer
+          minimum: 1
+          maximum: 90
+        destinationDir:
+          type:
+            - string
+            - "null"
+          maxLength: 1024
     UpdateCalendarEvent:
       type: object
       properties:
@@ -17145,6 +17668,462 @@ paths:
                       code:
                         type: string
                         example: CONFLICT
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /backups:
+    get:
+      tags:
+        - Backups
+      summary: Get backup settings, status, disk warning, and stored backup archives
+      description: Admin only. Returns backup configuration, effective destination
+        path, whether backups share the same disk as the database (`sameDisk`),
+        latest run status and integrity result, next scheduled run, and
+        available `.tar.gz` archives.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current backup overview
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/BackupOverview"
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+    patch:
+      tags:
+        - Backups
+      summary: Update backup schedule, retention, and optional destination folder
+      description: Admin only. Validates frequency (`hourly`, `daily`, `weekly`),
+        retention count (`1`–`90`), and optional absolute destination directory
+        (cannot point inside `uploads/` or at the database file).
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Backup settings fields to update
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBackupSettings"
+      responses:
+        "200":
+          description: Updated backup overview
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/BackupOverview"
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "400":
+          description: Validation failed — see error.message for the Zod issue
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /backups/run:
+    post:
+      tags:
+        - Backups
+      summary: Run a verified backup immediately
+      description: 'Admin only. Runs the `backup` scheduled job synchronously using
+        the shared job lock. Creates an online SQLite snapshot with `VACUUM
+        INTO`, verifies it with `PRAGMA integrity_check`, archives the database
+        and `uploads/` (excluding `ENCRYPTION_KEY` and `.env`) into a `.tar.gz`,
+        and prunes older backups only after verification succeeds. Failures are
+        recorded on the job, notify all admins, and are returned as 200 with
+        `job.lastStatus: "failed"`.'
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Completed backup job state and refreshed overview
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/RunBackupResponse"
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "404":
+          description: No resource exists with the given id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: NOT_FOUND
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "409":
+          description: The request conflicts with existing state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: CONFLICT
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /backups/{filename}/download:
+    get:
+      tags:
+        - Backups
+      summary: Download a stored backup archive
+      description: "Admin only. Streams a single verified `.tar.gz` backup archive
+        with `Content-Disposition: attachment`, `X-Content-Type-Options:
+        nosniff`, and `Cache-Control: no-store`. Strict filename and path checks
+        reject traversal attempts and symlinks."
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: filename
+          in: path
+      responses:
+        "200":
+          description: Gzipped POSIX ustar backup archive
+          headers:
+            Content-Disposition:
+              description: Attachment header with the validated archive filename
+              schema:
+                type: string
+            X-Content-Type-Options:
+              description: Always nosniff
+              schema:
+                type: string
+            Cache-Control:
+              description: Always no-store
+              schema:
+                type: string
+          content:
+            application/gzip:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Validation failed — see error.message for the Zod issue
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "404":
+          description: No resource exists with the given id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:

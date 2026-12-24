@@ -1,10 +1,15 @@
 import { runSyncCycle } from "@/lib/calendar/syncEngine";
+import {
+  BACKUP_JOB_ID,
+  getBackupJobSchedule,
+  isBackupEnabled,
+  runBackupJob,
+} from "@/lib/backups/backup";
 import { NOTIFICATION_RETENTION_DAYS, runCleanupJob } from "./cleanup";
 import type { JobDefinition } from "./types";
 
 /**
- * Code-defined scheduled jobs. Add new background jobs here (for example,
- * automatic backups in #118) — there are no user-written jobs.
+ * Code-defined scheduled jobs — there are no user-written jobs.
  */
 export const JOBS: readonly JobDefinition[] = [
   {
@@ -26,6 +31,18 @@ export const JOBS: readonly JobDefinition[] = [
     schedule: { kind: "daily", hour: 3, minute: 0 },
     run: async (ctx) => {
       const result = await runCleanupJob(ctx.now);
+      return { summary: result.summary };
+    },
+  },
+  {
+    id: BACKUP_JOB_ID,
+    name: "Automatic backup",
+    description: "Creates a verified .tar.gz archive of the database and uploads (excludes ENCRYPTION_KEY)",
+    schedule: { kind: "daily", hour: 2, minute: 0 },
+    resolveSchedule: getBackupJobSchedule,
+    isEnabled: isBackupEnabled,
+    run: async (ctx) => {
+      const result = await runBackupJob({ now: ctx.now, trigger: ctx.trigger });
       return { summary: result.summary };
     },
   },

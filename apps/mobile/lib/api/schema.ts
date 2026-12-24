@@ -11109,6 +11109,388 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get backup settings, status, disk warning, and stored backup archives
+         * @description Admin only. Returns backup configuration, effective destination path, whether backups share the same disk as the database (`sameDisk`), latest run status and integrity result, next scheduled run, and available `.tar.gz` archives.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current backup overview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BackupOverview"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update backup schedule, retention, and optional destination folder
+         * @description Admin only. Validates frequency (`hourly`, `daily`, `weekly`), retention count (`1`–`90`), and optional absolute destination directory (cannot point inside `uploads/` or at the database file).
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Backup settings fields to update */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateBackupSettings"];
+                };
+            };
+            responses: {
+                /** @description Updated backup overview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BackupOverview"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/backups/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a verified backup immediately
+         * @description Admin only. Runs the `backup` scheduled job synchronously using the shared job lock. Creates an online SQLite snapshot with `VACUUM INTO`, verifies it with `PRAGMA integrity_check`, archives the database and `uploads/` (excluding `ENCRYPTION_KEY` and `.env`) into a `.tar.gz`, and prunes older backups only after verification succeeds. Failures are recorded on the job, notify all admins, and are returned as 200 with `job.lastStatus: "failed"`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Completed backup job state and refreshed overview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["RunBackupResponse"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description The request conflicts with existing state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example CONFLICT */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backups/{filename}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a stored backup archive
+         * @description Admin only. Streams a single verified `.tar.gz` backup archive with `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, and `Cache-Control: no-store`. Strict filename and path checks reject traversal attempts and symlinks.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    filename: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Gzipped POSIX ustar backup archive */
+                200: {
+                    headers: {
+                        /** @description Attachment header with the validated archive filename */
+                        "Content-Disposition"?: string;
+                        /** @description Always nosniff */
+                        "X-Content-Type-Options"?: string;
+                        /** @description Always no-store */
+                        "Cache-Control"?: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/gzip": string;
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -11164,6 +11546,69 @@ export interface components {
             groupId?: string | null;
             groupSlug?: string | null;
             needsReview?: boolean;
+        };
+        BackupEntry: {
+            filename: string;
+            sizeBytes: number;
+            createdAt: string;
+        };
+        /** @enum {string} */
+        BackupFrequency: "hourly" | "daily" | "weekly";
+        BackupLastRun: {
+            /** @enum {string|null} */
+            status: "running" | "success" | "failed" | null;
+            startedAt: string | null;
+            finishedAt: string | null;
+            durationMs: number | null;
+            summary: string | null;
+            error: string | null;
+            /** @enum {string|null} */
+            integrityStatus: "ok" | "failed" | null;
+            latestSizeBytes: number | null;
+        };
+        BackupOverview: {
+            settings: {
+                enabled: boolean;
+                /** @enum {string} */
+                frequency: "hourly" | "daily" | "weekly";
+                retentionCount: number;
+                destinationDir: string | null;
+                envBackupDir: string | null;
+            };
+            effectiveDestinationDir: string;
+            defaultDestinationDir: string;
+            sameDisk: boolean;
+            sameDiskWarning: string | null;
+            destinationWritable: boolean;
+            destinationError: string | null;
+            scheduleLabel: string;
+            timeZone: string;
+            nextRunAt: string | null;
+            lastRun: {
+                /** @enum {string|null} */
+                status: "running" | "success" | "failed" | null;
+                startedAt: string | null;
+                finishedAt: string | null;
+                durationMs: number | null;
+                summary: string | null;
+                error: string | null;
+                /** @enum {string|null} */
+                integrityStatus: "ok" | "failed" | null;
+                latestSizeBytes: number | null;
+            };
+            backups: {
+                filename: string;
+                sizeBytes: number;
+                createdAt: string;
+            }[];
+        };
+        BackupSettings: {
+            enabled: boolean;
+            /** @enum {string} */
+            frequency: "hourly" | "daily" | "weekly";
+            retentionCount: number;
+            destinationDir: string | null;
+            envBackupDir: string | null;
         };
         BankTransaction: {
             id: string;
@@ -11803,6 +12248,76 @@ export interface components {
             createdByMemberId: string | null;
             createdAt: string;
         };
+        RunBackupResponse: {
+            job: {
+                id: string;
+                name: string;
+                description: string;
+                schedule: {
+                    /** @enum {string} */
+                    kind: "interval";
+                    everyMinutes: number;
+                } | {
+                    /** @enum {string} */
+                    kind: "daily";
+                    hour: number;
+                    minute: number;
+                } | {
+                    /** @enum {string} */
+                    kind: "weekly";
+                    dayOfWeek: number;
+                    hour: number;
+                    minute: number;
+                };
+                scheduleLabel: string;
+                timeZone: string;
+                /** @enum {string|null} */
+                lastStatus: "running" | "success" | "failed" | null;
+                lastStartedAt: string | null;
+                lastFinishedAt: string | null;
+                lastDurationMs: number | null;
+                lastSummary: string | null;
+                lastError: string | null;
+                nextRunAt: string;
+                running: boolean;
+            };
+            overview: {
+                settings: {
+                    enabled: boolean;
+                    /** @enum {string} */
+                    frequency: "hourly" | "daily" | "weekly";
+                    retentionCount: number;
+                    destinationDir: string | null;
+                    envBackupDir: string | null;
+                };
+                effectiveDestinationDir: string;
+                defaultDestinationDir: string;
+                sameDisk: boolean;
+                sameDiskWarning: string | null;
+                destinationWritable: boolean;
+                destinationError: string | null;
+                scheduleLabel: string;
+                timeZone: string;
+                nextRunAt: string | null;
+                lastRun: {
+                    /** @enum {string|null} */
+                    status: "running" | "success" | "failed" | null;
+                    startedAt: string | null;
+                    finishedAt: string | null;
+                    durationMs: number | null;
+                    summary: string | null;
+                    error: string | null;
+                    /** @enum {string|null} */
+                    integrityStatus: "ok" | "failed" | null;
+                    latestSizeBytes: number | null;
+                };
+                backups: {
+                    filename: string;
+                    sizeBytes: number;
+                    createdAt: string;
+                }[];
+            };
+        };
         ScheduledJob: {
             id: string;
             name: string;
@@ -11923,6 +12438,13 @@ export interface components {
             /** @enum {string} */
             severity?: "dislike" | "avoid";
             reason?: string | null;
+        };
+        UpdateBackupSettings: {
+            enabled?: boolean;
+            /** @enum {string} */
+            frequency?: "hourly" | "daily" | "weekly";
+            retentionCount?: number;
+            destinationDir?: string | null;
         };
         UpdateCalendarEvent: {
             title?: string;
