@@ -290,10 +290,10 @@ export function OnboardingSection() {
         <Specimen
           label='AuthCard width="md", setup step'
           source="components/auth-card.tsx"
-          rule="Setup runs three short steps and says where you are in the description (Step 2 of 3). Back is the outline button and Next the primary, side by side. Optional fields say so in a helper."
+          rule="Setup runs four short steps and says where you are in the description (Step 2 of 4). Back is the outline button and Next the primary, side by side. Optional fields say so in a helper."
           stageClassName="p-0"
         >
-          <AuthCard title="Welcome to Home CMS" description="Step 2 of 3" width="md" fullScreen={false}>
+          <AuthCard title="Welcome to Home CMS" description="Step 2 of 4" width="md" fullScreen={false}>
             <div className="space-y-4">
               <Field label="Your name">{(c) => <Input {...c} defaultValue="Sam Henderson" />}</Field>
               <Field label="Email" helper="Optional, for password recovery">

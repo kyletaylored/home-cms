@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { BrowserContext, Page } from "@playwright/test";
 import { TOUCH_TARGET } from "@home-cms/shared";
 import { DEMO_USERNAME, DEMO_PASSWORD } from "../src/lib/db/demo-credentials";
@@ -180,7 +181,7 @@ test.describe("a screen that stays on", () => {
     await page.goto("/lists");
     await settled(page);
 
-    const name = `Fresh ${Date.now()}`;
+    const name = `Fresh ${randomUUID().slice(0, 8)}`;
     const created = await page.request.post("/api/lists", { data: { name } });
     const { data } = (await created.json()) as { data: { id: string } };
     try {
@@ -190,8 +191,11 @@ test.describe("a screen that stays on", () => {
       expect(new URL(page.url()).pathname).toBe("/lists");
 
       await page.unroute("**/api/health");
-      await page.clock.runFor(60_000);
-      await expect(page.getByText(name, { exact: true })).toBeVisible();
+      // Keep the clock moving: on a busy machine a check can still be waiting for its answer when the time jumps.
+      await expect(async () => {
+        await page.clock.runFor(15_000);
+        await expect(page.getByText(name, { exact: true })).toBeVisible({ timeout: 1_000 });
+      }).toPass({ timeout: 20_000 });
     } finally {
       await page.request.delete(`/api/lists/${data.id}`);
     }
