@@ -108,6 +108,10 @@ describe("isBlockedIp", () => {
     "64:ff9b:1::1",
     "100::1",
     "2001::1",
+    "2001:2::1",
+    "2001:10::1",
+    "2001:20::1",
+    "2001:30::1",
     "2001:db8::1",
     "2002:7f00:0001::",
     "fc00::1",
@@ -133,6 +137,7 @@ describe("isBlockedIp", () => {
     "172.32.0.1",
     "192.167.255.255",
     "192.169.0.1",
+    "2001:4860:4860::8888",
     "2606:2800:220:1:248:1893:25c8:1946",
     "::ffff:93.184.216.34",
   ])("allows public IP %s", (ip) => {
@@ -141,9 +146,10 @@ describe("isBlockedIp", () => {
 });
 
 describe("parseAndValidateUrl", () => {
-  it("allows standard http and https URLs", () => {
+  it("allows standard http and https URLs on default or 80/443 ports", () => {
     expect(parseAndValidateUrl("https://example.com/recipe").hostname).toBe("example.com");
-    expect(parseAndValidateUrl("http://example.com:8080/recipe?a=1").port).toBe("8080");
+    expect(parseAndValidateUrl("http://example.com:80/recipe?a=1").hostname).toBe("example.com");
+    expect(parseAndValidateUrl("https://example.com:443/recipe").hostname).toBe("example.com");
   });
 
   it.each([
@@ -157,6 +163,8 @@ describe("parseAndValidateUrl", () => {
     ["embedded username and password", "https://user:pass@example.com/recipe", "BLOCKED_URL"],
     ["embedded username only", "https://user@example.com/recipe", "BLOCKED_URL"],
     ["port 0", "http://example.com:0/recipe", "BLOCKED_URL"],
+    ["non-standard port 8080", "http://example.com:8080/recipe", "BLOCKED_URL"],
+    ["non-standard port 8443", "https://example.com:8443/recipe", "BLOCKED_URL"],
     ["localhost", "http://localhost/recipe", "BLOCKED_URL"],
     ["localhost with trailing dot", "http://localhost./recipe", "BLOCKED_URL"],
     ["subdomain of localhost", "http://api.localhost/recipe", "BLOCKED_URL"],
@@ -373,5 +381,31 @@ describe("safeFetchHtml", () => {
         timeoutMs: 30,
       }),
     ).rejects.toMatchObject({ code: "TIMEOUT" });
+  });
+
+  it("aborts with TIMEOUT when DNS lookup stalls", async () => {
+    const hangingLookup: LookupFn = () => new Promise(() => {});
+    const httpsRequest = vi.fn(createMockRequestFn([{ statusCode: 200 }]));
+    await expect(
+      safeFetchHtml("https://public.example/slow-dns", {
+        lookup: hangingLookup,
+        httpsRequest,
+        timeoutMs: 30,
+      }),
+    ).rejects.toMatchObject({ code: "TIMEOUT" });
+    expect(httpsRequest).not.toHaveBeenCalled();
+  });
+
+  it("rejects non-identity content-encoding responses", async () => {
+    const httpsRequest = createMockRequestFn([
+      {
+        statusCode: 200,
+        headers: { "content-type": "text/html", "content-encoding": "gzip" },
+        chunks: [Buffer.from([0x1f, 0x8b])],
+      },
+    ]);
+    await expect(
+      safeFetchHtml("https://public.example/gzip", { lookup: publicLookup, httpsRequest }),
+    ).rejects.toMatchObject({ code: "UPSTREAM_ERROR" });
   });
 });

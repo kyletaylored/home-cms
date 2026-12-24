@@ -73,6 +73,8 @@ const KNOWN_UNITS = new Set([
 
 const CUISINE_SET = new Set<string>(CUISINES);
 const FOOD_GROUP_SET = new Set<string>(FOOD_GROUPS);
+const MAX_JSON_LD_BLOCKS = 50;
+const MAX_PARSED_INGREDIENTS = 100;
 
 export function decodeHtmlEntities(input: string): string {
   return input
@@ -85,16 +87,51 @@ export function decodeHtmlEntities(input: string): string {
       return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
     })
     .replace(/&([a-zA-Z0-9]+);/g, (match, name: string) => {
-      return NAMED_ENTITIES[name.toLowerCase()] ?? match;
+      const key = name.toLowerCase();
+      return Object.hasOwn(NAMED_ENTITIES, key) ? NAMED_ENTITIES[key]! : match;
     });
 }
 
+function stripHtmlTags(value: string, preserveNewlines: boolean): string {
+  const parts: string[] = [];
+  let pos = 0;
+  const len = value.length;
+
+  while (pos < len) {
+    const lt = value.indexOf("<", pos);
+    if (lt === -1) {
+      parts.push(value.slice(pos));
+      break;
+    }
+    if (lt > pos) {
+      parts.push(value.slice(pos, lt));
+    }
+    const gt = value.indexOf(">", lt + 1);
+    if (gt === -1) {
+      // Unclosed `<` — keep literal remainder rather than backtracking.
+      parts.push(value.slice(lt));
+      break;
+    }
+    const tagRaw = value.slice(lt + 1, gt).trim().toLowerCase();
+    const isBreak =
+      tagRaw === "br" ||
+      tagRaw === "br/" ||
+      tagRaw.startsWith("br ") ||
+      tagRaw === "/p" ||
+      tagRaw === "/div" ||
+      tagRaw === "/li";
+    if (isBreak) {
+      parts.push(preserveNewlines ? "\n" : " ");
+    }
+    pos = gt + 1;
+  }
+
+  return parts.join("");
+}
+
 function cleanText(value: string, preserveNewlines = false): string {
-  const withBreaks = value
-    .replace(/<br\s*\/?>/gi, preserveNewlines ? "\n" : " ")
-    .replace(/<\/(?:p|div|li)>/gi, preserveNewlines ? "\n" : " ")
-    .replace(/<[^>]+>/g, "");
-  const decoded = decodeHtmlEntities(withBreaks);
+  const withoutTags = stripHtmlTags(value, preserveNewlines);
+  const decoded = decodeHtmlEntities(withoutTags);
   if (preserveNewlines) {
     return decoded
       .split("\n")
@@ -251,9 +288,9 @@ export function parseIngredientLine(rawLine: string): ParsedRecipeIngredient {
   const raw = cleanText(rawLine);
   if (!raw) return { raw: "", name: "", quantity: null };
 
-  // Match a leading numeric/fraction/range quantity, e.g. "1 1/2", "2-3", "½", "0.5"
+  // Match a leading numeric/fraction/range quantity, e.g. "1 1/2", "2-3", "2 to 3", "½", "0.5"
   const qtyMatch = raw.match(
-    /^([¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]|\d+(?:[./]\d+)?(?:\s+\d+\/\d+)?(?:\s*[-–to]+\s*\d+(?:[./]\d+)?)?)\s+(.*)$/i,
+    /^([¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]|\d+(?:[./]\d+)?(?:\s+\d+\/\d+)?(?:\s*(?:[-–]|\bto\b)\s*\d+(?:[./]\d+)?)?)\s+(.*)$/i,
   );
   if (!qtyMatch) {
     return { raw, name: raw, quantity: null };
@@ -330,27 +367,91 @@ function extractFoodGroups(categoryValue: unknown): string[] {
   return categories.filter((c) => FOOD_GROUP_SET.has(c));
 }
 
+function isJsonLdScriptAttrs(attrs: string): boolean {
+  return /\btype\s*=\s*(?:"application\/ld\+json"|'application\/ld\+json'|application\/ld\+json)(?=[\s/>]|$)/i.test(
+    attrs,
+  );
+}
+
+function stripJsonLdWrappers(raw: string): string {
+  let body = raw.trim();
+  if (body.startsWith("<!--")) {
+    body = body.slice(4).trimStart();
+  }
+  if (body.endsWith("-->")) {
+    body = body.slice(0, -3).trimEnd();
+  }
+  if (body.startsWith("<![CDATA[")) {
+    body = body.slice(9).trimStart();
+  }
+  if (body.endsWith("]]>")) {
+    body = body.slice(0, -3).trimEnd();
+  }
+  return body.trim();
+}
+
+function isWhitespaceChar(code: number): boolean {
+  return code === 32 || code === 9 || code === 10 || code === 13;
+}
+
 function extractJsonLdPayloads(html: string): unknown[] {
   const payloads: unknown[] = [];
-  const scriptRegex = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
-  let match: RegExpExecArray | null;
+  const lower = html.toLowerCase();
+  const len = lower.length;
+  let pos = 0;
 
-  while ((match = scriptRegex.exec(html)) !== null) {
-    const attrs = match[1] ?? "";
-    if (!/\btype\s*=\s*(?:"application\/ld\+json"|'application\/ld\+json'|application\/ld\+json)(?=[\s/>]|$)/i.test(attrs)) {
+  while (pos < len && payloads.length < MAX_JSON_LD_BLOCKS) {
+    const openStart = lower.indexOf("<script", pos);
+    if (openStart === -1) break;
+
+    const afterTag = openStart + 7;
+    if (afterTag >= len) break;
+    const boundary = lower.charCodeAt(afterTag);
+    // Require whitespace, `/`, or `>` after `<script` so tags like `<scripting>` are ignored.
+    if (!isWhitespaceChar(boundary) && boundary !== 62 /* > */ && boundary !== 47 /* / */) {
+      pos = afterTag;
       continue;
     }
 
-    let body = (match[2] ?? "").trim();
-    if (!body) continue;
+    const openEnd = lower.indexOf(">", afterTag);
+    if (openEnd === -1) break;
 
-    // Strip optional HTML comment or CDATA wrappers used by some CMS plugins.
-    body = body
-      .replace(/^<!--\s*/, "")
-      .replace(/\s*-->$/, "")
-      .replace(/^<!\[CDATA\[\s*/, "")
-      .replace(/\s*\]\]>$/, "")
-      .trim();
+    const attrs = html.slice(afterTag, openEnd);
+    const bodyStart = openEnd + 1;
+    if (!isJsonLdScriptAttrs(attrs)) {
+      pos = bodyStart;
+      continue;
+    }
+
+    // Find matching closing `</script ...>` linearly.
+    let searchFrom = bodyStart;
+    let closeStart = -1;
+    let closeEnd = -1;
+    while (searchFrom < len) {
+      const candidate = lower.indexOf("</script", searchFrom);
+      if (candidate === -1) break;
+      const gt = lower.indexOf(">", candidate + 8);
+      if (gt === -1) break;
+      let onlyWhitespace = true;
+      for (let i = candidate + 8; i < gt; i++) {
+        if (!isWhitespaceChar(lower.charCodeAt(i))) {
+          onlyWhitespace = false;
+          break;
+        }
+      }
+      if (onlyWhitespace) {
+        closeStart = candidate;
+        closeEnd = gt;
+        break;
+      }
+      searchFrom = candidate + 8;
+    }
+
+    if (closeStart === -1 || closeEnd === -1) break;
+
+    const body = stripJsonLdWrappers(html.slice(bodyStart, closeStart));
+    pos = closeEnd + 1;
+    if (!body) continue;
 
     try {
       payloads.push(JSON.parse(body));
@@ -397,6 +498,7 @@ export function parseRecipeFromHtml(html: string): ParsedRecipeJsonLd | null {
       : [];
 
   const ingredients = rawIngredients
+    .slice(0, MAX_PARSED_INGREDIENTS)
     .filter((item): item is string => typeof item === "string")
     .map(parseIngredientLine)
     .filter((item) => item.raw.length > 0);

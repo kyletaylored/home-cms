@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link2 } from "lucide-react";
 import type { ImportedRecipeDraft } from "@home-cms/shared";
 import { Alert } from "@/components/ui/alert";
@@ -27,6 +27,14 @@ export function ImportUrlDialog({ onImport }: ImportUrlDialogProps) {
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  function abortInFlight() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+  }
+
+  useEffect(() => () => abortInFlight(), []);
 
   function resetErrors() {
     setFieldError(null);
@@ -56,14 +64,20 @@ export function ImportUrlDialog({ onImport }: ImportUrlDialogProps) {
       return;
     }
 
+    abortInFlight();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     try {
       const res = await fetch("/api/recipes/import-url", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: trimmed }),
+        signal: controller.signal,
       });
       const json = await res.json().catch(() => null);
+      if (controller.signal.aborted) return;
       if (!res.ok || !json?.data?.recipe) {
         setServerError(json?.error?.message ?? "Could not import a recipe from that address");
         return;
@@ -71,9 +85,13 @@ export function ImportUrlDialog({ onImport }: ImportUrlDialogProps) {
       onImport(json.data.recipe as ImportedRecipeDraft);
       setUrl("");
       setOpen(false);
-    } catch {
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
       setServerError("Could not reach the server. Try again");
     } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
       setLoading(false);
     }
   }
@@ -82,8 +100,11 @@ export function ImportUrlDialog({ onImport }: ImportUrlDialogProps) {
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        if (!next) {
+          abortInFlight();
+          resetErrors();
+        }
         setOpen(next);
-        if (!next) resetErrors();
       }}
     >
       <DialogTrigger asChild>
@@ -100,7 +121,7 @@ export function ImportUrlDialog({ onImport }: ImportUrlDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           {serverError && (
             <Alert variant="error" title="Import failed">
               {serverError}

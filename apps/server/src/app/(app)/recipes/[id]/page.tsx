@@ -23,7 +23,7 @@ import { AvoidanceFlagList } from "@/components/avoidance-flag";
 import { Card, CardContent } from "@/components/ui/card";
 import { RatingForm } from "./rating-form";
 import { ImagePicker } from "./image-picker";
-import { buildRecipeJsonLd } from "./recipe-schema";
+import { buildRecipeJsonLd, serializeJsonLd } from "./recipe-schema";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PageBody } from "@/components/page-body";
 
@@ -84,7 +84,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
 
   return (
     <PageBody width="reading">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       <Breadcrumbs parent={{ href: "/recipes", label: "Recipes" }} current={serialized.name} />
 

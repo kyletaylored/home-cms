@@ -13,6 +13,12 @@ describe("decodeHtmlEntities", () => {
       "Mac & Cheese 'n\u2019 Herbs 1/2 cup",
     );
   });
+
+  it("does not resolve Object.prototype properties as HTML entities", () => {
+    expect(decodeHtmlEntities("Mac &constructor; Cheese &toString; &__proto__;")).toBe(
+      "Mac &constructor; Cheese &toString; &__proto__;",
+    );
+  });
 });
 
 describe("parseIsoDurationMinutes", () => {
@@ -76,6 +82,16 @@ describe("parseIngredientLine", () => {
       raw: "Salt and pepper to taste",
       quantity: null,
       name: "Salt and pepper to taste",
+    });
+    expect(parseIngredientLine("1 tomato, diced")).toEqual({
+      raw: "1 tomato, diced",
+      quantity: "1",
+      name: "tomato, diced",
+    });
+    expect(parseIngredientLine("2 to 3 cups broth")).toEqual({
+      raw: "2 to 3 cups broth",
+      quantity: "2 to 3 cups",
+      name: "broth",
     });
   });
 });
@@ -189,5 +205,45 @@ describe("parseRecipeFromHtml", () => {
     expect(
       parseRecipeFromHtml('<script type="application/ld+json">{"@type":"Recipe","name":""}</script>'),
     ).toBeNull();
+  });
+
+  it("strips HTML comment and CDATA wrappers around JSON-LD payloads", () => {
+    const html = `
+      <script type="application/ld+json">
+        <!-- {"@type":"Recipe","name":"Comment Wrapped"} -->
+      </script>
+    `;
+    expect(parseRecipeFromHtml(html)?.name).toBe("Comment Wrapped");
+
+    const cdataHtml = `
+      <script type="application/ld+json">
+        <![CDATA[ {"@type":"Recipe","name":"CDATA Wrapped"} ]]>
+      </script>
+    `;
+    expect(parseRecipeFromHtml(cdataHtml)?.name).toBe("CDATA Wrapped");
+  });
+
+  it("caps parsed recipeIngredient entries at 100", () => {
+    const many = Array.from({ length: 150 }, (_, i) => `1 tsp spice ${i}`);
+    const html = `<script type="application/ld+json">${JSON.stringify({
+      "@type": "Recipe",
+      name: "Many Ingredients",
+      recipeIngredient: many,
+    })}</script>`;
+    expect(parseRecipeFromHtml(html)?.ingredients).toHaveLength(100);
+  });
+
+  it("handles 100 KB of unclosed script and angle-bracket input in linear time", () => {
+    const evilScripts = '<script type="application/ld+json">'.repeat(3000);
+    const evilTags = "<".repeat(100_000);
+    const start = Date.now();
+    expect(parseRecipeFromHtml(evilScripts)).toBeNull();
+    const withEvilDescription = `<script type="application/ld+json">${JSON.stringify({
+      "@type": "Recipe",
+      name: "Safe",
+      description: evilTags,
+    })}</script>`;
+    expect(parseRecipeFromHtml(withEvilDescription)?.name).toBe("Safe");
+    expect(Date.now() - start).toBeLessThan(100);
   });
 });

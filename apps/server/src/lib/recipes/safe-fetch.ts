@@ -216,10 +216,16 @@ function isBlockedIpv6Bytes(bytes: Uint8Array): boolean {
     return true;
   }
 
-  // 2001::/32 (Teredo) and 2001:db8::/32 (documentation)
+  // 2001::/32 (Teredo), 2001:db8::/32 (documentation), 2001:2::/48 (benchmarking),
+  // 2001:10::/28 (ORCHID), 2001:20::/28 (ORCHIDv2), 2001:30::/28 (Drone Remote ID)
   if (bytes[0] === 0x20 && bytes[1] === 0x01) {
     if (bytes[2] === 0x00 && bytes[3] === 0x00) return true;
     if (bytes[2] === 0x0d && bytes[3] === 0xb8) return true;
+    if (bytes[2] === 0x00 && bytes[3] === 0x02 && bytes[4] === 0x00 && bytes[5] === 0x00) return true;
+    if (bytes[2] === 0x00) {
+      const nibble = bytes[3]! & 0xf0;
+      if (nibble === 0x10 || nibble === 0x20 || nibble === 0x30) return true;
+    }
   }
 
   // 2002::/16 (6to4 — can embed arbitrary private IPv4 addresses)
@@ -278,7 +284,7 @@ export function parseAndValidateUrl(rawUrl: string): URL {
     throw new SafeFetchError("BLOCKED_URL");
   }
 
-  if (parsed.port === "0") {
+  if (parsed.port !== "" && parsed.port !== "80" && parsed.port !== "443") {
     throw new SafeFetchError("BLOCKED_URL");
   }
 
@@ -409,11 +415,13 @@ function fetchOnce(
 
     let settled = false;
     let req: http.ClientRequest | undefined;
+    let activeRes: http.IncomingMessage | undefined;
 
     const finishReject = (error: SafeFetchError) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      activeRes?.destroy();
       req?.destroy();
       reject(error);
     };
@@ -448,6 +456,7 @@ function fetchOnce(
 
     try {
       req = requestFn(requestOptions, (res) => {
+        activeRes = res;
         const status = res.statusCode ?? 0;
 
         if (REDIRECT_STATUS_CODES.has(status)) {
@@ -463,6 +472,18 @@ function fetchOnce(
         }
 
         if (status < 200 || status >= 300) {
+          res.destroy();
+          finishReject(new SafeFetchError("UPSTREAM_ERROR"));
+          return;
+        }
+
+        const contentEncodingHeader = res.headers["content-encoding"];
+        const contentEncoding = (
+          Array.isArray(contentEncodingHeader) ? contentEncodingHeader[0] : contentEncodingHeader
+        )
+          ?.trim()
+          .toLowerCase();
+        if (contentEncoding && contentEncoding !== "identity") {
           res.destroy();
           finishReject(new SafeFetchError("UPSTREAM_ERROR"));
           return;
@@ -526,13 +547,30 @@ function fetchOnce(
   });
 }
 
+async function withTimeout<T>(promise: Promise<T>, remainingMs: number): Promise<T> {
+  if (remainingMs <= 0) {
+    throw new SafeFetchError("TIMEOUT");
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new SafeFetchError("TIMEOUT")), remainingMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 /**
  * Fetches an HTML document from a user-supplied URL with strict SSRF defense:
- * - http/https only, no credentials
- * - DNS lookup validated against all private/local/reserved IPv4 & IPv6 ranges
- * - resolved IP pinned into the socket lookup to block DNS rebinding
+ * - http/https only, ports 80/443 only, no credentials
+ * - DNS lookup bounded by the deadline and validated against all private/local/reserved IPv4 & IPv6 ranges
+ * - resolved IP pinned into the socket lookup (with agent: false) to block DNS rebinding
  * - manual redirect following with full re-validation on every hop
- * - strict total timeout, HTML content-type check, and streaming byte cap
+ * - strict total timeout, identity content-encoding, HTML content-type check, and streaming byte cap
  */
 export async function safeFetchHtml(
   rawUrl: string,
@@ -550,7 +588,10 @@ export async function safeFetchHtml(
 
   for (let redirects = 0; redirects <= maxRedirects; redirects++) {
     const parsedUrl = parseAndValidateUrl(currentUrl);
-    const resolved = await resolveAndValidateHost(parsedUrl.hostname, lookupFn);
+    const resolved = await withTimeout(
+      resolveAndValidateHost(parsedUrl.hostname, lookupFn),
+      deadline - Date.now(),
+    );
     const remainingMs = deadline - Date.now();
     const requestFn = parsedUrl.protocol === "https:" ? httpsRequest : httpRequest;
 

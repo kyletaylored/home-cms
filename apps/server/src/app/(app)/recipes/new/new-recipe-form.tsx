@@ -67,14 +67,16 @@ export function NewRecipeForm() {
     const matched: IngredientRow[] = [];
     const unmatched: string[] = [];
     for (const item of draft.ingredients) {
-      if (item.catalogMatch && !seen.has(item.catalogMatch.id)) {
-        seen.add(item.catalogMatch.id);
-        matched.push({
-          catalogId: item.catalogMatch.id,
-          name: item.catalogMatch.name,
-          quantity: item.quantity ?? "",
-          componentIndex: null,
-        });
+      if (item.catalogMatch) {
+        if (!seen.has(item.catalogMatch.id)) {
+          seen.add(item.catalogMatch.id);
+          matched.push({
+            catalogId: item.catalogMatch.id,
+            name: item.catalogMatch.name,
+            quantity: item.quantity ?? "",
+            componentIndex: null,
+          });
+        }
       } else {
         unmatched.push(item.raw);
       }
