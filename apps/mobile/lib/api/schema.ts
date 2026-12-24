@@ -2441,7 +2441,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a recipe's photo (family_manager+)
-         * @description multipart/form-data, not JSON — field name `image`. JPEG/PNG/WebP only, 5MB max. Stored on disk next to the SQLite file (see lib/images/uploads.ts) and served back through /api/uploads/*, not Next static file serving. Sets the recipe's imageUrl to the new path.
+         * @description multipart/form-data, not JSON — field name `image`. JPEG/PNG/WebP only, 5MB max. Validates the file's actual magic bytes (not the browser-declared Content-Type) and derives the saved extension from those bytes. Stored on disk next to the SQLite file (see lib/images/uploads.ts) and served back through /api/uploads/*, not Next static file serving. Sets the recipe's imageUrl to the new path.
          */
         post: {
             parameters: {
@@ -2483,7 +2483,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Missing `image` field, unsupported content type, or file over 5MB (see error.message) */
+                /** @description Missing `image` field, file bytes are not a supported JPEG/PNG/WebP image, or file over 5MB (see error.message) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -7703,7 +7703,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a custom profile avatar
-         * @description Multipart upload, not JSON — form field `image` must be a JPEG/PNG/WebP file under 5MB. Saved to disk next to the SQLite file (not /public) and the user's `avatarUrl` column is updated to point at it.
+         * @description Multipart upload, not JSON — form field `image` must be a JPEG/PNG/WebP file under 5MB. Validates the file's actual magic bytes (not the browser-declared Content-Type) and derives the saved extension from those bytes. Saved to disk next to the SQLite file (not /public) and the user's `avatarUrl` column is updated to point at it.
          */
         post: {
             parameters: {
@@ -7740,7 +7740,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description No `image` file provided, an unsupported content type (only JPEG/PNG/WebP), or the file exceeds 5MB (all VALIDATION_ERROR) */
+                /** @description No `image` file provided, file bytes are not a supported JPEG/PNG/WebP image, or the file exceeds 5MB (all VALIDATION_ERROR) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -7832,7 +7832,7 @@ export interface paths {
         };
         /**
          * Fetch an uploaded avatar image
-         * @description Publicly readable, like a Gravatar URL — profile photos aren't sensitive data, and mobile's <Image>/web's <Avatar> can't attach the app's auth cookie/header to a plain image request anyway. No Authorization header required.
+         * @description Publicly readable, like a Gravatar URL — profile photos aren't sensitive data, and mobile's <Image>/web's <Avatar> can't attach the app's auth cookie/header to a plain image request anyway. No Authorization header required. Content-Type is derived from the file's magic bytes with `X-Content-Type-Options: nosniff`; non-image files return 404.
          */
         get: {
             parameters: {
@@ -7854,7 +7854,7 @@ export interface paths {
                         "image/*": string;
                     };
                 };
-                /** @description No such file — plain-text "Not found" body, not the JSON envelope */
+                /** @description No such valid image file — plain-text "Not found" body, not the JSON envelope */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -7880,7 +7880,7 @@ export interface paths {
         };
         /**
          * Fetch an uploaded recipe/meal photo
-         * @description Publicly readable, like the Pexels URLs a recipe image can also point to — these are meal photos, not sensitive data. No Authorization header required.
+         * @description Publicly readable, like the Pexels URLs a recipe image can also point to — these are meal photos, not sensitive data. No Authorization header required. Content-Type is derived from the file's magic bytes with `X-Content-Type-Options: nosniff`; non-image files return 404.
          */
         get: {
             parameters: {
@@ -7902,7 +7902,7 @@ export interface paths {
                         "image/*": string;
                     };
                 };
-                /** @description No such file — plain-text "Not found" body, not the JSON envelope */
+                /** @description No such valid image file — plain-text "Not found" body, not the JSON envelope */
                 404: {
                     headers: {
                         [name: string]: unknown;

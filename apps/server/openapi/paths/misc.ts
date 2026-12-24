@@ -348,8 +348,9 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     summary: "Upload a custom profile avatar",
     description:
       "Multipart upload, not JSON — form field `image` must be a JPEG/PNG/WebP file under 5MB. " +
-      "Saved to disk next to the SQLite file (not /public) and the user's `avatarUrl` column is " +
-      "updated to point at it.",
+      "Validates the file's actual magic bytes (not the browser-declared Content-Type) and derives " +
+      "the saved extension from those bytes. Saved to disk next to the SQLite file (not /public) " +
+      "and the user's `avatarUrl` column is updated to point at it.",
     security: bearerAuth,
     request: {
       body: {
@@ -367,7 +368,7 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     responses: {
       200: jsonResponse(z.object({ avatarUrl: z.string() }), "Uploaded"),
       400: errorResponse(
-        "No `image` file provided, an unsupported content type (only JPEG/PNG/WebP), or the file " +
+        "No `image` file provided, file bytes are not a supported JPEG/PNG/WebP image, or the file " +
           "exceeds 5MB (all VALIDATION_ERROR)",
       ),
       401: commonErrors[401],
@@ -396,14 +397,15 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     description:
       "Publicly readable, like a Gravatar URL — profile photos aren't sensitive data, and " +
       "mobile's <Image>/web's <Avatar> can't attach the app's auth cookie/header to a plain image " +
-      "request anyway. No Authorization header required.",
+      "request anyway. No Authorization header required. Content-Type is derived from the file's " +
+      "magic bytes with `X-Content-Type-Options: nosniff`; non-image files return 404.",
     request: { params: z.object({ filename: z.string() }) },
     responses: {
       200: {
         description: "The image bytes, served with a long-lived Cache-Control (immutable)",
         content: { "image/*": { schema: { type: "string", format: "binary" } } },
       },
-      404: { description: "No such file — plain-text \"Not found\" body, not the JSON envelope" },
+      404: { description: "No such valid image file — plain-text \"Not found\" body, not the JSON envelope" },
     },
   });
 
@@ -414,14 +416,15 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     summary: "Fetch an uploaded recipe/meal photo",
     description:
       "Publicly readable, like the Pexels URLs a recipe image can also point to — these are meal " +
-      "photos, not sensitive data. No Authorization header required.",
+      "photos, not sensitive data. No Authorization header required. Content-Type is derived from " +
+      "the file's magic bytes with `X-Content-Type-Options: nosniff`; non-image files return 404.",
     request: { params: z.object({ filename: z.string() }) },
     responses: {
       200: {
         description: "The image bytes, served with a long-lived Cache-Control (immutable)",
         content: { "image/*": { schema: { type: "string", format: "binary" } } },
       },
-      404: { description: "No such file — plain-text \"Not found\" body, not the JSON envelope" },
+      404: { description: "No such valid image file — plain-text \"Not found\" body, not the JSON envelope" },
     },
   });
 

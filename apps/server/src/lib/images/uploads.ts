@@ -10,18 +10,50 @@ const UPLOADS_ROOT = resolve(join(dirname(databasePath), "uploads"));
 export const UPLOADS_DIR = join(UPLOADS_ROOT, "recipes");
 export const AVATAR_UPLOADS_DIR = join(UPLOADS_ROOT, "avatars");
 
-const ALLOWED_EXTENSIONS: Record<string, string> = {
+export type SupportedImageMimeType = "image/jpeg" | "image/png" | "image/webp";
+
+const ALLOWED_EXTENSIONS: Record<SupportedImageMimeType, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
 };
 
-export function extensionForMimeType(mimeType: string): string | null {
-  return ALLOWED_EXTENSIONS[mimeType] ?? null;
+const JPEG_SIGNATURE = [0xff, 0xd8, 0xff];
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const RIFF_SIGNATURE = [0x52, 0x49, 0x46, 0x46]; // "RIFF"
+const WEBP_SIGNATURE = [0x57, 0x45, 0x42, 0x50]; // "WEBP"
+
+function matchesBytes(data: Uint8Array, signature: number[], offset = 0): boolean {
+  if (data.length < offset + signature.length) return false;
+  return signature.every((byte, index) => data[offset + index] === byte);
 }
 
-function saveImage(dir: string, publicPrefix: string, id: string, mimeType: string, data: Buffer): string {
-  const ext = extensionForMimeType(mimeType);
+/**
+ * Identifies an allowed image type strictly from its leading magic bytes,
+ * ignoring any filename extension or browser-declared Content-Type.
+ */
+export function detectImageMimeType(data: Uint8Array): SupportedImageMimeType | null {
+  if (matchesBytes(data, JPEG_SIGNATURE)) return "image/jpeg";
+  if (matchesBytes(data, PNG_SIGNATURE)) return "image/png";
+  if (
+    data.length >= 12 &&
+    matchesBytes(data, RIFF_SIGNATURE, 0) &&
+    matchesBytes(data, WEBP_SIGNATURE, 8)
+  ) {
+    return "image/webp";
+  }
+  return null;
+}
+
+export function extensionForMimeType(mimeType: string): string | null {
+  return Object.prototype.hasOwnProperty.call(ALLOWED_EXTENSIONS, mimeType)
+    ? ALLOWED_EXTENSIONS[mimeType as SupportedImageMimeType]
+    : null;
+}
+
+function saveImage(dir: string, publicPrefix: string, id: string, data: Buffer): string {
+  const mimeType = detectImageMimeType(data);
+  const ext = mimeType ? ALLOWED_EXTENSIONS[mimeType] : null;
   if (!ext) throw new Error("Unsupported image type");
 
   mkdirSync(dir, { recursive: true });
@@ -30,12 +62,12 @@ function saveImage(dir: string, publicPrefix: string, id: string, mimeType: stri
   return `${publicPrefix}/${filename}`;
 }
 
-export function saveRecipeImage(recipeId: string, mimeType: string, data: Buffer): string {
-  return saveImage(UPLOADS_DIR, "/api/uploads/recipes", recipeId, mimeType, data);
+export function saveRecipeImage(recipeId: string, data: Buffer): string {
+  return saveImage(UPLOADS_DIR, "/api/uploads/recipes", recipeId, data);
 }
 
-export function saveUserAvatar(userId: string, mimeType: string, data: Buffer): string {
-  return saveImage(AVATAR_UPLOADS_DIR, "/api/uploads/avatars", userId, mimeType, data);
+export function saveUserAvatar(userId: string, data: Buffer): string {
+  return saveImage(AVATAR_UPLOADS_DIR, "/api/uploads/avatars", userId, data);
 }
 
 // Guards against path traversal (`../../etc/passwd`) — filename must resolve
