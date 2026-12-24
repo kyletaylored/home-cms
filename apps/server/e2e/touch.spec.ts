@@ -118,6 +118,7 @@ test.describe("tapping instead of a mouse", () => {
 
     await more.tap();
     await page.getByRole("dialog").getByRole("button", { name: "Remove from plan" }).tap();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Remove from plan" }).tap();
     await expect(more).toHaveCount(0, { timeout: 20_000 });
   });
 
@@ -162,6 +163,7 @@ test.describe("a screen that stays on", () => {
     await dialog.getByRole("button", { name: "Create", exact: true }).tap();
     await expect(page.getByText(name, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: `Delete ${name}`, exact: true }).tap();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete list", exact: true }).tap();
     await expect(page.getByText(name, { exact: true })).toHaveCount(0);
   });
 

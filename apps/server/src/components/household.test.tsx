@@ -57,4 +57,19 @@ describe("ConfirmDelete", () => {
     );
     expect(html).toContain("Delete Dishes");
   });
+
+  it("renders a custom trigger when provided", () => {
+    const html = renderToStaticMarkup(
+      <ConfirmDelete
+        name="profile photo"
+        title="Remove profile photo"
+        description="This can't be undone."
+        actionLabel="Remove photo"
+        onConfirm={() => {}}
+        trigger={<button type="button">Remove photo</button>}
+      />,
+    );
+    expect(html).toContain(">Remove photo<");
+    expect(html).not.toContain("sr-only");
+  });
 });

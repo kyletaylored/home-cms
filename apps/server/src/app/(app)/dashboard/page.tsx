@@ -21,7 +21,7 @@ export default async function DashboardPage() {
     <PageBody>
       <h1 className="text-2xl font-semibold tracking-tight">Home</h1>
       {onboarding && <OnboardingCard steps={onboarding} />}
-      <DashboardGrid {...data} isAdmin={isAdmin} />
+      <DashboardGrid {...data} isAdmin={isAdmin} isKiosk={isKiosk} />
     </PageBody>
   );
 }
