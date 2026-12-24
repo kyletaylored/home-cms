@@ -36,7 +36,8 @@ This is a pnpm + Turborepo monorepo:
 | `docker/`            | Production Dockerfile and docker-compose.yml                              |
 | `.github/workflows/` | CI, tagged-release, and docs-deploy pipelines                             |
 
-Each app has its own `CLAUDE.md` describing its conventions; the root `CLAUDE.md` and
+[`AGENTS.md`](AGENTS.md) is where any AI coding tool should start. Each app has its own `CLAUDE.md` describing its
+conventions; the root `CLAUDE.md` and
 `.claude/agents/*.md` define the specialist subagents this project was built with. See
 [`apps/site/src/content/docs/reference/prd.md`](apps/site/src/content/docs/reference/prd.md) (also
 published on the [docs site](https://kyletaylored.github.io/home-cms/reference/prd/)) for the

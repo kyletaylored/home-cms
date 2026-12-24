@@ -1,5 +1,7 @@
 # Home CMS — Claude Code Context
 
+@AGENTS.md
+
 ## What this project is
 
 An open-source, self-hosted alternative to family hub/display products like Skylight Calendar,
