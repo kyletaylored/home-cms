@@ -272,11 +272,10 @@ When you are given the backlog, or a list of issues, work through it without wai
   problem, push what you have as a draft pull request that says what fails, and move on.
 - **When only Kyle can answer,** set the issue to `Waiting on Kyle`, comment with the exact question and your
   recommendation, and take the next issue. Do every part that doesn't depend on the answer first.
-- **Keep pull requests small and separate**, one per issue unless issues share the same files, so they can be merged in
-  any order.
-- **Don't merge your way forward.** If an issue needs work that isn't in `main` yet, start its branch from that work,
-  but still open the pull request against `main`, as a draft that names the one to merge first. Never use another
-  feature branch as the base: the change then never reaches `main`.
+- **Prefer stacked pull requests so Kyle can merge many at once.** When working through a batch of issues — especially ones that touch `apps/server/drizzle/`, `apps/server/openapi/*`, `apps/mobile/lib/api/schema.ts`, or shared areas — chain branches in a stack (`A` from `origin/main`, `B` from `A`, `C` from `B`) instead of opening conflicting independent PRs.
+  - Keep each issue's commits small and reviewed on their own. Open each intermediate PR against its parent branch (`A` → `main`, `B` → `A`, `C` → `B`) so every PR shows only its own diff, **and** open one **stack PR** from the top branch against `main` (`C` → `main`, titled e.g. `Stack: ...`, listing `Closes #<n>` for every issue in the stack and linking each PR in order). That lets Kyle review small diffs individually and merge the whole stack into `main` in one click without stranding anything on a feature branch.
+  - Keep stacks cohesive (roughly 3–6 issues per stack), verify all CI checks pass on the top stack PR, and if a review or CI fix lands on an earlier branch, merge or rebase it up the stack so the top PR stays green. After merging the stack PR into `main`, close any remaining intermediate PRs if squashed (GitHub closes them automatically on a merge commit).
+  - For a standalone one-off fix that isn't part of a batch, a single small PR against `main` is still best.
 - **Report once, at the end:** pull requests, decisions made, and what waits on Kyle.
 
 Working without interruption never covers what is under "What needs Kyle". Leave those and carry on with something else.
@@ -290,9 +289,11 @@ Several agents and people often work here at the same time.
 - **Never use a bare `git stash`.** The stash is shared by every worktree. Make a temporary commit instead.
 - **One database change at a time.** Two branches that each add a migration will clash. Before you change
   `apps/server/src/lib/db/schema.ts`, check the open pull requests for one that touches `apps/server/drizzle/`. If
-  there is one, build on that branch as described above, or take another issue.
-- **Generated API files clash too** (`apps/server/openapi/openapi.*`, `apps/mobile/lib/api/schema.ts`). Never merge
-  them by hand: merge `main` in, run `pnpm --filter server openapi:generate` again and commit the result.
+  there is one, stack your branch on top of that branch as described under "Prefer stacked pull requests", or take
+  another issue.
+- **Generated API files clash too** (`apps/server/openapi/openapi.*`, `apps/mobile/lib/api/schema.ts`). Prefer stacking
+  branches that touch the API contract, and never merge generated files by hand: merge `main` (or the parent branch)
+  in, run `pnpm --filter server openapi:generate` again and commit the result.
 - **Browser tests use ports 3100 and 3101** in every worktree. Check that they are free, and run one set at a time.
 - **Stop only what you started.** Leave no command, server or container running when you finish.
 - **Stay on your issue.** File anything else you find as a new issue.
