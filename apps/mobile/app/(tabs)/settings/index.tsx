@@ -13,7 +13,7 @@ export default function SettingsScreen() {
   useEffect(() => {
     (async () => {
       setServerUrl(await SecureStore.getItemAsync(SECURE_STORE_KEYS.SERVER_URL));
-      const res = await apiClient.get<FamilyMember[]>("/api/family-members");
+      const res = await apiClient.get("/family-members");
       setMembers(res.data ?? []);
     })();
   }, []);

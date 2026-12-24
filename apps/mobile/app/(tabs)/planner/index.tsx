@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScrollView, RefreshControl, View, Text, Pressable, Modal } from "react-native";
 import { useRouter } from "expo-router";
-import type { MealPlanEntry, Recipe, KidsPickWithRecipe } from "@home-cms/shared";
+import type { Recipe, KidsPickWithRecipe } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
 import { useApi } from "@/lib/hooks/use-api";
 import { useTabletLayout } from "@/lib/hooks/use-tablet-layout";
@@ -20,12 +20,6 @@ function currentWeekStart(): string {
   return monday.toISOString().slice(0, 10);
 }
 
-interface PlanResponse {
-  id: string;
-  weekStart: string;
-  entries: MealPlanEntry[];
-}
-
 export default function PlannerScreen() {
   const router = useRouter();
   const { isTablet } = useTabletLayout();
@@ -39,34 +33,33 @@ export default function PlannerScreen() {
 
   useEffect(() => {
     (async () => {
-      const res = await apiClient.get<KidsPickWithRecipe[]>(`/api/kids-picks?week_start=${weekStart}`);
+      const res = await apiClient.get("/kids-picks", { query: { week_start: weekStart } });
       setKidPicks(res.data ?? []);
     })();
   }, [weekStart]);
 
-  const { data: plan, loading, offline, cacheAgeMs, refetch } = useApi<PlanResponse>(
-    `/api/meal-plans?week_start=${weekStart}`,
+  const { data: plan, loading, offline, cacheAgeMs, refetch } = useApi(
+    "/meal-plans",
+    { query: { week_start: weekStart } },
     {
       cacheKey: `plan:${weekStart}`,
-      saveToCache: (data) => cachePlan(weekStart, data as never),
-      loadFromCache: () => getCachedPlan(weekStart) as never,
+      saveToCache: (data) => cachePlan(weekStart, data),
+      loadFromCache: () => getCachedPlan(weekStart),
     },
   );
 
   async function openPicker(day: number) {
     setPickerDay(day);
-    const res = await apiClient.get<{ items: Recipe[] }>("/api/recipes?limit=50");
+    const res = await apiClient.get("/recipes", { query: { limit: "50" } });
     setRecipes(res.data?.items ?? []);
   }
 
   async function assignRecipe(recipeId: string) {
     if (pickerDay === null || !plan) return;
     try {
-      await apiClient.post(`/api/meal-plans/${plan.id}/entries`, {
-        entryKind: "recipe",
-        recipeId,
-        dayOfWeek: pickerDay,
-        mealSlot: "dinner",
+      await apiClient.post("/meal-plans/{planId}/entries", {
+        path: { planId: plan.id },
+        body: { entryKind: "recipe", recipeId, dayOfWeek: pickerDay, mealSlot: "dinner" },
       });
       await refetch();
     } catch (e) {
@@ -79,11 +72,9 @@ export default function PlannerScreen() {
   async function assignKidPickToDay(day: number) {
     if (!addToPlanPick || !plan) return;
     try {
-      await apiClient.post(`/api/meal-plans/${plan.id}/entries`, {
-        entryKind: "recipe",
-        recipeId: addToPlanPick.recipeId,
-        dayOfWeek: day,
-        mealSlot: "dinner",
+      await apiClient.post("/meal-plans/{planId}/entries", {
+        path: { planId: plan.id },
+        body: { entryKind: "recipe", recipeId: addToPlanPick.recipeId, dayOfWeek: day, mealSlot: "dinner" },
       });
       await refetch();
     } catch (e) {
@@ -97,7 +88,10 @@ export default function PlannerScreen() {
     if (!plan) return;
     setBusy(true);
     try {
-      await apiClient.post(`/api/meal-plans/${plan.id}/autofill`, { overwriteExisting: false });
+      await apiClient.post("/meal-plans/{planId}/autofill", {
+        path: { planId: plan.id },
+        body: { overwriteExisting: false },
+      });
       await refetch();
     } catch (e) {
       if (!(e instanceof ApiOfflineError)) throw e;
@@ -109,7 +103,7 @@ export default function PlannerScreen() {
   async function publishToCalendar() {
     setBusy(true);
     try {
-      await apiClient.post("/api/calendar/sync", { weekStart });
+      await apiClient.post("/calendar/sync", { body: { weekStart } });
     } catch (e) {
       if (!(e instanceof ApiOfflineError)) throw e;
     } finally {

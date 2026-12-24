@@ -55,7 +55,7 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
 
   async function submitPin(candidate: string) {
     if (lockedUntil) return;
-    const res = await apiClient.post<{ valid: boolean }>("/api/auth/verify-pin", { pin: candidate });
+    const res = await apiClient.post("/auth/verify-pin", { body: { pin: candidate } });
     if (res.error?.code === "PIN_LOCKED") {
       setPin("");
       setServerLockMessage(res.error.message);

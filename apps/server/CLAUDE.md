@@ -18,7 +18,8 @@ Next.js 16 (React 19) App Router server: web UI + REST API + SQLite/Drizzle data
   (`Schemas.X`), `openapi/paths/*.ts` hold one `register<Domain>Paths(registry)` function per
   resource group, and `openapi/registry.ts` wires them all together and exports
   `generateOpenApiDocument()`. `pnpm --filter server openapi:generate` writes
-  `openapi/openapi.json`/`openapi.yaml`; `GET /api/openapi.json` serves that checked-in
+  `openapi/openapi.json`/`openapi.yaml` and `apps/mobile/lib/api/schema.ts`; CI checks them with
+  `openapi:check` and `openapi:breaking` (acknowledged breaks go in `openapi/breaking-changes.md`); `GET /api/openapi.json` serves that checked-in
   `openapi.json` directly (a static import, compiled into the route's bundle) rather than calling
   `generateOpenApiDocument()` at request time — Next's build-time bundling of that route resolves a
   second, separate `zod` module instance from the one `openapi/common.ts` extends via

@@ -18,15 +18,15 @@ export default function RewardsScreen() {
 
   const load = useCallback(async () => {
     const [rewardsRes, membersRes] = await Promise.all([
-      apiClient.get<Reward[]>("/api/rewards"),
-      apiClient.get<FamilyMember[]>("/api/family-members"),
+      apiClient.get("/rewards"),
+      apiClient.get("/family-members"),
     ]);
     const activeRewards = (rewardsRes.data ?? []).filter((r) => r.active);
     const allMembers = membersRes.data ?? [];
     setRewards(activeRewards);
     setMembers(allMembers);
     const balanceResults = await Promise.all(
-      allMembers.map((m) => apiClient.get<MemberBalance>(`/api/family-members/${m.id}/balance`)),
+      allMembers.map((m) => apiClient.get("/family-members/{id}/balance", { path: { id: m.id } })),
     );
     setBalances(balanceResults.map((r, i) => r.data ?? { memberId: allMembers[i].id, points: 0, currencyCents: 0 }));
     setLoading(false);
@@ -40,9 +40,9 @@ export default function RewardsScreen() {
 
   async function submitRedeem(pin: string): Promise<boolean> {
     if (!redeeming) return false;
-    const res = await apiClient.post<{ id: string }>(`/api/rewards/${redeeming.reward.id}/redeem`, {
-      memberId: redeeming.memberId,
-      pin,
+    const res = await apiClient.post("/rewards/{id}/redeem", {
+      path: { id: redeeming.reward.id },
+      body: { memberId: redeeming.memberId, pin },
     });
     if (res.error) return false;
     setRedeeming(null);

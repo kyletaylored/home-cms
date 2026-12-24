@@ -79,6 +79,18 @@ let schema design fall out of the UI as an afterthought:
      `pnpm --filter server openapi:generate` afterward and commit the regenerated
      `openapi.json`/`openapi.yaml` alongside the route change. A route change without a matching spec
      update is an incomplete PR, not a follow-up.
+   - **Contract with mobile**: an installed app can be older or newer than the server, so change the spec
+     first, then the handler, then the callers, and keep changes additive: new paths, optional request
+     fields, new response fields. `openapi:generate` also writes the types `apps/mobile` calls the API
+     with (`lib/api/schema.ts`; commit it too).
+     - **Removing something**: mark it `deprecated: true` with an `x-sunset` date (`YYYY-MM-DD`) in one
+       PR, move the callers off it, and remove it in a later PR once the date has passed.
+     - **Breaking it anyway**: add the line the failing check prints, with a reason, to
+       `apps/server/openapi/breaking-changes.md` in the same PR, and say so in the PR body.
+     - **CI** ("API contract" job) runs `openapi:check` (generated files are current; every route has an
+       operation and the reverse) and `openapi:breaking` (oasdiff against the base branch).
+     - Not decided yet: which server versions a mobile build supports, and so the minimum sunset notice
+       ([issue 87](https://github.com/kyletaylored/home-cms/issues/87)). Ask Kyle; don't assume one.
 10. **[`DESIGN.md`](DESIGN.md) is the design system for web and mobile** — read it before adding or
     changing a screen, and check new UI against the design system page on the docs site (`apps/site`, `/design/`), which renders
     the app's real components. Tokens

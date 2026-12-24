@@ -6,11 +6,6 @@ import type { ChoreBoardItem, FamilyMember } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 
-interface BoardResponse {
-  items: ChoreBoardItem[];
-  members: FamilyMember[];
-}
-
 export default function KidsChoresScreen() {
   const router = useRouter();
   const { memberId, memberName, select } = useKidSession();
@@ -21,13 +16,13 @@ export default function KidsChoresScreen() {
   useEffect(() => {
     if (memberId) return;
     (async () => {
-      const res = await apiClient.get<FamilyMember[]>("/api/family-members");
+      const res = await apiClient.get("/family-members");
       setKids((res.data ?? []).filter((m) => m.isKid === 1));
     })();
   }, [memberId]);
 
   const load = useCallback(async () => {
-    const res = await apiClient.get<BoardResponse>("/api/chores/board");
+    const res = await apiClient.get("/chores/board");
     setItems(res.data?.items ?? []);
   }, []);
 
@@ -43,7 +38,7 @@ export default function KidsChoresScreen() {
   async function complete(item: ChoreBoardItem) {
     if (!memberId) return;
     burstScale.value = withSequence(withTiming(1.5, { duration: 200 }), withTiming(0, { duration: 300 }));
-    await apiClient.post(`/api/chores/${item.chore.id}/complete`, { memberId });
+    await apiClient.post("/chores/{id}/complete", { path: { id: item.chore.id }, body: { memberId } });
     load();
   }
 

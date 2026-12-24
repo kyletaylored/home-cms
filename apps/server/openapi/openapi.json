@@ -3602,10 +3602,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "accessToken": {
                           "type": "string"
@@ -3758,10 +3755,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -3846,10 +3840,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -3903,17 +3894,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/User"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/User"
                     },
                     "error": {
                       "type": [
@@ -4031,17 +4012,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/User"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/User"
                     },
                     "error": {
                       "type": [
@@ -4217,10 +4188,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "accessToken": {
                           "type": "string"
@@ -4374,10 +4342,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -4487,10 +4452,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -4637,10 +4599,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "valid": {
                           "type": "boolean"
@@ -4814,10 +4773,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "allOf": [
                           {
@@ -4827,19 +4783,19 @@
                             "type": "object",
                             "properties": {
                               "familyMember": {
-                                "allOf": [
+                                "anyOf": [
                                   {
                                     "$ref": "#/components/schemas/FamilyMember"
                                   },
                                   {
-                                    "type": [
-                                      "object",
-                                      "null"
-                                    ]
+                                    "type": "null"
                                   }
                                 ]
                               }
-                            }
+                            },
+                            "required": [
+                              "familyMember"
+                            ]
                           }
                         ]
                       }
@@ -5013,32 +4969,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/User"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ],
-                          "properties": {
-                            "familyMember": {
-                              "allOf": [
-                                {
-                                  "$ref": "#/components/schemas/FamilyMember"
-                                },
-                                {
-                                  "type": [
-                                    "object",
-                                    "null"
-                                  ]
-                                }
-                              ]
-                            }
-                          }
-                        }
-                      ]
+                      "$ref": "#/components/schemas/User"
                     },
                     "error": {
                       "type": [
@@ -5319,32 +5250,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/User"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ],
-                          "properties": {
-                            "familyMember": {
-                              "allOf": [
-                                {
-                                  "$ref": "#/components/schemas/FamilyMember"
-                                },
-                                {
-                                  "type": [
-                                    "object",
-                                    "null"
-                                  ]
-                                }
-                              ]
-                            }
-                          }
-                        }
-                      ]
+                      "$ref": "#/components/schemas/User"
                     },
                     "error": {
                       "type": [
@@ -5584,10 +5490,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -5785,10 +5688,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "allOf": [
                           {
@@ -5944,10 +5844,7 @@
                           "$ref": "#/components/schemas/FamilyMember"
                         },
                         {
-                          "type": [
-                            "object",
-                            "null"
-                          ],
+                          "type": "object",
                           "properties": {
                             "avoidances": {
                               "type": "array",
@@ -6174,10 +6071,7 @@
                           "$ref": "#/components/schemas/FamilyMember"
                         },
                         {
-                          "type": [
-                            "object",
-                            "null"
-                          ],
+                          "type": "object",
                           "properties": {
                             "avoidances": {
                               "type": "array",
@@ -6392,10 +6286,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -6564,10 +6455,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Avoidance"
                       }
@@ -6697,17 +6585,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/Avoidance"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/Avoidance"
                     },
                     "error": {
                       "type": [
@@ -6918,10 +6796,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -7091,17 +6966,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/MemberBalance"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/MemberBalance"
                     },
                     "error": {
                       "type": [
@@ -7274,17 +7139,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/BankTransaction"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/BankTransaction"
                     },
                     "error": {
                       "type": [
@@ -7604,10 +7459,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "items": {
                           "type": "array",
@@ -7867,17 +7719,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/Recipe"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/Recipe"
                     },
                     "error": {
                       "type": [
@@ -8050,10 +7892,7 @@
                           "$ref": "#/components/schemas/Recipe"
                         },
                         {
-                          "type": [
-                            "object",
-                            "null"
-                          ],
+                          "type": "object",
                           "properties": {
                             "components": {
                               "type": "array",
@@ -8223,17 +8062,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/Recipe"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/Recipe"
                     },
                     "error": {
                       "type": [
@@ -8434,10 +8263,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -8628,10 +8454,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "imageUrl": {
                           "type": "string"
@@ -8842,10 +8665,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/MealRating"
                       }
@@ -8983,10 +8803,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "id": {
                           "type": "string"
@@ -9217,10 +9034,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/CatalogItem"
                       }
@@ -9379,17 +9193,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/CatalogItem"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/CatalogItem"
                     },
                     "error": {
                       "type": [
@@ -9427,17 +9231,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/CatalogItem"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/CatalogItem"
                     },
                     "error": {
                       "type": [
@@ -9606,10 +9400,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/KidsPickWithRecipe"
                       }
@@ -9761,10 +9552,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "id": {
                           "type": "string"
@@ -9822,10 +9610,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "id": {
                           "type": "string"
@@ -9979,10 +9764,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -10125,10 +9907,7 @@
                           "$ref": "#/components/schemas/MealPlan"
                         },
                         {
-                          "type": [
-                            "object",
-                            "null"
-                          ],
+                          "type": "object",
                           "properties": {
                             "entries": {
                               "type": "array",
@@ -10296,17 +10075,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/MealPlan"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/MealPlan"
                     },
                     "error": {
                       "type": [
@@ -10486,17 +10255,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/MealPlanEntry"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/MealPlanEntry"
                     },
                     "error": {
                       "type": [
@@ -10687,17 +10446,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/MealPlanEntry"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/MealPlanEntry"
                     },
                     "error": {
                       "type": [
@@ -10875,10 +10624,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -11036,10 +10782,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/MealPlanEntry"
                       }
@@ -11359,17 +11102,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/ShoppingList"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/ShoppingList"
                     },
                     "error": {
                       "type": [
@@ -11495,10 +11228,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "allOf": [
                           {
@@ -11642,10 +11372,7 @@
                           "$ref": "#/components/schemas/Chore"
                         },
                         {
-                          "type": [
-                            "object",
-                            "null"
-                          ],
+                          "type": "object",
                           "properties": {
                             "assignments": {
                               "type": "array",
@@ -11831,10 +11558,7 @@
                           "$ref": "#/components/schemas/Chore"
                         },
                         {
-                          "type": [
-                            "object",
-                            "null"
-                          ],
+                          "type": "object",
                           "properties": {
                             "assignments": {
                               "type": "array",
@@ -12016,17 +11740,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/Chore"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/Chore"
                     },
                     "error": {
                       "type": [
@@ -12228,10 +11942,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -12400,10 +12111,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/ChoreAssignment"
                       }
@@ -12539,17 +12247,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/ChoreAssignment"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/ChoreAssignment"
                     },
                     "error": {
                       "type": [
@@ -12836,17 +12534,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/ChoreAssignment"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/ChoreAssignment"
                     },
                     "error": {
                       "type": [
@@ -13055,10 +12743,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -13251,17 +12936,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/ChoreCompletion"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/ChoreCompletion"
                     },
                     "error": {
                       "type": [
@@ -13423,10 +13098,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "items": {
                           "type": "array",
@@ -13532,10 +13204,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Reward"
                       }
@@ -13664,17 +13333,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/Reward"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/Reward"
                     },
                     "error": {
                       "type": [
@@ -13842,17 +13501,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/Reward"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/Reward"
                     },
                     "error": {
                       "type": [
@@ -14020,17 +13669,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/Reward"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/Reward"
                     },
                     "error": {
                       "type": [
@@ -14232,10 +13871,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -14429,17 +14065,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/BankTransaction"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/BankTransaction"
                     },
                     "error": {
                       "type": [
@@ -14700,10 +14326,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/CalendarEvent"
                       }
@@ -14835,17 +14458,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/CalendarEvent"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/CalendarEvent"
                     },
                     "error": {
                       "type": [
@@ -14978,17 +14591,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/CalendarEvent"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/CalendarEvent"
                     },
                     "error": {
                       "type": [
@@ -15157,17 +14760,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/CalendarEvent"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/CalendarEvent"
                     },
                     "error": {
                       "type": [
@@ -15334,10 +14927,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -15620,10 +15210,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "type": "object",
                         "properties": {
@@ -15790,10 +15377,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "synced": {
                           "type": "integer"
@@ -15987,10 +15571,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/UnifiedCalendarItem"
                       }
@@ -16120,17 +15701,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/CalendarViewPreference"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/CalendarViewPreference"
                     },
                     "error": {
                       "type": [
@@ -16251,17 +15822,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/CalendarViewPreference"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/CalendarViewPreference"
                     },
                     "error": {
                       "type": [
@@ -16422,10 +15983,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Task"
                       }
@@ -16543,17 +16101,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/Task"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/Task"
                     },
                     "error": {
                       "type": [
@@ -16686,17 +16234,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/Task"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/Task"
                     },
                     "error": {
                       "type": [
@@ -16866,17 +16404,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/Task"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/Task"
                     },
                     "error": {
                       "type": [
@@ -17043,10 +16571,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -17166,10 +16691,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "status": {
                           "type": "string",
@@ -17293,10 +16815,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "recipe": {
                           "type": "object",
@@ -17505,10 +17024,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "raw": {
                           "type": "string"
@@ -17581,10 +17097,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "event": {
                           "$ref": "#/components/schemas/DigitizedEvent"
@@ -17704,10 +17217,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "raw": {
                           "type": "string"
@@ -17779,10 +17289,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/PexelsPhoto"
                       }
@@ -17908,10 +17415,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/List"
                       }
@@ -18012,10 +17516,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "id": {
                           "type": "string"
@@ -18181,17 +17682,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/List"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/List"
                     },
                     "error": {
                       "type": [
@@ -18333,17 +17824,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/List"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/List"
                     },
                     "error": {
                       "type": [
@@ -18510,10 +17991,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -18659,10 +18137,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "id": {
                           "type": "string"
@@ -18876,17 +18351,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/ListItem"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/ListItem"
                     },
                     "error": {
                       "type": [
@@ -19060,10 +18525,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -19208,10 +18670,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "avatarUrl": {
                           "type": "string"
@@ -19340,10 +18799,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -19503,10 +18959,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "additionalProperties": {
                         "type": "string"
                       }
@@ -19642,10 +19095,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "additionalProperties": {
                         "type": "string"
                       }
@@ -19818,10 +19268,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "valid": {
                           "type": "boolean"
@@ -19985,10 +19432,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -20124,10 +19568,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "valid": {
                           "type": "boolean"
@@ -20291,10 +19732,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -20430,10 +19868,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "valid": {
                           "type": "boolean"
@@ -20597,10 +20032,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -20725,10 +20157,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "provider": {
                           "type": "string",
@@ -20839,10 +20268,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "provider": {
                           "type": "string",
@@ -21014,17 +20440,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/NavOrientation"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/NavOrientation"
                     },
                     "error": {
                       "type": [
@@ -21122,17 +20538,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/NavOrientation"
-                        },
-                        {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
-                        }
-                      ]
+                      "$ref": "#/components/schemas/NavOrientation"
                     },
                     "error": {
                       "type": [
@@ -21305,10 +20711,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "valid": {
                           "type": "boolean"
@@ -21472,10 +20875,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -21600,10 +21000,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "source": {
                           "type": "string"
@@ -21758,10 +21155,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "source": {
                           "type": "string",
@@ -21928,10 +21322,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "source": {
                           "type": "string"
@@ -22085,10 +21476,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "success": {
                           "type": "boolean"
@@ -22255,10 +21643,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "configured": {
                           "type": "boolean"
@@ -22399,10 +21784,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "configured": {
                           "type": "boolean",
@@ -22569,10 +21951,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "configured": {
                           "type": "boolean",
@@ -22707,10 +22086,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "sent": {
                           "type": "boolean",
@@ -22910,10 +22286,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "mode": {
                           "type": "string",
@@ -23084,10 +22457,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "layoutId": {
                           "type": "string"
@@ -23431,10 +22801,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -23614,10 +22981,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "id": {
                           "type": "string"
@@ -23848,10 +23212,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "id": {
                           "type": "string"
@@ -24033,10 +23394,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -24161,10 +23519,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "array",
-                        "null"
-                      ],
+                      "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Notification"
                       }
@@ -24266,10 +23621,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {
@@ -24358,10 +23710,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {}
                     },
                     "error": {

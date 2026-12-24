@@ -1,5 +1,5 @@
 import { ScrollView, View, Text, Pressable } from "react-native";
-import type { ShoppingList, ShoppingItem } from "@home-cms/shared";
+import type { ShoppingItem } from "@home-cms/shared";
 import { useApi } from "@/lib/hooks/use-api";
 import { useShoppingChecks } from "@/lib/hooks/use-shopping-checks";
 import { useTabletLayout } from "@/lib/hooks/use-tablet-layout";
@@ -43,7 +43,7 @@ function ItemRow({ item, weekStart }: { item: ShoppingItem; weekStart: string })
 export default function ShoppingScreen() {
   const { isTablet } = useTabletLayout();
   const weekStart = currentWeekStart();
-  const { data: list } = useApi<ShoppingList>(`/api/shopping-list?week_start=${weekStart}`);
+  const { data: list } = useApi("/shopping-list", { query: { week_start: weekStart } });
 
   return (
     <ScrollView>

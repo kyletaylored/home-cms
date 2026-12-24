@@ -22,7 +22,7 @@ export default function KidsPicksScreen() {
 
   const load = useCallback(async () => {
     const weekStart = currentWeekStart();
-    const res = await apiClient.get<KidsPickWithRecipe[]>(`/api/kids-picks?week_start=${weekStart}`);
+    const res = await apiClient.get("/kids-picks", { query: { week_start: weekStart } });
     const all = res.data ?? [];
     setPicks(memberId ? all.filter((p) => p.memberId === memberId) : all);
   }, [memberId]);
@@ -32,7 +32,7 @@ export default function KidsPicksScreen() {
   }, [load]);
 
   async function removePick(id: string) {
-    await apiClient.delete(`/api/kids-picks/${id}`);
+    await apiClient.delete("/kids-picks/{id}", { path: { id } });
     load();
   }
 

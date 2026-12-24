@@ -27,12 +27,14 @@ green is the only accent; sentence case; no emoji as UI decoration.
 import { apiClient } from '@/lib/api/client';
 
 // GET
-const { data, error } = await apiClient.get('/recipes?page=1');
+const { data, error } = await apiClient.get('/recipes', { query: { page: '1' } });
 
 // POST
-const { data, error } = await apiClient.post('/recipes', body);
+const { data, error } = await apiClient.post('/recipes/{id}/ratings', { path: { id }, body });
 
-// Also apiClient.patch(path, body) and apiClient.delete(path).
+// Also apiClient.patch and apiClient.delete. Paths are the OpenAPI spec's (no /api prefix); parameters,
+// body and response types come from it. For a response type, use ApiData<'get', '/recipes'> from
+// '@/lib/api/contract' instead of declaring one.
 
 // The client automatically:
 // - Injects Authorization header from expo-secure-store

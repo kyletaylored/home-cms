@@ -1,5 +1,8 @@
 import * as SQLite from "expo-sqlite";
-import type { Recipe, MealPlan } from "@home-cms/shared";
+import type { Recipe } from "@home-cms/shared";
+import type { ApiData } from "@/lib/api/contract";
+
+type MealPlanWithEntries = ApiData<"get", "/meal-plans">;
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
@@ -51,12 +54,12 @@ export async function getCachedRecipes(): Promise<Recipe[]> {
   return (await getCacheValue<Recipe[]>("recipes")) ?? [];
 }
 
-export async function cachePlan(weekStart: string, plan: MealPlan): Promise<void> {
+export async function cachePlan(weekStart: string, plan: MealPlanWithEntries): Promise<void> {
   await setCacheValue(`plan:${weekStart}`, plan);
 }
 
-export async function getCachedPlan(weekStart: string): Promise<MealPlan | null> {
-  return getCacheValue<MealPlan>(`plan:${weekStart}`);
+export async function getCachedPlan(weekStart: string): Promise<MealPlanWithEntries | null> {
+  return getCacheValue<MealPlanWithEntries>(`plan:${weekStart}`);
 }
 
 export async function getCacheAge(key: string): Promise<number | null> {

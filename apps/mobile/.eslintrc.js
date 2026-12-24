@@ -12,5 +12,10 @@ module.exports = {
       files: ["metro.config.js", "babel.config.js", "tailwind.config.js"],
       env: { node: true },
     },
+    {
+      // The hoisted plugin (v8) crashes on a mapped type parsed by eslint-config-expo's parser (v7).
+      files: ["lib/api/contract.ts"],
+      rules: { "@typescript-eslint/no-unused-vars": "off" },
+    },
   ],
 };

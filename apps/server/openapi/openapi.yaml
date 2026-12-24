@@ -2547,9 +2547,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       accessToken:
                         type: string
@@ -2650,9 +2648,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -2709,9 +2705,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -2734,7 +2728,7 @@ paths:
       tags:
         - Auth
       summary: Get the current authenticated user's profile
-      security: &a1
+      security:
         - bearerAuth: []
       responses:
         "200":
@@ -2745,11 +2739,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/User"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/User"
                   error:
                     type:
                       - object
@@ -2796,7 +2786,8 @@ paths:
       description: Self-service edit — name/email, and optionally a password change
         (requires currentPassword). Never touches role; that's admin-only via
         PATCH /users/{id}.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -2827,11 +2818,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/User"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/User"
                   error:
                     type:
                       - object
@@ -2946,9 +2933,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       accessToken:
                         type: string
@@ -3051,9 +3036,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -3127,9 +3110,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -3203,7 +3184,8 @@ paths:
       description: Used to gate PIN-protected actions (reward redemption, payouts) —
         see POST /settings/kids-pin to set it. Wrong attempts are rate limited
         and shared with every other PIN-gated route (see the 429 response).
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -3226,9 +3208,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       valid:
                         type: boolean
@@ -3305,7 +3285,7 @@ paths:
             device's count and the household's recent failures; setting a new
             PIN (POST /settings/kids-pin) clears everything. While locked, even
             the correct PIN is rejected.
-          headers: &a2
+          headers:
             Retry-After:
               description: Seconds until PIN checks are accepted again
               schema:
@@ -3336,7 +3316,8 @@ paths:
       tags:
         - Users
       summary: List all login accounts (admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: All users, each with its linked family_members row if any
@@ -3346,20 +3327,18 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       allOf:
                         - $ref: "#/components/schemas/User"
                         - type: object
                           properties:
                             familyMember:
-                              allOf:
+                              anyOf:
                                 - $ref: "#/components/schemas/FamilyMember"
-                                - type:
-                                    - object
-                                    - "null"
+                                - type: "null"
+                          required:
+                            - familyMember
                   error:
                     type:
                       - object
@@ -3428,7 +3407,8 @@ paths:
       summary: Create a login account (admin only)
       description: Either links to an existing loginless family_members row via
         familyMemberId, or creates a new one alongside the user.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -3473,18 +3453,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/User"
-                      - type:
-                          - object
-                          - "null"
-                        properties:
-                          familyMember:
-                            allOf:
-                              - $ref: "#/components/schemas/FamilyMember"
-                              - type:
-                                  - object
-                                  - "null"
+                    $ref: "#/components/schemas/User"
                   error:
                     type:
                       - object
@@ -3626,7 +3595,8 @@ paths:
         - Users
       summary: Update another user's account (admin only)
       description: Refuses to demote the last remaining admin.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -3667,18 +3637,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/User"
-                      - type:
-                          - object
-                          - "null"
-                        properties:
-                          familyMember:
-                            allOf:
-                              - $ref: "#/components/schemas/FamilyMember"
-                              - type:
-                                  - object
-                                  - "null"
+                    $ref: "#/components/schemas/User"
                   error:
                     type:
                       - object
@@ -3819,7 +3778,8 @@ paths:
       description: Nulls out the linked family_members.userId first (that row's own
         data — name, avoidances, chore/recipe attribution — is kept); refuses to
         delete the last remaining admin.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -3835,9 +3795,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -3955,7 +3913,8 @@ paths:
         - Family Members
       summary: List all family members
       description: Each member includes its avoidances joined in.
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: All family members
@@ -3965,9 +3924,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       allOf:
                         - $ref: "#/components/schemas/FamilyMember"
@@ -4022,7 +3979,8 @@ paths:
       tags:
         - Family Members
       summary: Create a family member (family_manager or admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -4064,9 +4022,7 @@ paths:
                   data:
                     allOf:
                       - $ref: "#/components/schemas/FamilyMember"
-                      - type:
-                          - object
-                          - "null"
+                      - type: object
                         properties:
                           avoidances:
                             type: array
@@ -4165,7 +4121,8 @@ paths:
         - Family Members
       summary: Update a family member (family_manager or admin only)
       description: All fields optional — only the fields present in the body are changed.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -4210,9 +4167,7 @@ paths:
                   data:
                     allOf:
                       - $ref: "#/components/schemas/FamilyMember"
-                      - type:
-                          - object
-                          - "null"
+                      - type: object
                         properties:
                           avoidances:
                             type: array
@@ -4336,7 +4291,8 @@ paths:
         referencing this member are nulled out first (that content is kept, just
         unattributed) since those FKs lost their ON DELETE action via a later
         ALTER TABLE migration.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -4352,9 +4308,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -4446,7 +4400,8 @@ paths:
       tags:
         - Family Members
       summary: List a family member's food avoidances
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -4462,9 +4417,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/Avoidance"
                   error:
@@ -4510,7 +4463,8 @@ paths:
       tags:
         - Family Members
       summary: Add a food avoidance to a family member (family_manager or admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -4547,11 +4501,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/Avoidance"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/Avoidance"
                   error:
                     type:
                       - object
@@ -4665,7 +4615,8 @@ paths:
       tags:
         - Family Members
       summary: Remove a family member's food avoidance (family_manager or admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -4686,9 +4637,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -4783,7 +4732,8 @@ paths:
       description: Points and currency balances are never stored — computed live as
         the sum of chore-completion reward amounts plus bank transactions
         (redemptions/payouts/corrections) for the member.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -4799,11 +4749,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/MemberBalance"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/MemberBalance"
                   error:
                     type:
                       - object
@@ -4879,7 +4825,8 @@ paths:
         `amount` is signed: negative records as transactionType \"payout\",
         positive as \"adjustment\". The body's `memberId` must match the `{id}`
         path segment."
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -4922,11 +4869,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/BankTransaction"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/BankTransaction"
                   error:
                     type:
                       - object
@@ -5046,7 +4989,11 @@ paths:
             device's count and the household's recent failures; setting a new
             PIN (POST /settings/kids-pin) clears everything. While locked, even
             the correct PIN is rejected.
-          headers: *a2
+          headers:
+            Retry-After:
+              description: Seconds until PIN checks are accepted again
+              schema:
+                type: integer
           content:
             application/json:
               schema:
@@ -5077,7 +5024,8 @@ paths:
         range/kid_friendly/food_group) and pagination. Each item includes
         computed avgRating and avoidanceFlags (based on all family members'
         avoidances, not scoped to any one member).
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -5142,9 +5090,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       items:
                         type: array
@@ -5208,7 +5154,8 @@ paths:
         user's linked family_members row, never accepted from the client.
         Accepts components and ingredients inline alongside the core recipe
         fields.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -5322,11 +5269,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/Recipe"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/Recipe"
                   error:
                     type:
                       - object
@@ -5417,7 +5360,8 @@ paths:
       tags:
         - Recipes
       summary: Get a recipe with its components, ingredients, and ratings
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -5435,9 +5379,7 @@ paths:
                   data:
                     allOf:
                       - $ref: "#/components/schemas/Recipe"
-                      - type:
-                          - object
-                          - "null"
+                      - type: object
                         properties:
                           components:
                             type: array
@@ -5523,7 +5465,8 @@ paths:
       summary: Update a recipe (family_manager+)
       description: Partial update of core recipe fields only (see UpdateRecipeSchema)
         — components/ingredients are not editable through this route.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -5546,11 +5489,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/Recipe"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/Recipe"
                   error:
                     type:
                       - object
@@ -5663,7 +5602,8 @@ paths:
       tags:
         - Recipes
       summary: Delete a recipe (family_manager+)
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -5679,9 +5619,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -5777,7 +5715,8 @@ paths:
         only, 5MB max. Stored on disk next to the SQLite file (see
         lib/images/uploads.ts) and served back through /api/uploads/*, not Next
         static file serving. Sets the recipe's imageUrl to the new path.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -5807,9 +5746,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       imageUrl:
                         type: string
@@ -5929,7 +5866,8 @@ paths:
       tags:
         - Recipes
       summary: List a recipe's ratings
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -5945,9 +5883,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/MealRating"
                   error:
@@ -5997,7 +5933,8 @@ paths:
         Not upsert-by-uniqueness: repeated calls create additional rating rows
         (there's no unique constraint on recipeId+ratedByMemberId+cookedOn),
         which is what feeds avgRating on the recipe."
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -6039,9 +5976,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       id:
                         type: string
@@ -6165,7 +6100,8 @@ paths:
       summary: Search the ingredient catalog
       description: "`search` is required (min 1 char after trim) — this route has no
         unfiltered listing mode."
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -6194,9 +6130,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/CatalogItem"
                   error:
@@ -6269,7 +6203,8 @@ paths:
         lowercased/trimmed name already exists, returns that existing item with
         200 instead of creating a duplicate (isBuiltin: 0 items only originate
         here; seeded items have isBuiltin: 1)."
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -6304,11 +6239,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/CatalogItem"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/CatalogItem"
                   error:
                     type:
                       - object
@@ -6333,11 +6264,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/CatalogItem"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/CatalogItem"
                   error:
                     type:
                       - object
@@ -6429,7 +6356,8 @@ paths:
         - Kids Picks
       summary: List a week's kid-submitted recipe picks
       description: "`week_start` query param is required."
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -6445,9 +6373,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/KidsPickWithRecipe"
                   error:
@@ -6520,7 +6446,8 @@ paths:
         restriction (kids mode typically drives this). Idempotent on (recipeId,
         memberId, weekStart): a duplicate call returns the existing pick with
         200 rather than creating a second row."
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -6548,9 +6475,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       id:
                         type: string
@@ -6589,9 +6514,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       id:
                         type: string
@@ -6674,7 +6597,8 @@ paths:
         - Kids Picks
       summary: Remove a kid's pick
       description: Any authenticated household member can delete — no role restriction.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -6690,9 +6614,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -6765,7 +6687,8 @@ paths:
         param; if none exists yet, creates an empty one attributed to the
         caller. Always returns the plan with that week's entries joined in, each
         entry carrying its serialized recipe (if entryKind is "recipe").
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -6786,9 +6709,7 @@ paths:
                   data:
                     allOf:
                       - $ref: "#/components/schemas/MealPlan"
-                      - type:
-                          - object
-                          - "null"
+                      - type: object
                         properties:
                           entries:
                             type: array
@@ -6865,7 +6786,8 @@ paths:
       tags:
         - Meal Plans
       summary: Update a meal plan's notes
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -6893,11 +6815,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/MealPlan"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/MealPlan"
                   error:
                     type:
                       - object
@@ -6991,7 +6909,8 @@ paths:
       description: 'Body shape depends on entryKind (discriminated union): "recipe"
         requires recipeId, "leftovers" requires leftoverSourceEntryId (another
         entry in the same plan), "freeform" requires a non-empty freeformLabel.'
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -7014,11 +6933,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/MealPlanEntry"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/MealPlanEntry"
                   error:
                     type:
                       - object
@@ -7113,7 +7028,8 @@ paths:
       summary: Reschedule a meal plan entry
       description: Only dayOfWeek and/or mealSlot can be changed — moves the entry
         within the plan grid.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -7141,11 +7057,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/MealPlanEntry"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/MealPlanEntry"
                   error:
                     type:
                       - object
@@ -7240,7 +7152,8 @@ paths:
       description: If the entry has a linked Google Calendar event (gcalEventId),
         best-effort deletes that event too (failures are swallowed — the entry
         is removed either way).
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -7261,9 +7174,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -7350,7 +7261,8 @@ paths:
         \"dinner\" meal slot is touched — breakfast/lunch/snack entries are
         never created or removed by this endpoint. A day is also silently
         skipped (not an error) if no recipe candidates remain after filtering."
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -7381,9 +7293,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/MealPlanEntry"
                   error:
@@ -7510,7 +7420,8 @@ paths:
         resolvable recipe are still included with a best-effort summary
         (\"Leftovers\" or the freeform label) and zero duration. Error responses
         (e.g. 404) fall back to the normal { data, error } JSON envelope."
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -7584,7 +7495,8 @@ paths:
         category (staples default to needToBuy). If no plan exists yet for
         week_start, returns an empty list rather than 404 — unlike GET
         /meal-plans, this endpoint never creates a plan as a side effect."
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -7603,11 +7515,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/ShoppingList"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/ShoppingList"
                   error:
                     type:
                       - object
@@ -7677,7 +7585,8 @@ paths:
       tags:
         - Chores
       summary: List all chores, each with its assignments joined in
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: All chores
@@ -7687,9 +7596,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       allOf:
                         - $ref: "#/components/schemas/Chore"
@@ -7747,7 +7654,8 @@ paths:
       description: Must offer at least one of pointsValue/currencyValueCents (enforced
         by CreateChoreSchema's refinement). Attributed to the creating user's
         family_members row, not the users row.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -7780,9 +7688,7 @@ paths:
                   data:
                     allOf:
                       - $ref: "#/components/schemas/Chore"
-                      - type:
-                          - object
-                          - "null"
+                      - type: object
                         properties:
                           assignments:
                             type: array
@@ -7880,7 +7786,8 @@ paths:
       tags:
         - Chores
       summary: Get a single chore with its assignments
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -7898,9 +7805,7 @@ paths:
                   data:
                     allOf:
                       - $ref: "#/components/schemas/Chore"
-                      - type:
-                          - object
-                          - "null"
+                      - type: object
                         properties:
                           assignments:
                             type: array
@@ -7978,7 +7883,8 @@ paths:
         (existing values overlaid with the patch) still offers at least one of
         pointsValue/currencyValueCents, since UpdateChoreSchema allows both to
         be omitted or nulled independently.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -8019,11 +7925,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/Chore"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/Chore"
                   error:
                     type:
                       - object
@@ -8138,7 +8040,8 @@ paths:
       summary: Delete a chore (family_manager or admin only)
       description: chore_assignments and chore_completions cascade at the DB level —
         verified against a test DB, no manual cleanup needed.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -8154,9 +8057,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -8248,7 +8149,8 @@ paths:
       tags:
         - Chores
       summary: List a chore's assignments
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -8264,9 +8166,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/ChoreAssignment"
                   error:
@@ -8314,7 +8214,8 @@ paths:
       summary: Assign a chore to a family member (family_manager or admin only)
       description: One assignment per (chore, member) pair — assigning the same member
         twice conflicts.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -8355,11 +8256,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/ChoreAssignment"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/ChoreAssignment"
                   error:
                     type:
                       - object
@@ -8501,7 +8398,8 @@ paths:
       tags:
         - Chores
       summary: Update a chore assignment's schedule (family_manager or admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -8546,11 +8444,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/ChoreAssignment"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/ChoreAssignment"
                   error:
                     type:
                       - object
@@ -8663,7 +8557,8 @@ paths:
       tags:
         - Chores
       summary: Remove a chore assignment (family_manager or admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -8684,9 +8579,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -8787,7 +8680,8 @@ paths:
         NOT a bank_transactions entry; earned rewards accrue as a computed
         balance (see GET /family-members/{id}/balance) rather than being posted
         as a transaction.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -8818,11 +8712,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/ChoreCompletion"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/ChoreCompletion"
                   error:
                     type:
                       - object
@@ -8924,7 +8814,8 @@ paths:
         null as an open \"Anyone\" pool. Also returns the full family_members
         list alongside, since the board UI needs to render member names/avatars
         without a second round trip."
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Today's chore board plus the family roster
@@ -8934,9 +8825,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       items:
                         type: array
@@ -8993,7 +8882,8 @@ paths:
       tags:
         - Rewards
       summary: List the redeemable reward catalog
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: All rewards
@@ -9003,9 +8893,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/Reward"
                   error:
@@ -9052,7 +8940,8 @@ paths:
         - Rewards
       summary: Create a reward (family_manager or admin only)
       description: Attributed to the creating user's family_members row, not the users row.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -9089,11 +8978,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/Reward"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/Reward"
                   error:
                     type:
                       - object
@@ -9184,7 +9069,8 @@ paths:
       tags:
         - Rewards
       summary: Get a single reward
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -9200,11 +9086,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/Reward"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/Reward"
                   error:
                     type:
                       - object
@@ -9271,7 +9153,8 @@ paths:
       tags:
         - Rewards
       summary: Update a reward (family_manager or admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -9312,11 +9195,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/Reward"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/Reward"
                   error:
                     type:
                       - object
@@ -9433,7 +9312,8 @@ paths:
         TABLE, verified against a test DB) — past redemptions keep their
         transaction record, they just lose the link to a reward that no longer
         exists.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -9449,9 +9329,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -9558,7 +9436,8 @@ paths:
         actually debits the member's balance, since balances are always a
         computed aggregate over bank_transactions + chore_completions, never
         stored directly."
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -9590,11 +9469,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/BankTransaction"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/BankTransaction"
                   error:
                     type:
                       - object
@@ -9714,7 +9589,11 @@ paths:
             device's count and the household's recent failures; setting a new
             PIN (POST /settings/kids-pin) clears everything. While locked, even
             the correct PIN is rejected.
-          headers: *a2
+          headers:
+            Retry-After:
+              description: Seconds until PIN checks are accepted again
+              schema:
+                type: integer
           content:
             application/json:
               schema:
@@ -9746,7 +9625,8 @@ paths:
         Soft-deleted events (deletedAt set) are excluded. Any authenticated user
         may read/write — a family calendar event is inherently collaborative,
         same as a planned dinner.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -9773,9 +9653,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/CalendarEvent"
                   error:
@@ -9821,7 +9699,8 @@ paths:
       tags:
         - Calendar Events
       summary: Create a standalone calendar event
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -9860,11 +9739,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/CalendarEvent"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/CalendarEvent"
                   error:
                     type:
                       - object
@@ -9932,7 +9807,8 @@ paths:
       tags:
         - Calendar Events
       summary: Get a single calendar event
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -9948,11 +9824,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/CalendarEvent"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/CalendarEvent"
                   error:
                     type:
                       - object
@@ -10019,7 +9891,8 @@ paths:
       tags:
         - Calendar Events
       summary: Update a calendar event
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -10060,11 +9933,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/CalendarEvent"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/CalendarEvent"
                   error:
                     type:
                       - object
@@ -10159,7 +10028,8 @@ paths:
         push the cancellation upstream (DELETE to Google, best-effort) before
         it's gone. Standalone events with no googleEventId are soft-deleted too,
         for one uniform code path.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -10175,9 +10045,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -10253,7 +10121,8 @@ paths:
         Cookie or bearer auth, so a plain browser link works. Requires
         family_manager or admin. Error responses (400, 401, 403) use the normal
         { data, error } envelope.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -10360,7 +10229,8 @@ paths:
         server-side to calendars where the Google `accessRole` is `owner` or
         `writer` — read-only subscribed calendars are excluded since this list
         is meant for picking a sync target.
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Writable Google calendars
@@ -10370,9 +10240,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       type: object
                       properties:
@@ -10467,7 +10335,8 @@ paths:
         CalendarSyncConflict objects in its current implementation — there is no
         conflicts array in the response. If no meal plan exists for weekStart,
         resolves to { synced: 0, failed: 0 } rather than erroring."
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -10491,9 +10360,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       synced:
                         type: integer
@@ -10608,7 +10475,8 @@ paths:
         `chore`'s existing `memberId`, for calendar UI color-coding by person;
         `meal` items carry no member attribution since meals aren't assigned to
         an individual."
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -10631,9 +10499,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/UnifiedCalendarItem"
                   error:
@@ -10710,7 +10576,8 @@ paths:
         by default). If no preference has ever been saved, or the account has no
         linked family member, returns the built-in defaults (week view, chores
         filtered off) rather than 404ing.
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: The member's preference, or defaults
@@ -10720,11 +10587,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/CalendarViewPreference"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/CalendarViewPreference"
                   error:
                     type:
                       - object
@@ -10771,7 +10634,8 @@ paths:
       description: Creates the preference row on first save, otherwise merges the
         given fields into the existing row. Requires the signed-in account to
         have a linked family_members row.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -10804,11 +10668,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/CalendarViewPreference"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/CalendarViewPreference"
                   error:
                     type:
                       - object
@@ -10901,7 +10761,8 @@ paths:
       tags:
         - Tasks
       summary: List all tasks
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: All tasks
@@ -10911,9 +10772,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/Task"
                   error:
@@ -10959,7 +10818,8 @@ paths:
       tags:
         - Tasks
       summary: Create a task
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -10988,11 +10848,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/Task"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/Task"
                   error:
                     type:
                       - object
@@ -11060,7 +10916,8 @@ paths:
       tags:
         - Tasks
       summary: Get a single task
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -11076,11 +10933,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/Task"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/Task"
                   error:
                     type:
                       - object
@@ -11149,7 +11002,8 @@ paths:
       summary: Update a task, or mark it complete/reopened
       description: Setting/clearing `completedAt` in the body is also how a task gets
         marked complete or reopened — there's no separate action route.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -11190,11 +11044,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/Task"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/Task"
                   error:
                     type:
                       - object
@@ -11286,7 +11136,8 @@ paths:
       summary: Delete a task
       description: Hard delete, unlike calendar events (which are soft-deleted) —
         tasks have no Google-sync dependency requiring a tombstone.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -11302,9 +11153,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -11383,9 +11232,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       status:
                         type: string
@@ -11461,7 +11308,8 @@ paths:
         (best-effort, LIKE query) against the household's ingredient catalog.
         This only returns the candidate recipe for review — saving it is a
         separate POST /recipes call.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -11478,9 +11326,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       recipe:
                         type: object
@@ -11627,9 +11473,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       raw:
                         type: string
@@ -11661,7 +11505,8 @@ paths:
         /ai/generate, this doesn't create anything itself; the client is
         responsible for the follow-up POST /calendar-events once the user
         confirms.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -11678,9 +11523,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       event:
                         $ref: "#/components/schemas/DigitizedEvent"
@@ -11762,9 +11605,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       raw:
                         type: string
@@ -11792,7 +11633,8 @@ paths:
         - Images
       summary: Search stock photos via Pexels
       description: Used for recipe/event imagery when there's no uploaded photo.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -11808,9 +11650,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/PexelsPhoto"
                   error:
@@ -11881,7 +11721,8 @@ paths:
       tags:
         - Lists
       summary: List all active shopping/todo-style lists, with their items
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: All active lists, each with its items array
@@ -11891,9 +11732,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/List"
                   error:
@@ -11940,7 +11779,8 @@ paths:
         - Lists
       summary: Create a new list
       description: Attributed to the authenticated user's linked family_members row, if any.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -11957,9 +11797,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       id:
                         type: string
@@ -12050,7 +11888,8 @@ paths:
       tags:
         - Lists
       summary: Get a single list with its items
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -12066,11 +11905,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/List"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/List"
                   error:
                     type:
                       - object
@@ -12137,7 +11972,8 @@ paths:
       tags:
         - Lists
       summary: Update a list (rename, change icon, archive via active)
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -12160,11 +11996,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/List"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/List"
                   error:
                     type:
                       - object
@@ -12255,7 +12087,8 @@ paths:
         - Lists
       summary: Delete a list
       description: list_items cascades at the DB level — no separate item cleanup needed.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -12271,9 +12104,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -12344,7 +12175,8 @@ paths:
       summary: Add an item to a list
       description: Attributed to the authenticated user's linked family_members row,
         if any; sortOrder is appended (current item count).
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -12367,9 +12199,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       id:
                         type: string
@@ -12479,7 +12309,8 @@ paths:
       tags:
         - Lists
       summary: Update a list item (label, checked, sortOrder)
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -12507,11 +12338,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/ListItem"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/ListItem"
                   error:
                     type:
                       - object
@@ -12601,7 +12428,8 @@ paths:
       tags:
         - Lists
       summary: Delete a list item
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -12622,9 +12450,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -12696,7 +12522,8 @@ paths:
       description: Multipart upload, not JSON — form field `image` must be a
         JPEG/PNG/WebP file under 5MB. Saved to disk next to the SQLite file (not
         /public) and the user's `avatarUrl` column is updated to point at it.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Avatar image file
         required: true
@@ -12719,9 +12546,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       avatarUrl:
                         type: string
@@ -12794,7 +12619,8 @@ paths:
       tags:
         - Profile
       summary: Remove the custom avatar, reverting to the Gravatar/initials fallback
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Reverted
@@ -12804,9 +12630,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -12906,7 +12730,8 @@ paths:
         AI providers, Pexels, Google OAuth, SMTP password) before returning —
         those are only ever exposed indirectly, e.g. as a boolean "is it set"
         via the dedicated key-management endpoints below.'
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: key -> value map of non-sensitive settings
@@ -12916,9 +12741,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     additionalProperties:
                       type: string
                   error:
@@ -12993,7 +12816,8 @@ paths:
         anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be
         encrypted/hashed rather than stored as plain text. Also 400 when
         `household_timezone` is not a valid IANA time zone name.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -13010,9 +12834,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     additionalProperties:
                       type: string
                   error:
@@ -13108,7 +12930,8 @@ paths:
       description: Validates the key against the Gemini API before storing it
         AES-256-GCM-encrypted; the raw key is never echoed back or logged, only
         whether it validated.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -13126,9 +12949,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       valid:
                         type: boolean
@@ -13223,7 +13044,8 @@ paths:
       tags:
         - Settings
       summary: Clear the household's Gemini API key (admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Cleared
@@ -13233,9 +13055,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -13307,7 +13127,8 @@ paths:
       description: Validates the key against the OpenAI API before storing it
         AES-256-GCM-encrypted, mirroring the Gemini key endpoint exactly. The
         raw key is never echoed back or logged.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -13325,9 +13146,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       valid:
                         type: boolean
@@ -13422,7 +13241,8 @@ paths:
       tags:
         - Settings
       summary: Clear the household's OpenAI API key (admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Cleared
@@ -13432,9 +13252,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -13506,7 +13324,8 @@ paths:
       description: Validates the key with a minimal 1-token message (Anthropic has no
         lightweight list-models endpoint) before storing it
         AES-256-GCM-encrypted. The raw key is never echoed back or logged.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -13524,9 +13343,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       valid:
                         type: boolean
@@ -13621,7 +13438,8 @@ paths:
       tags:
         - Settings
       summary: Clear the household's Anthropic API key (admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Cleared
@@ -13631,9 +13449,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -13707,7 +13523,8 @@ paths:
         calendar digitize-from-photo. Defaults to 'gemini' if never explicitly
         set, preserving pre-existing behavior from before multi-provider
         support.
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: The active provider
@@ -13717,9 +13534,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       provider:
                         type: string
@@ -13776,7 +13591,8 @@ paths:
         validate that the corresponding provider's key is actually configured;
         an unconfigured active provider simply makes generation calls fail with
         AI_NOT_CONFIGURED until a key is added.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -13793,9 +13609,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       provider:
                         type: string
@@ -13900,7 +13714,8 @@ paths:
         'vertical'/'horizontal' force that layout regardless of orientation.
         Returns 'auto' if the account has no linked family member or no
         preference has ever been saved."
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: The member's nav orientation preference
@@ -13910,11 +13725,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/NavOrientation"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/NavOrientation"
                   error:
                     type:
                       - object
@@ -13960,7 +13771,8 @@ paths:
       summary: Set the signed-in member's nav layout preference
       description: Upserts on the member's ui_preferences row. Requires a linked
         family_members row.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -13977,11 +13789,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    allOf:
-                      - $ref: "#/components/schemas/NavOrientation"
-                      - type:
-                          - object
-                          - "null"
+                    $ref: "#/components/schemas/NavOrientation"
                   error:
                     type:
                       - object
@@ -14076,7 +13884,8 @@ paths:
       summary: Set the household's Pexels API key (admin only)
       description: Validates the key against the Pexels API before storing it
         encrypted; the raw key is never echoed back or logged.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -14094,9 +13903,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       valid:
                         type: boolean
@@ -14191,7 +13998,8 @@ paths:
       tags:
         - Settings
       summary: Clear the household's Pexels API key (admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Cleared
@@ -14201,9 +14009,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -14275,7 +14081,8 @@ paths:
       description: Never returns the client secret itself — only where the active
         credentials came from, e.g. "database" (an admin-supplied override) vs.
         an env-var fallback.
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Current credential source
@@ -14285,9 +14092,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       source:
                         type: string
@@ -14361,7 +14166,8 @@ paths:
       summary: Set a database-stored Google OAuth client id/secret override (admin only)
       description: Stored AES-256-GCM-encrypted; takes effect on the next OAuth
         request (built per-request).
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -14388,9 +14194,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       source:
                         type: string
@@ -14488,7 +14292,8 @@ paths:
         - Settings
       summary: Clear the database-stored Google OAuth override, reverting to the
         env-var default (admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Source after clearing (typically the env-var fallback)
@@ -14498,9 +14303,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       source:
                         type: string
@@ -14575,7 +14378,8 @@ paths:
       summary: Set the household's shared Kids Mode PIN (admin only)
       description: 4-6 digit numeric PIN, stored bcrypt-hashed — see POST
         /auth/verify-pin for how it's later checked.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -14600,9 +14404,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       success:
                         type: boolean
@@ -14699,7 +14501,8 @@ paths:
         - Settings
       summary: Check whether SMTP is configured (admin only)
       description: Never returns the stored host/user/password — only a boolean.
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Configuration status
@@ -14709,9 +14512,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       configured:
                         type: boolean
@@ -14784,7 +14585,8 @@ paths:
         - Settings
       summary: Configure outbound SMTP (admin only)
       description: Used for password-reset emails and the test-email endpoint below.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -14801,9 +14603,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       configured:
                         type: boolean
@@ -14900,7 +14700,8 @@ paths:
       tags:
         - Settings
       summary: Clear SMTP configuration (admin only)
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Cleared
@@ -14910,9 +14711,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       configured:
                         type: boolean
@@ -14989,7 +14788,8 @@ paths:
       summary: Send a test email to the current admin's own address (admin only)
       description: Requires the admin's own account to have an email set — this isn't
         a general "send to any address" endpoint.
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Test email sent
@@ -14999,9 +14799,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       sent:
                         type: boolean
@@ -15111,7 +14909,8 @@ paths:
         user login, and setting (resetting settings to DEFAULT_SETTINGS) —
         genuinely back to a first-boot install; the next page load lands on
         /setup. There is no undo."
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -15141,9 +14940,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       mode:
                         type: string
@@ -15251,7 +15048,8 @@ paths:
         widget" picker). Returns an empty widgets array (no layoutId) if the
         account has no linked family member or no layout yet, rather than
         404ing.
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: The member's dashboard layout
@@ -15261,9 +15059,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       layoutId:
                         type: string
@@ -15381,7 +15177,8 @@ paths:
         forecast. Returns null, not an error, when no location has been
         configured in Settings yet, or when an upstream fetch fails and there's
         no cached value to fall back to.
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Current forecast, or null if unavailable
@@ -15456,7 +15253,8 @@ paths:
         widget ids already on the member's layout — a partial list, or any id
         not belonging to the member's layout, rejects the whole request rather
         than applying it partially.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -15502,9 +15300,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -15601,7 +15397,8 @@ paths:
         ensureLayoutId). Rejects widgetDefinitionId values that don't exist in
         the catalog, and rejects adding a widget type already on the layout —
         each widget type can appear at most once per layout in v1.
-      security: *a1
+      security:
+        - bearerAuth: []
       requestBody:
         description: Request body
         required: true
@@ -15624,9 +15421,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       id:
                         type: string
@@ -15751,7 +15546,8 @@ paths:
         shape; this route is a passthrough, not a per-type validator. Same
         ownership check as DELETE on this route: 404s for both \"doesn't exist\"
         and \"belongs to someone else\"."
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -15781,9 +15577,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties:
                       id:
                         type: string
@@ -15888,7 +15682,8 @@ paths:
         household member's widget by guessing its id — returns 404 (not 403) for
         both "doesn't exist" and "belongs to someone else" to avoid confirming
         which ids are valid.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -15904,9 +15699,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -15980,7 +15773,8 @@ paths:
         tasks.dueAt (never stored — there's no scheduled-job infra in this
         codebase yet). Sorted newest first, capped at 50 persisted rows. Returns
         an empty array if the account has no linked family member.
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: Merged, sorted notifications
@@ -15990,9 +15784,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - array
-                      - "null"
+                    type: array
                     items:
                       $ref: "#/components/schemas/Notification"
                   error:
@@ -16041,7 +15833,8 @@ paths:
       summary: Mark a single notification read
       description: A no-op (200, not an error) for synthesized "due soon" notification
         ids (prefixed "task-due:") — those have no backing row to update.
-      security: *a1
+      security:
+        - bearerAuth: []
       parameters:
         - schema:
             type: string
@@ -16057,9 +15850,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:
@@ -16105,7 +15896,8 @@ paths:
       tags:
         - Notifications
       summary: Mark all of the signed-in member's unread notifications read
-      security: *a1
+      security:
+        - bearerAuth: []
       responses:
         "200":
           description: All unread notifications marked read
@@ -16115,9 +15907,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type:
-                      - object
-                      - "null"
+                    type: object
                     properties: {}
                   error:
                     type:

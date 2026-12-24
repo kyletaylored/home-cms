@@ -29,10 +29,11 @@ function errorSchema(exampleCode = "VALIDATION_ERROR") {
 // Every route in this codebase responds with the { data, error } envelope
 // from lib/api/response.ts — success responses null out `error`, failures
 // null out `data`. Model both shapes through this helper so every documented
-// response matches what the handler actually returns.
+// response matches what the handler actually returns. `data` is only nullable
+// where the route can succeed with null: pass `schema.nullable()` there.
 export function envelope<T extends z.ZodType>(dataSchema: T) {
   return z.object({
-    data: dataSchema.nullable(),
+    data: dataSchema,
     error: errorSchema().nullable(),
   });
 }

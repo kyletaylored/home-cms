@@ -6,6 +6,8 @@ Expo React Native app (SDK 51, Expo Router v3). Connects to a self-hosted Home C
 
 - `app/` — file-based routes (Expo Router): `connect.tsx`, `(tabs)/**`, `kids/**`
 - `lib/api/client.ts` — the only place fetch is called; injects auth, retries on 401, times out at 5s
+- `lib/api/schema.ts` — types generated from the server's OpenAPI spec (`pnpm --filter server openapi:generate`); never edit it
+- `lib/api/contract.ts` — turns those types into `apiClient`/`useApi` argument and response types
 - `lib/cache/local-cache.ts` — expo-sqlite offline cache
 - `lib/hooks/**` — `use-api.ts`, `use-tablet-layout.ts`, `use-shopping-checks.ts`
 - `components/**` — RecipeCard, ComplexityBadge, AvoidanceFlag
@@ -21,6 +23,7 @@ instead of chasing exact Gluestack version pins.
 ## Rules
 
 - Never call `fetch` directly from a screen — always go through `apiClient`
+- Never write a response type by hand: `apiClient` and `useApi` infer it from the spec, and `ApiData<"get", "/chores/board">` names it
 - Kids mode (`app/kids/**`) is a fully isolated navigator — no route may reach `(tabs)/settings`
 - Import all shared types/constants/schemas from `@home-cms/shared`, never redefine them locally
 - All interactive components need `accessibilityLabel`/`accessibilityRole`; kids mode touch targets are minimum 56dp

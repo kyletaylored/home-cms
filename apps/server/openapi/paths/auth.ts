@@ -17,12 +17,11 @@ const RefreshRequestSchema = z.object({ refreshToken: z.string() });
 const VerifyPinRequestSchema = z.object({ pin: z.string() });
 const VerifyPinResponseSchema = z.object({ valid: z.boolean() });
 
-// The safe (password/token-stripped) shape returned by every /api/users
-// endpoint — mirrors the destructuring done in each route handler rather
-// than the raw `users` Drizzle row, which also carries passwordHash and
-// googleRefreshToken.
-const SafeUserSchema = Schemas.User.extend({
-  familyMember: Schemas.FamilyMember.nullable().optional(),
+// GET /users joins each login's family member, or null when it has none. The
+// other /users responses are the plain Schemas.User, which already leaves out
+// the raw `users` row's passwordHash and googleRefreshToken.
+const UserWithMemberSchema = Schemas.User.extend({
+  familyMember: Schemas.FamilyMember.nullable(),
 });
 
 export function registerAuthPaths(registry: OpenAPIRegistry) {
@@ -163,7 +162,7 @@ export function registerAuthPaths(registry: OpenAPIRegistry) {
     summary: "List all login accounts (admin only)",
     security: bearerAuth,
     responses: {
-      200: jsonResponse(z.array(SafeUserSchema), "All users, each with its linked family_members row if any"),
+      200: jsonResponse(z.array(UserWithMemberSchema), "All users, each with its linked family_members row if any"),
       401: commonErrors[401],
       403: commonErrors[403],
     },
@@ -180,7 +179,7 @@ export function registerAuthPaths(registry: OpenAPIRegistry) {
     security: bearerAuth,
     request: { body: jsonBody(CreateUserSchema) },
     responses: {
-      201: jsonResponse(SafeUserSchema, "Created"),
+      201: jsonResponse(Schemas.User, "Created"),
       400: commonErrors[400],
       401: commonErrors[401],
       403: commonErrors[403],
@@ -201,7 +200,7 @@ export function registerAuthPaths(registry: OpenAPIRegistry) {
       body: jsonBody(AdminUpdateUserSchema),
     },
     responses: {
-      200: jsonResponse(SafeUserSchema, "Updated"),
+      200: jsonResponse(Schemas.User, "Updated"),
       400: commonErrors[400],
       401: commonErrors[401],
       403: commonErrors[403],
