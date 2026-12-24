@@ -1,0 +1,18 @@
+# Acknowledged breaking API changes
+
+CI fails a pull request that breaks the API contract (`pnpm --filter server openapi:breaking`) unless
+the same pull request adds a line here for each change, with a reason. The failing check prints the lines
+to paste; fill in what follows "Reason:". Only lines added by the pull request count, so older entries
+stay as a record and never cover a new break; don't edit them, because an edited line counts as new.
+
+- `3dc48de1ef18` GET /users: added `#/components/schemas/FamilyMember, subschema #2` to the `data/items/familyMember` response property `anyOf` list for the response status `200`. Reason: the spec wrongly said this is never null; the server has always sent null for a login without a family member, and mobile does not call it (#87).
+- `40cc8ae0eda1` GET /users: the response property `data/items/familyMember` became nullable for the status `200`. Reason: the spec wrongly said this is never null; the server has always sent null for a login without a family member, and mobile does not call it (#87).
+- `8842665c3449` GET /users: the `data/items/familyMember` response's property `type` changed from `object` to `any` for status `200`. Reason: the spec wrongly said this is never null; the server has always sent null for a login without a family member, and mobile does not call it (#87).
+- `c314b853aec8` GET /users: removed the required property `data/items/familyMember/avatarColor` from the response with the `200` status. Reason: the spec wrongly said this is never null; the server has always sent null for a login without a family member, and mobile does not call it (#87).
+- `23c6c1d6c0bc` GET /users: removed the required property `data/items/familyMember/createdAt` from the response with the `200` status. Reason: the spec wrongly said this is never null; the server has always sent null for a login without a family member, and mobile does not call it (#87).
+- `a448fdd090af` GET /users: removed the required property `data/items/familyMember/icon` from the response with the `200` status. Reason: the spec wrongly said this is never null; the server has always sent null for a login without a family member, and mobile does not call it (#87).
+- `271281f39aed` GET /users: removed the required property `data/items/familyMember/id` from the response with the `200` status. Reason: the spec wrongly said this is never null; the server has always sent null for a login without a family member, and mobile does not call it (#87).
+- `b670b545de53` GET /users: removed the required property `data/items/familyMember/isKid` from the response with the `200` status. Reason: the spec wrongly said this is never null; the server has always sent null for a login without a family member, and mobile does not call it (#87).
+- `8e3919ac1eab` GET /users: removed the required property `data/items/familyMember/name` from the response with the `200` status. Reason: the spec wrongly said this is never null; the server has always sent null for a login without a family member, and mobile does not call it (#87).
+- `bd7fccca2128` GET /users: removed the required property `data/items/familyMember/rewardPreference` from the response with the `200` status. Reason: the spec wrongly said this is never null; the server has always sent null for a login without a family member, and mobile does not call it (#87).
+- `1c85c6116e88` GET /users: removed the required property `data/items/familyMember/userId` from the response with the `200` status. Reason: the spec wrongly said this is never null; the server has always sent null for a login without a family member, and mobile does not call it (#87).

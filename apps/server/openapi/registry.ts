@@ -1,5 +1,6 @@
 import { OpenApiGeneratorV31 } from "@asteasolutions/zod-to-openapi";
 import { registry } from "./common";
+import { fixNullableRefs } from "./nullable-refs";
 import "./components";
 
 import { registerAuthPaths } from "./paths/auth";
@@ -24,7 +25,7 @@ registerNotificationPaths(registry);
 
 export function generateOpenApiDocument() {
   const generator = new OpenApiGeneratorV31(registry.definitions);
-  return generator.generateDocument({
+  const document = generator.generateDocument({
     openapi: "3.1.0",
     info: {
       title: "Home CMS API",
@@ -36,4 +37,5 @@ export function generateOpenApiDocument() {
     },
     servers: [{ url: "/api", description: "Same-origin, relative to the deployed server" }],
   });
+  return fixNullableRefs(document);
 }

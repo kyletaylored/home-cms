@@ -2,22 +2,15 @@ import { useState } from "react";
 import { ScrollView, View, Text, Pressable, Modal, TextInput } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import Markdown from "react-native-markdown-display";
-import type { Recipe, Ingredient, RecipeComponent, MealRating } from "@home-cms/shared";
 import { NEED_TO_BUY_CATEGORIES } from "@home-cms/shared";
 import { ComplexityBadge } from "@/components/complexity-badge";
 import { AvoidanceFlagList } from "@/components/avoidance-flag";
 import { useApi } from "@/lib/hooks/use-api";
 import { apiClient, ApiOfflineError } from "@/lib/api/client";
 
-interface RecipeDetail extends Recipe {
-  ingredients: (Ingredient & { name: string; category: string })[];
-  components: RecipeComponent[];
-  ratings: MealRating[];
-}
-
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: recipe, offline, refetch } = useApi<RecipeDetail>(id ? `/api/recipes/${id}` : null);
+  const { data: recipe, offline, refetch } = useApi("/recipes/{id}", id ? { path: { id } } : null);
   const [ratingOpen, setRatingOpen] = useState(false);
   const [rating, setRating] = useState(5);
   const [ratedBy, setRatedBy] = useState("");
@@ -35,10 +28,9 @@ export default function RecipeDetailScreen() {
 
   async function submitRating() {
     try {
-      await apiClient.post(`/api/recipes/${id}/ratings`, {
-        rating,
-        ratedBy: ratedBy || "family",
-        cookedOn: new Date().toISOString().slice(0, 10),
+      await apiClient.post("/recipes/{id}/ratings", {
+        path: { id },
+        body: { rating, ratedBy: ratedBy || "family", cookedOn: new Date().toISOString().slice(0, 10) },
       });
       await refetch();
     } catch (e) {

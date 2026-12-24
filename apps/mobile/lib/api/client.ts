@@ -1,4 +1,13 @@
 import * as SecureStore from "expo-secure-store";
+import {
+  apiPath,
+  type ApiBody,
+  type ApiData,
+  type ApiRequest,
+  type Method,
+  type PathFor,
+  type RequestArgs,
+} from "./contract";
 
 export const SECURE_STORE_KEYS = {
   SERVER_URL: "SERVER_URL",
@@ -20,18 +29,15 @@ export interface ApiEnvelope<T> {
   error: { code: string; message: string } | null;
 }
 
-// Matches apps/server's paginated() response shape (lib/api/response.ts).
-export interface ApiList<T> {
-  items: T[];
-  total: number;
-  page: number;
-  limit: number;
-}
-
 async function getServerUrl(): Promise<string> {
   const url = await SecureStore.getItemAsync(SECURE_STORE_KEYS.SERVER_URL);
   if (!url) throw new ApiOfflineError("No server configured");
   return url.replace(/\/$/, "");
+}
+
+// The connect, login and refresh calls below use `fetch` directly, so their paths are checked here.
+function unauthenticatedPath<M extends Method>(_method: M, path: PathFor<M>): string {
+  return apiPath(path);
 }
 
 async function refreshTokens(): Promise<boolean> {
@@ -40,14 +46,15 @@ async function refreshTokens(): Promise<boolean> {
     const refreshToken = await SecureStore.getItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
     if (!refreshToken) return false;
 
-    const res = await fetch(`${serverUrl}/api/auth/refresh`, {
+    const body: ApiBody<"post", "/auth/refresh"> = { refreshToken };
+    const res = await fetch(serverUrl + unauthenticatedPath("post", "/auth/refresh"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken }),
+      body: JSON.stringify(body),
     });
     if (!res.ok) return false;
 
-    const json: ApiEnvelope<{ accessToken: string; refreshToken: string }> = await res.json();
+    const json: ApiEnvelope<ApiData<"post", "/auth/refresh">> = await res.json();
     if (!json.data) return false;
 
     await SecureStore.setItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN, json.data.accessToken);
@@ -97,11 +104,25 @@ async function request<T>(
   }
 }
 
+function call<M extends Method>(method: M) {
+  return <P extends PathFor<M>>(path: P, ...[init]: RequestArgs<ApiRequest<M, P>>) =>
+    request<ApiData<M, P>>(
+      method.toUpperCase() as Uppercase<M>,
+      apiPath(path, init),
+      init?.body,
+    );
+}
+
+/**
+ * Calls an operation in the OpenAPI spec, by its path there (without `/api`):
+ * `apiClient.post("/recipes/{id}/ratings", { path: { id }, body: { … } })`.
+ * The parameters, body and response types all come from the spec.
+ */
 export const apiClient = {
-  get: <T>(path: string) => request<T>("GET", path),
-  post: <T>(path: string, body: unknown) => request<T>("POST", path, body),
-  patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, body),
-  delete: <T>(path: string) => request<T>("DELETE", path),
+  get: call("get"),
+  post: call("post"),
+  patch: call("patch"),
+  delete: call("delete"),
 };
 
 // Used by the connect screen to verify a candidate server URL before it's
@@ -110,7 +131,7 @@ export async function checkServerHealth(candidateUrl: string): Promise<boolean> 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(`${candidateUrl.replace(/\/$/, "")}/api/health`, {
+    const res = await fetch(candidateUrl.replace(/\/$/, "") + unauthenticatedPath("get", "/health"), {
       signal: controller.signal,
     });
     return res.ok;
@@ -130,16 +151,17 @@ export async function loginToServer(
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(`${baseUrl}/api/auth/login`, {
+    const body: ApiBody<"post", "/auth/login"> = { username, password };
+    const res = await fetch(baseUrl + unauthenticatedPath("post", "/auth/login"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify(body),
       signal: controller.signal,
     });
     if (res.status === 401) return { success: false, error: "invalid_credentials" };
     if (!res.ok) return { success: false, error: "unreachable" };
 
-    const json: ApiEnvelope<{ accessToken: string; refreshToken: string }> = await res.json();
+    const json: ApiEnvelope<ApiData<"post", "/auth/login">> = await res.json();
     if (!json.data) return { success: false, error: "invalid_credentials" };
 
     await SecureStore.setItemAsync(SECURE_STORE_KEYS.SERVER_URL, baseUrl);

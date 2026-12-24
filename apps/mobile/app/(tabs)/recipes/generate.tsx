@@ -2,20 +2,9 @@ import { useState } from "react";
 import { ScrollView, View, Text, TextInput, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { apiClient } from "@/lib/api/client";
+import type { ApiData } from "@/lib/api/contract";
 
-interface GeneratedRecipe {
-  name: string;
-  description: string;
-  instructions: string;
-  complexity: number;
-  cuisine: string;
-  kidFriendly: number;
-  foodGroups: string[];
-  tags: string[];
-  servings: number;
-  prepMinutes: number;
-  cookMinutes: number;
-}
+type GeneratedRecipe = ApiData<"post", "/ai/generate">["recipe"];
 
 export default function GenerateRecipeScreen() {
   const router = useRouter();
@@ -28,11 +17,8 @@ export default function GenerateRecipeScreen() {
     setLoading(true);
     setErrorMessage(null);
     setRecipe(null);
-    const res = await apiClient.post<{ recipe: GeneratedRecipe; raw: string }>("/api/ai/generate", {
-      prompt,
-      constraints: [],
-      cuisine: "any",
-      excludeRecipeNames: [],
+    const res = await apiClient.post("/ai/generate", {
+      body: { prompt, constraints: [], cuisine: "any", excludeRecipeNames: [] },
     });
     setLoading(false);
     if (res.error) {
@@ -44,11 +30,8 @@ export default function GenerateRecipeScreen() {
 
   async function handleSave() {
     if (!recipe) return;
-    const res = await apiClient.post<{ id: string }>("/api/recipes", {
-      ...recipe,
-      source: "ai",
-      components: [],
-      ingredients: [],
+    const res = await apiClient.post("/recipes", {
+      body: { ...recipe, source: "ai", components: [], ingredients: [] },
     });
     if (res.data) router.replace(`/recipes/${res.data.id}`);
   }

@@ -1,13 +1,9 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { ScrollView, View, Text, Pressable } from "react-native";
-import type { ChoreBoardItem, FamilyMember } from "@home-cms/shared";
+import type { ChoreBoardItem } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
-
-interface BoardResponse {
-  items: ChoreBoardItem[];
-  members: FamilyMember[];
-}
+import type { ApiData } from "@/lib/api/contract";
 
 function rewardLabel(chore: ChoreBoardItem["chore"]): string {
   const parts: string[] = [];
@@ -37,12 +33,12 @@ function ChoreCard({ item, onPress }: { item: ChoreBoardItem; onPress: () => voi
 }
 
 export default function ChoresScreen() {
-  const [board, setBoard] = useState<BoardResponse | null>(null);
+  const [board, setBoard] = useState<ApiData<"get", "/chores/board"> | null>(null);
   const [pending, setPending] = useState<ChoreBoardItem | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const res = await apiClient.get<BoardResponse>("/api/chores/board");
+    const res = await apiClient.get("/chores/board");
     if (res.data) setBoard(res.data);
     setLoading(false);
   }, []);
@@ -54,7 +50,7 @@ export default function ChoresScreen() {
   );
 
   async function complete(item: ChoreBoardItem, memberId: string) {
-    await apiClient.post(`/api/chores/${item.chore.id}/complete`, { memberId });
+    await apiClient.post("/chores/{id}/complete", { path: { id: item.chore.id }, body: { memberId } });
     setPending(null);
     load();
   }

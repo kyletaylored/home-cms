@@ -30,7 +30,7 @@ export default function NewRecipeScreen() {
       setIngredientResults([]);
       return;
     }
-    const res = await apiClient.get<CatalogItem[]>(`/api/catalog?search=${encodeURIComponent(term)}`);
+    const res = await apiClient.get("/catalog", { query: { search: term } });
     setIngredientResults(res.data ?? []);
   }
 
@@ -42,21 +42,23 @@ export default function NewRecipeScreen() {
 
   async function handleSave() {
     setSaving(true);
-    const res = await apiClient.post<{ id: string }>("/api/recipes", {
-      name,
-      description: description || null,
-      instructions: instructions || null,
-      servings: 4,
-      prepMinutes: 10,
-      cookMinutes: 20,
-      complexity,
-      kidFriendly: kidFriendly ? 1 : 0,
-      cuisine,
-      foodGroups: [],
-      tags: [],
-      source: "user",
-      components: [],
-      ingredients: ingredientRows.map((row) => ({ catalogId: row.catalogId, quantity: row.quantity || null })),
+    const res = await apiClient.post("/recipes", {
+      body: {
+        name,
+        description: description || null,
+        instructions: instructions || null,
+        servings: 4,
+        prepMinutes: 10,
+        cookMinutes: 20,
+        complexity,
+        kidFriendly: kidFriendly ? 1 : 0,
+        cuisine,
+        foodGroups: [],
+        tags: [],
+        source: "user",
+        components: [],
+        ingredients: ingredientRows.map((row) => ({ catalogId: row.catalogId, quantity: row.quantity || null })),
+      },
     });
     setSaving(false);
     if (res.data) router.replace(`/recipes/${res.data.id}`);

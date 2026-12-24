@@ -82,7 +82,7 @@ describe("apiClient", () => {
 
   it("throws ApiOfflineError when no server URL is configured", async () => {
     (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(null);
-    await expect(apiClient.get("/api/recipes")).rejects.toBeInstanceOf(ApiOfflineError);
+    await expect(apiClient.get("/recipes")).rejects.toBeInstanceOf(ApiOfflineError);
   });
 
   it("injects the Authorization header from secure storage", async () => {
@@ -97,8 +97,46 @@ describe("apiClient", () => {
       json: async () => ({ data: [], error: null }),
     });
 
-    await apiClient.get("/api/recipes");
+    await apiClient.get("/recipes");
     const [, options] = mockFetch.mock.calls[0];
     expect(options.headers.Authorization).toBe("Bearer token123");
+  });
+
+  it("refreshes the token on a 401 and repeats the same request", async () => {
+    const stored: Record<string, string> = {
+      [SECURE_STORE_KEYS.SERVER_URL]: "http://192.168.1.100:3000",
+      [SECURE_STORE_KEYS.ACCESS_TOKEN]: "expired",
+      [SECURE_STORE_KEYS.REFRESH_TOKEN]: "refresh1",
+    };
+    (SecureStore.getItemAsync as jest.Mock).mockImplementation(async (key: string) => stored[key] ?? null);
+    (SecureStore.setItemAsync as jest.Mock).mockImplementation(async (key: string, value: string) => {
+      stored[key] = value;
+    });
+    mockFetch
+      .mockResolvedValueOnce({ ok: false, status: 401 })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { accessToken: "fresh", refreshToken: "refresh2" }, error: null }),
+      })
+      .mockResolvedValueOnce({ ok: true, status: 201, json: async () => ({ data: { id: "done" }, error: null }) });
+
+    const result = await apiClient.post("/chores/{id}/complete", { path: { id: "c1" }, body: { memberId: "m1" } });
+
+    expect(result.data?.id).toBe("done");
+    expect(mockFetch.mock.calls.map(([url]) => url)).toEqual([
+      "http://192.168.1.100:3000/api/chores/c1/complete",
+      "http://192.168.1.100:3000/api/auth/refresh",
+      "http://192.168.1.100:3000/api/chores/c1/complete",
+    ]);
+    const [, retry] = mockFetch.mock.calls[2];
+    expect(retry.headers.Authorization).toBe("Bearer fresh");
+    expect(retry.body).toBe(JSON.stringify({ memberId: "m1" }));
+  });
+
+  it("throws ApiOfflineError when the server can't be reached", async () => {
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValue("http://192.168.1.100:3000");
+    mockFetch.mockRejectedValueOnce(new TypeError("Network request failed"));
+    await expect(apiClient.get("/recipes")).rejects.toBeInstanceOf(ApiOfflineError);
   });
 });

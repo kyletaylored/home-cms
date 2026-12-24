@@ -32,17 +32,15 @@ export default function KidsBrowseScreen() {
   useEffect(() => {
     if (memberId) return;
     (async () => {
-      const res = await apiClient.get<FamilyMember[]>("/api/family-members");
+      const res = await apiClient.get("/family-members");
       setKids((res.data ?? []).filter((m) => m.isKid === 1));
     })();
   }, [memberId]);
 
   const loadRecipes = useCallback(async () => {
-    const params = new URLSearchParams({ limit: "50", kid_friendly: "1" });
-    if (search) params.set("search", search);
-    if (cuisine) params.set("cuisine", cuisine);
-
-    const res = await apiClient.get<{ items: Recipe[] }>(`/api/recipes?${params.toString()}`);
+    const res = await apiClient.get("/recipes", {
+      query: { limit: "50", kid_friendly: "1", search: search || undefined, cuisine: cuisine ?? undefined },
+    });
     const items = res.data?.items ?? [];
     // Server only filters kid_friendly; hard-avoid ingredients still need
     // client-side filtering since there's no dedicated "safe for kids" flag.
@@ -65,10 +63,8 @@ export default function KidsBrowseScreen() {
   async function pickRecipe(recipeId: string) {
     if (!memberId) return;
     burstScale.value = withSequence(withTiming(1.5, { duration: 200 }), withTiming(0, { duration: 300 }));
-    await apiClient.post("/api/kids-picks", {
-      recipeId,
-      memberId,
-      weekStart: currentWeekStart(),
+    await apiClient.post("/kids-picks", {
+      body: { recipeId, memberId, weekStart: currentWeekStart() },
     });
     setToast("Added to your picks!");
     setTimeout(() => setToast(null), 2000);

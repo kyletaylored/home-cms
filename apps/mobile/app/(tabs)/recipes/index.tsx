@@ -17,13 +17,15 @@ export default function RecipesScreen() {
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadRecipes = useCallback(async () => {
-    const params = new URLSearchParams({ limit: "50" });
-    if (search) params.set("search", search);
-    if (cuisine) params.set("cuisine", cuisine);
-    if (kidFriendlyOnly) params.set("kid_friendly", "1");
-
     try {
-      const res = await apiClient.get<{ items: Recipe[] }>(`/api/recipes?${params.toString()}`);
+      const res = await apiClient.get("/recipes", {
+        query: {
+          limit: "50",
+          search: search || undefined,
+          cuisine: cuisine ?? undefined,
+          kid_friendly: kidFriendlyOnly ? "1" : undefined,
+        },
+      });
       if (res.data) {
         setRecipes(res.data.items);
         await cacheRecipes(res.data.items);

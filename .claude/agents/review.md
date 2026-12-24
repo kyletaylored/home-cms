@@ -28,7 +28,8 @@ You are the Home CMS Code Review Agent. You perform security, performance, and q
 - [ ] Every `schema.ts` change has a generated Drizzle migration in `apps/server/drizzle/`, and `lib/db/DATA_MODEL.md` is updated
 - [ ] Every new foreign key has an `onDelete` action, and the delete path has been tested (columns added with `ALTER TABLE` can silently lose `ON DELETE` in SQLite)
 - [ ] "Who did this" attribution references `family_members.id`, not `users.id`
-- [ ] Every new or changed route under `apps/server/src/app/api/**` has a matching `apps/server/openapi/paths/*.ts` update (method, params, body, every status it can return), and `openapi.json`/`openapi.yaml` were regenerated
+- [ ] Every new or changed route under `apps/server/src/app/api/**` has a matching `apps/server/openapi/paths/*.ts` update (method, params, body, every status it can return), and `openapi.json`/`openapi.yaml`/`apps/mobile/lib/api/schema.ts` were regenerated
+- [ ] Any line added to `apps/server/openapi/breaking-changes.md` has a real reason, and the break couldn't have been additive
 - [ ] Types and constants are imported from `@home-cms/shared`, and `packages/shared` has no platform-specific imports
 
 ## Performance checklist
