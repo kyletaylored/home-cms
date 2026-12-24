@@ -73,6 +73,7 @@ export function SettingsForm({
   aiKeysConfigured,
   initialNavOrientation,
   otelStatus,
+  backupsSection,
   scheduledJobsSection,
 }: {
   initial: Record<string, string>;
@@ -81,6 +82,7 @@ export function SettingsForm({
   aiKeysConfigured: Record<AiProvider, boolean>;
   initialNavOrientation: "auto" | "vertical" | "horizontal";
   otelStatus: { enabled: boolean; endpoint: string | null };
+  backupsSection?: React.ReactNode;
   scheduledJobsSection?: React.ReactNode;
 }) {
   const router = useRouter();
@@ -840,6 +842,8 @@ export function SettingsForm({
           </Button>
         </div>
       </SettingsSection>
+
+      {backupsSection}
 
       {scheduledJobsSection}
 

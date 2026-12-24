@@ -769,6 +769,10 @@ export const SETTING_KEYS = {
   RUM_SITE: "rum_site",
   SETUP_COMPLETE: "setup_complete",
   ONBOARDING_HIDDEN: "onboarding_hidden", // '1' once the "Finish setting up" card on Home is finished, or an admin hides it
+  BACKUP_ENABLED: "backup_enabled", // '1' | '0', default '1'
+  BACKUP_FREQUENCY: "backup_frequency", // 'hourly' | 'daily' | 'weekly', default 'daily'
+  BACKUP_RETENTION_COUNT: "backup_retention_count", // integer string 1..90, default '7'
+  BACKUP_DESTINATION_DIR: "backup_destination_dir", // optional absolute path override; empty = default backups/ or BACKUP_DIR env
 } as const;
 
 export const DEFAULT_SETTINGS: Array<{ key: string; value: string }> = [
@@ -792,4 +796,8 @@ export const DEFAULT_SETTINGS: Array<{ key: string; value: string }> = [
   { key: SETTING_KEYS.UNIT_CURRENCY, value: "USD" },
   { key: SETTING_KEYS.TIME_FORMAT, value: "12h" },
   { key: SETTING_KEYS.SETUP_COMPLETE, value: "0" },
+  { key: SETTING_KEYS.BACKUP_ENABLED, value: "1" },
+  { key: SETTING_KEYS.BACKUP_FREQUENCY, value: "daily" },
+  { key: SETTING_KEYS.BACKUP_RETENTION_COUNT, value: "7" },
+  { key: SETTING_KEYS.BACKUP_DESTINATION_DIR, value: "" },
 ];

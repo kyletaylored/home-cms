@@ -69,6 +69,12 @@ import {
   PexelsPhotoSchema,
   JobScheduleSchema,
   ScheduledJobSchema,
+  BackupSettingsSchema,
+  UpdateBackupSettingsSchema,
+  BackupEntrySchema,
+  BackupLastRunSchema,
+  BackupOverviewSchema,
+  RunBackupResponseSchema,
 } from "./schemas";
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
@@ -140,3 +146,9 @@ export type GeneratedRecipe = z.infer<typeof GeneratedRecipeSchema>;
 export type PexelsPhoto = z.infer<typeof PexelsPhotoSchema>;
 export type JobSchedule = z.infer<typeof JobScheduleSchema>;
 export type ScheduledJob = z.infer<typeof ScheduledJobSchema>;
+export type BackupSettings = z.infer<typeof BackupSettingsSchema>;
+export type UpdateBackupSettings = z.infer<typeof UpdateBackupSettingsSchema>;
+export type BackupEntry = z.infer<typeof BackupEntrySchema>;
+export type BackupLastRun = z.infer<typeof BackupLastRunSchema>;
+export type BackupOverview = z.infer<typeof BackupOverviewSchema>;
+export type RunBackupResponse = z.infer<typeof RunBackupResponseSchema>;

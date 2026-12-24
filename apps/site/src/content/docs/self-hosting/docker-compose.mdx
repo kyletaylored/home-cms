@@ -56,6 +56,7 @@ volumes:
 | `COOKIE_SECURE`          | No       | `true`/`false` forces the Secure flag on login cookies. Unset auto-detects from the request (`http://` LAN installs work; `https` or `X-Forwarded-Proto: https` gets Secure) |
 | `GOOGLE_CLIENT_ID`       | No       | Only needed for Google Calendar sync                                 |
 | `GOOGLE_CLIENT_SECRET`   | No       | Only needed for Google Calendar sync                                 |
+| `BACKUP_DIR`             | No       | Optional default folder for automatic backups (for example, a second mounted disk at `/backups`) |
 | `OTEL_ENABLED`           | No       | Set to `1` to export telemetry — see [Observability](/self-hosting/observability/) |
 
 Generate all three secrets the same way. Run this once for each, and put the results in a `.env` file next to
@@ -91,12 +92,100 @@ docker compose down
 docker compose pull
 docker compose up -d
 
-# Back up your data (the database and uploads) to home-cms-backup.tar.gz in the current folder.
+# Back up your data manually (the database and uploads) to home-cms-backup.tar.gz in the current folder.
 # Keep a copy of .env too: ENCRYPTION_KEY is not in the backup.
 docker compose stop
 docker run --rm --volumes-from home-cms -v "${PWD}:/backup" alpine tar czf /backup/home-cms-backup.tar.gz -C /app/data .
 docker compose start
 ```
+
+## Automatic backups and restore
+
+Home CMS includes built-in automatic backups, **enabled by default** once per day at 2:00 AM in your
+household time zone.
+
+Each backup is a standard `.tar.gz` archive named `home-cms-backup-YYYY-MM-DDTHH-mm-ss-SSSZ.tar.gz`
+containing:
+
+- `home-cms.db` — created online using SQLite `VACUUM INTO` (no downtime) and checked with
+  `PRAGMA integrity_check` before the archive is saved or older backups are pruned
+- `uploads/` — recipe photos and profile avatars
+- `backup-manifest.json` — timestamp, app version, upload count, and the database SHA-256 checksum
+
+Manage backups in **Settings → Backups** (admins only):
+
+- Turn automatic backups on or off, choose **Hourly**, **Daily**, or **Weekly**, and set how many
+  backups to keep (default **7**, range **1–90**).
+- Optionally mount a second disk or share and set `BACKUP_DIR` (or enter a custom folder in
+  Settings). Settings warns you when backups are on the same disk as `/app/data`.
+- Click **Back up now** at any time, or download any stored archive straight from Settings.
+
+If a scheduled or manual backup fails, Home CMS leaves your existing verified backups intact and
+sends an in-app notification to all admins.
+
+:::caution[Keep `ENCRYPTION_KEY` separately]
+`ENCRYPTION_KEY` and `.env` are **never** included in backups. Store your `ENCRYPTION_KEY` in a
+password manager or separate safe place. If you restore onto a new machine without the same
+`ENCRYPTION_KEY`, your data and photos come back, but saved API keys (AI providers, Pexels, Google
+OAuth, SMTP) cannot be decrypted and will need to be entered again.
+:::
+
+### Restore from a backup
+
+These steps work both when recovering in place and when moving to a **new machine**:
+
+1. **Inspect the archive** (optional) to verify its contents and checksum metadata:
+
+   ```bash
+   tar -tzf home-cms-backup-DATE.tar.gz
+   ```
+
+2. **Prepare the environment file.** On a new machine, copy your saved `.env` (especially
+   `ENCRYPTION_KEY`, `JWT_SECRET`, and `NEXTAUTH_SECRET`) next to `docker-compose.yml`.
+
+3. **Stop Home CMS** so SQLite is not open while replacing the database:
+
+   ```bash
+   docker compose stop
+   ```
+
+   If this is a fresh machine with a new named volume, create the volume first:
+
+   ```bash
+   docker compose create
+   ```
+
+4. **Extract the backup into the data folder**, verifying the archive first before removing the
+   current database, clearing any stale `-wal` or `-shm` files, and ensuring user `1001:1001` owns
+   the restored files (on TrueNAS installs using `docker/truenas/compose.yaml`, the container runs as
+   `568:568` instead of `1001:1001`):
+
+   ```bash
+   docker run --rm --volumes-from home-cms -v "${PWD}:/restore:ro" alpine sh -c '
+     set -eu
+     tar -tzf /restore/home-cms-backup-DATE.tar.gz >/dev/null
+     rm -f /app/data/home-cms.db /app/data/home-cms.db-wal /app/data/home-cms.db-shm
+     rm -rf /app/data/uploads
+     tar -xzf /restore/home-cms-backup-DATE.tar.gz -C /app/data
+     rm -f /app/data/backup-manifest.json
+     chown -R 1001:1001 /app/data
+   '
+   ```
+
+5. **Start Home CMS and verify health:**
+
+   ```bash
+   docker compose up -d
+   curl -fsS http://127.0.0.1:4663/api/health
+   ```
+
+6. **Sign in and spot-check** your family members, recipes, photos, and (if you restored your
+   original `ENCRYPTION_KEY`) saved integrations in Settings.
+
+> If you are restoring a backup **from a manual install (without Docker)**, stop the server, delete
+> `home-cms.db-wal` and `home-cms.db-shm`, extract `home-cms.db` and `uploads/` into the folder
+> containing `DATABASE_PATH`, restore `.env` with the original `ENCRYPTION_KEY`, and start the
+> server again.
 
 ## Updates
 

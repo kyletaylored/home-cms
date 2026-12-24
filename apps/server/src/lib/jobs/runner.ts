@@ -1,13 +1,15 @@
 import { and, eq, notInArray } from "drizzle-orm";
-import type { ScheduledJob, ScheduledJobStatus } from "@home-cms/shared";
+import type { JobSchedule, ScheduledJob, ScheduledJobStatus } from "@home-cms/shared";
 import { db } from "@/lib/db/client";
 import { scheduledJobs, SETTING_KEYS, type ScheduledJobRow } from "@/lib/db/schema";
 import { getSetting } from "@/lib/db/settings";
 import { JOBS, getJobDefinition } from "./registry";
+import { redactErrorMessage } from "./redact";
 import { computeNextRun, formatSchedule, isRunMissed, resolveTimeZone } from "./schedule";
 import type { JobDefinition, JobTrigger } from "./types";
 
-const MAX_ERROR_LENGTH = 2000;
+export { redactErrorMessage };
+
 const DEFAULT_POLL_INTERVAL_MS = 30_000;
 const STATE_KEY = Symbol.for("home-cms.jobRunner");
 
@@ -41,20 +43,24 @@ function parseDate(value: string | null): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-const SECRET_QUERY_OR_PAIR_RE =
-  /(\b(?:access_token|refresh_token|client_secret|api_key|apikey|token|secret|password|passwd)["']?\s*[:=]\s*["']?)[^"'\s,&;}\]]+/gi;
-const BEARER_RE = /\bBearer\s+\S+/gi;
-const URL_USERINFO_RE = /(https?:\/\/)[^/\s:@]+:[^/\s@]+@/gi;
+async function safeResolveSchedule(def: JobDefinition): Promise<JobSchedule> {
+  if (!def.resolveSchedule) return def.schedule;
+  try {
+    return await def.resolveSchedule();
+  } catch (error) {
+    console.warn(`Failed to resolve schedule for job "${def.id}", falling back to default:`, redactErrorMessage(error));
+    return def.schedule;
+  }
+}
 
-export function redactErrorMessage(error: unknown): string {
-  const raw = error instanceof Error ? error.message : String(error);
-  const redacted = raw
-    .replace(BEARER_RE, "Bearer [redacted]")
-    .replace(URL_USERINFO_RE, "$1[redacted]@")
-    .replace(SECRET_QUERY_OR_PAIR_RE, "$1[redacted]");
-  return redacted.length > MAX_ERROR_LENGTH
-    ? `${redacted.slice(0, MAX_ERROR_LENGTH - 3)}...`
-    : redacted;
+async function safeIsEnabled(def: JobDefinition): Promise<boolean> {
+  if (!def.isEnabled) return true;
+  try {
+    return await def.isEnabled();
+  } catch (error) {
+    console.warn(`Failed to check enabled state for job "${def.id}", skipping tick:`, redactErrorMessage(error));
+    return false;
+  }
 }
 
 export async function getHouseholdTimeZone(): Promise<string> {
@@ -67,6 +73,7 @@ function toJobSnapshot(
   timeZone: string,
   now: Date,
   inProcessRunning: boolean,
+  resolvedSchedule: JobSchedule = def.schedule,
 ): ScheduledJob {
   const state = getRunnerState();
   const lastStarted = parseDate(row?.lastStartedAt ?? null);
@@ -74,18 +81,18 @@ function toJobSnapshot(
   const running = inProcessRunning || lastStatus === "running";
 
   const anchor = lastStarted ?? state.firstSeenAt.get(def.id) ?? now;
-  const candidateNext = computeNextRun(def.schedule, anchor, timeZone);
+  const candidateNext = computeNextRun(resolvedSchedule, anchor, timeZone);
   const nextRun =
     running || candidateNext.getTime() <= now.getTime()
-      ? computeNextRun(def.schedule, now, timeZone)
+      ? computeNextRun(resolvedSchedule, now, timeZone)
       : candidateNext;
 
   return {
     id: def.id,
     name: def.name,
     description: def.description,
-    schedule: def.schedule,
-    scheduleLabel: formatSchedule(def.schedule),
+    schedule: resolvedSchedule,
+    scheduleLabel: formatSchedule(resolvedSchedule),
     timeZone,
     lastStatus,
     lastStartedAt: row?.lastStartedAt ?? null,
@@ -140,7 +147,19 @@ export async function listJobs(options: ListJobsOptions = {}): Promise<Scheduled
   const rows = await db.select().from(scheduledJobs);
   const byId = new Map(rows.map((row) => [row.id, row]));
 
-  return jobs.map((def) => toJobSnapshot(def, byId.get(def.id), timeZone, now, state.runningJobs.has(def.id)));
+  return Promise.all(
+    jobs.map(async (def) => {
+      const resolvedSchedule = await safeResolveSchedule(def);
+      return toJobSnapshot(
+        def,
+        byId.get(def.id),
+        timeZone,
+        now,
+        state.runningJobs.has(def.id),
+        resolvedSchedule,
+      );
+    }),
+  );
 }
 
 export interface RunJobOptions {
@@ -252,9 +271,10 @@ export async function runJob(id: string, options: RunJobOptions = {}): Promise<R
   }
 
   const row = await db.query.scheduledJobs.findFirst({ where: eq(scheduledJobs.id, id) });
+  const resolvedSchedule = await safeResolveSchedule(def);
   return {
     started: true,
-    job: toJobSnapshot(def, row, timeZone, options.now ?? new Date(), false),
+    job: toJobSnapshot(def, row, timeZone, options.now ?? new Date(), false, resolvedSchedule),
   };
 }
 
@@ -280,6 +300,9 @@ export async function tickScheduledJobs(options: TickOptions = {}): Promise<stri
 
   for (const def of jobs) {
     if (state.runningJobs.has(def.id)) continue;
+    if (!(await safeIsEnabled(def))) continue;
+
+    const schedule = await safeResolveSchedule(def);
 
     // Re-read this job's row right before evaluating `isRunMissed` so if
     // another tick or manual "Run now" completed it while an earlier job ran,
@@ -298,8 +321,8 @@ export async function tickScheduledJobs(options: TickOptions = {}): Promise<stri
         continue;
       }
       if (trigger === "catchup") continue;
-      if (!isRunMissed(def.schedule, firstSeen, now, timeZone)) continue;
-    } else if (!isRunMissed(def.schedule, lastStarted, now, timeZone)) {
+      if (!isRunMissed(schedule, firstSeen, now, timeZone)) continue;
+    } else if (!isRunMissed(schedule, lastStarted, now, timeZone)) {
       continue;
     }
 

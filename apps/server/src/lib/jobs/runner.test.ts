@@ -420,4 +420,54 @@ describe("built-in registry and listJobs", () => {
     expect(row?.lastStatus).toBe("success");
     expect(row?.lastSummary).toBe("Skipped (disabled)");
   });
+
+  it("guards throwing isEnabled and resolveSchedule hooks without crashing ticks or listJobs", async () => {
+    const ran: string[] = [];
+    const testJobs: JobDefinition[] = [
+      {
+        id: "throwing-enabled",
+        name: "Throwing enabled",
+        description: "Test",
+        schedule: { kind: "interval", everyMinutes: 5 },
+        isEnabled: async () => {
+          throw new Error("settings unavailable");
+        },
+        run: async () => {
+          ran.push("throwing-enabled");
+        },
+      },
+      {
+        id: "throwing-schedule",
+        name: "Throwing schedule",
+        description: "Test",
+        schedule: { kind: "daily", hour: 4, minute: 0 },
+        resolveSchedule: async () => {
+          throw new Error("schedule lookup failed");
+        },
+        run: async () => {
+          ran.push("throwing-schedule");
+        },
+      },
+    ];
+
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const now = new Date("2026-07-15T12:00:00.000Z");
+      const listed = await listJobs({ jobs: testJobs, now });
+      const fallbackJob = listed.find((j) => j.id === "throwing-schedule");
+      expect(fallbackJob?.schedule).toEqual({ kind: "daily", hour: 4, minute: 0 });
+
+      const lastStarted = new Date("2026-07-14T12:00:00.000Z").toISOString();
+      await db.insert(scheduledJobs).values([
+        { id: "throwing-enabled", lastStatus: "success", lastStartedAt: lastStarted },
+        { id: "throwing-schedule", lastStatus: "success", lastStartedAt: lastStarted },
+      ]);
+
+      const ranIds = await tickScheduledJobs({ jobs: testJobs, now, trigger: "schedule" });
+      expect(ranIds).toEqual(["throwing-schedule"]);
+      expect(ran).toEqual(["throwing-schedule"]);
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
 });
