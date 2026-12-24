@@ -7,6 +7,7 @@ import { db } from "@/lib/db/client";
 import { familyMembers } from "@/lib/db/schema";
 import type { CalendarViewKind } from "./types";
 import { CalendarShell } from "./calendar-shell";
+import { PageBody } from "@/components/page-body";
 
 function mondayOnOrBefore(date: string): string {
   const isoWeekday = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
@@ -51,7 +52,7 @@ export default async function CalendarPage(props: {
   ]);
 
   return (
-    <div className="mx-auto max-w-[1140px] space-y-6">
+    <PageBody>
       <h1 className="text-2xl font-semibold">Calendar</h1>
       <CalendarShell
         initialView={view}
@@ -62,6 +63,6 @@ export default async function CalendarPage(props: {
         today={today}
         canExport={hasRole(user, "family_manager")}
       />
-    </div>
+    </PageBody>
   );
 }

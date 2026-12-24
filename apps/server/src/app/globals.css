@@ -121,6 +121,24 @@
   }
 }
 
+/* Big screens sit further away, so everything sized in rem (text, controls, spacing) grows with them. Percentages,
+ * so a larger text size set in the browser still counts. */
+@media (min-width: 1536px) {
+  :root {
+    font-size: 106.25%;
+  }
+}
+@media (min-width: 1800px) {
+  :root {
+    font-size: 112.5%;
+  }
+}
+@media (min-width: 2400px) {
+  :root {
+    font-size: 137.5%;
+  }
+}
+
 /* Touch targets (TOUCH_TARGET in packages/shared/src/design.ts; design-tokens.test.ts checks these match).
  * Controls are sized for a mouse, then grow with min-h-(--touch-target): 44px when the main pointer is a
  * finger, 56px in kiosk mode whatever the pointer is. `auto` leaves a mouse layout exactly as it was. The app

@@ -67,6 +67,39 @@ components:
           minLength: 1
       required:
         - apiKey
+    ApplyStarterPacks:
+      type: object
+      properties:
+        packs:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                enum:
+                  - daily-basics
+                  - kitchen-helper
+                  - school-routine
+                  - bedroom-laundry
+                  - pet-care
+                  - outdoor
+                  - small-treats
+                  - big-goals
+                  - weekly-reset
+                  - weekend-trip
+                  - babysitter-notes
+              items:
+                type: array
+                items:
+                  type: string
+                minItems: 1
+            required:
+              - id
+          minItems: 1
+          maxItems: 11
+      required:
+        - packs
     AuthTokens:
       type: object
       properties:
@@ -2091,6 +2124,19 @@ components:
         - password
         - from
         - secure
+    StarterPacksResult:
+      type: object
+      properties:
+        chores:
+          type: number
+        rewards:
+          type: number
+        lists:
+          type: number
+      required:
+        - chores
+        - rewards
+        - lists
     Task:
       type: object
       properties:
@@ -15940,6 +15986,162 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /starter-packs:
+    post:
+      tags:
+        - Starter packs
+      summary: Add ready-made sets of chores, rewards or lists
+      description: The packs themselves are STARTER_PACKS in @home-cms/shared. Leave
+        out `items` to add a whole pack. Anything the household already has
+        under the same name is skipped, so repeating a request is safe. Chore
+        and reward packs need family_manager or admin; list packs need only a
+        signed-in user.
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                packs:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        enum:
+                          - daily-basics
+                          - kitchen-helper
+                          - school-routine
+                          - bedroom-laundry
+                          - pet-care
+                          - outdoor
+                          - small-treats
+                          - big-goals
+                          - weekly-reset
+                          - weekend-trip
+                          - babysitter-notes
+                      items:
+                        type: array
+                        items:
+                          type: string
+                        minItems: 1
+                    required:
+                      - id
+                  minItems: 1
+                  maxItems: 11
+              required:
+                - packs
+      responses:
+        "201":
+          description: How many of each were created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      chores:
+                        type: number
+                      rewards:
+                        type: number
+                      lists:
+                        type: number
+                    required:
+                      - chores
+                      - rewards
+                      - lists
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "400":
+          description: Validation failed — see error.message for the Zod issue
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:

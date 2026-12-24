@@ -122,7 +122,7 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
               count={memberItems.length}
               avatarColor={member.avatarColor ?? DEFAULT_MEMBER_COLOR}
             />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {memberItems.map((item) => (
                 <ChoreCard
                   key={`${item.chore.id}-${item.memberId}`}
@@ -140,7 +140,7 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
       {openPool.length > 0 && (
         <section>
           <ChoreGroupHeader title="Anyone" count={openPool.length} anyone />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {openPool.map((item) => (
               <ChoreCard
                 key={item.chore.id}
@@ -157,7 +157,7 @@ export function ChoresView({ items, members }: { items: ChoreItem[]; members: Fa
       {doneItems.length > 0 && (
         <section>
           <ChoreGroupHeader title="Done today" count={doneItems.length} />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {doneItems.map((item) => (
               <ChoreCard
                 key={`${item.chore.id}-${item.memberId ?? "anyone"}`}

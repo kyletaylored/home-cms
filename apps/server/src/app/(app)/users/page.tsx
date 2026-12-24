@@ -4,6 +4,8 @@ import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { users, familyMembers } from "@/lib/db/schema";
 import { UsersTable } from "./users-table";
+import { PageHeader } from "@/components/page-header";
+import { PageBody } from "@/components/page-body";
 
 export default async function UsersPage() {
   const currentUser = await requireUser();
@@ -19,19 +21,17 @@ export default async function UsersPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
-        <p className="text-sm text-muted-foreground">
-          Manage logins and roles. Admins have full system access; family managers can manage
-          recipes and family members; household members can plan, rate, and pick meals.
-        </p>
-      </div>
+    <PageBody width="reading">
+      <PageHeader
+        title="Users"
+        description="Manage logins and roles. Admins have full system access; family managers can manage recipes and family members; household members can plan, rate, and pick meals."
+        parent={{ href: "/settings", label: "Settings" }}
+      />
       <UsersTable
         users={usersWithMember}
         loginlessMembers={loginlessMembers.map((m) => ({ id: m.id, name: m.name }))}
         currentUserId={currentUser.id}
       />
-    </div>
+    </PageBody>
   );
 }

@@ -5,6 +5,7 @@ import { db } from "@/lib/db/client";
 import { familyMembers, memberAvoidances, choreCompletions, chores, bankTransactions, rewards } from "@/lib/db/schema";
 import { getBalance } from "@/lib/chores/getBalance";
 import { FamilyView } from "./family-view";
+import { PageBody } from "@/components/page-body";
 
 export default async function FamilyPage() {
   const user = await requireUser();
@@ -84,7 +85,7 @@ export default async function FamilyPage() {
   ].sort((a, b) => b.at.localeCompare(a.at));
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <PageBody>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Family</h1>
         <p className="text-sm text-muted-foreground">
@@ -99,6 +100,6 @@ export default async function FamilyPage() {
         nextRewardCost={cheapestPointsReward?.cost ?? null}
         history={history}
       />
-    </div>
+    </PageBody>
   );
 }

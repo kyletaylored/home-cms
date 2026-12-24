@@ -7,6 +7,7 @@ import { db } from "@/lib/db/client";
 import { familyMembers } from "@/lib/db/schema";
 import { getChoreBoard } from "@/lib/chores/getChoreBoard";
 import { ChoresView } from "./chores-view";
+import { PageBody } from "@/components/page-body";
 
 export default async function ChoresPage() {
   const user = await requireUser();
@@ -15,7 +16,7 @@ export default async function ChoresPage() {
   const [items, allMembers] = await Promise.all([getChoreBoard(), db.select().from(familyMembers)]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <PageBody>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Chores</h1>
@@ -33,6 +34,6 @@ export default async function ChoresPage() {
         )}
       </div>
       <ChoresView items={items} members={allMembers} />
-    </div>
+    </PageBody>
   );
 }

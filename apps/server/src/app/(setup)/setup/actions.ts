@@ -1,11 +1,12 @@
 "use server";
 
-import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
+import { ApplyStarterPacksSchema, DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db/client";
 import { users, familyMembers } from "@/lib/db/schema";
 import { SETTING_KEYS } from "@/lib/db/schema";
 import { setSetting, isSetupComplete } from "@/lib/db/settings";
+import { applyStarterPacks } from "@/lib/starter-packs/apply";
 import { hashPassword } from "@/lib/auth/password";
 
 export async function completeSetup(formData: FormData): Promise<void> {
@@ -42,8 +43,9 @@ export async function completeSetup(formData: FormData): Promise<void> {
   // Every login-capable user also gets a household roster entry, so
   // authorship (recipes, ratings, and future chores) always has someone to
   // attribute to.
+  const memberId = randomUUID();
   await db.insert(familyMembers).values({
-    id: randomUUID(),
+    id: memberId,
     name,
     isKid: 0,
     avatarColor: DEFAULT_MEMBER_COLOR,
@@ -52,4 +54,14 @@ export async function completeSetup(formData: FormData): Promise<void> {
 
   await setSetting(SETTING_KEYS.HOUSEHOLD_NAME, householdName);
   await setSetting(SETTING_KEYS.SETUP_COMPLETE, "1");
+
+  // Last, and never fatal: the account already works, and packs can be added later from each screen.
+  const packs = formData.get("starterPacks");
+  if (!packs) return;
+  try {
+    const parsed = ApplyStarterPacksSchema.safeParse(JSON.parse(String(packs)));
+    if (parsed.success) await applyStarterPacks(parsed.data.packs, memberId);
+  } catch (error) {
+    console.error("Couldn't add the starter packs during setup", error);
+  }
 }

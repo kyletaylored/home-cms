@@ -4,13 +4,14 @@ import { PageHeader } from "@/components/page-header";
 import { AvatarUpload } from "./avatar-upload";
 import { ProfileForm } from "./profile-form";
 import { GoogleCalendarLink } from "./google-calendar-link";
+import { PageBody } from "@/components/page-body";
 
 export default async function ProfilePage() {
   const user = await requireUser();
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
-      <PageHeader title="Profile" />
+    <PageBody width="form" className="space-y-8">
+      <PageHeader title="Profile" parent={{ href: "/dashboard", label: "Home" }} />
 
       <section>
         <h2 className="mb-3 text-base font-medium">Your information</h2>
@@ -26,6 +27,6 @@ export default async function ProfilePage() {
         <h2 className="mb-3 text-base font-medium">Google account</h2>
         <GoogleCalendarLink connected={Boolean(user.googleRefreshToken)} />
       </section>
-    </div>
+    </PageBody>
   );
 }

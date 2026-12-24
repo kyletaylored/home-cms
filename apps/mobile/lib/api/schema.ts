@@ -10505,6 +10505,115 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/starter-packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add ready-made sets of chores, rewards or lists
+         * @description The packs themselves are STARTER_PACKS in @home-cms/shared. Leave out `items` to add a whole pack. Anything the household already has under the same name is skipped, so repeating a request is safe. Chore and reward packs need family_manager or admin; list packs need only a signed-in user.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        packs: {
+                            /** @enum {string} */
+                            id: "daily-basics" | "kitchen-helper" | "school-routine" | "bedroom-laundry" | "pet-care" | "outdoor" | "small-treats" | "big-goals" | "weekly-reset" | "weekend-trip" | "babysitter-notes";
+                            items?: string[];
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description How many of each were created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                chores: number;
+                                rewards: number;
+                                lists: number;
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -10526,6 +10635,13 @@ export interface components {
         };
         AnthropicKeyRequest: {
             apiKey: string;
+        };
+        ApplyStarterPacks: {
+            packs: {
+                /** @enum {string} */
+                id: "daily-basics" | "kitchen-helper" | "school-routine" | "bedroom-laundry" | "pet-care" | "outdoor" | "small-treats" | "big-goals" | "weekly-reset" | "weekend-trip" | "babysitter-notes";
+                items?: string[];
+            }[];
         };
         AuthTokens: {
             accessToken: string;
@@ -11149,6 +11265,11 @@ export interface components {
             password: string;
             from: string;
             secure: boolean;
+        };
+        StarterPacksResult: {
+            chores: number;
+            rewards: number;
+            lists: number;
         };
         Task: {
             id: string;

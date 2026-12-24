@@ -12,6 +12,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { StarterPacksDialog } from "@/components/starter-packs-dialog";
 import { useToast } from "@/components/ui/use-toast";
 import type { List, ListItem } from "@/lib/db/schema";
 
@@ -69,6 +70,15 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
     }
   }
 
+  async function reloadLists() {
+    const res = await send("/api/lists", { cache: "no-store" });
+    if (!res?.ok) {
+      failed("Failed to load the new lists");
+      return;
+    }
+    setLists(((await res.json()) as { data: ListWithItems[] }).data);
+  }
+
   async function deleteList(id: string) {
     const res = await send(`/api/lists/${id}`, { method: "DELETE" });
     // 404: already deleted elsewhere, which is the end state the user wanted.
@@ -111,14 +121,15 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <StarterPacksDialog kind="lists" existingNames={lists.map((l) => l.name)} onAdded={reloadLists} />
         <Button onClick={() => setAdding(true)}>
           <Plus className="h-4 w-4" />
           New list
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {lists.map((list) => {
           const sortedItems = list.items.slice().sort((a, b) => a.sortOrder - b.sortOrder);
           const doneCount = sortedItems.filter((i) => i.checked === 1).length;

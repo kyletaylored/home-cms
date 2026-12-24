@@ -80,7 +80,11 @@ test.describe("chore and reward journey", () => {
       await expect(choreRow).toBeVisible();
       await choreRow.click();
       await page.getByRole("button", { name: kidName, exact: true }).click();
-      await page.getByRole("button", { name: "Add", exact: true }).click();
+      // Wait for the save itself: the kid's name is already on screen in the picker.
+      await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/assignments") && r.request().method() === "POST"),
+        page.getByRole("button", { name: "Add", exact: true }).click(),
+      ]);
       await expect(page.getByText(kidName, { exact: true }).first()).toBeVisible();
 
       // 2. The chore is due for the kid on the board. Completing it marks it done.

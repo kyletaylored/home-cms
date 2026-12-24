@@ -12,6 +12,7 @@ import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { serializeRecipe } from "@/lib/recipes/serialize";
 import type { MealSlot, MealEntryKind } from "@home-cms/shared";
+import { PageBody } from "@/components/page-body";
 
 export default async function PlannerPage(
   props: {
@@ -60,7 +61,7 @@ export default async function PlannerPage(
   );
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <PageBody>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
@@ -85,6 +86,6 @@ export default async function PlannerPage(
       <NutritionPanel weekStart={weekStart} />
 
       <PlannerGrid planId={plan!.id} weekStart={weekStart} today={await householdToday()} entries={entries} />
-    </div>
+    </PageBody>
   );
 }

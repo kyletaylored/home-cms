@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import { lists, listItems } from "@/lib/db/schema";
 import { ListsView } from "./lists-view";
+import { PageBody } from "@/components/page-body";
 
 export default async function ListsPage() {
   await requireUser();
@@ -16,7 +17,7 @@ export default async function ListsPage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <PageBody>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Lists</h1>
         <p className="text-sm text-muted-foreground">
@@ -24,6 +25,6 @@ export default async function ListsPage() {
         </p>
       </div>
       <ListsView lists={withItems} />
-    </div>
+    </PageBody>
   );
 }

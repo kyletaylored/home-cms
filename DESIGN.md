@@ -93,7 +93,9 @@ the colour.
   how a control gets there.
 - **Page layout:**
   - The sidebar rail is 96px. Page padding is `p-4 md:p-8`.
-  - Content is capped around `max-w-6xl` for wide pages and `max-w-3xl` for single-column ones.
+  - Every page sits in `<PageBody>`, which fills the screen: `wide` (boards, grids), `reading` (a recipe, one
+    list of rows) or `form` (mostly fields). Don't set a page's `max-w-*` yourself.
+  - From 1536px up, the root font size grows (`globals.css`), so size things in rem and they scale with it.
   - Never shrink an app page into a narrow centred column.
   - On phones, nothing scrolls horizontally. The smoke tests check every route at 375px.
 
@@ -145,6 +147,9 @@ patterns:
 | Component | Path | Use it for |
 | --- | --- | --- |
 | `PageHeader` | `components/page-header.tsx` | The top of every page: title, optional description, at most one primary and one secondary action |
+| `PageBody` | `components/page-body.tsx` | The width of every app page: `wide`, `reading` or `form` |
+| `Breadcrumbs` | `components/breadcrumbs.tsx` | The way back from any page below a main section. Pass `parent` to `PageHeader`; use it directly only above a hero image |
+| `StarterPackPicker` | `components/starter-pack-picker.tsx` | Ready-made content (`STARTER_PACKS` in `@home-cms/shared`). Offer whole packs first and single items second; never a wall of pills |
 | `MemberDot` | `components/member-dot.tsx` | "Who" on any item. Pass `null` for unowned items to get the neutral dot |
 | `EmptyState` | `components/empty-state.tsx` | Any section with nothing in it: first use, filtered, all done, unavailable, no permission |
 | `UserAvatar` | `components/user-avatar.tsx` | Login users' photos, Gravatar or initials |
