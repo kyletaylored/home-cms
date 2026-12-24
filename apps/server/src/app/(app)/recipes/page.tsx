@@ -72,16 +72,15 @@ export default async function RecipesPage(
   return (
     <div className="space-y-6">
       <PageHeader
-        className="mb-0"
         title="Recipes"
         actions={
           <>
-            <Link href="/recipes/generate">
-              <Button variant="outline">Generate with AI</Button>
-            </Link>
-            <Link href="/recipes/new">
-              <Button>New recipe</Button>
-            </Link>
+            <Button asChild variant="outline">
+              <Link href="/recipes/generate">Generate with AI</Link>
+            </Button>
+            <Button asChild>
+              <Link href="/recipes/new">New recipe</Link>
+            </Button>
           </>
         }
       />
@@ -154,7 +153,7 @@ export default async function RecipesPage(
             <Link
               key={p}
               href={buildQuery({ page: String(p) })}
-              className={`rounded-md px-3 py-2 text-sm tabular-nums ${p === page ? "bg-primary text-primary-foreground" : "border"}`}
+              className={`flex min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md px-3 py-2 text-sm tabular-nums ${p === page ? "bg-primary text-primary-foreground" : "border"}`}
             >
               {p}
             </Link>

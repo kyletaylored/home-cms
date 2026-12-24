@@ -40,7 +40,8 @@ export function AppHeader({
   householdName: string;
   userName: string;
   avatarSrc?: string | null;
-  logout: React.ReactNode;
+  /** Left out in kiosk mode, where one stray tap would sign the shared screen out. */
+  logout?: React.ReactNode;
   notifications?: React.ReactNode;
 }) {
   return (
@@ -52,7 +53,7 @@ export function AppHeader({
         <div className="flex items-center gap-1">
           <Link
             href="/profile"
-            className="flex h-11 w-11 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-11 w-11 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="View profile"
           >
             <UserAvatar name={userName} src={avatarSrc} size="sm" />
@@ -70,7 +71,7 @@ export function AppHeader({
           {notifications}
           <Link
             href="/profile"
-            className="flex h-10 w-10 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-10 w-10 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="View profile"
           >
             <UserAvatar name={userName} src={avatarSrc} size="sm" />

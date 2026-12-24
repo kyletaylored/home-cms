@@ -300,7 +300,7 @@ export function DashboardGrid({
                       type="button"
                       onClick={() => handleAdd(entry.id)}
                       disabled={busy}
-                      className="block w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-secondary"
+                      className="block min-h-(--touch-target) w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-secondary"
                     >
                       {entry.label}
                     </button>
@@ -339,8 +339,9 @@ export function DashboardGrid({
             <GridLayout
               layout={layout}
               width={containerWidth}
-              gridConfig={{ cols: COLS, rowHeight: ROW_HEIGHT, margin: [16, 16] }}
-              dragConfig={{ enabled: editing }}
+              gridConfig={{ cols: COLS, rowHeight: ROW_HEIGHT, margin: [16, 16], containerPadding: [0, 0] }}
+              // Without `cancel`, dragging claims the touch and a tap on Remove never becomes a click.
+              dragConfig={{ enabled: editing, cancel: "button, a, input, select" }}
               resizeConfig={{ enabled: editing }}
               autoSize
               onDragStop={(nextLayout) => persistLayout(nextLayout)}
@@ -361,12 +362,13 @@ export function DashboardGrid({
                         type="button"
                         onClick={() => handleRemove(row.id)}
                         aria-label={`Remove ${catalogById[row.widgetDefinitionId]?.label ?? "widget"}`}
-                        className="absolute -right-2 -top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90"
+                        className="absolute -right-2 -top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 after:absolute after:-right-2 after:-top-2 after:size-(--touch-target) after:content-['']"
                       >
                         <X className="h-4 w-4" />
                       </button>
                     )}
-                    <div className="h-full overflow-hidden">{render(data, row)}</div>
+                    {/* Scrolls rather than cutting off a widget with more to say than its cell holds. */}
+                    <div className="h-full overflow-y-auto">{render(data, row)}</div>
                   </div>
                 );
               })}

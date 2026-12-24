@@ -14,7 +14,7 @@ export function DayColumnsGrid({
   today,
   onAddEvent,
   onSelectEvent,
-  className = "grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7",
+  className = "grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7",
 }: {
   days: string[];
   items: UnifiedCalendarItem[];

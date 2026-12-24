@@ -59,7 +59,7 @@ export function CalendarDayColumn({
           type="button"
           onClick={() => onAddEvent?.(date)}
           aria-label={`Add event on ${isoWeekdayLabel(date)}`}
-          className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Plus className="h-4 w-4" />
         </button>
@@ -84,7 +84,7 @@ export function CalendarDayColumn({
               type="button"
               key={`${item.kind}-${item.id}`}
               onClick={() => onSelectEvent(item.id)}
-              className={`${chipClass} w-full text-left transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring`}
+              className={`${chipClass} min-h-(--touch-target) w-full text-left transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring`}
             >
               {chip}
             </button>

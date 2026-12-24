@@ -150,7 +150,7 @@ export function NewRecipeForm() {
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-(--touch-target) items-center gap-2 text-sm">
           <input type="checkbox" checked={kidFriendly} onChange={(e) => setKidFriendly(e.target.checked)} />
           Kid-friendly
         </label>

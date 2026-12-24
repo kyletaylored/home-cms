@@ -12,7 +12,7 @@ spec (`apps/server/e2e/smoke.spec.ts`) walks. When a route is added or removed, 
    copy the credentials into reports.
 3. Check every route at three viewports:
    - **Desktop** 1280×800
-   - **Tablet (kiosk)** 768×1024
+   - **Tablet (kiosk)** 768×1024, and turned to 1024×768
    - **Phone** 375×812
 
 ## On every route, at every viewport
@@ -22,7 +22,10 @@ spec (`apps/server/e2e/smoke.spec.ts`) walks. When a route is added or removed, 
 - No horizontal scroll at phone size (`document.documentElement.scrollWidth <= innerWidth`).
 - Nothing overlaps or is clipped; text stays readable; long names wrap or truncate cleanly.
 - Tabbing through the page shows a visible focus ring on every control.
-- The navigation fits: the sidebar on desktop, the bottom bar on tablet and phone.
+- The navigation fits: the sidebar on desktop and a landscape tablet, the bottom bar on a portrait tablet and phone.
+- On a touch screen, every control is at least 44px and nothing needs a drag, hover or right-click.
+  `e2e/touch.spec.ts` measures this on both tablet sizes; a real tablet is still needed for the on-screen
+  keyboard, Safari's zoom and leaving the screen on overnight.
 
 ## Routes
 
@@ -32,7 +35,7 @@ spec (`apps/server/e2e/smoke.spec.ts`) walks. When a route is added or removed, 
 | `/forgot-password` | No | The email form | |
 | `/setup` | No (empty database) | The wizard's first step | Only reachable on an empty database; with the demo data it redirects away |
 | `/dashboard` | Yes | The widget grid with demo data | Widgets reflow at tablet and phone size; nothing overlaps |
-| `/planner` | Yes | This week's meal grid | Seven columns on desktop; a stacked list on phone |
+| `/planner` | Yes | This week's meal grid | Seven columns on desktop, four on a tablet, a stacked list on phone; the button beside a meal moves or removes it |
 | `/recipes` | Yes | The recipe list with images | Images load from `/api/uploads` or the seed sources; avoidance flags show |
 | `/recipes/[id]` | Yes | Ingredients, steps, ratings | Open the first recipe from the list |
 | `/recipes/new` | Yes | The recipe form | Fields stack at phone size |
@@ -56,7 +59,7 @@ Kiosk mode isn't a page. Visiting `/kiosk` sets a long-lived `kiosk_mode` cookie
 
 | Step | Must show | Look for |
 |---|---|---|
-| Visit `/kiosk` | `/dashboard` with the trimmed nav: Dashboard, Calendar, Chores, Rewards, Recipes | Tap targets at least 56px; readable from across a room |
+| Visit `/kiosk` | `/dashboard` with the trimmed nav: Dashboard, Calendar, Chores, Rewards, Recipes | Tap targets at least 56px; no Log out button; readable from across a room |
 | Visit `/settings` and `/users` | Blocked (redirected away) | |
 | Visit `/kiosk/exit` | The full nav again | |
 

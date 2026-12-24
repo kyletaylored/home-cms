@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { initials } from "@/lib/avatar-shared";
 import { DEFAULT_MEMBER_COLOR, type UnifiedCalendarItem } from "@home-cms/shared";
+import { WidgetLink } from "../widget-link";
 
 // Distinct from upcoming_chores (gamified, points-based) and meal_preview —
 // tasks are the plain to-do concept (lib/db/schema.ts's `tasks` table),
@@ -56,9 +56,9 @@ export function TasksTodayWidget({
             })}
           </ul>
         )}
-        <Link href="/calendar" className="inline-block text-xs font-medium text-primary underline">
+        <WidgetLink href="/calendar">
           Open calendar
-        </Link>
+        </WidgetLink>
       </CardContent>
     </Card>
   );

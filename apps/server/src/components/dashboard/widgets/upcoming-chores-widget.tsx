@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ChoreBoardItem } from "@/lib/chores/getChoreBoard";
+import { WidgetLink } from "../widget-link";
 
 export function UpcomingChoresWidget({ board }: { board: ChoreBoardItem[] }) {
   const due = board.filter((item) => item.due && !item.done);
@@ -25,9 +25,9 @@ export function UpcomingChoresWidget({ board }: { board: ChoreBoardItem[] }) {
           </ul>
         )}
         {due.length > 5 && <p className="text-xs text-muted-foreground">+{due.length - 5} more</p>}
-        <Link href="/chores" className="inline-block text-xs font-medium text-primary underline">
+        <WidgetLink href="/chores">
           Open chores
-        </Link>
+        </WidgetLink>
       </CardContent>
     </Card>
   );

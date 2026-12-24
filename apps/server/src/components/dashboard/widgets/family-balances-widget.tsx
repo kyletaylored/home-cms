@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { initials } from "@/lib/avatar-shared";
 import { formatPoints, formatCents } from "@/lib/format-currency";
 import { useUnits } from "@/lib/units/units-context";
 import { DEFAULT_MEMBER_COLOR, type MemberBalance } from "@home-cms/shared";
+import { WidgetLink } from "../widget-link";
 
 export function FamilyBalancesWidget({
   members,
@@ -43,9 +43,9 @@ export function FamilyBalancesWidget({
             );
           })}
         </div>
-        <Link href="/rewards" className="mt-3 inline-block text-xs font-medium text-primary underline">
+        <WidgetLink href="/rewards" className="mt-3">
           Open rewards
-        </Link>
+        </WidgetLink>
       </CardContent>
     </Card>
   );

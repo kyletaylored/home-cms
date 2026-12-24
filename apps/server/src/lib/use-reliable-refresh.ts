@@ -61,7 +61,7 @@ export function createRefreshRetrier(
 }
 
 /** A reload would lose an open dialog or what the user is typing; in that case just stop retrying. */
-function nothingInProgress(): boolean {
+export function nothingInProgress(): boolean {
   if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return false;
   const focused = document.activeElement;
   return !(focused instanceof HTMLInputElement || focused instanceof HTMLTextAreaElement || focused instanceof HTMLSelectElement);

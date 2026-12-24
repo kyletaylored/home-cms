@@ -91,7 +91,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
         </div>
       </div>
 
-      <PageHeader className="mb-0" title={serialized.name} description={serialized.description} />
+      <PageHeader title={serialized.name} description={serialized.description} />
 
       <Card>
         <CardContent className="pt-6">

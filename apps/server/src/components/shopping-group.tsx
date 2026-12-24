@@ -34,7 +34,7 @@ export function ShoppingGroup({
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="flex items-center gap-2 text-base font-medium"
+          className="flex min-h-(--touch-target) items-center gap-2 text-base font-medium"
         >
           {title}
           <span className="text-sm font-normal tabular-nums text-muted-foreground">{items.length}</span>

@@ -16,6 +16,7 @@ export function RecipeCard({
   selected = false,
   incomplete = false,
   inPlanner = false,
+  linked = true,
   menu,
 }: {
   recipe: Recipe;
@@ -29,6 +30,8 @@ export function RecipeCard({
   incomplete?: boolean;
   /** Already in this week's plan. */
   inPlanner?: boolean;
+  /** False where the whole card is already a button, as when picking a meal: a link inside it would steal the tap. */
+  linked?: boolean;
   /** A menu trigger (Edit, then Delete last), placed top right on the photo. */
   menu?: React.ReactNode;
 }) {
@@ -77,12 +80,20 @@ export function RecipeCard({
           )}
         </div>
       )}
-      {menu && <div className="absolute right-2 top-2">{menu}</div>}
+      {menu && <div className="absolute right-2 top-2 z-10">{menu}</div>}
       <CardHeader>
         <CardTitle className="text-base">
-          <Link href={`/recipes/${recipe.id}`} className="line-clamp-2 hover:underline">
-            {recipe.name}
-          </Link>
+          {linked ? (
+            // The link's ::after covers the card, so a tap anywhere on it opens the recipe.
+            <Link
+              href={`/recipes/${recipe.id}`}
+              className="line-clamp-2 after:absolute after:inset-0 after:rounded-lg after:content-[''] hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+            >
+              {recipe.name}
+            </Link>
+          ) : (
+            <span className="line-clamp-2">{recipe.name}</span>
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-2">

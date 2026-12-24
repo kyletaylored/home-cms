@@ -63,7 +63,7 @@ export function NutritionPanel({ weekStart }: { weekStart: string }) {
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <button
         type="button"
-        className="flex w-full items-center justify-between px-4 py-3 text-sm font-medium"
+        className="flex min-h-(--touch-target) w-full items-center justify-between px-4 py-3 text-sm font-medium"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
       >

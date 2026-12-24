@@ -34,7 +34,7 @@ export function AgendaView({
         <button
           type="button"
           onClick={() => onAddEvent(days.includes(today) ? today : days[0])}
-          className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-9 min-h-(--touch-target) items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Plus className="h-4 w-4" />
           Add event
@@ -72,7 +72,7 @@ export function AgendaView({
                     type="button"
                     key={`${item.kind}-${item.id}`}
                     onClick={() => onSelectEvent(item.id)}
-                    className={`${rowClass} w-full text-left transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring`}
+                    className={`${rowClass} min-h-(--touch-target) w-full text-left transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring`}
                   >
                     {row}
                   </button>

@@ -120,3 +120,47 @@
     transition: none !important;
   }
 }
+
+/* Touch targets (TOUCH_TARGET in packages/shared/src/design.ts; design-tokens.test.ts checks these match).
+ * Controls are sized for a mouse, then grow with min-h-(--touch-target): 44px when the main pointer is a
+ * finger, 56px in kiosk mode whatever the pointer is. `auto` leaves a mouse layout exactly as it was. The app
+ * layout sets data-kiosk-mode; :has() on the root lets dialogs and menus, which render into <body>, match too. */
+@custom-variant kiosk (:root:has([data-kiosk-mode]) &);
+:root {
+  --touch-target: auto;
+}
+@media (pointer: coarse) {
+  :root {
+    --touch-target: 2.75rem;
+  }
+}
+:root:has([data-kiosk-mode]) {
+  --touch-target: 3.5rem;
+}
+
+/* Text fields: iOS Safari zooms the page when it focuses one with text under 16px. Outside any layer on purpose,
+ * so it beats a text-sm utility on a plain <select> or <textarea> that hasn't moved to the primitives. */
+@media (pointer: coarse) {
+  :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
+    font-size: 1rem;
+  }
+  :is(select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
+    min-height: var(--touch-target);
+  }
+  input:is([type="checkbox"], [type="radio"]) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+:root:has([data-kiosk-mode]) {
+  :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
+    font-size: 1rem;
+  }
+  :is(select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
+    min-height: var(--touch-target);
+  }
+  input:is([type="checkbox"], [type="radio"]) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}

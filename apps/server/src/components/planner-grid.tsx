@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import { MEAL_SLOTS, type MealSlot, type MealPlanEntry, type Recipe } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
-import { PlannerDayColumn, SLOT_LABELS } from "@/components/planner-day";
+import { PlannerDayColumn, SLOT_LABELS, entryName } from "@/components/planner-day";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -19,7 +20,7 @@ import {
   TabsTrigger,
   TabsContent,
 } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
@@ -53,6 +54,7 @@ export function PlannerGrid({
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [freeformLabel, setFreeformLabel] = useState("");
   const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState<MealPlanEntry | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
   const recipeEntries = entries.filter((e) => e.entryKind === "recipe" && e.recipe);
@@ -85,23 +87,47 @@ export function PlannerGrid({
     refresh();
   }
 
-  async function handleDrop(day: number) {
-    if (!draggingId) return;
-    const res = await fetch(`/api/meal-plans/${planId}/entries/${draggingId}`, {
+  async function moveEntry(entryId: string, day: number): Promise<boolean> {
+    const res = await fetch(`/api/meal-plans/${planId}/entries/${entryId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ dayOfWeek: day }),
-    });
-    if (!res.ok) {
-      toast({ title: "Failed to move meal", variant: "destructive" });
-    }
+    }).catch(() => null);
+    if (!res?.ok) toast({ title: "Failed to move meal", variant: "destructive" });
+    refresh();
+    return !!res?.ok;
+  }
+
+  async function handleDrop(day: number) {
+    if (!draggingId) return;
+    await moveEntry(draggingId, day);
     setDraggingId(null);
+  }
+
+  async function handleMove(day: number) {
+    if (!editing) return;
+    setSaving(true);
+    if (await moveEntry(editing.id, day)) setEditing(null);
+    setSaving(false);
+  }
+
+  async function handleRemove() {
+    if (!editing) return;
+    setSaving(true);
+    const res = await fetch(`/api/meal-plans/${planId}/entries/${editing.id}`, { method: "DELETE" }).catch(() => null);
+    setSaving(false);
+    // 404: already removed elsewhere, which is the end state the user wanted.
+    if (!res || (!res.ok && res.status !== 404)) {
+      toast({ title: "Failed to remove meal", variant: "destructive" });
+      return;
+    }
+    setEditing(null);
     refresh();
   }
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-7">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-4 xl:grid-cols-7">
         {DAY_LABELS.map((label, day) => (
           <PlannerDayColumn
             key={day}
@@ -111,11 +137,44 @@ export function PlannerGrid({
             entries={entries.filter((e) => e.dayOfWeek === day)}
             onAdd={() => openPicker(day)}
             onDrop={() => handleDrop(day)}
+            onEditEntry={setEditing}
             onEntryDragStart={setDraggingId}
             onEntryDragEnd={() => setDraggingId(null)}
           />
         ))}
       </div>
+
+      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="pr-10">{editing ? entryName(editing) : ""}</DialogTitle>
+            <DialogDescription>Move this meal to another day, or take it off the plan</DialogDescription>
+          </DialogHeader>
+          <div role="group" aria-label="Move to" className="grid grid-cols-4 gap-2">
+            {DAY_LABELS.map((label, day) => (
+              <Button
+                key={day}
+                variant={editing?.dayOfWeek === day ? "secondary" : "outline"}
+                aria-label={`Move to ${label} ${dayNumber(weekStart, day)}`}
+                disabled={saving || editing?.dayOfWeek === day}
+                onClick={() => handleMove(day)}
+                className="h-14 tabular-nums"
+              >
+                {label} {dayNumber(weekStart, day)}
+              </Button>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={handleRemove} disabled={saving} className="text-destructive sm:mr-auto">
+              <Trash2 />
+              Remove from plan
+            </Button>
+            <Button variant="ghost" onClick={() => setEditing(null)}>
+              Cancel
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={pickerDay !== null} onOpenChange={(open) => !open && setPickerDay(null)}>
         <DialogContent className="max-h-[80vh] sm:max-w-2xl overflow-y-auto">
@@ -152,10 +211,10 @@ export function PlannerGrid({
                     key={recipe.id}
                     type="button"
                     onClick={() => createEntry({ entryKind: "recipe", recipeId: recipe.id })}
-                    className="text-left"
+                    className="rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     disabled={saving}
                   >
-                    <RecipeCard recipe={recipe} />
+                    <RecipeCard recipe={recipe} linked={false} />
                   </button>
                 ))}
               </div>
@@ -176,7 +235,7 @@ export function PlannerGrid({
                         onClick={() =>
                           createEntry({ entryKind: "leftovers", leftoverSourceEntryId: source.id })
                         }
-                        className="flex w-full items-center justify-between rounded-md border px-3 py-2 text-left text-sm hover:bg-accent"
+                        className="flex min-h-(--touch-target) w-full items-center justify-between rounded-md border px-3 py-2 text-left text-sm hover:bg-accent"
                       >
                         <span>{source.recipe?.name}</span>
                         <span className="text-xs text-muted-foreground">

@@ -100,7 +100,7 @@ export function AccessibilitySection() {
       <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
         <li>Errors are text next to the field with an icon, announced with <Code>role=&quot;alert&quot;</Code>, and the field gets <Code>aria-invalid</Code>.</li>
         <li>Icons beside text are <Code>aria-hidden</Code>; an icon that stands alone needs an accessible name.</li>
-        <li>Tap targets are 44px, and 56px in kiosk mode and Kids Mode. Today <Code>Button</Code> is 36px high by default; screens that need more pass a taller class, as the kiosk specimen shows.</li>
+        <li>Tap targets are 44px, and 56px in kiosk mode and Kids Mode. The primitives grow by themselves on a touch screen and in kiosk mode; with a mouse, <Code>Button</Code> stays 36px high. A hand-built control uses <Code>min-h-(--touch-target)</Code>.</li>
         <li>Heading levels follow the page: one h1 from <Code>PageHeader</Code>, then h2 for sections.</li>
       </ul>
     </Section>

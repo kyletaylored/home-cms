@@ -41,7 +41,7 @@ export function ViewSwitcher({
       </Tabs>
       <div className="flex flex-wrap items-center gap-3 text-sm">
         {FILTERS.map((f) => (
-          <label key={f.key} className="flex items-center gap-1.5 text-muted-foreground">
+          <label key={f.key} className="flex min-h-(--touch-target) min-w-(--touch-target) items-center gap-1.5 text-muted-foreground">
             <input
               type="checkbox"
               checked={filters[f.key]}

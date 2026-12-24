@@ -93,6 +93,15 @@ export function CalendarShell({
   const [items, setItems] = useState<UnifiedCalendarItem[]>(initialItems);
   const [loading, setLoading] = useState(false);
 
+  // A page left open is fetched again now and then (KeepFresh). Take the new items if they are for the range on
+  // screen, and if the screen was showing today, move with it when the day changes.
+  const [seen, setSeen] = useState({ items: initialItems, today });
+  if (initialItems !== seen.items || today !== seen.today) {
+    setSeen({ items: initialItems, today });
+    if (initialView === view && initialDate === anchorDate) setItems(initialItems);
+    if (today !== seen.today && anchorDate === seen.today) setAnchorDate(today);
+  }
+
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
@@ -313,7 +322,7 @@ export function CalendarShell({
           <button
             type="button"
             onClick={() => step(-1)}
-            className="flex h-9 w-9 items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-9 w-9 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Previous"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -321,7 +330,7 @@ export function CalendarShell({
           <button
             type="button"
             onClick={() => step(1)}
-            className="flex h-9 w-9 items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-9 w-9 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Next"
           >
             <ChevronRight className="h-4 w-4" />
@@ -469,7 +478,7 @@ export function CalendarShell({
               />
               <label className="block text-sm">
                 Or upload a photo
-                <input type="file" accept="image/*" onChange={handleImageSelect} className="block w-full text-sm" />
+                <input type="file" accept="image/*" onChange={handleImageSelect} className="block min-h-(--touch-target) w-full text-sm" />
               </label>
               {digitizeImage && <p className="text-xs text-muted-foreground">Image attached.</p>}
             </div>

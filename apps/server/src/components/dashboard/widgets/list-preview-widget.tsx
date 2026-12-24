@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { getActiveListsWithItems } from "@/lib/lists/getListsWithItems";
+import { WidgetLink } from "../widget-link";
 
 type ListWithItems = Awaited<ReturnType<typeof getActiveListsWithItems>>[number];
 
@@ -26,6 +26,13 @@ export function ListPreviewWidget({
   const configuredListId = configJson ? (JSON.parse(configJson) as { listId?: string }).listId ?? null : null;
   const [pendingListId, setPendingListId] = useState<string | null>(null);
   const [checkedOverrides, setCheckedOverrides] = useState<Record<string, boolean>>({});
+  // New server data (KeepFresh) includes these taps, and may include someone else's since. If a tap came too late for
+  // it, KeepFresh refreshes once more.
+  const [seenLists, setSeenLists] = useState(lists);
+  if (lists !== seenLists) {
+    setSeenLists(lists);
+    setCheckedOverrides({});
+  }
 
   async function chooseList(listId: string) {
     setPendingListId(listId);
@@ -66,7 +73,7 @@ export function ListPreviewWidget({
                     key={l.id}
                     type="button"
                     onClick={() => chooseList(l.id)}
-                    className="rounded-md px-2 py-1.5 text-left text-sm hover:bg-secondary"
+                    className="min-h-(--touch-target) rounded-md px-2 py-1.5 text-left text-sm hover:bg-secondary"
                   >
                     {l.icon ? `${l.icon} ` : ""}
                     {l.name}
@@ -110,9 +117,9 @@ export function ListPreviewWidget({
             })}
           </ul>
         )}
-        <Link href="/lists" className="inline-block text-xs font-medium text-primary underline">
+        <WidgetLink href="/lists">
           Open lists
-        </Link>
+        </WidgetLink>
       </CardContent>
     </Card>
   );

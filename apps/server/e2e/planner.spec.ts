@@ -111,8 +111,8 @@ test.describe("meal planner journey", () => {
     await settle(page, async () => (await countAllEntries(page)) > before, "autofill");
     expect(await countAllEntries(page), "autofill adds at least one recipe meal").toBeGreaterThan(before);
 
-    // 2. Swap a meal: drag a recipe from the first day that has one onto a different day. The planner's only
-    //    reshuffle control is drag-and-drop (there is no replace or remove control in the grid).
+    // 2. Swap a meal: drag a recipe from the first day that has one onto a different day. Moving and
+    //    removing by tap is covered in touch.spec.ts.
     let sourceDay: Day | undefined;
     for (const day of DAY_LABELS) {
       if ((await dayEntries(page, day).count()) > 0) {
@@ -126,6 +126,9 @@ test.describe("meal planner journey", () => {
     const sourceCountBefore = await dayEntries(page, sourceDay!).count();
     const targetCountBefore = await dayEntries(page, targetDay).count();
 
+    // On a phone the target can be below the fold. dragTo would then scroll between mouse-down and the first move,
+    // and Chromium never starts the drag.
+    await dayCard(page, targetDay).scrollIntoViewIfNeeded();
     await dayEntries(page, sourceDay!).first().dragTo(dayCard(page, targetDay));
 
     await settle(

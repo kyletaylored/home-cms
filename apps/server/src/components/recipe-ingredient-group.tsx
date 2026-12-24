@@ -10,7 +10,7 @@ export function RecipeIngredientGroup({
 }) {
   return (
     <details open={defaultOpen} className="rounded-md border p-3">
-      <summary className="cursor-pointer text-sm font-medium">
+      <summary className="cursor-pointer text-sm font-medium pointer-coarse:py-3 kiosk:py-4.5">
         {title} ({items.length})
       </summary>
       <ul className="mt-2 space-y-1 text-sm">

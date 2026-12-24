@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { MemberDot } from "@/components/member-dot";
 
 const chipVariants = cva(
-  "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex min-h-(--touch-target) min-w-(--touch-target) shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       size: {
@@ -85,7 +85,7 @@ function FilterChipGroup({
           type="button"
           onClick={onClear}
           className={cn(
-            "inline-flex items-center gap-1 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "inline-flex min-h-(--touch-target) items-center gap-1 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             size === "kiosk" ? "h-14 text-base" : "h-9",
           )}
         >

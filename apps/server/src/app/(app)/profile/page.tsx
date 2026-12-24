@@ -10,7 +10,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <PageHeader title="Profile" className="mb-0" />
+      <PageHeader title="Profile" />
 
       <section>
         <h2 className="mb-3 text-base font-medium">Your information</h2>

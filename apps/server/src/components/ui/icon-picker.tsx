@@ -41,7 +41,7 @@ export function IconPicker({
         onClick={() => setOpen((o) => !o)}
         disabled={disabled}
         className={cn(
-          "flex h-9 w-20 items-center justify-center rounded-md border border-input bg-background text-lg transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-50",
+          "flex h-9 min-h-(--touch-target) w-20 items-center justify-center rounded-md border border-input bg-background text-lg transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-50",
           FOCUS,
         )}
         aria-label="Choose an icon"
@@ -50,7 +50,7 @@ export function IconPicker({
         {value || <span className="text-sm text-muted-foreground">{placeholder}</span>}
       </button>
       {open && !disabled && (
-        <div className="mt-2 w-64 space-y-2 rounded-md border border-input bg-card p-3 shadow-sm">
+        <div className="mt-2 w-64 pointer-coarse:w-80 space-y-2 rounded-md border border-input bg-card p-3 shadow-sm">
           {ICON_GROUPS.map((group) => (
             <div key={group.label}>
               <p className="mb-1 text-xs text-muted-foreground">{group.label}</p>
@@ -66,7 +66,7 @@ export function IconPicker({
                       setOpen(false);
                     }}
                     className={cn(
-                      "flex h-8 w-8 items-center justify-center rounded text-lg transition-colors hover:bg-secondary",
+                      "flex h-8 w-8 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded text-lg transition-colors hover:bg-secondary",
                       FOCUS,
                       value === icon && "bg-primary-light",
                     )}
@@ -83,7 +83,6 @@ export function IconPicker({
               placeholder="Type or paste any emoji"
               value={value ?? ""}
               onChange={(e) => onChange(e.target.value)}
-              className="text-sm"
             />
           </div>
         </div>

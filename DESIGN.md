@@ -89,7 +89,8 @@ the colour.
 
   For nested elements, inner radius = outer radius − padding, and never less than 4px. Avatars and
   dots are round; little else is.
-- **Touch targets (`TOUCH_TARGET`):** at least 44px, and 56px in kiosk mode.
+- **Touch targets (`TOUCH_TARGET`):** at least 44px, and 56px in kiosk mode. See Touch under Accessibility for
+  how a control gets there.
 - **Page layout:**
   - The sidebar rail is 96px. Page padding is `p-4 md:p-8`.
   - Content is capped around `max-w-6xl` for wide pages and `max-w-3xl` for single-column ones.
@@ -338,7 +339,8 @@ screen.
   its parent lit. The label always stays beside the icon.
 - The phone bar holds four daily tabs and More: five targets at least 56px tall, which is what fits at
   375px. Everything else goes in More, and More shows as current when the current page is inside it.
-- Kiosk mode shows five links, no Settings, 64px targets and no More.
+- Kiosk mode shows five links, 64px targets, and no Settings, More or Log out: one stray tap must not sign the
+  shared screen out.
 
 ### Recipe card
 
@@ -381,7 +383,10 @@ screen.
 - Today has an accent outline and a filled date. Screen readers hear "today" too.
 - Done tasks and chores are struck through. Only events open on tap.
 - An empty day says "No events" and keeps its add button.
-- On a phone the seven planner columns stack into one list, one card per day.
+- On a phone the seven planner columns stack into one list, one card per day. A tablet shows four per row, so meal
+  names stay readable.
+- Dragging a meal to another day is a mouse shortcut. The button beside each meal moves or removes it by tap.
+- In month view, a tap anywhere in a day opens that day. With a mouse, an event chip opens the event.
 
 ### Chores
 
@@ -479,8 +484,15 @@ There is no notification centre. Pick by how long the message matters:
   only place an error shows.
 - **Non-colour status:** a person is a dot plus their name; a warning is an icon plus words.
 - **Contrast:** text reaches 4.5:1 (AA) in both themes. The token test checks it.
-- **Touch:** 44px targets, 56px in kiosk mode and Kids Mode. `Button` is 36px high by default today, so kiosk
-  and Kids Mode surfaces pass a taller class.
+- **Touch:** 44px targets when the main pointer is a finger, 56px in kiosk mode and Kids Mode. With a mouse,
+  controls keep their compact size (`Button` is 36px).
+  - The primitives do this themselves with the `--touch-target` variable from `globals.css`. A hand-built control
+    adds `min-h-(--touch-target)`, plus `min-w-(--touch-target)` if it is an icon. Don't write 44 or 56 yourself.
+  - A control that should stay small (checkbox, switch, remove badge) gets a bigger invisible hit area from an
+    `after:` box, not a bigger face.
+  - Whatever a drag, hover or right-click does must also work with a tap.
+  - `e2e/touch.spec.ts` measures every control on the listed screens at both sizes. Add new screens and dialogs to
+    `TOUCH_SCREENS` in `e2e/touch-targets.ts`.
 
 ## Responsive
 
@@ -489,9 +501,9 @@ app does now:
 
 | Area | Behaviour |
 | --- | --- |
-| Card grids | Recipes: 1 column, 2 from `sm`, 3 from `lg`. Planner: 1 column, 7 from `md`. Calendar week: 1, 2 from `sm`, 7 from `lg` |
+| Card grids | Recipes: 1 column, 2 from `sm`, 3 from `lg`. Planner: 1 column, 4 from `md`, 7 from `xl`. Calendar week: 1, 2 from `sm`, 4 from `lg`, 7 from `xl` |
 | Buttons | Rows wrap. A form's main action is `w-full sm:w-auto` |
-| Form controls | 36px high, 14px text at every width. **Not yet true:** 44px and 16px on phones (iOS Safari zooms into smaller text) |
+| Form controls | 36px high with 14px text for a mouse. 44px with 16px text on touch screens (iOS Safari zooms into smaller text), 56px in kiosk mode. The pointer decides, not the width |
 | Calendar and planner | Week and planner stack to one column on phones. Month keeps seven columns and scrolls sideways inside its card. Agenda is a view the user picks |
 | Navigation | Left rail from `md`. Below it, a header and a bottom bar of four tabs plus "More", which opens a sheet |
 | Overflow | Wide content scrolls inside its own card; the page never scrolls sideways |

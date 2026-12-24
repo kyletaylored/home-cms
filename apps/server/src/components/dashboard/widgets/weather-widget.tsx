@@ -41,14 +41,13 @@ export function WeatherWidget({ forecast, isAdmin }: { forecast: Forecast | null
           <p className="text-sm text-muted-foreground">
             {isAdmin ? (
               <>
-                Add a household location in{" "}
+                Set your location in{" "}
                 <Link href="/settings" className="underline">
                   Settings
-                </Link>{" "}
-                to see the forecast here.
+                </Link>
               </>
             ) : (
-              "Ask an admin to add a household location to see the forecast here."
+              "Ask an admin to set your location"
             )}
           </p>
         )}

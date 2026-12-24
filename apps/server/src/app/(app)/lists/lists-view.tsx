@@ -144,11 +144,10 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
 
               <ul className="space-y-1.5">
                 {sortedItems.map((item) => (
-                  <li key={item.id} className="flex items-center gap-2">
+                  <li key={item.id} className="flex min-h-(--touch-target) items-center gap-2 pointer-coarse:gap-4 pointer-coarse:pl-3 kiosk:gap-5 kiosk:pl-4">
                     <Checkbox
                       checked={item.checked === 1}
                       onCheckedChange={() => toggleItem(list.id, item)}
-                      className="size-4 rounded"
                       aria-label={`Mark ${item.label} as ${item.checked ? "not done" : "done"}`}
                     />
                     <span className={`flex-1 text-sm ${item.checked ? "text-muted-foreground line-through" : ""}`}>
@@ -157,7 +156,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                     <button
                       type="button"
                       onClick={() => removeItem(list.id, item.id)}
-                      className="rounded-md p-1 text-muted-foreground transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md p-1 text-muted-foreground transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
                       aria-label={`Remove ${item.label}`}
                     >
                       <X className="h-4 w-4" />
@@ -174,7 +173,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                   onKeyDown={(e) => {
                     if (e.key === "Enter") addItem(list.id);
                   }}
-                  className="h-8 text-sm"
+                  className="h-8"
                 />
                 <Button size="sm" variant="outline" onClick={() => addItem(list.id)}>
                   Add

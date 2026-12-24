@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
+import { WidgetLink } from "../widget-link";
 
 const SLOT_ORDER = ["breakfast", "lunch", "dinner", "snack"];
 
@@ -32,9 +32,9 @@ export function MealPreviewWidget({ items, today }: { items: UnifiedCalendarItem
             ))}
           </ul>
         )}
-        <Link href="/planner" className="inline-block text-xs font-medium text-primary underline">
+        <WidgetLink href="/planner">
           Open planner
-        </Link>
+        </WidgetLink>
       </CardContent>
     </Card>
   );

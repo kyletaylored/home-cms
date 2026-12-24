@@ -9,6 +9,7 @@ import { resolveAvatarSrc } from "@/lib/avatar";
 import { AppHeader, AppSidebar } from "@/components/app-shell";
 import { getUnitsPreferences } from "@/lib/units/getUnitsPreferences";
 import { UnitsProvider } from "@/lib/units/units-context";
+import { KeepFresh } from "@/components/keep-fresh";
 import { LogoutButton } from "./logout-button";
 import { SidebarNav, BottomNavBar } from "./nav-links";
 import { NotificationBell } from "./notification-bell";
@@ -48,7 +49,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <UnitsProvider value={units}>
-      <div className={`flex min-h-screen ${containerClass}`}>
+      {/* data-kiosk-mode switches on the 56px targets (--touch-target) and the kiosk: variant in globals.css. */}
+      <div data-kiosk-mode={isKiosk ? "" : undefined} className={`flex min-h-screen ${containerClass}`}>
+        <KeepFresh />
         <AppSidebar className={asideClass}>
           <SidebarNav isAdmin={isAdmin} kiosk={isKiosk} />
         </AppSidebar>
@@ -57,7 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             householdName={householdName}
             userName={user.name}
             avatarSrc={avatarSrc}
-            logout={<LogoutButton />}
+            logout={isKiosk ? undefined : <LogoutButton />}
             notifications={<NotificationBell />}
           />
           <main className="flex-1 bg-background p-4 md:p-8">{children}</main>

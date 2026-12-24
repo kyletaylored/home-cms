@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { monthGridDates } from "@/lib/calendar/dateRange";
 import { itemColor } from "@/lib/calendar/item-meta";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
+import { WidgetLink } from "../widget-link";
 
 const DAY_LABELS = ["M", "T", "W", "T", "F", "S", "S"];
 
@@ -69,9 +69,9 @@ export function CalendarMonthWidget({
             );
           })}
         </div>
-        <Link href="/calendar" className="mt-2 inline-block text-xs font-medium text-primary underline">
+        <WidgetLink href="/calendar" className="mt-2">
           Open calendar
-        </Link>
+        </WidgetLink>
       </CardContent>
     </Card>
   );

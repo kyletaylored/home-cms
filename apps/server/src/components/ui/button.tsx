@@ -4,11 +4,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// Heights are for a mouse. On a touch screen every size grows to 44px, and to 56px in kiosk mode, through
+// --touch-target (globals.css).
 // Icons inside a button get a gap-2 gap and a 16px default size (an icon that sets its own h-* or
 // size-* keeps it). Icon-only buttons use size="icon" and must carry an aria-label. Full width is
 // className="w-full" (primary form actions on phones, below sm).
 const buttonVariants = cva(
-  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,background-color,transform] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='_h-']):not([class^='h-'])]:size-4",
+  "relative inline-flex min-h-(--touch-target) items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,background-color,transform] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='_h-']):not([class^='h-'])]:size-4",
   {
     variants: {
       variant: {
@@ -21,9 +23,9 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
+        sm: "h-8 rounded-md px-3 text-xs kiosk:px-5 kiosk:text-sm",
         lg: "h-10 rounded-md px-8",
-        icon: "h-9 w-9",
+        icon: "h-9 w-9 min-w-(--touch-target)",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

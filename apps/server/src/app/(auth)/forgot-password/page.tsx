@@ -11,7 +11,7 @@ export default function ForgotPasswordPage() {
 
       <a
         href="/login"
-        className="mt-4 block rounded-sm text-center text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mt-4 flex min-h-(--touch-target) items-center justify-center rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         Back to sign in
       </a>
