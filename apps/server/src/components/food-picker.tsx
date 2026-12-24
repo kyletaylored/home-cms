@@ -62,12 +62,14 @@ export interface FoodPickerProps {
   initialSelections?: FoodPickerSelectionItem[];
   /** Pre-fill the search box (e.g. legacy text to match when converting). */
   initialSearch?: string;
-  /** Called in `preferences` mode on save. */
-  onSavePreferences?: (items: FoodPickerSelectionItem[]) => Promise<void> | void;
+  /** Called in `preferences` mode on save. Return `false` to keep the dialog open. */
+  onSavePreferences?: (items: FoodPickerSelectionItem[]) => Promise<boolean | void> | boolean | void;
   /** Called in `ingredients` mode on save. */
   onAddIngredients?: (items: CatalogItem[]) => void;
-  /** Called in `link` mode when a single group or ingredient is chosen. */
-  onLinkTarget?: (target: { kind: "group"; group: IngredientGroup } | { kind: "catalog"; item: CatalogItem }) => Promise<void> | void;
+  /** Called in `link` mode when a single group or ingredient is chosen. Return `false` to keep the dialog open. */
+  onLinkTarget?: (
+    target: { kind: "group"; group: IngredientGroup } | { kind: "catalog"; item: CatalogItem },
+  ) => Promise<boolean | void> | boolean | void;
   /** Whether the user can add missing foods to the catalog (family_manager+). */
   canAddToCatalog?: boolean;
 }
@@ -296,14 +298,13 @@ function FoodPickerContent({
         const exists = prev.some((i) => i.id === created.id);
         return exists ? prev.map((i) => (i.id === created.id ? created : i)) : [...prev, created];
       });
-      // Refresh group counts so newly linked groups reflect the new item.
-      setGroups((prev) =>
-        prev.map((g) =>
-          (created.groupIds ?? []).includes(g.id)
-            ? { ...g, ingredientCount: (g.ingredientCount ?? 0) + 1 }
-            : g,
-        ),
-      );
+      // Re-fetch group counts from the server so existing items (200) don't double-count.
+      void fetch("/api/ingredient-groups")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((gJson) => {
+          if (gJson?.data) setGroups(gJson.data);
+        })
+        .catch(() => {});
 
       if (mode === "preferences") {
         setPrefSelection((prev) => {
@@ -324,8 +325,8 @@ function FoodPickerContent({
           return next;
         });
       } else if (mode === "link" && onLinkTarget) {
-        await onLinkTarget({ kind: "catalog", item: created });
-        onOpenChange(false);
+        const ok = await onLinkTarget({ kind: "catalog", item: created });
+        if (ok !== false) onOpenChange(false);
         return;
       }
 
@@ -343,8 +344,8 @@ function FoodPickerContent({
     setSaving(true);
     try {
       if (mode === "preferences" && onSavePreferences) {
-        await onSavePreferences([...prefSelection.values()]);
-        onOpenChange(false);
+        const ok = await onSavePreferences([...prefSelection.values()]);
+        if (ok !== false) onOpenChange(false);
       } else if (mode === "ingredients" && onAddIngredients) {
         onAddIngredients([...ingredientSelection.values()]);
         onOpenChange(false);
@@ -368,8 +369,8 @@ function FoodPickerContent({
             if (!onLinkTarget) return;
             setSaving(true);
             try {
-              await onLinkTarget({ kind: "group", group });
-              onOpenChange(false);
+              const ok = await onLinkTarget({ kind: "group", group });
+              if (ok !== false) onOpenChange(false);
             } finally {
               setSaving(false);
             }
@@ -460,8 +461,8 @@ function FoodPickerContent({
             if (!onLinkTarget) return;
             setSaving(true);
             try {
-              await onLinkTarget({ kind: "catalog", item });
-              onOpenChange(false);
+              const ok = await onLinkTarget({ kind: "catalog", item });
+              if (ok !== false) onOpenChange(false);
             } finally {
               setSaving(false);
             }

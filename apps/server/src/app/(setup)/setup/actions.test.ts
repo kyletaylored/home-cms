@@ -81,6 +81,43 @@ describe("completeSetup", () => {
     expect(alexAvoidances.every((a) => a.severity === "avoid")).toBe(true);
   });
 
+  it("fails setup and rolls back if seeding allergen groups fails", async () => {
+    const seedGroups = await import("@/lib/db/seed-groups");
+    const spy = vi.spyOn(seedGroups, "seedIngredientGroups").mockRejectedValueOnce(new Error("seed boom"));
+    try {
+      const res = await completeSetup(
+        form({
+          family: JSON.stringify([{ name: "Alex", isKid: true, avoidGroupSlugs: ["dairy"] }]),
+        }),
+      );
+      expect(res).toHaveProperty("error");
+      expect(await db.select().from(users)).toHaveLength(0);
+      expect(await db.select().from(familyMembers)).toHaveLength(0);
+      expect(await getSetting(SETTING_KEYS.SETUP_COMPLETE)).not.toBe("1");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("fails setup and rolls back if a requested allergen group is missing after seeding", async () => {
+    await db.delete(ingredientGroups);
+    const seedGroups = await import("@/lib/db/seed-groups");
+    const spy = vi.spyOn(seedGroups, "seedIngredientGroups").mockResolvedValueOnce(undefined);
+    try {
+      const res = await completeSetup(
+        form({
+          family: JSON.stringify([{ name: "Alex", isKid: true, avoidGroupSlugs: ["dairy"] }]),
+        }),
+      );
+      expect(res).toHaveProperty("error");
+      expect(await db.select().from(users)).toHaveLength(0);
+      expect(await db.select().from(familyMembers)).toHaveLength(0);
+      expect(await getSetting(SETTING_KEYS.SETUP_COMPLETE)).not.toBe("1");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("refuses a second run, without a session", async () => {
     await completeSetup(form());
     jar.clear();

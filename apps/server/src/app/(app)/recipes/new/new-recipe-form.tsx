@@ -47,15 +47,24 @@ export function NewRecipeForm() {
   }
 
   function addIngredients(items: CatalogItem[]) {
-    setIngredientRows((rows) => [
-      ...rows,
-      ...items.map((item) => ({
-        catalogId: item.id,
-        name: item.name,
-        quantity: "",
-        componentIndex: null,
-      })),
-    ]);
+    setIngredientRows((rows) => {
+      const existingIds = new Set(rows.map((r) => r.catalogId));
+      const fresh = items.filter((item) => {
+        if (existingIds.has(item.id)) return false;
+        existingIds.add(item.id);
+        return true;
+      });
+      if (fresh.length === 0) return rows;
+      return [
+        ...rows,
+        ...fresh.map((item) => ({
+          catalogId: item.id,
+          name: item.name,
+          quantity: "",
+          componentIndex: null,
+        })),
+      ];
+    });
   }
 
   function toggleFoodGroup(group: string) {

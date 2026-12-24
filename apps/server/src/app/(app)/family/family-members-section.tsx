@@ -175,7 +175,10 @@ export function FamilyMembersSection({
     refresh();
   }
 
-  async function saveAvoidancePreferences(member: MemberWithAvoidances, selected: FoodPickerSelectionItem[]) {
+  async function saveAvoidancePreferences(
+    member: MemberWithAvoidances,
+    selected: FoodPickerSelectionItem[],
+  ): Promise<boolean> {
     const selectedKeys = new Set(selected.map((s) => `${s.kind}:${s.id}`));
     const existingLinked = member.avoidances.filter((a) => a.groupId || a.catalogId);
     const toRemove = existingLinked.filter((a) => {
@@ -196,7 +199,7 @@ export function FamilyMembersSection({
       });
       if (!res.ok) {
         toast({ title: "Failed to save food preferences", variant: "destructive" });
-        return;
+        return false;
       }
     }
 
@@ -206,18 +209,19 @@ export function FamilyMembersSection({
       });
       if (!res.ok) {
         toast({ title: "Failed to remove food preference", variant: "destructive" });
-        return;
+        return false;
       }
     }
 
     refresh();
+    return true;
   }
 
   async function linkLegacyAvoidance(
     memberId: string,
     avoidanceId: string,
     target: { kind: "group"; group: IngredientGroup } | { kind: "catalog"; item: CatalogItem },
-  ) {
+  ): Promise<boolean> {
     const res = await fetch(`/api/family-members/${memberId}/avoidances/${avoidanceId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -227,9 +231,10 @@ export function FamilyMembersSection({
     });
     if (!res.ok) {
       toast({ title: "Failed to link food preference", variant: "destructive" });
-      return;
+      return false;
     }
     refresh();
+    return true;
   }
 
   async function removeAvoidance(memberId: string, avoidanceId: string) {

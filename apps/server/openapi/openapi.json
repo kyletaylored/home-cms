@@ -10063,41 +10063,6 @@
               }
             }
           },
-          "400": {
-            "description": "Invalid query parameters",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "null"
-                    },
-                    "error": {
-                      "type": "object",
-                      "properties": {
-                        "code": {
-                          "type": "string",
-                          "example": "VALIDATION_ERROR"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "data",
-                    "error"
-                  ]
-                }
-              }
-            }
-          },
           "401": {
             "description": "Missing, expired, or invalid access token",
             "content": {

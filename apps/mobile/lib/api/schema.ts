@@ -3076,22 +3076,6 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Invalid query parameters */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: null;
-                            error: {
-                                /** @example VALIDATION_ERROR */
-                                code: string;
-                                message: string;
-                            };
-                        };
-                    };
-                };
                 /** @description Missing, expired, or invalid access token */
                 401: {
                     headers: {

@@ -86,6 +86,7 @@ export async function completeSetup(formData: FormData): Promise<{ error: string
       await seedIngredientGroups();
     } catch (error) {
       console.error("Couldn't seed ingredient groups during setup", error);
+      return { error: "Couldn't load the food allergen list to save your family's avoidances. Try again." };
     }
   }
 
@@ -114,18 +115,22 @@ export async function completeSetup(formData: FormData): Promise<{ error: string
           .where(inArray(ingredientGroups.slug, requestedSlugs))
           .all();
         const groupBySlug = new Map(groupRows.map((g) => [g.slug, g]));
+        const missingSlugs = requestedSlugs.filter((slug) => !groupBySlug.has(slug));
+        if (missingSlugs.length > 0) {
+          throw new Error(`Missing ingredient groups during setup: ${missingSlugs.join(", ")}`);
+        }
         const avoidanceRows = extraMembers.flatMap((member) =>
-          [...new Set(member.avoidGroupSlugs)]
-            .map((slug) => groupBySlug.get(slug))
-            .filter((group): group is NonNullable<typeof group> => Boolean(group))
-            .map((group) => ({
+          [...new Set(member.avoidGroupSlugs)].map((slug) => {
+            const group = groupBySlug.get(slug)!;
+            return {
               id: randomUUID(),
               memberId: member.id,
               catalogId: null,
               groupId: group.id,
               avoidanceValue: group.name,
               severity: "avoid" as const,
-            })),
+            };
+          }),
         );
         if (avoidanceRows.length > 0) {
           tx.insert(memberAvoidances).values(avoidanceRows).run();

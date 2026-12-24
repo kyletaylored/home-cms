@@ -49,12 +49,15 @@ export async function PATCH(
       .where(and(eq(memberAvoidances.memberId, params.id), eq(memberAvoidances.groupId, group.id)))
       .limit(1);
     if (dup.length > 0 && dup[0].id !== existing.id) {
-      // Merge into existing target row without downgrading "avoid" to "dislike".
+      // Never downgrade an existing "avoid" to "dislike" when merging, and preserve reason.
       const nextSeverity =
-        parsed.data.severity ?? (dup[0].severity === "avoid" || existing.severity === "avoid" ? "avoid" : "dislike");
+        dup[0].severity === "avoid" || existing.severity === "avoid" || parsed.data.severity === "avoid"
+          ? "avoid"
+          : "dislike";
+      const nextReason = parsed.data.reason ?? dup[0].reason ?? existing.reason;
       await db
         .update(memberAvoidances)
-        .set({ severity: nextSeverity })
+        .set({ severity: nextSeverity, reason: nextReason })
         .where(eq(memberAvoidances.id, dup[0].id));
       await db.delete(memberAvoidances).where(eq(memberAvoidances.id, existing.id));
       return ok(await getAvoidanceById(dup[0].id));
@@ -75,11 +78,15 @@ export async function PATCH(
       .where(and(eq(memberAvoidances.memberId, params.id), eq(memberAvoidances.catalogId, item.id)))
       .limit(1);
     if (dup.length > 0 && dup[0].id !== existing.id) {
+      // Never downgrade an existing "avoid" to "dislike" when merging, and preserve reason.
       const nextSeverity =
-        parsed.data.severity ?? (dup[0].severity === "avoid" || existing.severity === "avoid" ? "avoid" : "dislike");
+        dup[0].severity === "avoid" || existing.severity === "avoid" || parsed.data.severity === "avoid"
+          ? "avoid"
+          : "dislike";
+      const nextReason = parsed.data.reason ?? dup[0].reason ?? existing.reason;
       await db
         .update(memberAvoidances)
-        .set({ severity: nextSeverity })
+        .set({ severity: nextSeverity, reason: nextReason })
         .where(eq(memberAvoidances.id, dup[0].id));
       await db.delete(memberAvoidances).where(eq(memberAvoidances.id, existing.id));
       return ok(await getAvoidanceById(dup[0].id));
@@ -111,10 +118,15 @@ export async function DELETE(
   if (roleCheck) return roleCheck;
 
   const existing = await db.query.memberAvoidances.findFirst({
-    where: eq(memberAvoidances.id, params.avoidanceId),
+    where: and(
+      eq(memberAvoidances.id, params.avoidanceId),
+      eq(memberAvoidances.memberId, params.id),
+    ),
   });
   if (!existing) return err(ErrorCodes.NOT_FOUND, "Avoidance not found", 404);
 
-  await db.delete(memberAvoidances).where(eq(memberAvoidances.id, params.avoidanceId));
+  await db
+    .delete(memberAvoidances)
+    .where(and(eq(memberAvoidances.id, params.avoidanceId), eq(memberAvoidances.memberId, params.id)));
   return ok({});
 }

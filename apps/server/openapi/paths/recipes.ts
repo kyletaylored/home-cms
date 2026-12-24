@@ -264,7 +264,6 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
     },
     responses: {
       200: jsonResponse(z.array(Schemas.CatalogItem), "Matching catalog items"),
-      400: errorResponse("Invalid query parameters"),
       401: commonErrors[401],
     },
   });

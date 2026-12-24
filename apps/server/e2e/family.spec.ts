@@ -37,11 +37,11 @@ test.describe("family journey", () => {
     const colourRgb = "rgb(192, 77, 94)";
     const icon = "🎨"; // a preset in the IconPicker
 
-    // The card is the nearest ancestor of the member's heading that holds its avoidance input.
+    // The card is the nearest ancestor of the member's heading that holds its "Pick foods" button.
     const cardOf = (page: Page) =>
       page
         .getByRole("heading", { name, exact: true })
-        .locator("xpath=ancestor::div[.//input[@placeholder='Add avoidance']][1]");
+        .locator("xpath=ancestor::div[.//button[normalize-space()='Pick foods']][1]");
 
     try {
       await page.goto("/family");
@@ -67,39 +67,43 @@ test.describe("family journey", () => {
       const card = cardOf(page);
       await expect(card).toBeVisible();
 
-      // 2. Avoidances: added from the card, shown as severity-coloured chips (the UI only creates "avoid").
-      await card.getByPlaceholder("Add avoidance").fill(avoidance);
-      const addedAvoid = await mutateThenReload(
+      // 2. Avoidances: added through the shared FoodPicker dialog (exercises "Add food" + bulk save).
+      await card.getByRole("button", { name: "Pick foods", exact: true }).click();
+      const picker = page.getByRole("dialog");
+      await expect(picker).toBeVisible();
+
+      for (const food of [avoidance, keep]) {
+        await picker.getByRole("button", { name: "Add food", exact: true }).click();
+        await picker.getByPlaceholder("For example, ghee").fill(food);
+        const createdFood = page.waitForResponse(
+          (res) => res.request().method() === "POST" && res.url().includes("/api/catalog"),
+        );
+        await picker.getByRole("button", { name: "Save to list", exact: true }).click();
+        expect((await createdFood).ok(), `POST /api/catalog for ${food}`).toBe(true);
+      }
+
+      const savedAvoidances = await mutateThenReload(
         page,
-        () => card.getByRole("button", { name: "Add", exact: true }).click(),
+        () => picker.getByRole("button", { name: "Save choices", exact: true }).click(),
         "POST",
-        "/avoidances",
+        "/avoidances/bulk",
       );
-      expect(addedAvoid.ok(), "POST avoidance").toBe(true);
-      const avoidanceChip = card.getByRole("listitem").filter({ hasText: avoidance });
+      expect(savedAvoidances.ok(), "POST /avoidances/bulk").toBe(true);
+      const avoidanceChip = cardOf(page).getByRole("listitem").filter({ hasText: avoidance });
       await expect(avoidanceChip).toBeVisible();
       await expect(avoidanceChip).toHaveClass(/text-destructive/);
-
-      await card.getByPlaceholder("Add avoidance").fill(keep);
-      const addedKeep = await mutateThenReload(
-        page,
-        () => card.getByRole("button", { name: "Add", exact: true }).click(),
-        "POST",
-        "/avoidances",
-      );
-      expect(addedKeep.ok(), "POST avoidance").toBe(true);
-      await expect(card.getByRole("listitem").filter({ hasText: keep })).toBeVisible();
+      await expect(cardOf(page).getByRole("listitem").filter({ hasText: keep })).toBeVisible();
 
       // Remove one avoidance; the other stays.
       const removed = await mutateThenReload(
         page,
-        () => card.getByRole("button", { name: `Remove ${avoidance} avoidance for ${name}` }).click(),
+        () => cardOf(page).getByRole("button", { name: `Remove ${avoidance} avoidance for ${name}` }).click(),
         "DELETE",
         "/avoidances/",
       );
       expect(removed.ok(), "DELETE avoidance").toBe(true);
-      await expect(avoidanceChip).toBeHidden();
-      await expect(card.getByRole("listitem").filter({ hasText: keep })).toBeVisible();
+      await expect(cardOf(page).getByRole("listitem").filter({ hasText: avoidance })).toBeHidden();
+      await expect(cardOf(page).getByRole("listitem").filter({ hasText: keep })).toBeVisible();
 
       // 3. The saved icon and colour come back in the edit dialog.
       await card.getByRole("button", { name: `Edit ${name}` }).click();
