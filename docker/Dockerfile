@@ -46,6 +46,9 @@ USER nextjs
 EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
+# The server changes into its own folder on start, so the app's relative default (./data) would land
+# somewhere this user can't write.
+ENV DATABASE_PATH=/app/data/home-cms.db
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
   CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
 CMD ["node", "apps/server/server.js"]
