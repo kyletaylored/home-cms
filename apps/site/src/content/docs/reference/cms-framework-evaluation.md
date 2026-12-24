@@ -12,7 +12,7 @@ migration — see the verdict at the bottom.
 
 ## The question
 
-Now that FamilyPlate is being framed as a family-focused CMS (see `CLAUDE.md`'s "Data architecture is
+Now that FamilyPlate is being framed as a family-focused CMS (see `AGENTS.md`'s "Data architecture is
 a first-class design concern" section), and given the app hasn't shipped to real users yet — so the
 switching cost of a foundational change is as low as it will ever be — is it worth building the data/
 API layer on top of an existing framework instead of continuing to hand-roll it? The ask was

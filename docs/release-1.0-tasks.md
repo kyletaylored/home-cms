@@ -20,18 +20,18 @@ Done means:
 
 **Kickoff prompt for a new session:**
 
-> Read `docs/release-1.0-tasks.md` and `CLAUDE.md`. Work on the first phase whose exit criteria aren't
+> Read `docs/release-1.0-tasks.md` and `AGENTS.md`. Work on the first phase whose exit criteria aren't
 > met yet. Take its tasks in order, one branch and one PR per phase. Tick each task's box in this file in
 > the same PR that completes it, and close its issue from that PR. Keep the "Home CMS roadmap" GitHub
-> Project current and send Kyle screenshots, demos and status as you go (`CLAUDE.md`, "Tracking progress
+> Project current and send Kyle screenshots, demos and status as you go (`AGENTS.md`, "Tracking progress
 > and showing the work"). Stop and ask before anything marked 👤.
 
 **Rules for every task**
-- **Agents:** the Owner column names the project agent from `.claude/agents/` (see `CLAUDE.md`). Checks go
+- **Agents:** the Owner column names the project agent from `.claude/agents/` (see `AGENTS.md`). Checks go
   to `verifier`, broad searches to `Explore`, and browser passes to `visual-check`.
 - **Definition of done:** the code is changed, tests are added or updated, `verifier` is green
   (check-types, lint, unit tests, and e2e once Phase A lands), and the `review` agent has run before the
-  commit. Route changes include the OpenAPI update (`CLAUDE.md` rule 9).
+  commit. Route changes include the OpenAPI update (`AGENTS.md` rule 9).
 - **Browser checks:** a task that changes a screen ends with a `visual-check` pass on that screen against
   the demo server, at the three viewports.
 - **👤 marks tasks that need Kyle:** the TrueNAS box, Google Cloud console, secrets, tagging a release,

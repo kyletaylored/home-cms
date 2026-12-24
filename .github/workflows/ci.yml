@@ -272,7 +272,7 @@ jobs:
         run: pnpm --filter server test:e2e
 
       # Uploaded on every run, not only on failure: the report's per-test screenshots (all three viewports) and the
-      # desktop traces are the evidence PRs link to (CLAUDE.md, "Tracking progress and showing the work").
+      # desktop traces are the evidence PRs link to (AGENTS.md, "Tracking progress and showing the work").
       # Anyone signed in to GitHub can download this artifact, and traces record request headers and bodies. That is
       # fine while the e2e job only uses the demo-only placeholder secrets: never give it a real one (an AI or
       # image API key in secrets.*) without turning traces off for that spec.

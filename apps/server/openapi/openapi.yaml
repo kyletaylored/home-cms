@@ -4,7 +4,7 @@ info:
   version: 0.0.1
   description: REST API for Home CMS, a self-hosted family-hub CMS (meal planning,
     chores, rewards, calendar, shopping lists). This spec is the authoritative
-    source of truth for the API — see apps/server/CLAUDE.md for the policy on
+    source of truth for the API — see apps/server/AGENTS.md for the policy on
     keeping it in sync with route handlers.
 servers:
   - url: /api

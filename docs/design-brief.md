@@ -35,7 +35,7 @@ These apply across every screen listed below, not just one:
   Currently these are instant, silent state changes — a toast at most.
 - **Minimum 56dp/56px tap targets** on every interactive element in Kids Mode and on any surface
   meant for the wall-mounted touchscreen use case — this is already the mandate in
-  `apps/mobile/CLAUDE.md` for Kids Mode; the mockup pass should apply the same floor to the
+  `apps/mobile/AGENTS.md` for Kids Mode; the mockup pass should apply the same floor to the
   equivalent web pages.
 - **Weekday pickers as toggle-chip rows** (Mon/Tue/.../Sun as 7 toggleable chips), not a multi-select
   dropdown — needed wherever recurrence is configured (chore assignments today; recurring calendar

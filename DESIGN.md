@@ -141,7 +141,7 @@ the colour.
 ## Components
 
 Primitives live in `apps/server/src/components/ui/`. They're hand-built shadcn components that carry
-these tokens. **Never overwrite them with `shadcn add --overwrite`** (see CLAUDE.md rule 8). Shared
+these tokens. **Never overwrite them with `shadcn add --overwrite`** (see AGENTS.md rule 8). Shared
 patterns:
 
 | Component | Path | Use it for |
@@ -549,7 +549,7 @@ These also aren't linted, so watch for them in review:
    `components/`, gets a row in the table above, and gets a specimen in
    `apps/site/src/components/styleguide/`.
 3. **Screenshots:** a change to a screen ends with screenshots at 1280×800, 768×1024 and 375×812
-   (see CLAUDE.md, "Show, don't just tell").
+   (see AGENTS.md, "Show, don't just tell").
 4. **Quality gates:** a change to the system or to a screen isn't done until it has been checked against
    all of these:
    - light and dark themes

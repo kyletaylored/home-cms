@@ -2,7 +2,7 @@
 
 This document is the authoritative map of every table in `schema.ts`: what it's for, what's
 first-class vs. an attribute of something else, and how entities relate. Read this before adding a
-table or column — see the "Principles" section below and root `CLAUDE.md`'s "Data architecture is
+table or column — see the "Principles" section below and root `AGENTS.md`'s "Data architecture is
 a first-class design concern" section for the process to follow.
 
 ## Principles
