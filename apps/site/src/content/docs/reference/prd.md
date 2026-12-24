@@ -341,8 +341,10 @@ GOOGLE_CLIENT_ID=                  # optional — powers BOTH "Sign in with Goog
 GOOGLE_CLIENT_SECRET=              # optional — see above
 OTEL_ENABLED=                      # optional — "1" to export metrics/traces via OpenTelemetry
 OTEL_EXPORTER_OTLP_ENDPOINT=       # optional — required if OTEL_ENABLED=1
-OTEL_EXPORTER_OTLP_HEADERS=        # optional — comma-separated key=value headers (e.g. an API key)
-OTEL_SERVICE_NAME=familyplate-server # optional
+OTEL_EXPORTER_OTLP_HEADERS=        # optional — comma-separated key=value headers
+OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE= # optional — "delta" for Datadog
+OTEL_RESOURCE_ATTRIBUTES=          # optional — e.g. deployment.environment.name=homelab
+OTEL_SERVICE_NAME=home-cms         # optional
 PORT=3000
 ```
 
@@ -365,6 +367,8 @@ GOOGLE_CLIENT_SECRET=
 OTEL_ENABLED=
 OTEL_EXPORTER_OTLP_ENDPOINT=
 OTEL_EXPORTER_OTLP_HEADERS=
+OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=
+OTEL_RESOURCE_ATTRIBUTES=
 OTEL_SERVICE_NAME=
 ```
 
@@ -1416,7 +1420,11 @@ a numbered instructions list — replacing the earlier flat labeled-sections lay
 
 Optional, off by default. `apps/server/src/instrumentation.ts` calls `startOtel()` first (before
 `runStartup()`, so auto-instrumentation can patch `http`/`better-sqlite3`/etc. before the rest of the
-app imports them). `startOtel()` no-ops unless `OTEL_ENABLED=1`.
+app imports them). `startOtel()` only runs with `OTEL_ENABLED=1` and without
+`OTEL_SDK_DISABLED=true`.
+`buildResource()` describes the server: build defaults (service `home-cms`, version, commit), then the
+container and process detectors, then `OTEL_RESOURCE_ATTRIBUTES` and `OTEL_SERVICE_NAME`, each winning over
+the one before. `/api/health` isn't traced. Logs aren't exported; they go to stdout.
 
 When enabled, it configures `@opentelemetry/sdk-node` with the OTLP HTTP trace and metric exporters
 and `getNodeAutoInstrumentations()`. The exporters read `OTEL_EXPORTER_OTLP_ENDPOINT` and

@@ -83,6 +83,8 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          # Next to the com.datadoghq.tags.service label in the Dockerfile.
+          labels: com.datadoghq.tags.version=${{ env.APP_VERSION }}
 
       - name: Build and push by digest
         id: build
@@ -90,7 +92,10 @@ jobs:
         with:
           context: .
           file: docker/Dockerfile
-          build-args: APP_VERSION=${{ env.APP_VERSION }}
+          build-args: |
+            APP_VERSION=${{ env.APP_VERSION }}
+            GIT_SHA=${{ github.sha }}
+            GIT_REPOSITORY_URL=${{ github.server_url }}/${{ github.repository }}
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
           outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
@@ -179,6 +184,8 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
+          # Same rule as the latest image tag above, so GitHub doesn't show a beta as the latest release.
+          prerelease: ${{ contains(github.ref_name, '-') }}
           body: |
             ## Docker image
 

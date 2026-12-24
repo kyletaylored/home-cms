@@ -24,6 +24,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Stamped by CI with the release version (see release.yml); empty falls back to package.json.
 ARG APP_VERSION=""
 ENV APP_VERSION=$APP_VERSION
+# Also from CI: the commit and repository this image was built from. Empty for a local build.
+ARG GIT_SHA=""
+ARG GIT_REPOSITORY_URL=""
+ENV GIT_SHA=$GIT_SHA GIT_REPOSITORY_URL=$GIT_REPOSITORY_URL
 # `next build` statically prerenders "/" and "/setup", which query the
 # settings table — the DB must have its schema (no seed data needed)
 # before the build runs, or those pages fail to prerender. Build-time-only
@@ -35,6 +39,11 @@ RUN pnpm --filter server build
 FROM node:24-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
+# A Datadog Agent uses this as the service of the container's logs and metrics. Keep it equal to
+# DEFAULT_SERVICE_NAME in apps/server/src/lib/telemetry/config.ts so they line up with the traces. The image
+# workflows add the matching version label. There is no OTEL_SERVICE_NAME here: it would override a
+# service.name that someone sets in OTEL_RESOURCE_ATTRIBUTES.
+LABEL com.datadoghq.tags.service="home-cms"
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 COPY --from=builder /app/apps/server/.next/standalone ./

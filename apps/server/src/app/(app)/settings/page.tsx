@@ -8,6 +8,7 @@ import { getGoogleOAuthSource } from "@/lib/auth/google-oauth-settings";
 import { isSmtpConfigured } from "@/lib/email/smtp-settings";
 import { listJobs } from "@/lib/jobs/runner";
 import { getBackupOverview } from "@/lib/backups/backup";
+import { isOtelEnabled } from "@/lib/telemetry/config";
 import { PageHeader } from "@/components/page-header";
 import { SettingsForm } from "./settings-form";
 import { BackupsSection } from "./backups-section";
@@ -78,8 +79,8 @@ export default async function SettingsPage() {
             : "auto"
         }
         otelStatus={{
-          enabled: process.env.OTEL_ENABLED === "1",
-          endpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT ?? null,
+          enabled: isOtelEnabled(),
+          endpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT || null,
         }}
         backupsSection={<BackupsSection initialOverview={backupOverview} hour12={hour12} />}
         scheduledJobsSection={<ScheduledJobsSection initialJobs={scheduledJobs} hour12={hour12} />}

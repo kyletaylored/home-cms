@@ -22,7 +22,7 @@ No auth required. `username` accepts either the account's username or its email 
 No auth required. **Always returns `200 {}`**, whether or not `identifier` (username or email)
 matches an account, whether or not that account has an email on file, and whether or not SMTP is
 configured — this endpoint never reveals account existence. If everything lines up, a password
-reset email is sent (see [Settings — Email (SMTP)](/api/settings/#email-smtp)).
+reset email is sent (see [Settings — Email (SMTP)](/api/settings/#get-apisettingssmtp)).
 
 ```json
 // Request

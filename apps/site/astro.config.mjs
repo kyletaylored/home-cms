@@ -2,6 +2,7 @@ import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@astrojs/react";
+import { satteri } from "@astrojs/markdown-satteri";
 import { fileURLToPath } from "node:url";
 
 // The design system page (src/pages/design.astro) renders the web app's real components, so "@/" points
@@ -22,8 +23,20 @@ const nextLinkShim = fileURLToPath(new URL("./src/shims/next-link.tsx", import.m
 const rawBase = process.env.SITE_BASE ?? "/home-cms/";
 const base = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
 
+// Astro doesn't add `base` to links written in Markdown, so `[Family](/features/family/)` would leave the site.
+// Covers `[text](/path/)` links, not an href in a component.
+const linksWithBase = {
+  name: "links-with-base",
+  link(node, ctx) {
+    if (/^\/(?!\/)/.test(node.url) && !node.url.startsWith(base)) {
+      ctx.setProperty(node, "url", base + node.url.slice(1));
+    }
+  },
+};
+
 export default defineConfig({
   base,
+  markdown: { processor: satteri({ mdastPlugins: [linksWithBase] }) },
   integrations: [
     react(),
     starlight({
@@ -66,7 +79,7 @@ export default defineConfig({
         { label: "API Reference", items: [{ autogenerate: { directory: "api" } }] },
         {
           label: "Reference",
-          items: [{ autogenerate: { directory: "reference" } }, { label: "Design system", link: `${base}design/` }],
+          items: [{ autogenerate: { directory: "reference" } }, { label: "Design system", link: "/design/" }],
         },
       ],
     }),

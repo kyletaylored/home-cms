@@ -11,7 +11,12 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   output: "standalone",
   // Single version source: package.json, overridable at build time via APP_VERSION (Docker release stamps the tag).
-  env: { APP_VERSION: process.env.APP_VERSION || pkg.version },
+  // GIT_SHA and GIT_REPOSITORY_URL are set by the image workflows and reported with OpenTelemetry data.
+  env: {
+    APP_VERSION: process.env.APP_VERSION || pkg.version,
+    GIT_SHA: process.env.GIT_SHA ?? "",
+    GIT_REPOSITORY_URL: process.env.GIT_REPOSITORY_URL ?? "",
+  },
   turbopack: {
     // Next 16's Turbopack root auto-detection walks up looking for
     // lockfiles and can land on an unrelated one outside this repo entirely
@@ -28,6 +33,7 @@ const nextConfig = {
     "better-sqlite3",
     "@opentelemetry/sdk-node",
     "@opentelemetry/auto-instrumentations-node",
+    "@opentelemetry/resource-detector-container",
   ],
 };
 

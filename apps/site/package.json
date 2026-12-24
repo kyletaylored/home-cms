@@ -9,6 +9,7 @@
     "check-types": "astro check"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "^0.3.3",
     "@astrojs/react": "^7.1.10",
     "@astrojs/starlight": "^0.41.3",
     "@fontsource-variable/dm-sans": "^5.3.1",
