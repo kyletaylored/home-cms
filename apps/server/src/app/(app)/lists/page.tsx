@@ -4,6 +4,7 @@ import { db } from "@/lib/db/client";
 import { lists, listItems } from "@/lib/db/schema";
 import { ListsView } from "./lists-view";
 import { PageBody } from "@/components/page-body";
+import { PageHeader } from "@/components/page-header";
 
 export default async function ListsPage() {
   await requireUser();
@@ -18,12 +19,10 @@ export default async function ListsPage() {
 
   return (
     <PageBody>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Lists</h1>
-        <p className="text-sm text-muted-foreground">
-          Packing lists, wishlists, anything that isn&apos;t the weekly shopping list.
-        </p>
-      </div>
+      <PageHeader
+        title="Lists"
+        description="Packing lists, wishlists, anything that isn't the weekly shopping list."
+      />
       <ListsView lists={withItems} />
     </PageBody>
   );

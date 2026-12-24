@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/empty-state";
 import { StarterPacksDialog } from "@/components/starter-packs-dialog";
 import { useToast } from "@/components/ui/use-toast";
 import type { List, ListItem } from "@/lib/db/schema";
@@ -130,88 +131,96 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-        {lists.map((list) => {
-          const sortedItems = list.items.slice().sort((a, b) => a.sortOrder - b.sortOrder);
-          const doneCount = sortedItems.filter((i) => i.checked === 1).length;
-          const pct = sortedItems.length > 0 ? (doneCount / sortedItems.length) * 100 : 0;
-          return (
-            <div key={list.id} data-testid="list-card" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6">
-              <div className="flex items-start justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-xl" aria-hidden>
-                  {list.icon ?? <ClipboardList className="h-5 w-5 text-muted-foreground" />}
-                </span>
-                <ConfirmDelete
-                  className="h-8 w-8"
-                  name={list.name}
-                  title={`Delete ${list.name}`}
-                  description={
-                    sortedItems.length > 0
-                      ? `This deletes the list and its ${sortedItems.length} ${sortedItems.length === 1 ? "item" : "items"}. It can't be undone.`
-                      : "This deletes the list. It can't be undone."
-                  }
-                  actionLabel="Delete list"
-                  onConfirm={() => deleteList(list.id)}
-                />
-              </div>
-              <p className="text-base font-medium">{list.name}</p>
-              <p className="text-sm tabular-nums text-muted-foreground">
-                {doneCount} / {sortedItems.length} done
-              </p>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
-              </div>
+      {lists.length === 0 ? (
+        <EmptyState
+          variant="first-use"
+          title="No lists yet"
+          description="Add a pack to start with a ready-made set, or create a list"
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          {lists.map((list) => {
+            const sortedItems = list.items.slice().sort((a, b) => a.sortOrder - b.sortOrder);
+            const doneCount = sortedItems.filter((i) => i.checked === 1).length;
+            const pct = sortedItems.length > 0 ? (doneCount / sortedItems.length) * 100 : 0;
+            return (
+              <div key={list.id} data-testid="list-card" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6">
+                <div className="flex items-start justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-xl" aria-hidden>
+                    {list.icon ?? <ClipboardList className="h-5 w-5 text-muted-foreground" />}
+                  </span>
+                  <ConfirmDelete
+                    className="h-8 w-8"
+                    name={list.name}
+                    title={`Delete ${list.name}`}
+                    description={
+                      sortedItems.length > 0
+                        ? `This deletes the list and its ${sortedItems.length} ${sortedItems.length === 1 ? "item" : "items"}. It can't be undone.`
+                        : "This deletes the list. It can't be undone."
+                    }
+                    actionLabel="Delete list"
+                    onConfirm={() => deleteList(list.id)}
+                  />
+                </div>
+                <p className="text-base font-medium">{list.name}</p>
+                <p className="text-sm tabular-nums text-muted-foreground">
+                  {doneCount} / {sortedItems.length} done
+                </p>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                  <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
+                </div>
 
-              <ul className="space-y-1.5">
-                {sortedItems.map((item) => (
-                  <li key={item.id} className="flex min-h-(--touch-target) items-center gap-2 pointer-coarse:gap-4 pointer-coarse:pl-3 kiosk:gap-5 kiosk:pl-4">
-                    <Checkbox
-                      checked={item.checked === 1}
-                      onCheckedChange={() => toggleItem(list.id, item)}
-                      aria-label={`Mark ${item.label} as ${item.checked ? "not done" : "done"}`}
-                    />
-                    <span className={`flex-1 text-sm ${item.checked ? "text-muted-foreground line-through" : ""}`}>
-                      {item.label}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removeItem(list.id, item.id)}
-                      className="flex min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md p-1 text-muted-foreground transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
-                      aria-label={`Remove ${item.label}`}
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </li>
-                ))}
-                {sortedItems.length === 0 && <li className="text-xs text-muted-foreground">No items yet</li>}
-              </ul>
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Add item"
-                  value={itemDrafts[list.id] ?? ""}
-                  onChange={(e) => setItemDrafts((d) => ({ ...d, [list.id]: e.target.value }))}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") addItem(list.id);
-                  }}
-                  className="h-8"
-                />
-                <Button size="sm" variant="outline" onClick={() => addItem(list.id)}>
-                  Add
-                </Button>
+                <ul className="space-y-1.5">
+                  {sortedItems.map((item) => (
+                    <li key={item.id} className="flex min-h-(--touch-target) items-center gap-2 pointer-coarse:gap-4 pointer-coarse:pl-3 kiosk:gap-5 kiosk:pl-4">
+                      <Checkbox
+                        checked={item.checked === 1}
+                        onCheckedChange={() => toggleItem(list.id, item)}
+                        aria-label={`Mark ${item.label} as ${item.checked ? "not done" : "done"}`}
+                      />
+                      <span className={`flex-1 text-sm ${item.checked ? "text-muted-foreground line-through" : ""}`}>
+                        {item.label}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(list.id, item.id)}
+                        className="flex min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md p-1 text-muted-foreground transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-label={`Remove ${item.label}`}
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </li>
+                  ))}
+                  {sortedItems.length === 0 && <li className="text-xs text-muted-foreground">No items yet</li>}
+                </ul>
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Add item"
+                    value={itemDrafts[list.id] ?? ""}
+                    onChange={(e) => setItemDrafts((d) => ({ ...d, [list.id]: e.target.value }))}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") addItem(list.id);
+                    }}
+                    className="h-8"
+                  />
+                  <Button size="sm" variant="outline" onClick={() => addItem(list.id)}>
+                    Add
+                  </Button>
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
 
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-secondary/50 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Plus className="h-5 w-5" />
-          New list
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-secondary/50 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Plus className="h-5 w-5" />
+            New list
+          </button>
+        </div>
+      )}
 
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent>

@@ -14,6 +14,7 @@ import {
 } from "@/lib/db/schema";
 import { serializeRecipe, getAvgRating } from "@/lib/recipes/serialize";
 import { getAvoidanceFlags } from "@/lib/recipes/filter-by-preferences";
+import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { RecipePhoto } from "@/components/recipe-photo";
 import { RecipeMeta } from "@/components/recipe-meta";
@@ -142,18 +143,23 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
 
       <section>
         <h2 className="mb-2 text-lg font-medium">Ratings</h2>
-        <ul className="mb-4 space-y-1 text-sm">
-          {ratings.map((rating) => (
-            <li key={rating.id}>
-              {"★".repeat(rating.rating)} — {rating.ratedBy}
-              {rating.cookedOn ? ` on ${rating.cookedOn}` : ""}
-              {rating.notes ? `: ${rating.notes}` : ""}
-            </li>
-          ))}
-          {ratings.length === 0 && (
-            <li className="text-muted-foreground">No ratings yet.</li>
-          )}
-        </ul>
+        {ratings.length === 0 ? (
+          <EmptyState
+            title="No ratings yet"
+            description="Cook this recipe and add the first rating below"
+            className="mb-4"
+          />
+        ) : (
+          <ul className="mb-4 space-y-1 text-sm">
+            {ratings.map((rating) => (
+              <li key={rating.id}>
+                {"★".repeat(rating.rating)} — {rating.ratedBy}
+                {rating.cookedOn ? ` on ${rating.cookedOn}` : ""}
+                {rating.notes ? `: ${rating.notes}` : ""}
+              </li>
+            ))}
+          </ul>
+        )}
         <RatingForm
           recipeId={recipe.id}
           members={members.map((m) => ({ id: m.id, name: m.name }))}
