@@ -162,6 +162,38 @@ export const CreateCatalogItemSchema = z.object({
   groupIds: z.array(z.string().min(1)).optional(),
 });
 
+// Recipe URL import (extract-then-confirm draft — does not auto-save to DB)
+export const ImportRecipeUrlRequestSchema = z.object({
+  url: z.string().trim().min(1).max(2048),
+});
+export const ImportedRecipeIngredientSchema = z.object({
+  raw: z.string(),
+  name: z.string(),
+  quantity: z.string().nullable(),
+  catalogMatch: CatalogItemSchema.nullable(),
+});
+export const ImportedRecipeDraftSchema = z.object({
+  name: z.string(),
+  description: z.string().nullable(),
+  instructions: z.string().nullable(),
+  servings: z.number(),
+  prepMinutes: z.number().nullable(),
+  cookMinutes: z.number().nullable(),
+  complexity: z.number().min(1).max(5).nullable(),
+  kidFriendly: z.number(),
+  cuisine: z.string().nullable(),
+  foodGroups: z.array(z.string()),
+  tags: z.array(z.string()),
+  source: z.string(),
+  sourceUrl: z.string(),
+  imageUrl: z.string().nullable(),
+  ingredients: z.array(ImportedRecipeIngredientSchema),
+});
+export const ImportRecipeUrlResponseSchema = z.object({
+  recipe: ImportedRecipeDraftSchema,
+  extractionMethod: z.enum(["json-ld"]),
+});
+
 // Meal ratings
 export const MealRatingSchema = z.object({
   id: z.string(),

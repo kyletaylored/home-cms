@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CUISINES, FOOD_GROUPS, COMPONENT_ROLES } from "@home-cms/shared";
-import type { CatalogItem } from "@home-cms/shared";
+import type { CatalogItem, ImportedRecipeDraft } from "@home-cms/shared";
+import { Alert } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,6 +12,7 @@ import { FilterChip } from "@/components/ui/filter-chip";
 import { RecipeIngredientRow } from "@/components/recipe-ingredient-row";
 import { FoodPicker } from "@/components/food-picker";
 import { useToast } from "@/components/ui/use-toast";
+import { ImportUrlDialog } from "./import-url-dialog";
 
 interface IngredientRow {
   catalogId: string;
@@ -37,10 +39,50 @@ export function NewRecipeForm() {
   const [kidFriendly, setKidFriendly] = useState(true);
   const [cuisine, setCuisine] = useState<string>(CUISINES[0]);
   const [foodGroups, setFoodGroups] = useState<string[]>([]);
+  const [tags, setTags] = useState<string[]>([]);
+  const [source, setSource] = useState<string>("user");
+  const [importedSourceUrl, setImportedSourceUrl] = useState<string | null>(null);
+  const [unmatchedIngredients, setUnmatchedIngredients] = useState<string[]>([]);
   const [components, setComponents] = useState<ComponentRow[]>([]);
   const [ingredientRows, setIngredientRows] = useState<IngredientRow[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  function handleImportedDraft(draft: ImportedRecipeDraft) {
+    setName(draft.name);
+    setDescription(draft.description ?? "");
+    setInstructions(draft.instructions ?? "");
+    setServings(draft.servings);
+    if (draft.prepMinutes !== null) setPrepMinutes(draft.prepMinutes);
+    if (draft.cookMinutes !== null) setCookMinutes(draft.cookMinutes);
+    if (draft.cuisine && CUISINES.includes(draft.cuisine as (typeof CUISINES)[number])) {
+      setCuisine(draft.cuisine);
+    }
+    setFoodGroups(draft.foodGroups.filter((g) => FOOD_GROUPS.includes(g as (typeof FOOD_GROUPS)[number])));
+    setTags(draft.tags);
+    setSource(draft.sourceUrl);
+    setImportedSourceUrl(draft.sourceUrl);
+
+    const seen = new Set<string>();
+    const matched: IngredientRow[] = [];
+    const unmatched: string[] = [];
+    for (const item of draft.ingredients) {
+      if (item.catalogMatch && !seen.has(item.catalogMatch.id)) {
+        seen.add(item.catalogMatch.id);
+        matched.push({
+          catalogId: item.catalogMatch.id,
+          name: item.catalogMatch.name,
+          quantity: item.quantity ?? "",
+          componentIndex: null,
+        });
+      } else {
+        unmatched.push(item.raw);
+      }
+    }
+    setIngredientRows(matched);
+    setUnmatchedIngredients(unmatched);
+    toast({ title: "Recipe details filled in for review" });
+  }
 
   function addComponent() {
     setComponents((c) => [...c, { role: COMPONENT_ROLES[0], label: "" }]);
@@ -90,8 +132,8 @@ export function NewRecipeForm() {
         kidFriendly: kidFriendly ? 1 : 0,
         cuisine,
         foodGroups,
-        tags: [],
-        source: "user",
+        tags,
+        source,
         components,
         ingredients: ingredientRows.map((row) => ({
           catalogId: row.catalogId,
@@ -112,6 +154,30 @@ export function NewRecipeForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">Enter a recipe below or pull details from a web page</p>
+        <ImportUrlDialog onImport={handleImportedDraft} />
+      </div>
+
+      {importedSourceUrl && (
+        <Alert
+          variant="info"
+          title="Imported for review"
+          dismissible
+          onDismiss={() => setImportedSourceUrl(null)}
+        >
+          Check the fields below before saving. Source:{" "}
+          <a
+            href={importedSourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4 break-all"
+          >
+            {importedSourceUrl}
+          </a>
+        </Alert>
+      )}
+
       <Input placeholder="Recipe name" value={name} onChange={(e) => setName(e.target.value)} required />
       <Textarea
         placeholder="Description"
@@ -258,6 +324,22 @@ export function NewRecipeForm() {
             />
           ))}
         </div>
+        {unmatchedIngredients.length > 0 && (
+          <Alert
+            variant="warning"
+            className="mt-3"
+            title="Review unmatched ingredients"
+            dismissible
+            onDismiss={() => setUnmatchedIngredients([])}
+          >
+            <p className="mb-2">These lines were not matched to the catalog. Pick them manually if needed:</p>
+            <ul className="list-inside list-disc space-y-0.5 text-sm">
+              {unmatchedIngredients.map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ul>
+          </Alert>
+        )}
       </div>
 
       <div>

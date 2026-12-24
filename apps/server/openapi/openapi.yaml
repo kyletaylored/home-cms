@@ -1586,6 +1586,364 @@ components:
         - tags
         - ingredients
         - instructions
+    ImportRecipeUrlRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          minLength: 1
+          maxLength: 2048
+      required:
+        - url
+    ImportRecipeUrlResponse:
+      type: object
+      properties:
+        recipe:
+          type: object
+          properties:
+            name:
+              type: string
+            description:
+              type:
+                - string
+                - "null"
+            instructions:
+              type:
+                - string
+                - "null"
+            servings:
+              type: number
+            prepMinutes:
+              type:
+                - number
+                - "null"
+            cookMinutes:
+              type:
+                - number
+                - "null"
+            complexity:
+              type:
+                - number
+                - "null"
+              minimum: 1
+              maximum: 5
+            kidFriendly:
+              type: number
+            cuisine:
+              type:
+                - string
+                - "null"
+            foodGroups:
+              type: array
+              items:
+                type: string
+            tags:
+              type: array
+              items:
+                type: string
+            source:
+              type: string
+            sourceUrl:
+              type: string
+            imageUrl:
+              type:
+                - string
+                - "null"
+            ingredients:
+              type: array
+              items:
+                type: object
+                properties:
+                  raw:
+                    type: string
+                  name:
+                    type: string
+                  quantity:
+                    type:
+                      - string
+                      - "null"
+                  catalogMatch:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      id:
+                        type: string
+                      name:
+                        type: string
+                      nameNormalized:
+                        type: string
+                      category:
+                        type: string
+                      isBuiltin:
+                        type: number
+                      groups:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            slug:
+                              type: string
+                            name:
+                              type: string
+                            isAllergen:
+                              type: number
+                            isBuiltin:
+                              type: number
+                            sortOrder:
+                              type: number
+                            ingredientCount:
+                              type: number
+                          required:
+                            - id
+                            - slug
+                            - name
+                            - isAllergen
+                            - isBuiltin
+                            - sortOrder
+                      groupIds:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - id
+                      - name
+                      - nameNormalized
+                      - category
+                      - isBuiltin
+                required:
+                  - raw
+                  - name
+                  - quantity
+                  - catalogMatch
+          required:
+            - name
+            - description
+            - instructions
+            - servings
+            - prepMinutes
+            - cookMinutes
+            - complexity
+            - kidFriendly
+            - cuisine
+            - foodGroups
+            - tags
+            - source
+            - sourceUrl
+            - imageUrl
+            - ingredients
+        extractionMethod:
+          type: string
+          enum:
+            - json-ld
+      required:
+        - recipe
+        - extractionMethod
+    ImportedRecipeDraft:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type:
+            - string
+            - "null"
+        instructions:
+          type:
+            - string
+            - "null"
+        servings:
+          type: number
+        prepMinutes:
+          type:
+            - number
+            - "null"
+        cookMinutes:
+          type:
+            - number
+            - "null"
+        complexity:
+          type:
+            - number
+            - "null"
+          minimum: 1
+          maximum: 5
+        kidFriendly:
+          type: number
+        cuisine:
+          type:
+            - string
+            - "null"
+        foodGroups:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        source:
+          type: string
+        sourceUrl:
+          type: string
+        imageUrl:
+          type:
+            - string
+            - "null"
+        ingredients:
+          type: array
+          items:
+            type: object
+            properties:
+              raw:
+                type: string
+              name:
+                type: string
+              quantity:
+                type:
+                  - string
+                  - "null"
+              catalogMatch:
+                type:
+                  - object
+                  - "null"
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  nameNormalized:
+                    type: string
+                  category:
+                    type: string
+                  isBuiltin:
+                    type: number
+                  groups:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        slug:
+                          type: string
+                        name:
+                          type: string
+                        isAllergen:
+                          type: number
+                        isBuiltin:
+                          type: number
+                        sortOrder:
+                          type: number
+                        ingredientCount:
+                          type: number
+                      required:
+                        - id
+                        - slug
+                        - name
+                        - isAllergen
+                        - isBuiltin
+                        - sortOrder
+                  groupIds:
+                    type: array
+                    items:
+                      type: string
+                required:
+                  - id
+                  - name
+                  - nameNormalized
+                  - category
+                  - isBuiltin
+            required:
+              - raw
+              - name
+              - quantity
+              - catalogMatch
+      required:
+        - name
+        - description
+        - instructions
+        - servings
+        - prepMinutes
+        - cookMinutes
+        - complexity
+        - kidFriendly
+        - cuisine
+        - foodGroups
+        - tags
+        - source
+        - sourceUrl
+        - imageUrl
+        - ingredients
+    ImportedRecipeIngredient:
+      type: object
+      properties:
+        raw:
+          type: string
+        name:
+          type: string
+        quantity:
+          type:
+            - string
+            - "null"
+        catalogMatch:
+          type:
+            - object
+            - "null"
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            nameNormalized:
+              type: string
+            category:
+              type: string
+            isBuiltin:
+              type: number
+            groups:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  slug:
+                    type: string
+                  name:
+                    type: string
+                  isAllergen:
+                    type: number
+                  isBuiltin:
+                    type: number
+                  sortOrder:
+                    type: number
+                  ingredientCount:
+                    type: number
+                required:
+                  - id
+                  - slug
+                  - name
+                  - isAllergen
+                  - isBuiltin
+                  - sortOrder
+            groupIds:
+              type: array
+              items:
+                type: string
+          required:
+            - id
+            - name
+            - nameNormalized
+            - category
+            - isBuiltin
+      required:
+        - raw
+        - name
+        - quantity
+        - catalogMatch
     IngredientGroup:
       type: object
       properties:
@@ -6659,6 +7017,342 @@ paths:
                       code:
                         type: string
                         example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /recipes/import-url:
+    post:
+      tags:
+        - Recipes
+      summary: Extract a draft recipe from a web address (family_manager+)
+      description: Fetches an HTML page from a public http/https URL (blocking
+        private/local/reserved IPv4 and IPv6 addresses, including after
+        redirects, with DNS IP pinning, strict timeout, content-type check, and
+        a 2 MB streaming limit), extracts schema.org Recipe JSON-LD, and matches
+        ingredient lines against the catalog. Does not save to the database or
+        download remote images; returns a draft for user review.
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                  minLength: 1
+                  maxLength: 2048
+              required:
+                - url
+      responses:
+        "200":
+          description: Extracted recipe draft
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      recipe:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                          description:
+                            type:
+                              - string
+                              - "null"
+                          instructions:
+                            type:
+                              - string
+                              - "null"
+                          servings:
+                            type: number
+                          prepMinutes:
+                            type:
+                              - number
+                              - "null"
+                          cookMinutes:
+                            type:
+                              - number
+                              - "null"
+                          complexity:
+                            type:
+                              - number
+                              - "null"
+                            minimum: 1
+                            maximum: 5
+                          kidFriendly:
+                            type: number
+                          cuisine:
+                            type:
+                              - string
+                              - "null"
+                          foodGroups:
+                            type: array
+                            items:
+                              type: string
+                          tags:
+                            type: array
+                            items:
+                              type: string
+                          source:
+                            type: string
+                          sourceUrl:
+                            type: string
+                          imageUrl:
+                            type:
+                              - string
+                              - "null"
+                          ingredients:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                raw:
+                                  type: string
+                                name:
+                                  type: string
+                                quantity:
+                                  type:
+                                    - string
+                                    - "null"
+                                catalogMatch:
+                                  type:
+                                    - object
+                                    - "null"
+                                  properties:
+                                    id:
+                                      type: string
+                                    name:
+                                      type: string
+                                    nameNormalized:
+                                      type: string
+                                    category:
+                                      type: string
+                                    isBuiltin:
+                                      type: number
+                                    groups:
+                                      type: array
+                                      items:
+                                        type: object
+                                        properties:
+                                          id:
+                                            type: string
+                                          slug:
+                                            type: string
+                                          name:
+                                            type: string
+                                          isAllergen:
+                                            type: number
+                                          isBuiltin:
+                                            type: number
+                                          sortOrder:
+                                            type: number
+                                          ingredientCount:
+                                            type: number
+                                        required:
+                                          - id
+                                          - slug
+                                          - name
+                                          - isAllergen
+                                          - isBuiltin
+                                          - sortOrder
+                                    groupIds:
+                                      type: array
+                                      items:
+                                        type: string
+                                  required:
+                                    - id
+                                    - name
+                                    - nameNormalized
+                                    - category
+                                    - isBuiltin
+                              required:
+                                - raw
+                                - name
+                                - quantity
+                                - catalogMatch
+                        required:
+                          - name
+                          - description
+                          - instructions
+                          - servings
+                          - prepMinutes
+                          - cookMinutes
+                          - complexity
+                          - kidFriendly
+                          - cuisine
+                          - foodGroups
+                          - tags
+                          - source
+                          - sourceUrl
+                          - imageUrl
+                          - ingredients
+                      extractionMethod:
+                        type: string
+                        enum:
+                          - json-ld
+                    required:
+                      - recipe
+                      - extractionMethod
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "400":
+          description: Invalid or disallowed URL (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "422":
+          description: Non-HTML response, oversized page, too many redirects, upstream
+            error, or no schema.org Recipe found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: RECIPE_IMPORT_FAILED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "502":
+          description: Could not reach the web address
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: RECIPE_IMPORT_FAILED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "504":
+          description: Request timed out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: RECIPE_IMPORT_FAILED
                       message:
                         type: string
                     required:
