@@ -163,9 +163,11 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
     tags: ["Recipes"],
     summary: "Upload a recipe's photo (family_manager+)",
     description:
-      "multipart/form-data, not JSON — field name `image`. JPEG/PNG/WebP only, 5MB max. Stored on " +
-      "disk next to the SQLite file (see lib/images/uploads.ts) and served back through " +
-      "/api/uploads/*, not Next static file serving. Sets the recipe's imageUrl to the new path.",
+      "multipart/form-data, not JSON — field name `image`. JPEG/PNG/WebP only, 5MB max. " +
+      "Validates the file's actual magic bytes (not the browser-declared Content-Type) and derives " +
+      "the saved extension from those bytes. Stored on disk next to the SQLite file (see " +
+      "lib/images/uploads.ts) and served back through /api/uploads/*, not Next static file " +
+      "serving. Sets the recipe's imageUrl to the new path.",
     security: bearerAuth,
     request: {
       params: z.object({ id: z.string() }),
@@ -184,7 +186,7 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
     responses: {
       200: jsonResponse(z.object({ imageUrl: z.string() }), "Uploaded"),
       400: errorResponse(
-        "Missing `image` field, unsupported content type, or file over 5MB (see error.message)",
+        "Missing `image` field, file bytes are not a supported JPEG/PNG/WebP image, or file over 5MB (see error.message)",
       ),
       401: commonErrors[401],
       403: commonErrors[403],
