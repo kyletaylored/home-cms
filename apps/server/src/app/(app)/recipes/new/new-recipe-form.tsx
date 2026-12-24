@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { RecipeIngredientRow } from "@/components/recipe-ingredient-row";
-import { IngredientAutocomplete } from "@/components/ingredient-autocomplete";
+import { FoodPicker } from "@/components/food-picker";
 import { useToast } from "@/components/ui/use-toast";
 
 interface IngredientRow {
@@ -39,16 +39,22 @@ export function NewRecipeForm() {
   const [foodGroups, setFoodGroups] = useState<string[]>([]);
   const [components, setComponents] = useState<ComponentRow[]>([]);
   const [ingredientRows, setIngredientRows] = useState<IngredientRow[]>([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   function addComponent() {
     setComponents((c) => [...c, { role: COMPONENT_ROLES[0], label: "" }]);
   }
 
-  function addIngredient(item: CatalogItem) {
+  function addIngredients(items: CatalogItem[]) {
     setIngredientRows((rows) => [
       ...rows,
-      { catalogId: item.id, name: item.name, quantity: "", componentIndex: null },
+      ...items.map((item) => ({
+        catalogId: item.id,
+        name: item.name,
+        quantity: "",
+        componentIndex: null,
+      })),
     ]);
   }
 
@@ -212,8 +218,20 @@ export function NewRecipeForm() {
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-medium">Ingredients</p>
-        <IngredientAutocomplete onSelect={addIngredient} />
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <p className="text-sm font-medium">Ingredients</p>
+          <Button type="button" variant="outline" size="sm" onClick={() => setPickerOpen(true)}>
+            Pick ingredients
+          </Button>
+        </div>
+        <FoodPicker
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          mode="ingredients"
+          title="Pick ingredients"
+          description="Browse by group or category, search, or add a missing food to the shared list."
+          onAddIngredients={addIngredients}
+        />
         <div className="mt-2 space-y-2">
           {ingredientRows.map((row, index) => (
             <RecipeIngredientRow

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { FamilyMembersSection } from "./family-members-section";
 import { FamilyBalancesSection, type HistoryEntry } from "./family-balances-section";
-import type { MemberBalance } from "@home-cms/shared";
+import type { Avoidance, IngredientGroup, MemberBalance } from "@home-cms/shared";
 
 interface MemberWithAvoidances {
   id: string;
@@ -14,13 +14,14 @@ interface MemberWithAvoidances {
   icon: string | null;
   birthday: string | null;
   userId: string | null;
-  avoidances: Array<{ id: string; avoidanceValue: string; severity: string }>;
+  avoidances: Avoidance[];
 }
 
 type Tab = "members" | "balances";
 
 export function FamilyView({
   members,
+  ingredientGroups,
   canManageLogins,
   canManage,
   balances,
@@ -28,6 +29,7 @@ export function FamilyView({
   history,
 }: {
   members: MemberWithAvoidances[];
+  ingredientGroups: IngredientGroup[];
   canManageLogins: boolean;
   canManage: boolean;
   balances: MemberBalance[];
@@ -62,7 +64,12 @@ export function FamilyView({
       </div>
 
       {activeTab === "members" ? (
-        <FamilyMembersSection members={members} canManageLogins={canManageLogins} />
+        <FamilyMembersSection
+          members={members}
+          ingredientGroups={ingredientGroups}
+          canManage={canManage}
+          canManageLogins={canManageLogins}
+        />
       ) : (
         <FamilyBalancesSection
           members={members}

@@ -233,21 +233,38 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
 
   registry.registerPath({
     method: "get",
+    path: "/ingredient-groups",
+    tags: ["Catalog"],
+    summary: "List ingredient groups (allergens and dietary categories)",
+    description:
+      "Returns all allergen and dietary groups ordered with common allergens first, including the count of catalog ingredients in each group.",
+    security: bearerAuth,
+    responses: {
+      200: jsonResponse(z.array(Schemas.IngredientGroup), "Ingredient groups with ingredient counts"),
+      401: commonErrors[401],
+    },
+  });
+
+  registry.registerPath({
+    method: "get",
     path: "/catalog",
     tags: ["Catalog"],
-    summary: "Search the ingredient catalog",
-    description: "`search` is required (min 1 char after trim) — this route has no unfiltered listing mode.",
+    summary: "Browse or search the ingredient catalog",
+    description:
+      "Supports searching by name (`search`), filtering by `category` or `groupId`, or browsing the full catalog when omitted. " +
+      "Each item includes its linked ingredient groups.",
     security: bearerAuth,
     request: {
       query: z.object({
-        search: z.string().min(1),
+        search: z.string().optional(),
         category: z.string().optional(),
-        limit: z.string().optional().openapi({ description: "Defaults to 20, capped at 100" }),
+        groupId: z.string().optional(),
+        limit: z.string().optional().openapi({ description: "Defaults to 20 when searching or 500 when browsing, capped at 500" }),
       }),
     },
     responses: {
       200: jsonResponse(z.array(Schemas.CatalogItem), "Matching catalog items"),
-      400: errorResponse("search is missing or empty"),
+      400: errorResponse("Invalid query parameters"),
       401: commonErrors[401],
     },
   });
@@ -259,8 +276,8 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
     summary: "Add a custom ingredient to the catalog (family_manager+)",
     description:
       "Idempotent by normalized name: if an item with the same lowercased/trimmed name already " +
-      "exists, returns that existing item with 200 instead of creating a duplicate (isBuiltin: 0 " +
-      "items only originate here; seeded items have isBuiltin: 1).",
+      "exists, attaches any newly specified `groupIds` and returns that existing item with 200 " +
+      "instead of creating a duplicate (isBuiltin: 0 items only originate here; seeded items have isBuiltin: 1).",
     security: bearerAuth,
     request: { body: jsonBody(CreateCatalogItemSchema) },
     responses: {

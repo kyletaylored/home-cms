@@ -66,6 +66,10 @@ export const AvoidanceFlagSchema = z.object({
   memberName: z.string(),
   avoidanceValue: z.string(),
   severity: z.enum(["dislike", "avoid"]),
+  catalogId: z.string().nullable().optional(),
+  groupId: z.string().nullable().optional(),
+  matchedIngredientName: z.string().nullable().optional(),
+  unmatched: z.boolean().optional(),
 });
 
 // Recipes
@@ -127,6 +131,17 @@ export const RecipeComponentSchema = z.object({
   sortOrder: z.number(),
 });
 
+// Ingredient groups (allergens & dietary categories)
+export const IngredientGroupSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  name: z.string(),
+  isAllergen: z.number(),
+  isBuiltin: z.number(),
+  sortOrder: z.number(),
+  ingredientCount: z.number().optional(),
+});
+
 // Catalog
 export const CatalogItemSchema = z.object({
   id: z.string(),
@@ -134,10 +149,13 @@ export const CatalogItemSchema = z.object({
   nameNormalized: z.string(),
   category: z.string(),
   isBuiltin: z.number(),
+  groups: z.array(IngredientGroupSchema).optional(),
+  groupIds: z.array(z.string()).optional(),
 });
 export const CreateCatalogItemSchema = z.object({
   name: z.string().min(1),
   category: z.enum(INGREDIENT_CATEGORIES),
+  groupIds: z.array(z.string().min(1)).optional(),
 });
 
 // Meal ratings
@@ -224,12 +242,53 @@ export const AvoidanceSchema = z.object({
   avoidanceValue: z.string(),
   reason: z.string().nullable(),
   severity: z.enum(["dislike", "avoid"]),
+  catalogId: z.string().nullable().optional(),
+  groupId: z.string().nullable().optional(),
+  groupSlug: z.string().nullable().optional(),
+  needsReview: z.boolean().optional(),
 });
-export const CreateAvoidanceSchema = z.object({
-  avoidanceValue: z.string().min(1),
-  severity: z.enum(["dislike", "avoid"]),
-  reason: z.string().optional(),
+export const CreateAvoidanceSchema = z
+  .object({
+    catalogId: z.string().min(1).optional(),
+    groupId: z.string().min(1).optional(),
+    avoidanceValue: z.string().min(1).optional(),
+    severity: z.enum(["dislike", "avoid"]),
+    reason: z.string().optional(),
+  })
+  .refine(
+    (data) => Boolean(data.catalogId) || Boolean(data.groupId) || Boolean(data.avoidanceValue?.trim()),
+    { message: "Provide a catalogId, groupId, or avoidanceValue" },
+  )
+  .refine((data) => !(data.catalogId && data.groupId), {
+    message: "Provide either catalogId or groupId, not both",
+  });
+export const BulkCreateAvoidancesSchema = z.object({
+  items: z
+    .array(
+      z
+        .object({
+          catalogId: z.string().min(1).optional(),
+          groupId: z.string().min(1).optional(),
+          severity: z.enum(["dislike", "avoid"]).default("avoid"),
+          reason: z.string().optional(),
+        })
+        .refine((data) => Boolean(data.catalogId) !== Boolean(data.groupId), {
+          message: "Each item must specify exactly one of catalogId or groupId",
+        }),
+    )
+    .min(1)
+    .max(100),
 });
+export const UpdateAvoidanceSchema = z
+  .object({
+    catalogId: z.string().min(1).nullable().optional(),
+    groupId: z.string().min(1).nullable().optional(),
+    severity: z.enum(["dislike", "avoid"]).optional(),
+    reason: z.string().nullable().optional(),
+  })
+  .refine((data) => !(data.catalogId && data.groupId), {
+    message: "Provide either catalogId or groupId, not both",
+  });
 export const FamilyMemberSchema = z.object({
   id: z.string(),
   name: z.string(),

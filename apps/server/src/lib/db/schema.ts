@@ -5,6 +5,8 @@ import {
   integer,
   index,
   uniqueIndex,
+  primaryKey,
+  check,
   type AnySQLiteColumn,
 } from "drizzle-orm/sqlite-core";
 
@@ -81,6 +83,38 @@ export const ingredientCatalog = sqliteTable(
   },
   (table) => ({
     normalizedIdx: index("catalog_normalized_idx").on(table.nameNormalized),
+  }),
+);
+
+export const ingredientGroups = sqliteTable(
+  "ingredient_groups",
+  {
+    id: text("id").primaryKey(),
+    slug: text("slug").notNull().unique(), // e.g. 'dairy', 'tree-nuts'
+    name: text("name").notNull(), // e.g. 'Dairy', 'Tree nuts'
+    isAllergen: integer("is_allergen").notNull().default(0), // 0|1 — common allergens shown first & in setup wizard
+    isBuiltin: integer("is_builtin").notNull().default(1), // 0|1
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: text("created_at").default(sql`(datetime('now'))`),
+  },
+  (table) => ({
+    sortIdx: index("ingredient_groups_sort_idx").on(table.sortOrder, table.name),
+  }),
+);
+
+export const ingredientGroupMemberships = sqliteTable(
+  "ingredient_group_memberships",
+  {
+    catalogId: text("catalog_id")
+      .notNull()
+      .references(() => ingredientCatalog.id, { onDelete: "cascade" }),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => ingredientGroups.id, { onDelete: "cascade" }),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.catalogId, table.groupId] }),
+    groupIdx: index("ingredient_group_memberships_group_idx").on(table.groupId),
   }),
 );
 
@@ -189,16 +223,42 @@ export const familyMembers = sqliteTable("family_members", {
   createdAt: text("created_at").default(sql`(datetime('now'))`),
 });
 
-export const memberAvoidances = sqliteTable("member_avoidances", {
-  id: text("id").primaryKey(),
-  memberId: text("member_id")
-    .notNull()
-    .references(() => familyMembers.id, { onDelete: "cascade" }),
-  avoidanceValue: text("avoidance_value").notNull(), // substring matched against catalog.name_normalized
-  reason: text("reason"),
-  severity: text("severity").notNull().default("avoid"), // 'dislike' | 'avoid'
-  createdAt: text("created_at").default(sql`(datetime('now'))`),
-});
+export const memberAvoidances = sqliteTable(
+  "member_avoidances",
+  {
+    id: text("id").primaryKey(),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: "cascade" }),
+    // Optional FK to a specific catalog ingredient or a whole ingredient group.
+    // When both are null, the row is a legacy unmatched text entry kept for review.
+    // onDelete: "restrict" prevents silently removing an ingredient or group someone avoids.
+    catalogId: text("catalog_id").references(() => ingredientCatalog.id, {
+      onDelete: "restrict",
+    }),
+    groupId: text("group_id").references(() => ingredientGroups.id, {
+      onDelete: "restrict",
+    }),
+    // Display snapshot for linked rows (and the original typed text for legacy unmatched rows).
+    avoidanceValue: text("avoidance_value").notNull(),
+    reason: text("reason"),
+    severity: text("severity").notNull().default("avoid"), // 'dislike' | 'avoid'
+    createdAt: text("created_at").default(sql`(datetime('now'))`),
+  },
+  (table) => ({
+    memberCatalogUnique: uniqueIndex("member_avoidances_member_catalog_unique")
+      .on(table.memberId, table.catalogId)
+      .where(sql`${table.catalogId} IS NOT NULL`),
+    memberGroupUnique: uniqueIndex("member_avoidances_member_group_unique")
+      .on(table.memberId, table.groupId)
+      .where(sql`${table.groupId} IS NOT NULL`),
+    memberIdx: index("member_avoidances_member_idx").on(table.memberId),
+    targetExclusiveCheck: check(
+      "member_avoidances_target_check",
+      sql`NOT (${table.catalogId} IS NOT NULL AND ${table.groupId} IS NOT NULL)`,
+    ),
+  }),
+);
 
 export const kidsPicks = sqliteTable(
   "kids_picks",
@@ -621,6 +681,8 @@ export type User = typeof users.$inferSelect;
 export type Recipe = typeof recipes.$inferSelect;
 export type NewRecipe = typeof recipes.$inferInsert;
 export type IngredientCatalogItem = typeof ingredientCatalog.$inferSelect;
+export type IngredientGroupRow = typeof ingredientGroups.$inferSelect;
+export type IngredientGroupMembership = typeof ingredientGroupMemberships.$inferSelect;
 export type Ingredient = typeof ingredients.$inferSelect;
 export type RecipeComponent = typeof recipeComponents.$inferSelect;
 export type MealRating = typeof mealRatings.$inferSelect;

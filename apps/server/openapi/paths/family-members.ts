@@ -4,6 +4,8 @@ import {
   CreateFamilyMemberSchema,
   UpdateFamilyMemberSchema,
   CreateAvoidanceSchema,
+  BulkCreateAvoidancesSchema,
+  UpdateAvoidanceSchema,
   CreatePayoutRequestSchema,
 } from "@home-cms/shared";
 import { bearerAuth, commonErrors, jsonBody, jsonResponse, notFound, pinLocked } from "../common";
@@ -103,13 +105,62 @@ export function registerFamilyMemberPaths(registry: OpenAPIRegistry) {
     path: "/family-members/{id}/avoidances",
     tags: ["Family Members"],
     summary: "Add a food avoidance to a family member (family_manager or admin only)",
+    description:
+      "Links to a catalog ingredient (`catalogId`), an ingredient group (`groupId`), or (for legacy callers) " +
+      "free text (`avoidanceValue`). Linked entries upsert by (memberId, catalogId) or (memberId, groupId) — " +
+      "updating an existing link returns 200 instead of duplicating.",
     security: bearerAuth,
     request: {
       params: z.object({ id: z.string() }),
       body: jsonBody(CreateAvoidanceSchema),
     },
     responses: {
+      200: jsonResponse(Schemas.Avoidance, "Updated existing linked avoidance"),
       201: jsonResponse(Schemas.Avoidance, "Created"),
+      400: commonErrors[400],
+      401: commonErrors[401],
+      403: commonErrors[403],
+      404: notFound,
+    },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/family-members/{id}/avoidances/bulk",
+    tags: ["Family Members"],
+    summary: "Add or update multiple food avoidances at once (family_manager or admin only)",
+    description:
+      "Saves several linked catalog ingredients and/or ingredient groups for a family member in one request, " +
+      "each with its own severity (`avoid` or `dislike`). Existing links for the same member are updated in place.",
+    security: bearerAuth,
+    request: {
+      params: z.object({ id: z.string() }),
+      body: jsonBody(BulkCreateAvoidancesSchema),
+    },
+    responses: {
+      201: jsonResponse(z.array(Schemas.Avoidance), "Saved avoidances"),
+      400: commonErrors[400],
+      401: commonErrors[401],
+      403: commonErrors[403],
+      404: notFound,
+    },
+  });
+
+  registry.registerPath({
+    method: "patch",
+    path: "/family-members/{id}/avoidances/{avoidanceId}",
+    tags: ["Family Members"],
+    summary: "Update a family member's food avoidance (family_manager or admin only)",
+    description:
+      "Updates severity or reason, or converts a legacy unmatched text avoidance to link to a `catalogId` " +
+      "or `groupId`. If the member already has an avoidance for the target, merges them without downgrading `avoid` to `dislike`.",
+    security: bearerAuth,
+    request: {
+      params: z.object({ id: z.string(), avoidanceId: z.string() }),
+      body: jsonBody(UpdateAvoidanceSchema),
+    },
+    responses: {
+      200: jsonResponse(Schemas.Avoidance, "Updated avoidance"),
       400: commonErrors[400],
       401: commonErrors[401],
       403: commonErrors[403],

@@ -55,8 +55,15 @@ a first-class design concern" section for the process to follow.
 - **`recipes`** — first-class. `createdByMemberId` (nullable — AI-generated recipes have no human
   author) attributes authorship to `family_members`.
 - **`ingredient_catalog`** — a shared, app-wide reference list of ingredient names (not
-  household-scoped). `nameNormalized` is the dedup key `member_avoidances` substring-matches
-  against.
+  household-scoped). `nameNormalized` is the dedup key.
+- **`ingredient_groups`** — allergen and dietary groups (`dairy`, `eggs`, `peanuts`, `tree-nuts`,
+  `shellfish`, `fish`, `gluten`, `soy`, `sesame`, `pork`, `beef`, `poultry`, `mushrooms`, `spicy`).
+  `slug` is unique and stable across installs; `isAllergen` marks common allergens shown first and
+  offered during setup.
+- **`ingredient_group_memberships`** — many-to-many join table: **ingredient_catalog ↔
+  ingredient_groups** (composite PK `(catalog_id, group_id)`, `ON DELETE CASCADE` on both sides).
+  A group avoidance automatically covers every catalog ingredient linked here, including ingredients
+  added later.
 - **`recipe_components`** — sub-parts of a recipe (e.g. a swappable "protein" vs "glaze"), scoping
   ingredients into logical groups; not a join table, an attribute of a recipe's structure.
 - **`ingredients`** — join table: **recipes ↔ ingredient_catalog**, optionally scoped to a
@@ -64,10 +71,14 @@ a first-class design concern" section for the process to follow.
 - **`meal_ratings`** — join table: **recipes ↔ family_members** (or generic "family" via the
   `ratedBy` text field when no specific member is recorded). Extra fields: `rating` (1-5), `notes`,
   `cookedOn`. Recipe average rating is computed live from this table (see Principles).
-- **`member_avoidances`** — join table: **family_members ↔ an ingredient-name substring** (NOT an
-  FK to `ingredient_catalog` — `avoidanceValue` is matched as a substring against
-  `nameNormalized`, deliberately looser than a foreign key so a partial term like "nuts" can match
-  many catalog entries). Extra fields: `reason`, `severity` (`dislike`|`avoid`).
+- **`member_avoidances`** — join table: **family_members ↔ `ingredient_catalog` or
+  `ingredient_groups`** (nullable `catalogId` and `groupId` FKs with `onDelete: "restrict"` so
+  deleting a food or group can never silently erase someone's allergy, plus a `CHECK` constraint
+  ensuring at most one of `catalogId`/`groupId` is set). Partial unique indexes prevent duplicate
+  `(member_id, catalog_id)` or `(member_id, group_id)` entries. `avoidanceValue` keeps a display
+  snapshot for linked rows (backward compatibility) and holds the original typed text for legacy
+  unmatched rows where both FKs are null — those rows are never dropped and are surfaced for review
+  in the UI. Extra fields: `reason`, `severity` (`dislike`|`avoid`).
 - **`kids_picks`** — join table: **recipes ↔ family_members**, scoped by `weekStart`. Records a
   kid's pick for a given week.
 

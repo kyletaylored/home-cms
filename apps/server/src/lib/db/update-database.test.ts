@@ -145,6 +145,25 @@ describe("updateDatabase", () => {
     expect(counts()).toMatchObject(before);
   });
 
+  it("preserves existing member_avoidances rows when migrating past 0017_quiet_metal_master", () => {
+    update(migrationsUpTo("0017_quiet_metal_master"));
+    addHousehold();
+    sqlite.exec(`
+      INSERT INTO member_avoidances (id, member_id, avoidance_value, reason, severity)
+      VALUES
+        ('a1', 'm2', 'dairy', 'allergy', 'avoid'),
+        ('a2', 'm2', 'mystery spice', NULL, 'dislike');
+    `);
+    update(REAL_MIGRATIONS);
+    const rows = sqlite
+      .prepare("SELECT id, member_id, catalog_id, group_id, avoidance_value, reason, severity FROM member_avoidances ORDER BY id")
+      .all();
+    expect(rows).toEqual([
+      { id: "a1", member_id: "m2", catalog_id: null, group_id: null, avoidance_value: "dairy", reason: "allergy", severity: "avoid" },
+      { id: "a2", member_id: "m2", catalog_id: null, group_id: null, avoidance_value: "mystery spice", reason: null, severity: "dislike" },
+    ]);
+  });
+
   it("carries on from a database that Drizzle's own runner set up", () => {
     drizzleMigrate(drizzle(sqlite), { migrationsFolder: migrationsUpTo("0009_wandering_karen_page") });
     addHousehold();

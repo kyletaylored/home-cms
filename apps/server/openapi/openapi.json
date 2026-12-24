@@ -166,6 +166,27 @@
               "dislike",
               "avoid"
             ]
+          },
+          "catalogId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "groupId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matchedIngredientName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unmatched": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -199,6 +220,27 @@
               "dislike",
               "avoid"
             ]
+          },
+          "catalogId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "groupId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "groupSlug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "needsReview": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -271,6 +313,43 @@
           "note",
           "recordedByMemberId",
           "createdAt"
+        ]
+      },
+      "BulkCreateAvoidances": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "catalogId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "groupId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "dislike",
+                    "avoid"
+                  ],
+                  "default": "avoid"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "CalendarEvent": {
@@ -481,6 +560,49 @@
           },
           "isBuiltin": {
             "type": "number"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "isAllergen": {
+                  "type": "number"
+                },
+                "isBuiltin": {
+                  "type": "number"
+                },
+                "sortOrder": {
+                  "type": "number"
+                },
+                "ingredientCount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "name",
+                "isAllergen",
+                "isBuiltin",
+                "sortOrder"
+              ]
+            }
+          },
+          "groupIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -822,6 +944,14 @@
       "CreateAvoidance": {
         "type": "object",
         "properties": {
+          "catalogId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "groupId": {
+            "type": "string",
+            "minLength": 1
+          },
           "avoidanceValue": {
             "type": "string",
             "minLength": 1
@@ -838,7 +968,6 @@
           }
         },
         "required": [
-          "avoidanceValue",
           "severity"
         ]
       },
@@ -896,6 +1025,13 @@
               "dairy",
               "other"
             ]
+          },
+          "groupIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         },
         "required": [
@@ -1548,6 +1684,27 @@
                     "dislike",
                     "avoid"
                   ]
+                },
+                "catalogId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "groupId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "groupSlug": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "needsReview": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -1719,6 +1876,40 @@
           "tags",
           "ingredients",
           "instructions"
+        ]
+      },
+      "IngredientGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isAllergen": {
+            "type": "number"
+          },
+          "isBuiltin": {
+            "type": "number"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "ingredientCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "isAllergen",
+          "isBuiltin",
+          "sortOrder"
         ]
       },
       "Ingredient": {
@@ -1927,6 +2118,27 @@
                         "dislike",
                         "avoid"
                       ]
+                    },
+                    "catalogId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "groupId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "matchedIngredientName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "unmatched": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -2271,6 +2483,27 @@
                         "dislike",
                         "avoid"
                       ]
+                    },
+                    "catalogId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "groupId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "matchedIngredientName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "unmatched": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -2674,6 +2907,27 @@
                     "dislike",
                     "avoid"
                   ]
+                },
+                "catalogId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "groupId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "matchedIngredientName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "unmatched": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -3216,6 +3470,38 @@
             ]
           }
         ]
+      },
+      "UpdateAvoidance": {
+        "type": "object",
+        "properties": {
+          "catalogId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "groupId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "dislike",
+              "avoid"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       },
       "UpdateCalendarEvent": {
         "type": "object",
@@ -6593,6 +6879,7 @@
           "Family Members"
         ],
         "summary": "Add a food avoidance to a family member (family_manager or admin only)",
+        "description": "Links to a catalog ingredient (`catalogId`), an ingredient group (`groupId`), or (for legacy callers) free text (`avoidanceValue`). Linked entries upsert by (memberId, catalogId) or (memberId, groupId) — updating an existing link returns 200 instead of duplicating.",
         "security": [
           {
             "bearerAuth": []
@@ -6616,6 +6903,14 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "catalogId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "groupId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
                   "avoidanceValue": {
                     "type": "string",
                     "minLength": 1
@@ -6632,7 +6927,6 @@
                   }
                 },
                 "required": [
-                  "avoidanceValue",
                   "severity"
                 ]
               }
@@ -6640,6 +6934,44 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "Updated existing linked avoidance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Avoidance"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
           "201": {
             "description": "Created",
             "content": {
@@ -6821,7 +7153,509 @@
         }
       }
     },
+    "/family-members/{id}/avoidances/bulk": {
+      "post": {
+        "tags": [
+          "Family Members"
+        ],
+        "summary": "Add or update multiple food avoidances at once (family_manager or admin only)",
+        "description": "Saves several linked catalog ingredients and/or ingredient groups for a family member in one request, each with its own severity (`avoid` or `dislike`). Existing links for the same member are updated in place.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Request body",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "catalogId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "groupId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "dislike",
+                            "avoid"
+                          ],
+                          "default": "avoid"
+                        },
+                        "reason": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Saved avoidances",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Avoidance"
+                      }
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed — see error.message for the Zod issue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account's role doesn't permit this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource exists with the given id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/family-members/{id}/avoidances/{avoidanceId}": {
+      "patch": {
+        "tags": [
+          "Family Members"
+        ],
+        "summary": "Update a family member's food avoidance (family_manager or admin only)",
+        "description": "Updates severity or reason, or converts a legacy unmatched text avoidance to link to a `catalogId` or `groupId`. If the member already has an avoidance for the target, merges them without downgrading `avoid` to `dislike`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "avoidanceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "Request body",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "catalogId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1
+                  },
+                  "groupId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1
+                  },
+                  "severity": {
+                    "type": "string",
+                    "enum": [
+                      "dislike",
+                      "avoid"
+                    ]
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated avoidance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Avoidance"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed — see error.message for the Zod issue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account's role doesn't permit this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource exists with the given id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "Family Members"
@@ -9047,13 +9881,105 @@
         }
       }
     },
+    "/ingredient-groups": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "List ingredient groups (allergens and dietary categories)",
+        "description": "Returns all allergen and dietary groups ordered with common allergens first, including the count of catalog ingredients in each group.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ingredient groups with ingredient counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/IngredientGroup"
+                      }
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/catalog": {
       "get": {
         "tags": [
           "Catalog"
         ],
-        "summary": "Search the ingredient catalog",
-        "description": "`search` is required (min 1 char after trim) — this route has no unfiltered listing mode.",
+        "summary": "Browse or search the ingredient catalog",
+        "description": "Supports searching by name (`search`), filtering by `category` or `groupId`, or browsing the full catalog when omitted. Each item includes its linked ingredient groups.",
         "security": [
           {
             "bearerAuth": []
@@ -9062,10 +9988,9 @@
         "parameters": [
           {
             "schema": {
-              "type": "string",
-              "minLength": 1
+              "type": "string"
             },
-            "required": true,
+            "required": false,
             "name": "search",
             "in": "query"
           },
@@ -9079,11 +10004,19 @@
           },
           {
             "schema": {
-              "type": "string",
-              "description": "Defaults to 20, capped at 100"
+              "type": "string"
             },
             "required": false,
-            "description": "Defaults to 20, capped at 100",
+            "name": "groupId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Defaults to 20 when searching or 500 when browsing, capped at 500"
+            },
+            "required": false,
+            "description": "Defaults to 20 when searching or 500 when browsing, capped at 500",
             "name": "limit",
             "in": "query"
           }
@@ -9131,7 +10064,7 @@
             }
           },
           "400": {
-            "description": "search is missing or empty",
+            "description": "Invalid query parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -9207,7 +10140,7 @@
           "Catalog"
         ],
         "summary": "Add a custom ingredient to the catalog (family_manager+)",
-        "description": "Idempotent by normalized name: if an item with the same lowercased/trimmed name already exists, returns that existing item with 200 instead of creating a duplicate (isBuiltin: 0 items only originate here; seeded items have isBuiltin: 1).",
+        "description": "Idempotent by normalized name: if an item with the same lowercased/trimmed name already exists, attaches any newly specified `groupIds` and returns that existing item with 200 instead of creating a duplicate (isBuiltin: 0 items only originate here; seeded items have isBuiltin: 1).",
         "security": [
           {
             "bearerAuth": []
@@ -9237,6 +10170,13 @@
                       "dairy",
                       "other"
                     ]
+                  },
+                  "groupIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
                   }
                 },
                 "required": [

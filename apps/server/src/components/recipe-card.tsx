@@ -40,7 +40,13 @@ export function RecipeCard({
   if (size === "compact") {
     const hardAvoidance = flags.some((flag) => flag.severity === "avoid");
     const avoidanceTitle = flags.length
-      ? flags.map((f) => `${f.memberName} ${f.severity}s ${f.avoidanceValue}`).join("; ")
+      ? flags
+          .map((f) =>
+            f.groupId && f.matchedIngredientName
+              ? `${f.memberName} ${f.severity}s ${f.avoidanceValue} (${f.matchedIngredientName})`
+              : `${f.memberName} ${f.severity}s ${f.avoidanceValue}`,
+          )
+          .join("; ")
       : undefined;
     return (
       <Link

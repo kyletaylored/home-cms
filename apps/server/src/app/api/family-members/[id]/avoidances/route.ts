@@ -1,11 +1,11 @@
-import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { CreateAvoidanceSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
-import { memberAvoidances, familyMembers } from "@/lib/db/schema";
+import { familyMembers } from "@/lib/db/schema";
+import { getMemberAvoidances, upsertLinkedAvoidance } from "@/lib/recipes/avoidances";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -14,10 +14,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
   const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
 
-  const avoidances = await db
-    .select()
-    .from(memberAvoidances)
-    .where(eq(memberAvoidances.memberId, params.id));
+  const avoidances = await getMemberAvoidances(params.id);
   return ok(avoidances);
 }
 
@@ -39,14 +36,18 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
   }
 
-  const avoidance = {
-    id: randomUUID(),
+  const result = await upsertLinkedAvoidance({
     memberId: params.id,
+    catalogId: parsed.data.catalogId ?? null,
+    groupId: parsed.data.groupId ?? null,
     avoidanceValue: parsed.data.avoidanceValue,
-    reason: parsed.data.reason ?? null,
     severity: parsed.data.severity,
-  };
-  await db.insert(memberAvoidances).values(avoidance);
+    reason: parsed.data.reason ?? null,
+  });
 
-  return ok(avoidance, 201);
+  if (result.error) {
+    return err(ErrorCodes.NOT_FOUND, result.error, 404);
+  }
+
+  return ok(result.avoidance, result.created ? 201 : 200);
 }

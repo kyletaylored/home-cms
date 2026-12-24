@@ -5,6 +5,8 @@ import {
   refreshTokens,
   recipes,
   ingredientCatalog,
+  ingredientGroups,
+  ingredientGroupMemberships,
   recipeComponents,
   ingredients,
   mealRatings,
@@ -45,8 +47,10 @@ async function wipeHouseholdData(): Promise<void> {
   await db.delete(ingredients);
   await db.delete(recipeComponents);
   await db.delete(recipes);
-  await db.delete(ingredientCatalog);
   await db.delete(memberAvoidances);
+  await db.delete(ingredientGroupMemberships);
+  await db.delete(ingredientCatalog);
+  await db.delete(ingredientGroups);
   await db.delete(familyMembers);
 
   emptyDir(UPLOADS_DIR);

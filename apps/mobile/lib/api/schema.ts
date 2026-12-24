@@ -1551,7 +1551,10 @@ export interface paths {
             };
         };
         put?: never;
-        /** Add a food avoidance to a family member (family_manager or admin only) */
+        /**
+         * Add a food avoidance to a family member (family_manager or admin only)
+         * @description Links to a catalog ingredient (`catalogId`), an ingredient group (`groupId`), or (for legacy callers) free text (`avoidanceValue`). Linked entries upsert by (memberId, catalogId) or (memberId, groupId) — updating an existing link returns 200 instead of duplicating.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1565,7 +1568,9 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        avoidanceValue: string;
+                        catalogId?: string;
+                        groupId?: string;
+                        avoidanceValue?: string;
                         /** @enum {string} */
                         severity: "dislike" | "avoid";
                         reason?: string;
@@ -1573,6 +1578,22 @@ export interface paths {
                 };
             };
             responses: {
+                /** @description Updated existing linked avoidance */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Avoidance"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
                 /** @description Created */
                 201: {
                     headers: {
@@ -1581,6 +1602,134 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: components["schemas"]["Avoidance"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/family-members/{id}/avoidances/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add or update multiple food avoidances at once (family_manager or admin only)
+         * @description Saves several linked catalog ingredients and/or ingredient groups for a family member in one request, each with its own severity (`avoid` or `dislike`). Existing links for the same member are updated in place.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        items: {
+                            catalogId?: string;
+                            groupId?: string;
+                            /**
+                             * @default avoid
+                             * @enum {string}
+                             */
+                            severity?: "dislike" | "avoid";
+                            reason?: string;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved avoidances */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Avoidance"][];
                             error: {
                                 /** @example VALIDATION_ERROR */
                                 code: string;
@@ -1752,7 +1901,115 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update a family member's food avoidance (family_manager or admin only)
+         * @description Updates severity or reason, or converts a legacy unmatched text avoidance to link to a `catalogId` or `groupId`. If the member already has an avoidance for the target, merges them without downgrading `avoid` to `dislike`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    avoidanceId: string;
+                };
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        catalogId?: string | null;
+                        groupId?: string | null;
+                        /** @enum {string} */
+                        severity?: "dislike" | "avoid";
+                        reason?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated avoidance */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Avoidance"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/family-members/{id}/balance": {
@@ -2715,6 +2972,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ingredient-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List ingredient groups (allergens and dietary categories)
+         * @description Returns all allergen and dietary groups ordered with common allergens first, including the count of catalog ingredients in each group.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Ingredient groups with ingredient counts */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["IngredientGroup"][];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/catalog": {
         parameters: {
             query?: never;
@@ -2723,15 +3042,16 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Search the ingredient catalog
-         * @description `search` is required (min 1 char after trim) — this route has no unfiltered listing mode.
+         * Browse or search the ingredient catalog
+         * @description Supports searching by name (`search`), filtering by `category` or `groupId`, or browsing the full catalog when omitted. Each item includes its linked ingredient groups.
          */
         get: {
             parameters: {
-                query: {
-                    search: string;
+                query?: {
+                    search?: string;
                     category?: string;
-                    /** @description Defaults to 20, capped at 100 */
+                    groupId?: string;
+                    /** @description Defaults to 20 when searching or 500 when browsing, capped at 500 */
                     limit?: string;
                 };
                 header?: never;
@@ -2756,7 +3076,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description search is missing or empty */
+                /** @description Invalid query parameters */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2793,7 +3113,7 @@ export interface paths {
         put?: never;
         /**
          * Add a custom ingredient to the catalog (family_manager+)
-         * @description Idempotent by normalized name: if an item with the same lowercased/trimmed name already exists, returns that existing item with 200 instead of creating a duplicate (isBuiltin: 0 items only originate here; seeded items have isBuiltin: 1).
+         * @description Idempotent by normalized name: if an item with the same lowercased/trimmed name already exists, attaches any newly specified `groupIds` and returns that existing item with 200 instead of creating a duplicate (isBuiltin: 0 items only originate here; seeded items have isBuiltin: 1).
          */
         post: {
             parameters: {
@@ -2809,6 +3129,7 @@ export interface paths {
                         name: string;
                         /** @enum {string} */
                         category: "staple" | "spice" | "pantry" | "fresh" | "protein" | "grain" | "dairy" | "other";
+                        groupIds?: string[];
                     };
                 };
             };
@@ -10653,6 +10974,10 @@ export interface components {
             avoidanceValue: string;
             /** @enum {string} */
             severity: "dislike" | "avoid";
+            catalogId?: string | null;
+            groupId?: string | null;
+            matchedIngredientName?: string | null;
+            unmatched?: boolean;
         };
         Avoidance: {
             id: string;
@@ -10661,6 +10986,10 @@ export interface components {
             reason: string | null;
             /** @enum {string} */
             severity: "dislike" | "avoid";
+            catalogId?: string | null;
+            groupId?: string | null;
+            groupSlug?: string | null;
+            needsReview?: boolean;
         };
         BankTransaction: {
             id: string;
@@ -10674,6 +11003,18 @@ export interface components {
             note: string | null;
             recordedByMemberId: string | null;
             createdAt: string;
+        };
+        BulkCreateAvoidances: {
+            items: {
+                catalogId?: string;
+                groupId?: string;
+                /**
+                 * @default avoid
+                 * @enum {string}
+                 */
+                severity?: "dislike" | "avoid";
+                reason?: string;
+            }[];
         };
         CalendarEvent: {
             id: string;
@@ -10722,6 +11063,16 @@ export interface components {
             nameNormalized: string;
             category: string;
             isBuiltin: number;
+            groups?: {
+                id: string;
+                slug: string;
+                name: string;
+                isAllergen: number;
+                isBuiltin: number;
+                sortOrder: number;
+                ingredientCount?: number;
+            }[];
+            groupIds?: string[];
         };
         ChoreAssignment: {
             id: string;
@@ -10791,7 +11142,9 @@ export interface components {
             }[];
         };
         CreateAvoidance: {
-            avoidanceValue: string;
+            catalogId?: string;
+            groupId?: string;
+            avoidanceValue?: string;
             /** @enum {string} */
             severity: "dislike" | "avoid";
             reason?: string;
@@ -10809,6 +11162,7 @@ export interface components {
             name: string;
             /** @enum {string} */
             category: "staple" | "spice" | "pantry" | "fresh" | "protein" | "grain" | "dairy" | "other";
+            groupIds?: string[];
         };
         CreateChoreAssignment: {
             memberId: string;
@@ -10963,6 +11317,10 @@ export interface components {
                 reason: string | null;
                 /** @enum {string} */
                 severity: "dislike" | "avoid";
+                catalogId?: string | null;
+                groupId?: string | null;
+                groupSlug?: string | null;
+                needsReview?: boolean;
             }[];
         };
         ForgotPasswordRequest: {
@@ -10999,6 +11357,15 @@ export interface components {
                 optional: boolean;
             }[];
             instructions: string;
+        };
+        IngredientGroup: {
+            id: string;
+            slug: string;
+            name: string;
+            isAllergen: number;
+            isBuiltin: number;
+            sortOrder: number;
+            ingredientCount?: number;
         };
         Ingredient: {
             id: string;
@@ -11048,6 +11415,10 @@ export interface components {
                     avoidanceValue: string;
                     /** @enum {string} */
                     severity: "dislike" | "avoid";
+                    catalogId?: string | null;
+                    groupId?: string | null;
+                    matchedIngredientName?: string | null;
+                    unmatched?: boolean;
                 }[];
             } | null;
         };
@@ -11119,6 +11490,10 @@ export interface components {
                     avoidanceValue: string;
                     /** @enum {string} */
                     severity: "dislike" | "avoid";
+                    catalogId?: string | null;
+                    groupId?: string | null;
+                    matchedIngredientName?: string | null;
+                    unmatched?: boolean;
                 }[];
             };
             leftoverSourceRecipeName?: string | null;
@@ -11203,6 +11578,10 @@ export interface components {
                 avoidanceValue: string;
                 /** @enum {string} */
                 severity: "dislike" | "avoid";
+                catalogId?: string | null;
+                groupId?: string | null;
+                matchedIngredientName?: string | null;
+                unmatched?: boolean;
             }[];
         };
         RedeemRewardRequest: {
@@ -11315,6 +11694,13 @@ export interface components {
             date: string;
             memberId: string | null;
             done: boolean;
+        };
+        UpdateAvoidance: {
+            catalogId?: string | null;
+            groupId?: string | null;
+            /** @enum {string} */
+            severity?: "dislike" | "avoid";
+            reason?: string | null;
         };
         UpdateCalendarEvent: {
             title?: string;

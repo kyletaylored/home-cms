@@ -9,6 +9,7 @@ import {
   UpdateRecipeSchema,
   IngredientSchema,
   RecipeComponentSchema,
+  IngredientGroupSchema,
   CatalogItemSchema,
   CreateCatalogItemSchema,
   MealRatingSchema,
@@ -21,6 +22,8 @@ import {
   ShoppingListSchema,
   AvoidanceSchema,
   CreateAvoidanceSchema,
+  BulkCreateAvoidancesSchema,
+  UpdateAvoidanceSchema,
   FamilyMemberSchema,
   CreateFamilyMemberSchema,
   UpdateFamilyMemberSchema,
@@ -75,6 +78,7 @@ export type CreateRecipe = z.infer<typeof CreateRecipeSchema>;
 export type UpdateRecipe = z.infer<typeof UpdateRecipeSchema>;
 export type Ingredient = z.infer<typeof IngredientSchema>;
 export type RecipeComponent = z.infer<typeof RecipeComponentSchema>;
+export type IngredientGroup = z.infer<typeof IngredientGroupSchema>;
 export type CatalogItem = z.infer<typeof CatalogItemSchema>;
 export type CreateCatalogItem = z.infer<typeof CreateCatalogItemSchema>;
 export type MealRating = z.infer<typeof MealRatingSchema>;
@@ -87,6 +91,8 @@ export type ShoppingItem = z.infer<typeof ShoppingItemSchema>;
 export type ShoppingList = z.infer<typeof ShoppingListSchema>;
 export type Avoidance = z.infer<typeof AvoidanceSchema>;
 export type CreateAvoidance = z.infer<typeof CreateAvoidanceSchema>;
+export type BulkCreateAvoidances = z.infer<typeof BulkCreateAvoidancesSchema>;
+export type UpdateAvoidance = z.infer<typeof UpdateAvoidanceSchema>;
 export type FamilyMember = z.infer<typeof FamilyMemberSchema>;
 export type CreateFamilyMember = z.infer<typeof CreateFamilyMemberSchema>;
 export type UpdateFamilyMember = z.infer<typeof UpdateFamilyMemberSchema>;

@@ -2,6 +2,7 @@ import { runMigrationsOrExit } from "@/lib/db/migrate";
 import { seedCatalog, seedDashboardWidgetDefinitions } from "@/lib/db/seed-catalog";
 import { seedRecipes } from "@/lib/db/seed-recipes";
 import { backfillAdminFamilyMembers } from "@/lib/db/backfill";
+import { backfillMemberAvoidances } from "@/lib/db/seed-groups";
 import { provisionDefaultLayouts } from "@/lib/dashboard/provisionDefaultLayout";
 import { startSyncTimer } from "@/lib/calendar/syncEngine";
 import { APP_VERSION } from "@/lib/version";
@@ -10,6 +11,7 @@ export async function runStartup() {
   runMigrationsOrExit();
   await seedCatalog();
   await seedRecipes();
+  await backfillMemberAvoidances();
   await seedDashboardWidgetDefinitions();
   await backfillAdminFamilyMembers();
   await provisionDefaultLayouts();

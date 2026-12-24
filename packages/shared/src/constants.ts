@@ -75,6 +75,29 @@ export type MealEntryKind = (typeof MEAL_ENTRY_KINDS)[number];
 export const AVOIDANCE_SEVERITIES = ["dislike", "avoid"] as const;
 export type AvoidanceSeverity = (typeof AVOIDANCE_SEVERITIES)[number];
 
+export const INGREDIENT_CATEGORY_LABELS: Record<IngredientCategory, string> = {
+  protein: "Protein",
+  dairy: "Dairy",
+  fresh: "Produce & fresh",
+  grain: "Grains & bread",
+  pantry: "Pantry",
+  spice: "Spices & seasonings",
+  staple: "Staples",
+  other: "Other",
+};
+
+export const COMMON_ALLERGEN_SLUGS = [
+  "dairy",
+  "eggs",
+  "peanuts",
+  "tree-nuts",
+  "shellfish",
+  "fish",
+  "gluten",
+  "soy",
+  "sesame",
+] as const;
+
 export const COMPLEXITY_LABELS: Record<number, string> = {
   1: "Open & heat",
   2: "Simple one-pan",
