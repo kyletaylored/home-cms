@@ -3,8 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { X } from "lucide-react";
 import { CUISINES, type CatalogItem } from "@home-cms/shared";
 import { Alert } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { FoodPicker } from "@/components/food-picker";
 import { useToast } from "@/components/ui/use-toast";
@@ -38,6 +49,7 @@ interface MatchedIngredientRow {
   catalogId: string;
   name: string;
   quantity: string;
+  optional: boolean;
 }
 
 export function GenerateForm({
@@ -67,6 +79,7 @@ export function GenerateForm({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerTargetIndex, setPickerTargetIndex] = useState<number | null>(null);
   const [pickerInitialSearch, setPickerInitialSearch] = useState("");
+  const [confirmSaveOpen, setConfirmSaveOpen] = useState(false);
   const [rawText, setRawText] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -99,23 +112,30 @@ export function GenerateForm({
     if (items.length === 0) return;
     const targetItem = pickerTargetIndex !== null ? unmatchedIngredients[pickerTargetIndex] : null;
     const fallbackQuantity = targetItem?.quantity ?? "";
+    const fallbackOptional = targetItem?.optional ?? false;
 
     setIngredientRows((rows) => {
-      const existingIds = new Set(rows.map((r) => r.catalogId));
-      const fresh = items.filter((item) => {
-        if (existingIds.has(item.id)) return false;
-        existingIds.add(item.id);
-        return true;
+      const nextRows = rows.map((r) => ({ ...r }));
+      const byId = new Map(nextRows.map((r) => [r.catalogId, r]));
+      items.forEach((item, i) => {
+        const qty = i === 0 ? fallbackQuantity : "";
+        const opt = i === 0 ? fallbackOptional : false;
+        const existing = byId.get(item.id);
+        if (existing) {
+          existing.quantity = combineQuantities(existing.quantity, qty);
+          existing.optional = existing.optional && opt;
+        } else {
+          const added: MatchedIngredientRow = {
+            catalogId: item.id,
+            name: item.name,
+            quantity: qty,
+            optional: opt,
+          };
+          byId.set(item.id, added);
+          nextRows.push(added);
+        }
       });
-      if (fresh.length === 0) return rows;
-      return [
-        ...rows,
-        ...fresh.map((item, i) => ({
-          catalogId: item.id,
-          name: item.name,
-          quantity: i === 0 ? fallbackQuantity : "",
-        })),
-      ];
+      return nextRows;
     });
 
     if (pickerTargetIndex !== null) {
@@ -124,6 +144,10 @@ export function GenerateForm({
     }
     setPickerTargetIndex(null);
     setPickerInitialSearch("");
+  }
+
+  function removeMatchedIngredient(catalogId: string) {
+    setIngredientRows((rows) => rows.filter((row) => row.catalogId !== catalogId));
   }
 
   async function handleGenerate() {
@@ -152,6 +176,15 @@ export function GenerateForm({
     }
   }
 
+  function onSaveClick() {
+    if (!recipe) return;
+    if (unmatchedIngredients.length > 0) {
+      setConfirmSaveOpen(true);
+      return;
+    }
+    void handleSave();
+  }
+
   async function handleSave() {
     if (!recipe) return;
     const res = await fetch("/api/recipes", {
@@ -175,6 +208,7 @@ export function GenerateForm({
           catalogId: row.catalogId,
           componentIndex: null,
           quantity: row.quantity || null,
+          optional: row.optional,
         })),
       }),
     });
@@ -279,11 +313,26 @@ export function GenerateForm({
               </Button>
             </div>
             {ingredientRows.length > 0 ? (
-              <ul className="list-inside list-disc text-sm">
+              <ul className="space-y-1 text-sm">
                 {ingredientRows.map((row) => (
-                  <li key={row.catalogId}>
-                    {row.name}
-                    {row.quantity ? ` — ${row.quantity}` : ""}
+                  <li key={row.catalogId} className="flex items-center justify-between gap-2">
+                    <span>
+                      {row.name}
+                      {row.quantity ? ` — ${row.quantity}` : ""}
+                      {row.optional ? (
+                        <span className="text-muted-foreground"> (optional)</span>
+                      ) : null}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="min-h-(--touch-target) min-w-(--touch-target)"
+                      aria-label={`Remove ${row.name}`}
+                      onClick={() => removeMatchedIngredient(row.catalogId)}
+                    >
+                      <X className="h-4 w-4" aria-hidden />
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -342,30 +391,68 @@ export function GenerateForm({
 
           <div className="whitespace-pre-line text-sm">{recipe.instructions}</div>
           <div className="flex gap-2">
-            <Button onClick={handleSave}>Save recipe</Button>
+            <Button onClick={onSaveClick}>Save recipe</Button>
             <Button variant="outline" onClick={handleGenerate}>
               Try again
             </Button>
           </div>
+
+          <AlertDialog open={confirmSaveOpen} onOpenChange={setConfirmSaveOpen}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Save without unmatched ingredients?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  These generated ingredients aren&apos;t matched yet, so they won&apos;t be saved,
+                  put on the shopping list, or checked against what your family avoids:{" "}
+                  {unmatchedIngredients.map((item) => item.name).join(", ")}.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => {
+                    setConfirmSaveOpen(false);
+                    void handleSave();
+                  }}
+                >
+                  Save anyway
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       )}
     </div>
   );
 }
 
+function combineQuantities(existing: string, next: string): string {
+  const a = existing.trim();
+  const b = next.trim();
+  if (!a) return b;
+  if (!b) return a;
+  return `${a} + ${b}`;
+}
+
 function splitGeneratedIngredients(ingredients: GeneratedIngredient[]) {
-  const seen = new Set<string>();
+  const byCatalogId = new Map<string, MatchedIngredientRow>();
   const matched: MatchedIngredientRow[] = [];
   const unmatched: GeneratedIngredient[] = [];
   for (const item of ingredients) {
     if (item.catalogMatch) {
-      if (!seen.has(item.catalogMatch.id)) {
-        seen.add(item.catalogMatch.id);
-        matched.push({
+      const existing = byCatalogId.get(item.catalogMatch.id);
+      if (existing) {
+        existing.quantity = combineQuantities(existing.quantity, item.quantity ?? "");
+        existing.optional = existing.optional && item.optional;
+      } else {
+        const row: MatchedIngredientRow = {
           catalogId: item.catalogMatch.id,
           name: item.catalogMatch.name,
           quantity: item.quantity ?? "",
-        });
+          optional: item.optional,
+        };
+        byCatalogId.set(item.catalogMatch.id, row);
+        matched.push(row);
       }
     } else {
       unmatched.push(item);

@@ -3,14 +3,22 @@ import type { CatalogItem } from "@home-cms/shared";
 import { db } from "@/lib/db/client";
 import { ingredientCatalog } from "@/lib/db/schema";
 
-export function normalizeForCatalogLookup(name: string): string {
-  // Strip trailing parenthetical or comma-separated preparation notes for matching.
-  return name
-    .replace(/\([^()]*\)/g, " ") // not [^)]*: many unclosed "(" would take quadratic time
-    .split(",", 1)[0]!
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
+export interface CatalogLookupOptions {
+  stripNotes?: boolean;
+}
+
+export function normalizeForCatalogLookup(
+  name: string,
+  options: CatalogLookupOptions = {},
+): string {
+  const stripNotes = options.stripNotes ?? true;
+  const base = stripNotes
+    ? name
+        // Strip trailing parenthetical or comma-separated preparation notes for matching.
+        .replace(/\([^()]*\)/g, " ") // not [^)]*: many unclosed "(" would take quadratic time
+        .split(",", 1)[0]!
+    : name;
+  return base.toLowerCase().replace(/\s+/g, " ").trim();
 }
 
 export function toCatalogItem(row: typeof ingredientCatalog.$inferSelect): CatalogItem {
@@ -38,8 +46,11 @@ export function nameVariants(name: string): string[] {
  * look right in the form and could hide something a family member avoids, so anything else goes
  * to the form's list of ingredients to pick by hand.
  */
-export async function findCatalogMatch(name: string): Promise<CatalogItem | null> {
-  const normalized = normalizeForCatalogLookup(name);
+export async function findCatalogMatch(
+  name: string,
+  options: CatalogLookupOptions = {},
+): Promise<CatalogItem | null> {
+  const normalized = normalizeForCatalogLookup(name, options);
   if (!normalized) return null;
 
   const variants = nameVariants(normalized);
