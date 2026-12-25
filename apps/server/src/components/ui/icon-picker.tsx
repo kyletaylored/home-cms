@@ -122,6 +122,7 @@ export function IconPicker({
 
   return (
     <Popover
+      modal
       open={open && !disabled}
       onOpenChange={(next) => {
         setOpen(next);
@@ -144,7 +145,7 @@ export function IconPicker({
           <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 p-3 pointer-coarse:w-80">
+      <PopoverContent align="start" className="pointer-events-auto w-72 p-3 pointer-coarse:w-80">
         <div className="space-y-3">
           <div className="relative">
             <Search
