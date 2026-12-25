@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Clock, TriangleAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useToast } from "@/components/ui/use-toast";
 import { EmptyState } from "@/components/empty-state";
 import { MemberDot } from "@/components/member-dot";
 import { DEFAULT_MEMBER_COLOR, type UnifiedCalendarItem } from "@home-cms/shared";
@@ -12,9 +13,9 @@ import { WidgetLink } from "../widget-link";
 type TaskItem = Extract<UnifiedCalendarItem, { kind: "task" }>;
 
 // Distinct from upcoming_chores (gamified, points-based) and meal_preview —
-// tasks are the plain to-do concept (lib/db/schema.ts's `tasks` table),
-// already surfaced into getUnifiedRange's output with memberId, so no new
-// query is needed here. Toggling completion calls PATCH /api/tasks/[id]
+// tasks are the plain to-do concept (lib/db/schema.ts's `tasks` table).
+// Today's tasks come from getUnifiedRange and incomplete overdue tasks come
+// from getDashboardData. Toggling completion calls PATCH /api/tasks/[id]
 // with completedAt, matching the rest of the app.
 export function TasksTodayWidget({
   items,
@@ -25,12 +26,22 @@ export function TasksTodayWidget({
   today: string;
   members: Array<{ id: string; name: string; avatarColor: string | null }>;
 }) {
+  const checkboxPrefix = useId();
+  const { toast } = useToast();
   const [completedOverrides, setCompletedOverrides] = useState<Record<string, boolean>>({});
   // Reset optimistic state when fresh server data arrives (KeepFresh).
   const [seenItems, setSeenItems] = useState(items);
   if (items !== seenItems) {
     setSeenItems(items);
     setCompletedOverrides({});
+  }
+
+  function revertOverride(taskId: string) {
+    setCompletedOverrides((prev) => {
+      const next = { ...prev };
+      delete next[taskId];
+      return next;
+    });
   }
 
   async function toggleTask(taskId: string, currentlyCompleted: boolean) {
@@ -43,18 +54,12 @@ export function TasksTodayWidget({
         body: JSON.stringify({ completedAt: nextCompleted ? new Date().toISOString() : null }),
       });
       if (!res.ok) {
-        setCompletedOverrides((prev) => {
-          const next = { ...prev };
-          delete next[taskId];
-          return next;
-        });
+        revertOverride(taskId);
+        toast({ title: "Couldn't update task", variant: "destructive" });
       }
     } catch {
-      setCompletedOverrides((prev) => {
-        const next = { ...prev };
-        delete next[taskId];
-        return next;
-      });
+      revertOverride(taskId);
+      toast({ title: "Couldn't update task", variant: "destructive" });
     }
   }
 
@@ -91,7 +96,7 @@ export function TasksTodayWidget({
               const member = task.memberId ? membersById[task.memberId] : undefined;
               const isOverdue = !task.isCompleted && task.date < today;
               const isDueToday = !task.isCompleted && task.date === today;
-              const checkboxId = `dashboard-task-${task.id}`;
+              const checkboxId = `${checkboxPrefix}-${task.id}`;
               return (
                 <li
                   key={task.id}
