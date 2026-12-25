@@ -8,6 +8,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { IconPicker } from "@/components/ui/icon-picker";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +23,121 @@ import type { List, ListItem } from "@/lib/db/schema";
 
 type ListWithItems = List & { items: ListItem[] };
 
-const EMPTY_DRAFT = { name: "", icon: "" };
+type ListDraft = { name: string; icon: string };
+
+const EMPTY_DRAFT: ListDraft = { name: "", icon: "" };
+
+export function ListFormDialog({
+  open,
+  onOpenChange,
+  title,
+  submitLabel,
+  errorTitle,
+  error,
+  draft,
+  onDraftChange,
+  saving,
+  onSubmit,
+  onCancel,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  submitLabel: string;
+  errorTitle: string;
+  error: string | null;
+  draft: ListDraft;
+  onDraftChange: (updater: (current: ListDraft) => ListDraft) => void;
+  saving: boolean;
+  onSubmit: (e: React.FormEvent) => void;
+  onCancel: () => void;
+}) {
+  const previewName = draft.name.trim() || "Untitled list";
+  const previewIcon = draft.icon.trim();
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={onSubmit} className="space-y-4">
+          <div
+            data-testid="list-preview"
+            className="flex items-center gap-3 rounded-lg border border-border bg-secondary/40 p-3"
+          >
+            <span
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-card text-2xl"
+              aria-hidden
+            >
+              {previewIcon || <ClipboardList className="h-5 w-5 text-muted-foreground" />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-base font-medium text-foreground">{previewName}</p>
+              <p className="text-xs text-muted-foreground">
+                {previewIcon ? "Custom icon" : "Default list icon"}
+              </p>
+            </div>
+          </div>
+
+          {error && (
+            <Alert variant="error" title={errorTitle}>
+              {error}
+            </Alert>
+          )}
+
+          <Field label="Name" required>
+            {(control) => (
+              <Input
+                {...control}
+                className="min-h-(--touch-target)"
+                placeholder="e.g. Groceries, Packing, Weekend projects"
+                value={draft.name}
+                onChange={(e) => onDraftChange((d) => ({ ...d, name: e.target.value }))}
+                required
+              />
+            )}
+          </Field>
+
+          <div className="space-y-2">
+            <span className="block text-sm font-medium text-foreground">Icon</span>
+            <div className="flex items-center gap-3">
+              <IconPicker
+                value={draft.icon || null}
+                onChange={(icon) => onDraftChange((d) => ({ ...d, icon }))}
+                placeholder="📝"
+                clearLabel="Clear icon"
+                disabled={saving}
+              />
+              <p className="text-xs text-muted-foreground">
+                Choose an emoji or leave blank for the default icon
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="ghost"
+              className="min-h-(--touch-target) min-w-(--touch-target)"
+              onClick={onCancel}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              className="min-h-(--touch-target) min-w-(--touch-target)"
+              loading={saving}
+              disabled={!draft.name.trim()}
+            >
+              {submitLabel}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
   const { toast } = useToast();
@@ -41,6 +156,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
   const failed = (title: string) => toast({ title, variant: "destructive" });
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [createError, setCreateError] = useState<string | null>(null);
   const [editingListId, setEditingListId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState(EMPTY_DRAFT);
   const [editError, setEditError] = useState<string | null>(null);
@@ -66,7 +182,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
         headers: json,
         body: JSON.stringify({
           name: editDraft.name.trim(),
-          ...(iconValue ? { icon: iconValue } : {}),
+          icon: iconValue,
         }),
       });
       if (!res?.ok) {
@@ -97,16 +213,32 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
   }
   const json = { "Content-Type": "application/json" };
 
-  async function createList() {
+  function openCreate() {
+    setDraft(EMPTY_DRAFT);
+    setCreateError(null);
+    setAdding(true);
+  }
+
+  async function createList(e: React.FormEvent) {
+    e.preventDefault();
     if (!draft.name.trim()) return;
     setSaving(true);
+    setCreateError(null);
     try {
+      const iconValue = draft.icon.trim();
       const res = await send("/api/lists", {
         method: "POST",
         headers: json,
-        body: JSON.stringify({ name: draft.name, icon: draft.icon || undefined }),
+        body: JSON.stringify({
+          name: draft.name.trim(),
+          ...(iconValue ? { icon: iconValue } : {}),
+        }),
       });
-      if (!res?.ok) return failed("Failed to create list");
+      if (!res?.ok) {
+        const errBody = res ? await res.json().catch(() => null) : null;
+        setCreateError(errBody?.error?.message ?? "Failed to create list");
+        return;
+      }
       // The POST response omits `active` and `createdAt`; fill them so the local row has the full shape.
       const { data } = (await res.json()) as { data: Omit<ListWithItems, "active" | "createdAt"> };
       setLists((current) => [...current, { active: 1, createdAt: new Date().toISOString(), ...data }]);
@@ -170,7 +302,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
     <div className="space-y-4">
       <div className="flex justify-end gap-2">
         <StarterPacksDialog kind="lists" existingNames={lists.map((l) => l.name)} onAdded={reloadLists} />
-        <Button onClick={() => setAdding(true)}>
+        <Button onClick={openCreate}>
           <Plus className="h-4 w-4" />
           New list
         </Button>
@@ -269,7 +401,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
 
           <button
             type="button"
-            onClick={() => setAdding(true)}
+            onClick={openCreate}
             className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-secondary/50 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Plus className="h-5 w-5" />
@@ -278,80 +410,36 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
         </div>
       )}
 
-      <Dialog open={editingListId !== null} onOpenChange={(open) => !open && setEditingListId(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit list</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={saveEdit} className="space-y-4">
-            {editError && (
-              <Alert variant="error" title="Could not update list">
-                {editError}
-              </Alert>
-            )}
-            <Field label="Name" required>
-              {(control) => (
-                <Input
-                  {...control}
-                  value={editDraft.name}
-                  onChange={(e) => setEditDraft((d) => ({ ...d, name: e.target.value }))}
-                  required
-                />
-              )}
-            </Field>
-            <Field label="Icon (optional)">
-              {(control) => (
-                <Input
-                  {...control}
-                  placeholder="🧳"
-                  className="w-20"
-                  value={editDraft.icon}
-                  onChange={(e) => setEditDraft((d) => ({ ...d, icon: e.target.value }))}
-                />
-              )}
-            </Field>
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setEditingListId(null)}>
-                Cancel
-              </Button>
-              <Button type="submit" loading={saving} disabled={!editDraft.name.trim()}>
-                Save
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <ListFormDialog
+        open={editingListId !== null}
+        onOpenChange={(open) => !open && setEditingListId(null)}
+        title="Edit list"
+        submitLabel="Save"
+        errorTitle="Could not update list"
+        error={editError}
+        draft={editDraft}
+        onDraftChange={setEditDraft}
+        saving={saving}
+        onSubmit={saveEdit}
+        onCancel={() => setEditingListId(null)}
+      />
 
-      <Dialog open={adding} onOpenChange={setAdding}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>New list</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            <label className="block text-sm">
-              Name
-              <Input value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
-            </label>
-            <label className="block text-sm">
-              Icon (optional)
-              <Input
-                placeholder="🧳"
-                className="w-20"
-                value={draft.icon}
-                onChange={(e) => setDraft((d) => ({ ...d, icon: e.target.value }))}
-              />
-            </label>
-          </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setAdding(false)}>
-              Cancel
-            </Button>
-            <Button onClick={createList} disabled={saving || !draft.name.trim()}>
-              {saving ? "Creating..." : "Create"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ListFormDialog
+        open={adding}
+        onOpenChange={(open) => {
+          setAdding(open);
+          if (!open) setCreateError(null);
+        }}
+        title="New list"
+        submitLabel="Create"
+        errorTitle="Could not create list"
+        error={createError}
+        draft={draft}
+        onDraftChange={setDraft}
+        saving={saving}
+        onSubmit={createList}
+        onCancel={() => setAdding(false)}
+      />
     </div>
   );
 }

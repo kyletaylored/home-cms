@@ -75,6 +75,21 @@ const ICON_GROUPS: Array<{ label: string; icons: IconOption[] }> = [
     ],
   },
   {
+    label: "Lists",
+    icons: [
+      { icon: "📝", label: "Notes" },
+      { icon: "🛒", label: "Shopping cart" },
+      { icon: "🧳", label: "Luggage" },
+      { icon: "✅", label: "Checklist" },
+      { icon: "💊", label: "Medicine" },
+      { icon: "🛠️", label: "Tools" },
+      { icon: "🏠", label: "Home" },
+      { icon: "🎒", label: "Backpack" },
+      { icon: "📦", label: "Boxes" },
+      { icon: "✈️", label: "Travel" },
+    ],
+  },
+  {
     label: "Rewards",
     icons: [
       { icon: "🎁", label: "Gift" },
@@ -96,11 +111,13 @@ export function IconPicker({
   value,
   onChange,
   placeholder = "🙂",
+  clearLabel = "Use initials",
   disabled = false,
 }: {
   value: string | null;
   onChange: (value: string) => void;
   placeholder?: string;
+  clearLabel?: string;
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -134,7 +151,7 @@ export function IconPicker({
           type="button"
           disabled={disabled}
           className={cn(
-            "flex h-9 min-h-(--touch-target) w-24 items-center justify-between gap-1 rounded-md border border-input bg-background px-2.5 text-lg transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-50",
+            "flex h-9 min-h-(--touch-target) min-w-(--touch-target) w-24 items-center justify-between gap-1 rounded-md border border-input bg-background px-2.5 text-lg transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-50",
             FOCUS,
           )}
           aria-label="Choose an icon"
@@ -227,7 +244,7 @@ export function IconPicker({
                     FOCUS,
                   )}
                 >
-                  Use initials
+                  {clearLabel}
                 </button>
               )}
             </div>
