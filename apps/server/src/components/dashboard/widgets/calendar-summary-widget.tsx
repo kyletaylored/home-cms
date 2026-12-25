@@ -28,11 +28,11 @@ export function CalendarSummaryWidget({ items, today }: { items: UnifiedCalendar
   const upcoming = items.filter((item) => item.date !== today).slice(0, 4);
 
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
+    <Card className="flex h-full flex-col overflow-hidden">
+      <CardHeader className="shrink-0 pb-2">
         <CardTitle className="text-sm text-muted-foreground">Today &amp; upcoming</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="min-h-0 flex-1 space-y-3 overflow-y-auto">
         <div>
           <p className="mb-1 text-xs text-muted-foreground">Today</p>
           {todayItems.length === 0 ? (

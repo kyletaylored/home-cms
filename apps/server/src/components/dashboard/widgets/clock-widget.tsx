@@ -20,11 +20,11 @@ export function ClockWidget() {
   }, []);
 
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
+    <Card className="flex h-full flex-col overflow-hidden">
+      <CardHeader className="shrink-0 pb-2">
         <CardTitle className="text-sm text-muted-foreground">Clock</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="min-h-0 flex-1 overflow-y-auto">
         <p className="text-xl font-medium tabular-nums" suppressHydrationWarning>
           {now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: timeFormat === "12h" })}
         </p>

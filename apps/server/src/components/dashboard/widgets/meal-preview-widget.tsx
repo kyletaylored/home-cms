@@ -15,11 +15,11 @@ export function MealPreviewWidget({ items, today }: { items: UnifiedCalendarItem
     .sort((a, b) => SLOT_ORDER.indexOf(a.mealSlot) - SLOT_ORDER.indexOf(b.mealSlot));
 
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
+    <Card className="flex h-full flex-col overflow-hidden">
+      <CardHeader className="shrink-0 pb-2">
         <CardTitle className="text-sm text-muted-foreground">Today&apos;s meals</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent className="min-h-0 flex-1 space-y-2 overflow-y-auto">
         {meals.length === 0 ? (
           <p className="text-sm text-muted-foreground">No meals planned today</p>
         ) : (

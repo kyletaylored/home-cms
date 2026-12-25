@@ -378,8 +378,8 @@ export function DashboardGrid({
                         <X className="h-4 w-4" />
                       </button>
                     )}
-                    {/* Scrolls rather than cutting off a widget with more to say than its cell holds. */}
-                    <div className="h-full overflow-y-auto">{render(data, row)}</div>
+                    {/* Each widget card pins its header and scrolls only its body inside this bounded cell. */}
+                    <div className="h-full">{render(data, row)}</div>
                   </div>
                 );
               })}
