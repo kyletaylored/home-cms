@@ -7,6 +7,7 @@ import {
   CreateKidsPickSchema,
   ImportRecipeUrlRequestSchema,
   ImportRecipeUrlResponseSchema,
+  ImportRecipeUrlAiResponseSchema,
   BulkFetchRecipeImagesRequestSchema,
   BulkFetchRecipeImagesResponseSchema,
 } from "@home-cms/shared";
@@ -159,6 +160,38 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
       ),
       401: commonErrors[401],
       403: commonErrors[403],
+    },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/recipes/import-url/ai",
+    tags: ["Recipes"],
+    summary: "Extract a draft recipe from a web address with AI fallback (family_manager+)",
+    description:
+      "Fetches an HTML page using the same SSRF-safe fetcher as POST /recipes/import-url. " +
+      "Checks schema.org Recipe JSON-LD first and returns it with extractionMethod \"json-ld\" without calling AI. " +
+      "When no JSON-LD Recipe is found, strips non-content HTML to plain text (without sending any household or avoidance data) " +
+      "and calls the configured AI provider with a strict timeout and Zod schema validation. " +
+      "Matches ingredient lines to catalog items by whole name only (catalogMatch is null otherwise). " +
+      "Does not save to the database or download remote images.",
+    security: bearerAuth,
+    request: { body: jsonBody(ImportRecipeUrlRequestSchema) },
+    responses: {
+      200: jsonResponse(ImportRecipeUrlAiResponseSchema, "Extracted recipe draft"),
+      400: errorResponse(
+        "Invalid or disallowed URL (VALIDATION_ERROR), or no AI provider is configured (AI_NOT_CONFIGURED)",
+      ),
+      401: commonErrors[401],
+      403: commonErrors[403],
+      422: errorResponse(
+        "Non-HTML response, oversized page, too many redirects, upstream error, no recipe found (RECIPE_IMPORT_FAILED), or unreadable AI response (AI_PARSE_FAILED)",
+      ),
+      502: errorResponse("Could not reach the web address", "RECIPE_IMPORT_FAILED"),
+      504: errorResponse(
+        "Page fetch or AI extraction timed out",
+        "RECIPE_IMPORT_FAILED",
+      ),
     },
   });
 

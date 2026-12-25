@@ -2927,6 +2927,196 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recipes/import-url/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extract a draft recipe from a web address with AI fallback (family_manager+)
+         * @description Fetches an HTML page using the same SSRF-safe fetcher as POST /recipes/import-url. Checks schema.org Recipe JSON-LD first and returns it with extractionMethod "json-ld" without calling AI. When no JSON-LD Recipe is found, strips non-content HTML to plain text (without sending any household or avoidance data) and calls the configured AI provider with a strict timeout and Zod schema validation. Matches ingredient lines to catalog items by whole name only (catalogMatch is null otherwise). Does not save to the database or download remote images.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        url: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Extracted recipe draft */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                recipe: {
+                                    name: string;
+                                    description: string | null;
+                                    instructions: string | null;
+                                    servings: number;
+                                    prepMinutes: number | null;
+                                    cookMinutes: number | null;
+                                    complexity: number | null;
+                                    kidFriendly: number;
+                                    cuisine: string | null;
+                                    foodGroups: string[];
+                                    tags: string[];
+                                    source: string;
+                                    sourceUrl: string;
+                                    imageUrl: string | null;
+                                    ingredients: {
+                                        raw: string;
+                                        name: string;
+                                        quantity: string | null;
+                                        catalogMatch: {
+                                            id: string;
+                                            name: string;
+                                            nameNormalized: string;
+                                            category: string;
+                                            isBuiltin: number;
+                                            groups?: {
+                                                id: string;
+                                                slug: string;
+                                                name: string;
+                                                isAllergen: number;
+                                                isBuiltin: number;
+                                                sortOrder: number;
+                                                ingredientCount?: number;
+                                            }[];
+                                            groupIds?: string[];
+                                        } | null;
+                                    }[];
+                                };
+                                /** @enum {string} */
+                                extractionMethod: "json-ld" | "ai";
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Invalid or disallowed URL (VALIDATION_ERROR), or no AI provider is configured (AI_NOT_CONFIGURED) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Non-HTML response, oversized page, too many redirects, upstream error, no recipe found (RECIPE_IMPORT_FAILED), or unreadable AI response (AI_PARSE_FAILED) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Could not reach the web address */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example RECIPE_IMPORT_FAILED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Page fetch or AI extraction timed out */
+                504: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example RECIPE_IMPORT_FAILED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recipes/{id}": {
         parameters: {
             query?: never;
@@ -13143,6 +13333,48 @@ export interface components {
                 optional: boolean;
             }[];
             instructions: string;
+        };
+        ImportRecipeUrlAiResponse: {
+            recipe: {
+                name: string;
+                description: string | null;
+                instructions: string | null;
+                servings: number;
+                prepMinutes: number | null;
+                cookMinutes: number | null;
+                complexity: number | null;
+                kidFriendly: number;
+                cuisine: string | null;
+                foodGroups: string[];
+                tags: string[];
+                source: string;
+                sourceUrl: string;
+                imageUrl: string | null;
+                ingredients: {
+                    raw: string;
+                    name: string;
+                    quantity: string | null;
+                    catalogMatch: {
+                        id: string;
+                        name: string;
+                        nameNormalized: string;
+                        category: string;
+                        isBuiltin: number;
+                        groups?: {
+                            id: string;
+                            slug: string;
+                            name: string;
+                            isAllergen: number;
+                            isBuiltin: number;
+                            sortOrder: number;
+                            ingredientCount?: number;
+                        }[];
+                        groupIds?: string[];
+                    } | null;
+                }[];
+            };
+            /** @enum {string} */
+            extractionMethod: "json-ld" | "ai";
         };
         ImportRecipeUrlRequest: {
             url: string;

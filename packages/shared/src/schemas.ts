@@ -195,6 +195,10 @@ export const ImportRecipeUrlResponseSchema = z.object({
   recipe: ImportedRecipeDraftSchema,
   extractionMethod: z.enum(["json-ld"]),
 });
+export const ImportRecipeUrlAiResponseSchema = z.object({
+  recipe: ImportedRecipeDraftSchema,
+  extractionMethod: z.enum(["json-ld", "ai"]),
+});
 
 // Meal ratings
 export const MealRatingSchema = z.object({
