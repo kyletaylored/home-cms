@@ -143,6 +143,7 @@ export function ScheduledJobsSection({
 
   return (
     <SettingsSection
+      id="scheduled-jobs"
       title="Scheduled jobs"
       description="Background tasks run in your household time zone. Missed runs catch up once when the server restarts"
     >

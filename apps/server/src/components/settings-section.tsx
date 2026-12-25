@@ -7,12 +7,14 @@ import { cn } from "@/lib/utils";
  * the page. See DESIGN.md.
  */
 export function SettingsSection({
+  id,
   title,
   description,
   tone = "default",
   children,
   className,
 }: {
+  id?: string;
   title: React.ReactNode;
   description?: React.ReactNode;
   tone?: "default" | "danger";
@@ -20,7 +22,7 @@ export function SettingsSection({
   className?: string;
 }) {
   return (
-    <Card className={cn(tone === "danger" && "border-destructive/50", className)}>
+    <Card id={id} className={cn(id && "scroll-mt-20", tone === "danger" && "border-destructive/50", className)}>
       <CardHeader>
         <CardTitle className={cn("text-base", tone === "danger" && "text-destructive")}>{title}</CardTitle>
       </CardHeader>
