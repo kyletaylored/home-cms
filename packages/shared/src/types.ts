@@ -7,6 +7,10 @@ import {
   RecipeSchema,
   CreateRecipeSchema,
   UpdateRecipeSchema,
+  ImportRecipeUrlRequestSchema,
+  ImportedRecipeIngredientSchema,
+  ImportedRecipeDraftSchema,
+  ImportRecipeUrlResponseSchema,
   IngredientSchema,
   RecipeComponentSchema,
   IngredientGroupSchema,
@@ -89,6 +93,10 @@ export type AvoidanceFlag = z.infer<typeof AvoidanceFlagSchema>;
 export type Recipe = z.infer<typeof RecipeSchema>;
 export type CreateRecipe = z.infer<typeof CreateRecipeSchema>;
 export type UpdateRecipe = z.infer<typeof UpdateRecipeSchema>;
+export type ImportRecipeUrlRequest = z.infer<typeof ImportRecipeUrlRequestSchema>;
+export type ImportedRecipeIngredient = z.infer<typeof ImportedRecipeIngredientSchema>;
+export type ImportedRecipeDraft = z.infer<typeof ImportedRecipeDraftSchema>;
+export type ImportRecipeUrlResponse = z.infer<typeof ImportRecipeUrlResponseSchema>;
 export type Ingredient = z.infer<typeof IngredientSchema>;
 export type RecipeComponent = z.infer<typeof RecipeComponentSchema>;
 export type IngredientGroup = z.infer<typeof IngredientGroupSchema>;

@@ -21,6 +21,14 @@ function toHowToSteps(instructions: string | null) {
   return lines.map((text) => ({ "@type": "HowToStep" as const, text }));
 }
 
+/**
+ * Serializes JSON-LD for embedding inside a `<script type="application/ld+json">`
+ * tag, escaping `<` so entity-decoded text like `</script>` cannot break out.
+ */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 export function buildRecipeJsonLd(
   recipe: Recipe,
   options: {
