@@ -7,6 +7,7 @@ import { getMemberAvoidances, listIngredientGroupsWithCounts } from "@/lib/recip
 import { getBalance } from "@/lib/chores/getBalance";
 import { FamilyView } from "./family-view";
 import { PageBody } from "@/components/page-body";
+import { PageHeader } from "@/components/page-header";
 
 export default async function FamilyPage() {
   const user = await requireUser();
@@ -87,12 +88,10 @@ export default async function FamilyPage() {
 
   return (
     <PageBody>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Family</h1>
-        <p className="text-sm text-muted-foreground">
-          Manage who&apos;s in your household, and everyone&apos;s chore balance.
-        </p>
-      </div>
+      <PageHeader
+        title="Family"
+        description="Manage who's in your household, and everyone's chore balance."
+      />
       <FamilyView
         members={membersWithAvoidances}
         ingredientGroups={ingredientGroups}

@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
 import { MemberDot } from "@/components/member-dot";
 import { Plus } from "lucide-react";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
@@ -87,7 +88,7 @@ export function AgendaView({
         );
       })}
       {days.every((date) => !items.some((item) => item.date === date)) && (
-        <p className="p-4 text-center text-sm text-muted-foreground">No events in this range</p>
+        <EmptyState title="No events in this range" description="Add an event to see it here" />
       )}
     </div>
   );

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { NEED_TO_BUY_CATEGORIES } from "@home-cms/shared";
+import { hasRole } from "@/lib/auth/rbac";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import {
@@ -14,6 +15,7 @@ import {
 } from "@/lib/db/schema";
 import { serializeRecipe, getAvgRating } from "@/lib/recipes/serialize";
 import { getAvoidanceFlags } from "@/lib/recipes/filter-by-preferences";
+import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { RecipePhoto } from "@/components/recipe-photo";
 import { RecipeMeta } from "@/components/recipe-meta";
@@ -23,7 +25,8 @@ import { AvoidanceFlagList } from "@/components/avoidance-flag";
 import { Card, CardContent } from "@/components/ui/card";
 import { RatingForm } from "./rating-form";
 import { ImagePicker } from "./image-picker";
-import { buildRecipeJsonLd } from "./recipe-schema";
+import { RecipeDetailActions } from "./recipe-actions";
+import { buildRecipeJsonLd, serializeJsonLd } from "./recipe-schema";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PageBody } from "@/components/page-body";
 
@@ -37,7 +40,8 @@ function parseSteps(instructions: string | null): string[] {
 
 export default async function RecipeDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  await requireUser();
+  const user = await requireUser();
+  const canManage = hasRole(user, "family_manager");
 
   const recipe = await db.query.recipes.findFirst({ where: eq(recipesTable.id, params.id) });
   if (!recipe) notFound();
@@ -84,7 +88,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
 
   return (
     <PageBody width="reading">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       <Breadcrumbs parent={{ href: "/recipes", label: "Recipes" }} current={serialized.name} />
 
@@ -95,7 +99,11 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
         </div>
       </div>
 
-      <PageHeader title={serialized.name} description={serialized.description} />
+      <PageHeader
+        title={serialized.name}
+        description={serialized.description}
+        actions={canManage ? <RecipeDetailActions recipe={serialized} /> : undefined}
+      />
 
       <Card>
         <CardContent className="pt-6">
@@ -142,18 +150,23 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
 
       <section>
         <h2 className="mb-2 text-lg font-medium">Ratings</h2>
-        <ul className="mb-4 space-y-1 text-sm">
-          {ratings.map((rating) => (
-            <li key={rating.id}>
-              {"★".repeat(rating.rating)} — {rating.ratedBy}
-              {rating.cookedOn ? ` on ${rating.cookedOn}` : ""}
-              {rating.notes ? `: ${rating.notes}` : ""}
-            </li>
-          ))}
-          {ratings.length === 0 && (
-            <li className="text-muted-foreground">No ratings yet.</li>
-          )}
-        </ul>
+        {ratings.length === 0 ? (
+          <EmptyState
+            title="No ratings yet"
+            description="Cook this recipe and add the first rating below"
+            className="mb-4"
+          />
+        ) : (
+          <ul className="mb-4 space-y-1 text-sm">
+            {ratings.map((rating) => (
+              <li key={rating.id}>
+                {"★".repeat(rating.rating)} — {rating.ratedBy}
+                {rating.cookedOn ? ` on ${rating.cookedOn}` : ""}
+                {rating.notes ? `: ${rating.notes}` : ""}
+              </li>
+            ))}
+          </ul>
+        )}
         <RatingForm
           recipeId={recipe.id}
           members={members.map((m) => ({ id: m.id, name: m.name }))}

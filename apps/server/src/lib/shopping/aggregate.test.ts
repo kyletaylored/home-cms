@@ -1,4 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { describe, it, expect } from "vitest";
+import { db } from "@/lib/db/client";
+import { shoppingListChecks } from "@/lib/db/schema";
 import { aggregateShoppingList } from "./aggregate";
 import {
   createCatalogItem,
@@ -6,6 +9,7 @@ import {
   addIngredient,
   createPlan,
   addEntry,
+  createFamilyMember,
 } from "@/test/fixtures";
 
 describe("aggregateShoppingList", () => {
@@ -84,5 +88,50 @@ describe("aggregateShoppingList", () => {
 
     const list = await aggregateShoppingList(weekStart);
     expect(list.needToBuy.some((i) => i.name === "eggs")).toBe(false);
+  });
+
+  it("merges persisted shopping checks for the matching week and survives plan edits", async () => {
+    const weekA = "2025-03-10";
+    const weekB = "2025-03-17";
+    const memberId = await createFamilyMember(`Shopper ${randomUUID().slice(0, 8)}`);
+    const tomatoId = await createCatalogItem(`tomatoes-${randomUUID().slice(0, 6)}`, "fresh");
+    const recipeA = await createRecipe({ name: "Pasta A" });
+    const recipeB = await createRecipe({ name: "Pasta B" });
+    await addIngredient(recipeA, tomatoId, "2 cups");
+    await addIngredient(recipeB, tomatoId, "1 cups");
+
+    const planA = await createPlan(weekA);
+    await addEntry(planA, recipeA, 0);
+    const planB = await createPlan(weekB);
+    await addEntry(planB, recipeA, 0);
+
+    await db.insert(shoppingListChecks).values({
+      id: randomUUID(),
+      weekStart: weekA,
+      catalogId: tomatoId,
+      checkedByMemberId: memberId,
+      checkedAt: "2025-03-10T12:00:00.000Z",
+    });
+
+    // Week A shows ticked with metadata.
+    const listA1 = await aggregateShoppingList(weekA);
+    const itemA1 = listA1.needToBuy.find((i) => i.catalogId === tomatoId);
+    expect(itemA1?.checked).toBe(true);
+    expect(itemA1?.checkedAt).toBe("2025-03-10T12:00:00.000Z");
+    expect(itemA1?.checkedByMemberId).toBe(memberId);
+
+    // Adding another recipe using the same ingredient keeps the tick intact.
+    await addEntry(planA, recipeB, 1);
+    const listA2 = await aggregateShoppingList(weekA);
+    const itemA2 = listA2.needToBuy.find((i) => i.catalogId === tomatoId);
+    expect(itemA2?.quantity).toBe("3 cups");
+    expect(itemA2?.checked).toBe(true);
+
+    // Week B is unaffected by Week A's tick.
+    const listB = await aggregateShoppingList(weekB);
+    const itemB = listB.needToBuy.find((i) => i.catalogId === tomatoId);
+    expect(itemB?.checked).toBe(false);
+    expect(itemB?.checkedAt).toBeNull();
+    expect(itemB?.checkedByMemberId).toBeNull();
   });
 });

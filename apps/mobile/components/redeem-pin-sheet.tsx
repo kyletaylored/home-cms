@@ -34,13 +34,13 @@ export function RedeemPinSheet({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View className="flex-1 justify-end bg-black/40">
-        <View className="gap-4 rounded-t-2xl bg-white p-6">
-          <Text className="text-center text-lg font-semibold">{title}</Text>
-          <Text className="text-center text-sm text-gray-500">Enter the household PIN to confirm</Text>
+      <View className="flex-1 justify-end bg-foreground/40">
+        <View className="gap-4 rounded-t-lg border-t border-border bg-card p-6">
+          <Text className="text-center text-lg font-semibold text-foreground">{title}</Text>
+          <Text className="text-center text-sm text-muted-foreground">Enter the household PIN to confirm</Text>
           <PinPad onSubmit={handleSubmit} incorrect={incorrect} />
           <Pressable onPress={onClose} className="items-center py-2" style={{ minHeight: 56, justifyContent: "center" }}>
-            <Text className="text-gray-500">Cancel</Text>
+            <Text className="text-muted-foreground">Cancel</Text>
           </Pressable>
         </View>
       </View>

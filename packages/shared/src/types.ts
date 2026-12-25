@@ -7,6 +7,10 @@ import {
   RecipeSchema,
   CreateRecipeSchema,
   UpdateRecipeSchema,
+  ImportRecipeUrlRequestSchema,
+  ImportedRecipeIngredientSchema,
+  ImportedRecipeDraftSchema,
+  ImportRecipeUrlResponseSchema,
   IngredientSchema,
   RecipeComponentSchema,
   IngredientGroupSchema,
@@ -20,6 +24,8 @@ import {
   UpdateEntrySchema,
   ShoppingItemSchema,
   ShoppingListSchema,
+  SetShoppingCheckSchema,
+  ShoppingCheckStateSchema,
   AvoidanceSchema,
   CreateAvoidanceSchema,
   BulkCreateAvoidancesSchema,
@@ -75,6 +81,9 @@ import {
   BackupLastRunSchema,
   BackupOverviewSchema,
   RunBackupResponseSchema,
+  UpdateCheckSettingsSchema,
+  UpdateStatusSchema,
+  UpdateCheckRunResponseSchema,
 } from "./schemas";
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
@@ -84,6 +93,10 @@ export type AvoidanceFlag = z.infer<typeof AvoidanceFlagSchema>;
 export type Recipe = z.infer<typeof RecipeSchema>;
 export type CreateRecipe = z.infer<typeof CreateRecipeSchema>;
 export type UpdateRecipe = z.infer<typeof UpdateRecipeSchema>;
+export type ImportRecipeUrlRequest = z.infer<typeof ImportRecipeUrlRequestSchema>;
+export type ImportedRecipeIngredient = z.infer<typeof ImportedRecipeIngredientSchema>;
+export type ImportedRecipeDraft = z.infer<typeof ImportedRecipeDraftSchema>;
+export type ImportRecipeUrlResponse = z.infer<typeof ImportRecipeUrlResponseSchema>;
 export type Ingredient = z.infer<typeof IngredientSchema>;
 export type RecipeComponent = z.infer<typeof RecipeComponentSchema>;
 export type IngredientGroup = z.infer<typeof IngredientGroupSchema>;
@@ -97,6 +110,8 @@ export type CreateEntry = z.infer<typeof CreateEntrySchema>;
 export type UpdateEntry = z.infer<typeof UpdateEntrySchema>;
 export type ShoppingItem = z.infer<typeof ShoppingItemSchema>;
 export type ShoppingList = z.infer<typeof ShoppingListSchema>;
+export type SetShoppingCheck = z.infer<typeof SetShoppingCheckSchema>;
+export type ShoppingCheckState = z.infer<typeof ShoppingCheckStateSchema>;
 export type Avoidance = z.infer<typeof AvoidanceSchema>;
 export type CreateAvoidance = z.infer<typeof CreateAvoidanceSchema>;
 export type BulkCreateAvoidances = z.infer<typeof BulkCreateAvoidancesSchema>;
@@ -152,3 +167,6 @@ export type BackupEntry = z.infer<typeof BackupEntrySchema>;
 export type BackupLastRun = z.infer<typeof BackupLastRunSchema>;
 export type BackupOverview = z.infer<typeof BackupOverviewSchema>;
 export type RunBackupResponse = z.infer<typeof RunBackupResponseSchema>;
+export type UpdateCheckSettings = z.infer<typeof UpdateCheckSettingsSchema>;
+export type UpdateStatus = z.infer<typeof UpdateStatusSchema>;
+export type UpdateCheckRunResponse = z.infer<typeof UpdateCheckRunResponseSchema>;

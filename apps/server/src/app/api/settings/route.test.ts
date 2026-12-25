@@ -122,4 +122,25 @@ describe("admin-only settings routes: admin passes the role check", () => {
     expect(res.status).toBe(400);
     expect((await res.json()).error.code).toBe("VALIDATION_ERROR");
   });
+
+  it("validates update_check_enabled and blocks raw writes to update_check_state", async () => {
+    const token = await tokenFor("admin");
+    const badToggle = await settingsRoute.PATCH(
+      new NextRequest("http://localhost/api/settings", {
+        method: "PATCH",
+        headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+        body: JSON.stringify({ [SETTING_KEYS.UPDATE_CHECK_ENABLED]: "yes" }),
+      }),
+    );
+    expect(badToggle.status).toBe(400);
+
+    const badState = await settingsRoute.PATCH(
+      new NextRequest("http://localhost/api/settings", {
+        method: "PATCH",
+        headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+        body: JSON.stringify({ [SETTING_KEYS.UPDATE_CHECK_STATE]: "{}" }),
+      }),
+    );
+    expect(badState.status).toBe(400);
+  });
 });

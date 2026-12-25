@@ -8,6 +8,7 @@ import { familyMembers } from "@/lib/db/schema";
 import { getChoreBoard } from "@/lib/chores/getChoreBoard";
 import { ChoresView } from "./chores-view";
 import { PageBody } from "@/components/page-body";
+import { PageHeader } from "@/components/page-header";
 
 export default async function ChoresPage() {
   const user = await requireUser();
@@ -18,22 +19,20 @@ export default async function ChoresPage() {
 
   return (
     <PageBody>
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Chores</h1>
-          <p className="text-sm text-muted-foreground">
-            Today&apos;s chores, grouped by who&apos;s doing them.
-          </p>
-        </div>
-        {canManage && (
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/chores/manage">
-              <Settings className="h-4 w-4" />
-              Manage chores
-            </Link>
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Chores"
+        description="Today's chores, grouped by who's doing them."
+        actions={
+          canManage ? (
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/chores/manage">
+                <Settings className="h-4 w-4" />
+                Manage chores
+              </Link>
+            </Button>
+          ) : undefined
+        }
+      />
       <ChoresView
         items={items}
         members={allMembers}

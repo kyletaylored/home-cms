@@ -12,9 +12,11 @@ import {
   ingredients,
   ingredientCatalog,
   recipes,
+  shoppingListChecks,
 } from "@/lib/db/schema";
 
 interface AggregatedItem {
+  catalogId: string;
   name: string;
   nameNormalized: string;
   category: string;
@@ -68,6 +70,7 @@ export async function aggregateShoppingList(weekStart: string): Promise<Shopping
       });
       const recipeIngredients = await db
         .select({
+          catalogId: ingredientCatalog.id,
           name: ingredientCatalog.name,
           nameNormalized: ingredientCatalog.nameNormalized,
           category: ingredientCatalog.category,
@@ -90,6 +93,7 @@ export async function aggregateShoppingList(weekStart: string): Promise<Shopping
           }
         } else {
           itemsMap.set(key, {
+            catalogId: ingredient.catalogId,
             name: ingredient.name,
             nameNormalized: ingredient.nameNormalized,
             category: ingredient.category,
@@ -101,17 +105,35 @@ export async function aggregateShoppingList(weekStart: string): Promise<Shopping
     }
   }
 
+  const checkRows =
+    itemsMap.size > 0
+      ? await db
+          .select({
+            catalogId: shoppingListChecks.catalogId,
+            checkedAt: shoppingListChecks.checkedAt,
+            checkedByMemberId: shoppingListChecks.checkedByMemberId,
+          })
+          .from(shoppingListChecks)
+          .where(eq(shoppingListChecks.weekStart, weekStart))
+      : [];
+  const checksByCatalogId = new Map(checkRows.map((row) => [row.catalogId, row]));
+
   const needToBuy: ShoppingItem[] = [];
   const checkPantry: ShoppingItem[] = [];
 
   for (const item of itemsMap.values()) {
     const { quantity, ambiguous } = summarizeQuantities(item.quantities);
+    const check = checksByCatalogId.get(item.catalogId);
     const shoppingItem: ShoppingItem = {
+      catalogId: item.catalogId,
       name: item.name,
       quantity,
       category: item.category,
       ambiguous,
       sourceRecipes: item.sourceRecipes,
+      checked: check !== undefined,
+      checkedAt: check?.checkedAt ?? null,
+      checkedByMemberId: check?.checkedByMemberId ?? null,
     };
 
     if (NEED_TO_BUY_CATEGORIES.includes(item.category as never)) {

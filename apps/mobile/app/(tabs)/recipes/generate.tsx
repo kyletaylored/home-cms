@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ScrollView, View, Text, TextInput, Pressable } from "react-native";
 import { useRouter } from "expo-router";
+import { THEME } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
 import type { ApiData } from "@/lib/api/contract";
 
@@ -37,10 +38,11 @@ export default function GenerateRecipeScreen() {
   }
 
   return (
-    <ScrollView>
+    <ScrollView className="flex-1 bg-background">
       <View className="gap-4 p-4">
         <TextInput
-          className="min-h-[80px] rounded-md border border-gray-300 px-3 py-2"
+          className="min-h-[80px] rounded-md border border-input bg-card px-3 py-2 text-foreground"
+          placeholderTextColor={THEME.light.mutedForeground}
           placeholder="Describe the meal you want"
           value={prompt}
           onChangeText={setPrompt}
@@ -52,26 +54,26 @@ export default function GenerateRecipeScreen() {
           disabled={loading || !prompt.trim()}
           className="items-center rounded-md bg-primary py-3 disabled:opacity-50"
         >
-          <Text className="font-semibold text-white">{loading ? "Generating..." : "Generate"}</Text>
+          <Text className="font-medium text-primary-foreground">{loading ? "Generating" : "Generate"}</Text>
         </Pressable>
 
         {errorMessage && (
-          <View className="rounded-md bg-red-100 p-3">
-            <Text className="text-red-700">{errorMessage}</Text>
+          <View className="rounded-md border border-destructive bg-card p-3">
+            <Text className="text-destructive">{errorMessage}</Text>
           </View>
         )}
 
         {recipe && (
-          <View className="gap-2 rounded-md bg-gray-50 p-4">
-            <Text className="text-lg font-bold">{recipe.name}</Text>
-            <Text className="text-gray-500">{recipe.description}</Text>
-            <Text>{recipe.instructions}</Text>
+          <View className="gap-2 rounded-lg border border-border bg-card p-4">
+            <Text className="text-lg font-medium text-foreground">{recipe.name}</Text>
+            <Text className="text-muted-foreground">{recipe.description}</Text>
+            <Text className="text-foreground">{recipe.instructions}</Text>
             <View className="flex-row gap-2">
               <Pressable onPress={handleSave} className="rounded-md bg-primary px-4 py-2">
-                <Text className="font-semibold text-white">Save recipe</Text>
+                <Text className="font-medium text-primary-foreground">Save recipe</Text>
               </Pressable>
-              <Pressable onPress={handleGenerate} className="rounded-md border border-gray-300 px-4 py-2">
-                <Text>Try again</Text>
+              <Pressable onPress={handleGenerate} className="rounded-md border border-border bg-card px-4 py-2">
+                <Text className="text-foreground">Try again</Text>
               </Pressable>
             </View>
           </View>

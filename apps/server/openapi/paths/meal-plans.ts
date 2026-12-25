@@ -190,7 +190,8 @@ export function registerMealPlanPaths(registry: OpenAPIRegistry) {
       "contribute nothing). Quantities are summed when every source uses the same unit; otherwise " +
       "they're joined as a literal \"3 cups + 2 tbsp\" string and the item is flagged ambiguous: " +
       "true. Items are split into needToBuy vs. checkPantry by ingredient category (staples default " +
-      "to needToBuy). If no plan exists yet for week_start, returns an empty list rather than 404 — " +
+      "to needToBuy), and merged with persisted household tick state from shopping_list_checks. " +
+      "If no plan exists yet for week_start, returns an empty list rather than 404 — " +
       "unlike GET /meal-plans, this endpoint never creates a plan as a side effect.",
     security: bearerAuth,
     request: { query: WeekStartQuerySchema },
@@ -198,6 +199,26 @@ export function registerMealPlanPaths(registry: OpenAPIRegistry) {
       200: jsonResponse(Schemas.ShoppingList, "Aggregated shopping list for the week"),
       400: jsonResponse(z.null(), "week_start is required"),
       401: commonErrors[401],
+    },
+  });
+
+  registry.registerPath({
+    method: "put",
+    path: "/shopping-list/checks",
+    tags: ["Shopping List"],
+    summary: "Set whether a shopping list item is ticked for a week",
+    description:
+      "Idempotently marks a catalog ingredient as picked up (checked: true, upserting a " +
+      "shopping_list_checks row attributed to the caller's linked family member) or unticked " +
+      "(checked: false, deleting the row). Ticks are shared across the household for the week " +
+      "and survive reloads and meal-plan edits. Never creates a meal plan as a side effect.",
+    security: bearerAuth,
+    request: { body: jsonBody(Schemas.SetShoppingCheck) },
+    responses: {
+      200: jsonResponse(Schemas.ShoppingCheckState, "Updated check state for the item and week"),
+      400: commonErrors[400],
+      401: commonErrors[401],
+      404: jsonResponse(z.null(), "Ingredient not found"),
     },
   });
 }

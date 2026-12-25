@@ -76,6 +76,7 @@ export function SettingsForm({
   otelStatus,
   backupsSection,
   scheduledJobsSection,
+  updatesSection,
 }: {
   initial: Record<string, string>;
   googleOAuthSource: GoogleOAuthSource;
@@ -85,6 +86,7 @@ export function SettingsForm({
   otelStatus: { enabled: boolean; endpoint: string | null };
   backupsSection?: React.ReactNode;
   scheduledJobsSection?: React.ReactNode;
+  updatesSection?: React.ReactNode;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -685,12 +687,15 @@ export function SettingsForm({
 
       <SettingsSection title="Integrations — Google OAuth">
         <p className="text-sm text-muted-foreground">
-          Used for &quot;Sign in with Google&quot; and Google Calendar sync. Currently sourced
-          from{" "}
+          Used for &quot;Sign in with Google&quot; and Google Calendar sync.{" "}
           <span className="font-medium text-foreground">
-            {oauthSource === "database" ? "these settings" : oauthSource === "env" ? ".env" : "nowhere (not configured)"}
-          </span>
-          . Values entered here take precedence over .env, without a restart.
+            {oauthSource === "database"
+              ? "Configured in these settings."
+              : oauthSource === "env"
+                ? "Configured in .env."
+                : "Not configured yet."}
+          </span>{" "}
+          Values entered here take precedence over .env without a restart.
         </p>
         <label className="block text-sm">
           Client ID
@@ -869,6 +874,8 @@ export function SettingsForm({
       {backupsSection}
 
       {scheduledJobsSection}
+
+      {updatesSection}
 
       <SettingsSection title="Danger zone" tone="danger">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">

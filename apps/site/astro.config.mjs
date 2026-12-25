@@ -78,6 +78,13 @@ export default defineConfig({
         { label: "Features", items: [{ autogenerate: { directory: "features" } }] },
         { label: "API Reference", items: [{ autogenerate: { directory: "api" } }] },
         {
+          label: "Contributing",
+          items: [
+            { label: "Contributor Setup", slug: "contributing/getting-started" },
+            { label: "Cross-Platform Compatibility", slug: "contributing/cross-platform" },
+          ],
+        },
+        {
           label: "Reference",
           items: [{ autogenerate: { directory: "reference" } }, { label: "Design system", link: "/design/" }],
         },
