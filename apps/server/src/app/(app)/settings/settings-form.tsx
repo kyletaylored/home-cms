@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { SettingsSection } from "@/components/settings-section";
 import { SETTINGS_SECTIONS, SettingsSectionNav } from "./settings-section-nav";
+import { ObservabilityStatusTable, type OtelStatus } from "./observability-status-table";
 import {
   Dialog,
   DialogContent,
@@ -84,7 +85,7 @@ export function SettingsForm({
   smtpConfigured: boolean;
   aiKeysConfigured: Record<AiProvider, boolean>;
   initialNavOrientation: "auto" | "vertical" | "horizontal";
-  otelStatus: { enabled: boolean; endpoint: string | null };
+  otelStatus: OtelStatus;
   backupsSection?: React.ReactNode;
   scheduledJobsSection?: React.ReactNode;
   updatesSection?: React.ReactNode;
@@ -825,17 +826,11 @@ export function SettingsForm({
       </SettingsSection>
 
       <SettingsSection id="observability" title="Observability">
-        <div>
-          <p className="text-sm font-medium">OpenTelemetry (server traces &amp; metrics)</p>
-          <p className="text-sm text-muted-foreground">
-            {otelStatus.enabled
-              ? `Enabled — exporting to ${otelStatus.endpoint ?? "the default OTLP endpoint"}.`
-              : "Disabled."}{" "}
-            Controlled by <code className="font-mono">OTEL_ENABLED</code> in your environment —
-            it&apos;s started once at process boot, so it can&apos;t be toggled live from here;
-            change the env var and restart the container to flip it.
-          </p>
-        </div>
+        <ObservabilityStatusTable
+          otelStatus={otelStatus}
+          rumEnabled={rumEnabled}
+          rumSite={rumSite}
+        />
 
         <div className="space-y-4 border-t pt-4">
           <div className="flex items-center justify-between">

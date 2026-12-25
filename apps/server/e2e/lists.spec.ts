@@ -56,7 +56,10 @@ async function createList(page: Page, name: string, icon?: string) {
   const dialog = page.getByRole("dialog", { name: "New list" });
   await expect(dialog).toBeVisible();
   await dialog.getByLabel("Name", { exact: true }).fill(name);
-  if (icon) await dialog.getByLabel("Icon (optional)").fill(icon);
+  if (icon) {
+    await dialog.getByRole("button", { name: "Choose an icon" }).click();
+    await page.getByRole("button", { name: "Luggage", exact: true }).click();
+  }
   await dialog.getByRole("button", { name: "Create", exact: true }).click();
   await expect(dialog).toBeHidden();
   await settle(page, () => listCard(page, name).isVisible(), "creating a list");

@@ -97,13 +97,17 @@ a first-class design concern" section for the process to follow.
 
 - **`chores`** — first-class: the "what" and its reward config (`pointsValue`,
   `currencyValueCents` — **at least one must be set, enforced only in Zod, not the DB**; see Phase
-  0.2b for the CHECK-constraint hardening tracked separately). The "who and when" deliberately does
-  NOT live here — see `chore_assignments` — because the same chore (e.g. "Make bed") can be
-  assigned to multiple people, each needing an independent schedule and completion history.
+  0.2b for the CHECK-constraint hardening tracked separately). Optional rotation fields
+  (`rotationMode`: `'none'`|`'per_completion'`|`'weekly'`, `rotationIndex`, nullable
+  `rotationAnchorDate` ISO `YYYY-MM-DD`) track turn-taking when 2+ members are assigned. The "who
+  and when" deliberately does NOT live here — see `chore_assignments` — because the same chore
+  (e.g. "Make bed") can be assigned to multiple people, each needing an independent schedule and
+  completion history.
 - **`chore_assignments`** — join table: **chores ↔ family_members**, one row per pair (unique
   index on `(choreId, memberId)`), carrying that pair's own `recurrence`
-  (`once`|`daily`|`weekly`) and `recurrenceDays` (JSON int[], weekly only). A chore with zero
-  assignment rows is open to anyone. `active` pauses a schedule without losing its setup.
+  (`once`|`daily`|`weekly`), `recurrenceDays` (JSON int[], weekly only), and `turnOrder` (integer
+  sort order used for rotating chores). A chore with zero assignment rows is open to anyone.
+  `active` pauses a schedule without losing its setup.
 - **`chore_completions`** — append-only event log (not a join table, and not a pre-generated set of
   occurrences) of **chores ↔ family_members** completions. `rewardType`/`rewardAmount` are
   snapshotted at completion time (resolved from the completing member's `rewardPreference` against

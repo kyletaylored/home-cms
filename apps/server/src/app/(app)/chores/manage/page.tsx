@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments, familyMembers } from "@/lib/db/schema";
+import { sortAssignmentsByTurnOrder } from "@/lib/chores/rotation";
 import { ManageChoresSection } from "./manage-chores-section";
 import { PageHeader } from "@/components/page-header";
 import { PageBody } from "@/components/page-body";
@@ -23,12 +24,12 @@ export default async function ManageChoresPage() {
 
   const choresWithAssignments = allChores.map((chore) => ({
     ...chore,
-    assignments: assignments
-      .filter((a) => a.choreId === chore.id)
-      .map((a) => ({
+    assignments: sortAssignmentsByTurnOrder(assignments.filter((a) => a.choreId === chore.id)).map(
+      (a) => ({
         ...a,
         recurrenceDays: a.recurrenceDays ? (JSON.parse(a.recurrenceDays) as number[]) : null,
-      })),
+      }),
+    ),
   }));
 
   return (

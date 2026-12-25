@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Pencil, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, Pencil, ChevronDown, ChevronUp, ArrowUp, ArrowDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,19 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { EmptyState } from "@/components/empty-state";
 import { StarterPacksDialog } from "@/components/starter-packs-dialog";
-import { CHORE_RECURRENCES, DEFAULT_MEMBER_COLOR, type ChoreRecurrence } from "@home-cms/shared";
+import {
+  CHORE_RECURRENCES,
+  CHORE_ROTATION_MODES,
+  DEFAULT_MEMBER_COLOR,
+  type ChoreRecurrence,
+  type ChoreRotationMode,
+} from "@home-cms/shared";
+
+const ROTATION_MODE_LABELS: Record<ChoreRotationMode, string> = {
+  none: "Off",
+  per_completion: "After each completion",
+  weekly: "Each week",
+};
 import { cn } from "@/lib/utils";
 import { formatCents, formatPoints, currencySymbol } from "@/lib/format-currency";
 import { useUnits } from "@/lib/units/units-context";
@@ -71,6 +83,7 @@ interface AssignmentRow {
   memberId: string;
   recurrence: string;
   recurrenceDays: number[] | null;
+  turnOrder?: number;
   active: number;
 }
 interface ChoreWithAssignments extends Chore {
@@ -192,6 +205,46 @@ export function ManageChoresSection({
     refresh();
   }
 
+  async function updateRotationMode(choreId: string, rotationMode: ChoreRotationMode) {
+    setSaving(true);
+    const res = await fetch(`/api/chores/${choreId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rotationMode }),
+    });
+    setSaving(false);
+    if (!res.ok) {
+      toast({ title: "Failed to update rotation setting", variant: "destructive" });
+      return;
+    }
+    refresh();
+  }
+
+  async function moveAssignment(chore: ChoreWithAssignments, index: number, direction: -1 | 1) {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= chore.assignments.length) return;
+    const reordered = chore.assignments.slice();
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(targetIndex, 0, moved!);
+
+    setSaving(true);
+    const results = await Promise.all(
+      reordered.map((assignment, idx) =>
+        fetch(`/api/chores/${chore.id}/assignments/${assignment.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ turnOrder: idx }),
+        }),
+      ),
+    );
+    setSaving(false);
+    if (results.some((r) => !r.ok)) {
+      toast({ title: "Failed to reorder turns", variant: "destructive" });
+      return;
+    }
+    refresh();
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex justify-end gap-2">
@@ -236,6 +289,9 @@ export function ManageChoresSection({
                           ? formatCents(chore.currencyValueCents, currency)
                           : null,
                         assignedSummary(chore.assignments, members),
+                        chore.rotationMode && chore.rotationMode !== "none" && chore.assignments.length >= 2
+                          ? `Taking turns (${ROTATION_MODE_LABELS[chore.rotationMode as ChoreRotationMode].toLowerCase()})`
+                          : null,
                       ]
                         .filter(Boolean)
                         .join(" · ")}
@@ -270,27 +326,77 @@ export function ManageChoresSection({
                 <div className="animate-fade-slide space-y-4 border-t border-border bg-secondary/40 p-4">
                   {chore.assignments.length > 0 && (
                     <ul className="space-y-1.5">
-                      {chore.assignments.map((assignment) => {
+                      {chore.assignments.map((assignment, idx) => {
                         const member = members.find((m) => m.id === assignment.memberId);
+                        const canReorder = chore.assignments.length >= 2;
                         return (
-                          <li key={assignment.id} className="flex items-center justify-between text-sm">
-                            <span>
+                          <li key={assignment.id} className="flex items-center justify-between gap-2 text-sm">
+                            <span className="min-w-0 truncate">
+                              {canReorder ? `${idx + 1}. ` : ""}
                               {member?.name ?? "Unknown"} — {assignment.recurrence}
                               {assignment.recurrence === "weekly" && assignment.recurrenceDays
                                 ? ` (${assignment.recurrenceDays.map((d) => WEEKDAY_LABELS[d]).join(", ")})`
                                 : ""}
                             </span>
-                            <button
-                              type="button"
-                              className="min-h-(--touch-target) min-w-(--touch-target) text-xs text-muted-foreground hover:text-destructive"
-                              onClick={() => removeAssignment(chore.id, assignment.id)}
-                            >
-                              Remove
-                            </button>
+                            <div className="flex shrink-0 items-center gap-1">
+                              {canReorder && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={saving || idx === 0}
+                                    onClick={() => void moveAssignment(chore, idx, -1)}
+                                    aria-label={`Move ${member?.name ?? "member"} up`}
+                                    className="flex min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-40"
+                                  >
+                                    <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={saving || idx === chore.assignments.length - 1}
+                                    onClick={() => void moveAssignment(chore, idx, 1)}
+                                    aria-label={`Move ${member?.name ?? "member"} down`}
+                                    className="flex min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-40"
+                                  >
+                                    <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                                  </button>
+                                </>
+                              )}
+                              <button
+                                type="button"
+                                className="min-h-(--touch-target) min-w-(--touch-target) text-xs text-muted-foreground hover:text-destructive"
+                                onClick={() => removeAssignment(chore.id, assignment.id)}
+                              >
+                                Remove
+                              </button>
+                            </div>
                           </li>
                         );
                       })}
                     </ul>
+                  )}
+
+                  {chore.assignments.length >= 2 && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2">
+                      <span className="text-sm font-medium">Take turns</span>
+                      <Select
+                        value={(chore.rotationMode ?? "none") as ChoreRotationMode}
+                        disabled={saving}
+                        onValueChange={(value) =>
+                          void updateRotationMode(chore.id, value as ChoreRotationMode)
+                        }
+                      >
+                        <SelectTrigger className="min-h-(--touch-target) w-52">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {CHORE_ROTATION_MODES.map((mode) => (
+                            <SelectItem key={mode} value={mode}>
+                              {ROTATION_MODE_LABELS[mode]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   )}
 
                   <div className="space-y-3">

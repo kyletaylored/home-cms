@@ -121,6 +121,9 @@ export function complexityLevel(n: number): "low" | "medium" | "high" {
 export const CHORE_RECURRENCES = ["once", "daily", "weekly"] as const;
 export type ChoreRecurrence = (typeof CHORE_RECURRENCES)[number];
 
+export const CHORE_ROTATION_MODES = ["none", "per_completion", "weekly"] as const;
+export type ChoreRotationMode = (typeof CHORE_ROTATION_MODES)[number];
+
 // Shared by chores' pointsValue/currencyValueCents split and rewards' costType,
 // so a chore or reward can be priced in either "bank."
 export const REWARD_CURRENCIES = ["points", "currency"] as const;

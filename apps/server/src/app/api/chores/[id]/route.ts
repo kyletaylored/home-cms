@@ -8,6 +8,8 @@ import { chores, choreAssignments } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
+import { sortAssignmentsByTurnOrder } from "@/lib/chores/rotation";
+
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const authResult = await requireAuth(request);
@@ -16,10 +18,9 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
   const chore = await db.query.chores.findFirst({ where: eq(chores.id, params.id) });
   if (!chore) return err(ErrorCodes.NOT_FOUND, "Chore not found", 404);
 
-  const assignments = await db
-    .select()
-    .from(choreAssignments)
-    .where(eq(choreAssignments.choreId, params.id));
+  const assignments = sortAssignmentsByTurnOrder(
+    await db.select().from(choreAssignments).where(eq(choreAssignments.choreId, params.id)),
+  );
 
   return ok({
     ...chore,
@@ -43,7 +44,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   const body = await request.json().catch(() => null);
   const parsed = UpdateChoreSchema.safeParse(body);
   if (!parsed.success) {
-    return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+    return err(ErrorCodes.VALIDATION_ERROR, "Invalid chore update", 400);
   }
 
   // Partial update — make sure the merged result still offers at least one
@@ -63,7 +64,16 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
     );
   }
 
-  await db.update(chores).set(parsed.data).where(eq(chores.id, params.id));
+  const updateValues = { ...parsed.data };
+  if (
+    updateValues.rotationMode === "weekly" &&
+    updateValues.rotationAnchorDate === undefined &&
+    !existing.rotationAnchorDate
+  ) {
+    updateValues.rotationAnchorDate = new Date().toISOString().slice(0, 10);
+  }
+
+  await db.update(chores).set(updateValues).where(eq(chores.id, params.id));
 
   const updated = await db.query.chores.findFirst({ where: eq(chores.id, params.id) });
   return ok(updated);

@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/components/ui/use-toast";
-import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
+import { DEFAULT_MEMBER_COLOR, type ChoreRotationMode } from "@home-cms/shared";
 import { ChoreCard as ChoreCardView, ChoreGroupHeader } from "@/components/chore-card";
 import { EmptyState } from "@/components/empty-state";
 import { formatCents, formatPoints } from "@/lib/format-currency";
@@ -28,6 +28,20 @@ interface ChoreItem {
   done: boolean;
   completionId?: string | null;
   completedByMemberId?: string | null;
+  rotationMode?: ChoreRotationMode;
+  currentTurnMemberId?: string | null;
+  rotationMembers?: string[];
+}
+
+function rotationMetaLabel(item: ChoreItem, members: FamilyMember[]): string | null {
+  if (!item.rotationMode || item.rotationMode === "none") return null;
+  const order = item.rotationMembers ?? [];
+  if (order.length < 2 || !item.currentTurnMemberId) return null;
+  const currentIdx = order.indexOf(item.currentTurnMemberId);
+  if (currentIdx === -1) return "Taking turns";
+  const nextMemberId = order[(currentIdx + 1) % order.length];
+  const nextName = members.find((m) => m.id === nextMemberId)?.name;
+  return nextName ? `Taking turns · Next: ${nextName}` : "Taking turns";
 }
 
 
@@ -40,18 +54,24 @@ function rewardLabel(chore: Chore, currency: string): string {
 
 function ChoreCard({
   item,
+  meta,
   color,
   celebrating,
   onTap,
   onUndo,
   undoing = false,
+  onSkipTurn,
+  skipping = false,
 }: {
   item: ChoreItem;
+  meta?: string | null;
   color: string | null;
   celebrating: boolean;
   onTap: () => void;
   onUndo?: () => void;
   undoing?: boolean;
+  onSkipTurn?: () => void;
+  skipping?: boolean;
 }) {
   const { currency } = useUnits();
   return (
@@ -59,12 +79,15 @@ function ChoreCard({
       name={item.chore.name}
       icon={item.chore.icon}
       reward={rewardLabel(item.chore, currency)}
+      meta={meta}
       color={color}
       done={item.done}
       celebrating={celebrating}
       onTap={onTap}
       onUndo={onUndo}
       undoing={undoing}
+      onSkipTurn={onSkipTurn}
+      skipping={skipping}
     />
   );
 }
@@ -86,6 +109,7 @@ export function ChoresView({
   const [saving, setSaving] = useState(false);
   const [celebratingKey, setCelebratingKey] = useState<string | null>(null);
   const [undoingId, setUndoingId] = useState<string | null>(null);
+  const [skippingChoreId, setSkippingChoreId] = useState<string | null>(null);
   const celebrateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -192,6 +216,41 @@ export function ChoresView({
     }, 450);
   }
 
+  async function skipTurn(item: ChoreItem) {
+    setSkippingChoreId(item.chore.id);
+    try {
+      const res = await fetch(`/api/chores/${item.chore.id}/skip-turn`, { method: "POST" });
+      if (!res.ok) {
+        toast({ title: "Couldn't skip that turn", variant: "destructive" });
+        return;
+      }
+      const json = (await res.json().catch(() => null)) as {
+        data?: { currentTurnMemberId?: string | null } | null;
+      } | null;
+      const nextName = json?.data?.currentTurnMemberId
+        ? members.find((m) => m.id === json.data?.currentTurnMemberId)?.name
+        : null;
+      toast({
+        title: `Skipped turn for "${item.chore.name}"`,
+        description: nextName ? `Now ${nextName}'s turn` : undefined,
+        variant: "info",
+      });
+      refresh();
+    } catch {
+      toast({ title: "Couldn't skip that turn", variant: "destructive" });
+    } finally {
+      setSkippingChoreId(null);
+    }
+  }
+
+  function isRotating(item: ChoreItem): boolean {
+    return (
+      Boolean(item.rotationMode) &&
+      item.rotationMode !== "none" &&
+      (item.rotationMembers?.length ?? 0) >= 2
+    );
+  }
+
   function handleTap(item: ChoreItem) {
     if (item.memberId) {
       complete(item, item.memberId);
@@ -217,9 +276,12 @@ export function ChoresView({
                 <ChoreCard
                   key={`${item.chore.id}-${item.memberId}`}
                   item={item}
+                  meta={rotationMetaLabel(item, members)}
                   color={member.avatarColor ?? DEFAULT_MEMBER_COLOR}
                   celebrating={celebratingKey === `${item.chore.id}-${item.memberId}`}
                   onTap={() => handleTap(item)}
+                  onSkipTurn={canManage && isRotating(item) ? () => void skipTurn(item) : undefined}
+                  skipping={skippingChoreId === item.chore.id}
                 />
               ))}
             </div>
@@ -252,6 +314,7 @@ export function ChoresView({
               <ChoreCard
                 key={`${item.chore.id}-${item.memberId ?? "anyone"}`}
                 item={item}
+                meta={rotationMetaLabel(item, members)}
                 color={
                   item.memberId
                     ? (members.find((m) => m.id === item.memberId)?.avatarColor ?? DEFAULT_MEMBER_COLOR)

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Check, Home, Undo2 } from "lucide-react";
+import { Check, Home, SkipForward, Undo2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { MemberAvatar } from "@/components/member-avatar";
@@ -16,16 +16,21 @@ export function ChoreCard({
   name,
   icon,
   reward,
+  meta,
   color,
   done,
   celebrating = false,
   onTap,
   onUndo,
   undoing = false,
+  onSkipTurn,
+  skipping = false,
 }: {
   name: string;
   icon: string | null;
   reward: string;
+  /** Optional secondary metadata (e.g. "Taking turns · Next: Sam"). */
+  meta?: string | null;
   /** The assignee's colour, or null for an "Anyone" chore. */
   color: string | null;
   done: boolean;
@@ -34,6 +39,9 @@ export function ChoreCard({
   /** When provided on a done chore, renders a sibling Undo button. */
   onUndo?: () => void;
   undoing?: boolean;
+  /** When provided on a rotating chore, renders a sibling Skip turn button. */
+  onSkipTurn?: () => void;
+  skipping?: boolean;
 }) {
   const nameId = useId();
 
@@ -56,6 +64,7 @@ export function ChoreCard({
               <span id={nameId} className="truncate">{name}</span>
             </p>
             <p className="mt-1 text-sm tabular-nums text-muted-foreground">{reward}</p>
+            {meta && <p className="mt-0.5 truncate text-xs text-muted-foreground">{meta}</p>}
           </div>
         </button>
         <Button
@@ -69,6 +78,48 @@ export function ChoreCard({
         >
           <Undo2 className="h-4 w-4" aria-hidden="true" />
           Undo
+        </Button>
+      </div>
+    );
+  }
+
+  if (!done && onSkipTurn) {
+    return (
+      <div
+        className={cn(
+          "flex min-h-24 w-full items-center gap-2 rounded-xl border border-border bg-card pr-3 shadow-sm transition-colors hover:bg-secondary/60",
+          celebrating && "animate-chore-pop",
+        )}
+      >
+        <button
+          type="button"
+          onClick={onTap}
+          aria-pressed={false}
+          className="flex min-h-24 min-w-0 flex-1 items-center gap-4 p-4 text-left"
+        >
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-secondary text-3xl">
+            {icon ?? "🧹"}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-2 text-base font-medium">
+              {color && <MemberDot color={color} />}
+              <span id={nameId} className="truncate">{name}</span>
+            </p>
+            <p className="mt-1 text-sm tabular-nums text-muted-foreground">{reward}</p>
+            {meta && <p className="mt-0.5 truncate text-xs text-muted-foreground">{meta}</p>}
+          </div>
+        </button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          loading={skipping}
+          onClick={onSkipTurn}
+          aria-describedby={nameId}
+          className="min-h-(--touch-target) shrink-0"
+        >
+          <SkipForward className="h-4 w-4" aria-hidden="true" />
+          Skip turn
         </Button>
       </div>
     );
@@ -94,6 +145,7 @@ export function ChoreCard({
           <span className="truncate">{name}</span>
         </p>
         <p className="mt-1 text-sm tabular-nums text-muted-foreground">{reward}</p>
+        {meta && <p className="mt-0.5 truncate text-xs text-muted-foreground">{meta}</p>}
       </div>
     </button>
   );

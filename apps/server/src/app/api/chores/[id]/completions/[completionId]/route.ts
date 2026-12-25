@@ -1,9 +1,9 @@
 import { type NextRequest } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { requireAuth } from "@/lib/auth/middleware";
 import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
-import { choreCompletions, familyMembers, notifications } from "@/lib/db/schema";
+import { chores, choreAssignments, choreCompletions, familyMembers, notifications } from "@/lib/db/schema";
 import { withBalanceLock } from "@/lib/chores/balance-lock";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
@@ -69,6 +69,21 @@ export async function DELETE(
           ),
         )
         .run();
+
+      const chore = tx.select().from(chores).where(eq(chores.id, params.id)).get();
+      if (chore && chore.rotationMode === "per_completion") {
+        const activeAssignments = tx
+          .select({ id: choreAssignments.id })
+          .from(choreAssignments)
+          .where(and(eq(choreAssignments.choreId, params.id), eq(choreAssignments.active, 1)))
+          .all();
+        if (activeAssignments.length >= 2) {
+          tx.update(chores)
+            .set({ rotationIndex: sql`${chores.rotationIndex} - 1` })
+            .where(eq(chores.id, params.id))
+            .run();
+        }
+      }
 
       return row;
     });

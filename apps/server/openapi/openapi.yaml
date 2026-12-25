@@ -497,6 +497,34 @@ components:
           maxItems: 100
       required:
         - items
+    BulkFetchRecipeImagesRequest:
+      type: object
+      properties:
+        recipeIds:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          maxItems: 50
+    BulkFetchRecipeImagesResponse:
+      type: object
+      properties:
+        updated:
+          type: integer
+        skipped:
+          type: integer
+        failed:
+          type: integer
+        totalMissing:
+          type: integer
+        remainingMissing:
+          type: integer
+      required:
+        - updated
+        - skipped
+        - failed
+        - totalMissing
+        - remainingMissing
     CalendarEvent:
       type: object
       properties:
@@ -706,6 +734,8 @@ components:
             type: number
             minimum: 0
             maximum: 6
+        turnOrder:
+          type: integer
         active:
           type: number
         createdAt:
@@ -740,6 +770,18 @@ components:
               type:
                 - number
                 - "null"
+            rotationMode:
+              type: string
+              enum:
+                - none
+                - per_completion
+                - weekly
+            rotationIndex:
+              type: integer
+            rotationAnchorDate:
+              type:
+                - string
+                - "null"
             active:
               type: number
             createdByMemberId:
@@ -773,6 +815,8 @@ components:
                       type: number
                       minimum: 0
                       maximum: 6
+                  turnOrder:
+                    type: integer
                   active:
                     type: number
                   createdAt:
@@ -816,6 +860,20 @@ components:
           type:
             - string
             - "null"
+        rotationMode:
+          type: string
+          enum:
+            - none
+            - per_completion
+            - weekly
+        currentTurnMemberId:
+          type:
+            - string
+            - "null"
+        rotationMembers:
+          type: array
+          items:
+            type: string
       required:
         - chore
         - assignmentId
@@ -872,6 +930,18 @@ components:
           type:
             - number
             - "null"
+        rotationMode:
+          type: string
+          enum:
+            - none
+            - per_completion
+            - weekly
+        rotationIndex:
+          type: integer
+        rotationAnchorDate:
+          type:
+            - string
+            - "null"
         active:
           type: number
         createdByMemberId:
@@ -905,6 +975,8 @@ components:
                   type: number
                   minimum: 0
                   maximum: 6
+              turnOrder:
+                type: integer
               active:
                 type: number
               createdAt:
@@ -1014,6 +1086,9 @@ components:
             type: number
             minimum: 0
             maximum: 6
+        turnOrder:
+          type: integer
+          minimum: 0
       required:
         - memberId
     CreateChoreCompletion:
@@ -1040,6 +1115,17 @@ components:
         currencyValueCents:
           type: integer
           minimum: 0
+        rotationMode:
+          type: string
+          enum:
+            - none
+            - per_completion
+            - weekly
+        rotationAnchorDate:
+          type:
+            - string
+            - "null"
+          pattern: ^\d{4}-\d{2}-\d{2}$
       required:
         - name
     CreateEntry:
@@ -1592,6 +1678,153 @@ components:
         - tags
         - ingredients
         - instructions
+    ImportRecipeUrlAiResponse:
+      type: object
+      properties:
+        recipe:
+          type: object
+          properties:
+            name:
+              type: string
+            description:
+              type:
+                - string
+                - "null"
+            instructions:
+              type:
+                - string
+                - "null"
+            servings:
+              type: number
+            prepMinutes:
+              type:
+                - number
+                - "null"
+            cookMinutes:
+              type:
+                - number
+                - "null"
+            complexity:
+              type:
+                - number
+                - "null"
+              minimum: 1
+              maximum: 5
+            kidFriendly:
+              type: number
+            cuisine:
+              type:
+                - string
+                - "null"
+            foodGroups:
+              type: array
+              items:
+                type: string
+            tags:
+              type: array
+              items:
+                type: string
+            source:
+              type: string
+            sourceUrl:
+              type: string
+            imageUrl:
+              type:
+                - string
+                - "null"
+            ingredients:
+              type: array
+              items:
+                type: object
+                properties:
+                  raw:
+                    type: string
+                  name:
+                    type: string
+                  quantity:
+                    type:
+                      - string
+                      - "null"
+                  catalogMatch:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      id:
+                        type: string
+                      name:
+                        type: string
+                      nameNormalized:
+                        type: string
+                      category:
+                        type: string
+                      isBuiltin:
+                        type: number
+                      groups:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            slug:
+                              type: string
+                            name:
+                              type: string
+                            isAllergen:
+                              type: number
+                            isBuiltin:
+                              type: number
+                            sortOrder:
+                              type: number
+                            ingredientCount:
+                              type: number
+                          required:
+                            - id
+                            - slug
+                            - name
+                            - isAllergen
+                            - isBuiltin
+                            - sortOrder
+                      groupIds:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - id
+                      - name
+                      - nameNormalized
+                      - category
+                      - isBuiltin
+                required:
+                  - raw
+                  - name
+                  - quantity
+                  - catalogMatch
+          required:
+            - name
+            - description
+            - instructions
+            - servings
+            - prepMinutes
+            - cookMinutes
+            - complexity
+            - kidFriendly
+            - cuisine
+            - foodGroups
+            - tags
+            - source
+            - sourceUrl
+            - imageUrl
+            - ingredients
+        extractionMethod:
+          type: string
+          enum:
+            - json-ld
+            - ai
+      required:
+        - recipe
+        - extractionMethod
     ImportRecipeUrlRequest:
       type: object
       properties:
@@ -3393,6 +3626,21 @@ components:
         - weekStart
         - needToBuy
         - checkPantry
+    SkipTurnResponse:
+      type: object
+      properties:
+        choreId:
+          type: string
+        rotationIndex:
+          type: integer
+        currentTurnMemberId:
+          type:
+            - string
+            - "null"
+      required:
+        - choreId
+        - rotationIndex
+        - currentTurnMemberId
     SmtpSettingsRequest:
       type: object
       properties:
@@ -3878,6 +4126,9 @@ components:
             type: number
             minimum: 0
             maximum: 6
+        turnOrder:
+          type: integer
+          minimum: 0
         active:
           type: number
     UpdateChore:
@@ -3898,6 +4149,19 @@ components:
             - integer
             - "null"
           minimum: 0
+        rotationMode:
+          type: string
+          enum:
+            - none
+            - per_completion
+            - weekly
+        rotationIndex:
+          type: integer
+        rotationAnchorDate:
+          type:
+            - string
+            - "null"
+          pattern: ^\d{4}-\d{2}-\d{2}$
         active:
           type: number
     UpdateDashboardWidgetConfigRequest:
@@ -7983,6 +8247,487 @@ paths:
                 required:
                   - data
                   - error
+  /recipes/images/bulk-fetch:
+    post:
+      tags:
+        - Recipes
+      summary: Fetch missing recipe images from Pexels (family_manager+)
+      description: Finds recipes with no imageUrl (optionally filtered by recipeIds,
+        capped at 50 per request), searches Pexels sequentially using each
+        recipe's name, validates the image URL is https://images.pexels.com,
+        downloads up to 5MB with magic-byte validation, saves the image locally,
+        and updates recipes.imageUrl.
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                recipeIds:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                  maxItems: 50
+      responses:
+        "200":
+          description: Bulk fetch summary
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      updated:
+                        type: integer
+                      skipped:
+                        type: integer
+                      failed:
+                        type: integer
+                      totalMissing:
+                        type: integer
+                      remainingMissing:
+                        type: integer
+                    required:
+                      - updated
+                      - skipped
+                      - failed
+                      - totalMissing
+                      - remainingMissing
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "400":
+          description: Invalid request body (VALIDATION_ERROR) or Pexels API key is not
+            configured (IMAGES_NOT_CONFIGURED)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /recipes/import-url/ai:
+    post:
+      tags:
+        - Recipes
+      summary: Extract a draft recipe from a web address with AI fallback
+        (family_manager+)
+      description: Fetches an HTML page using the same SSRF-safe fetcher as POST
+        /recipes/import-url. Checks schema.org Recipe JSON-LD first and returns
+        it with extractionMethod "json-ld" without calling AI. When no JSON-LD
+        Recipe is found, strips non-content HTML to plain text (without sending
+        any household or avoidance data) and calls the configured AI provider
+        with a strict timeout and Zod schema validation. Matches ingredient
+        lines to catalog items by whole name only (catalogMatch is null
+        otherwise). Does not save to the database or download remote images.
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                  minLength: 1
+                  maxLength: 2048
+              required:
+                - url
+      responses:
+        "200":
+          description: Extracted recipe draft
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      recipe:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                          description:
+                            type:
+                              - string
+                              - "null"
+                          instructions:
+                            type:
+                              - string
+                              - "null"
+                          servings:
+                            type: number
+                          prepMinutes:
+                            type:
+                              - number
+                              - "null"
+                          cookMinutes:
+                            type:
+                              - number
+                              - "null"
+                          complexity:
+                            type:
+                              - number
+                              - "null"
+                            minimum: 1
+                            maximum: 5
+                          kidFriendly:
+                            type: number
+                          cuisine:
+                            type:
+                              - string
+                              - "null"
+                          foodGroups:
+                            type: array
+                            items:
+                              type: string
+                          tags:
+                            type: array
+                            items:
+                              type: string
+                          source:
+                            type: string
+                          sourceUrl:
+                            type: string
+                          imageUrl:
+                            type:
+                              - string
+                              - "null"
+                          ingredients:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                raw:
+                                  type: string
+                                name:
+                                  type: string
+                                quantity:
+                                  type:
+                                    - string
+                                    - "null"
+                                catalogMatch:
+                                  type:
+                                    - object
+                                    - "null"
+                                  properties:
+                                    id:
+                                      type: string
+                                    name:
+                                      type: string
+                                    nameNormalized:
+                                      type: string
+                                    category:
+                                      type: string
+                                    isBuiltin:
+                                      type: number
+                                    groups:
+                                      type: array
+                                      items:
+                                        type: object
+                                        properties:
+                                          id:
+                                            type: string
+                                          slug:
+                                            type: string
+                                          name:
+                                            type: string
+                                          isAllergen:
+                                            type: number
+                                          isBuiltin:
+                                            type: number
+                                          sortOrder:
+                                            type: number
+                                          ingredientCount:
+                                            type: number
+                                        required:
+                                          - id
+                                          - slug
+                                          - name
+                                          - isAllergen
+                                          - isBuiltin
+                                          - sortOrder
+                                    groupIds:
+                                      type: array
+                                      items:
+                                        type: string
+                                  required:
+                                    - id
+                                    - name
+                                    - nameNormalized
+                                    - category
+                                    - isBuiltin
+                              required:
+                                - raw
+                                - name
+                                - quantity
+                                - catalogMatch
+                        required:
+                          - name
+                          - description
+                          - instructions
+                          - servings
+                          - prepMinutes
+                          - cookMinutes
+                          - complexity
+                          - kidFriendly
+                          - cuisine
+                          - foodGroups
+                          - tags
+                          - source
+                          - sourceUrl
+                          - imageUrl
+                          - ingredients
+                      extractionMethod:
+                        type: string
+                        enum:
+                          - json-ld
+                          - ai
+                    required:
+                      - recipe
+                      - extractionMethod
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "400":
+          description: Invalid or disallowed URL (VALIDATION_ERROR), or no AI provider is
+            configured (AI_NOT_CONFIGURED)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "422":
+          description: Non-HTML response, oversized page, too many redirects, upstream
+            error, no recipe found (RECIPE_IMPORT_FAILED), or unreadable AI
+            response (AI_PARSE_FAILED)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "502":
+          description: Could not reach the web address
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: RECIPE_IMPORT_FAILED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "504":
+          description: Page fetch or AI extraction timed out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: RECIPE_IMPORT_FAILED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
   /recipes/{id}:
     get:
       tags:
@@ -10471,6 +11216,17 @@ paths:
                 currencyValueCents:
                   type: integer
                   minimum: 0
+                rotationMode:
+                  type: string
+                  enum:
+                    - none
+                    - per_completion
+                    - weekly
+                rotationAnchorDate:
+                  type:
+                    - string
+                    - "null"
+                  pattern: ^\d{4}-\d{2}-\d{2}$
               required:
                 - name
       responses:
@@ -10710,6 +11466,19 @@ paths:
                     - integer
                     - "null"
                   minimum: 0
+                rotationMode:
+                  type: string
+                  enum:
+                    - none
+                    - per_completion
+                    - weekly
+                rotationIndex:
+                  type: integer
+                rotationAnchorDate:
+                  type:
+                    - string
+                    - "null"
+                  pattern: ^\d{4}-\d{2}-\d{2}$
                 active:
                   type: number
       responses:
@@ -11041,6 +11810,9 @@ paths:
                     type: number
                     minimum: 0
                     maximum: 6
+                turnOrder:
+                  type: integer
+                  minimum: 0
               required:
                 - memberId
       responses:
@@ -11229,6 +12001,9 @@ paths:
                     type: number
                     minimum: 0
                     maximum: 6
+                turnOrder:
+                  type: integer
+                  minimum: 0
                 active:
                   type: number
       responses:
@@ -11639,6 +12414,140 @@ paths:
                     type:
                       - object
                       - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "404":
+          description: No resource exists with the given id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: NOT_FOUND
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /chores/{id}/skip-turn:
+    post:
+      tags:
+        - Chores
+      summary: Skip the current turn on a rotating chore (family_manager or admin only)
+      description: Advances rotationIndex by 1 without recording a completion or
+        awarding points/cash. Returns the updated rotationIndex and resolved
+        currentTurnMemberId.
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Turn skipped
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SkipTurnResponse"
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "400":
+          description: Validation failed — see error.message for the Zod issue
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
                     properties:
                       code:
                         type: string

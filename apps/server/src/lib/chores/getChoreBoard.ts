@@ -1,7 +1,9 @@
 import { eq, and, inArray } from "drizzle-orm";
+import type { ChoreRotationMode } from "@home-cms/shared";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments, choreCompletions, type Chore } from "@/lib/db/schema";
 import { isDueToday } from "@/lib/chores/isDueToday";
+import { resolveCurrentTurnMemberId, sortAssignmentsByTurnOrder } from "@/lib/chores/rotation";
 
 export interface ChoreBoardItem {
   chore: Chore;
@@ -12,6 +14,9 @@ export interface ChoreBoardItem {
   done: boolean;
   completionId: string | null;
   completedByMemberId: string | null;
+  rotationMode: ChoreRotationMode;
+  currentTurnMemberId: string | null;
+  rotationMembers: string[];
 }
 
 // Computes "what's on the chore board today" — due-today resolution plus
@@ -50,10 +55,26 @@ export async function getChoreBoard(): Promise<ChoreBoardItem[]> {
     : [];
 
   return allChores.flatMap((chore) => {
-    const choreAssignmentRows = assignments.filter((a) => a.choreId === chore.id);
-    const targets = choreAssignmentRows.length
-      ? choreAssignmentRows.map((a) => ({ assignment: a, memberId: a.memberId as string | null }))
-      : [{ assignment: null, memberId: null }]; // unassigned = open "Anyone" pool
+    const choreAssignmentRows = sortAssignmentsByTurnOrder(
+      assignments.filter((a) => a.choreId === chore.id),
+    );
+    const rotationMode = (chore.rotationMode ?? "none") as ChoreRotationMode;
+    const isRotating = rotationMode !== "none" && choreAssignmentRows.length >= 2;
+    const currentTurnMemberId = isRotating
+      ? resolveCurrentTurnMemberId(chore, choreAssignmentRows, todayIso)
+      : null;
+    const rotationMembers = isRotating ? choreAssignmentRows.map((a) => a.memberId) : [];
+
+    const targets = isRotating
+      ? (() => {
+          const activeTurnAssignment =
+            choreAssignmentRows.find((a) => a.memberId === currentTurnMemberId) ??
+            choreAssignmentRows[0]!;
+          return [{ assignment: activeTurnAssignment, memberId: activeTurnAssignment.memberId as string | null }];
+        })()
+      : choreAssignmentRows.length
+        ? choreAssignmentRows.map((a) => ({ assignment: a, memberId: a.memberId as string | null }))
+        : [{ assignment: null, memberId: null }]; // unassigned = open "Anyone" pool
 
     return targets.map(({ assignment, memberId }) => {
       const due = assignment ? isDueToday(assignment) : true;
@@ -80,6 +101,9 @@ export async function getChoreBoard(): Promise<ChoreBoardItem[]> {
         done: Boolean(latest),
         completionId: latest?.id ?? null,
         completedByMemberId: latest?.completedByMemberId ?? null,
+        rotationMode,
+        currentTurnMemberId,
+        rotationMembers,
       };
     });
   });

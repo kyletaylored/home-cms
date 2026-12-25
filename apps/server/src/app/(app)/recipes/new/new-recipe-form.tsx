@@ -27,7 +27,21 @@ interface ComponentRow {
   label: string;
 }
 
-export function NewRecipeForm() {
+function toSafeHttpUrl(raw: string | null): string | null {
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+interface NewRecipeFormProps {
+  hasAiProvider?: boolean;
+}
+
+export function NewRecipeForm({ hasAiProvider = false }: NewRecipeFormProps) {
   const router = useRouter();
   const { toast } = useToast();
   const [name, setName] = useState("");
@@ -43,13 +57,14 @@ export function NewRecipeForm() {
   const [tags, setTags] = useState<string[]>([]);
   const [source, setSource] = useState<string>("user");
   const [importedSourceUrl, setImportedSourceUrl] = useState<string | null>(null);
+  const [importedExtractionMethod, setImportedExtractionMethod] = useState<"json-ld" | "ai" | null>(null);
   const [unmatchedIngredients, setUnmatchedIngredients] = useState<string[]>([]);
   const [components, setComponents] = useState<ComponentRow[]>([]);
   const [ingredientRows, setIngredientRows] = useState<IngredientRow[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  function handleImportedDraft(draft: ImportedRecipeDraft) {
+  function handleImportedDraft(draft: ImportedRecipeDraft, extractionMethod: "json-ld" | "ai") {
     setName(draft.name);
     setDescription(draft.description ?? "");
     setInstructions(draft.instructions ?? "");
@@ -63,6 +78,7 @@ export function NewRecipeForm() {
     setTags(draft.tags);
     setSource(draft.sourceUrl);
     setImportedSourceUrl(draft.sourceUrl);
+    setImportedExtractionMethod(extractionMethod);
 
     const seen = new Set<string>();
     const matched: IngredientRow[] = [];
@@ -159,27 +175,42 @@ export function NewRecipeForm() {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">Enter a recipe below or pull details from a web page</p>
-        <ImportUrlDialog onImport={handleImportedDraft} />
+        <ImportUrlDialog hasAiProvider={hasAiProvider} onImport={handleImportedDraft} />
       </div>
 
-      {importedSourceUrl && (
-        <Alert
-          variant="info"
-          title="Imported for review"
-          dismissible
-          onDismiss={() => setImportedSourceUrl(null)}
-        >
-          Check the fields below before saving. Source:{" "}
-          <a
-            href={importedSourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-4 break-all"
+      {importedSourceUrl && (() => {
+        const safeHref = toSafeHttpUrl(importedSourceUrl);
+        return (
+          <Alert
+            variant="info"
+            title={
+              importedExtractionMethod === "ai"
+                ? "AI read this page — review before saving"
+                : "Imported for review"
+            }
+            dismissible
+            onDismiss={() => {
+              setImportedSourceUrl(null);
+              setImportedExtractionMethod(null);
+            }}
           >
-            {importedSourceUrl}
-          </a>
-        </Alert>
-      )}
+            Check the fields below before saving.
+            {safeHref ? (
+              <>
+                {" "}Source:{" "}
+                <a
+                  href={safeHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 break-all"
+                >
+                  {safeHref}
+                </a>
+              </>
+            ) : null}
+          </Alert>
+        );
+      })()}
 
       <Field label="Name" required>
         {(control) => (

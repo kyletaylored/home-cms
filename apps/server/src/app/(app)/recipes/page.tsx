@@ -7,10 +7,13 @@ import { PageHeader } from "@/components/page-header";
 import { RecipeCard } from "@/components/recipe-card";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/session";
+import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { recipes as recipesTable } from "@/lib/db/schema";
-import { and, eq, like, gte, lte, sql } from "drizzle-orm";
+import { retrievePexelsKey } from "@/lib/images/pexels";
+import { and, eq, isNull, like, gte, lte, or, sql } from "drizzle-orm";
 import { serializeRecipe } from "@/lib/recipes/serialize";
+import { BulkFetchImagesButton } from "./bulk-fetch-images-button";
 
 export default async function RecipesPage(
   props: {
@@ -25,7 +28,8 @@ export default async function RecipesPage(
   }
 ) {
   const searchParams = await props.searchParams;
-  await requireUser();
+  const user = await requireUser();
+  const canManage = hasRole(user, "family_manager");
 
   const conditions = [];
   if (searchParams.search) conditions.push(like(recipesTable.name, `%${searchParams.search}%`));
@@ -41,7 +45,7 @@ export default async function RecipesPage(
   const page = Math.max(parseInt(searchParams.page ?? "1"), 1);
   const limit = 20;
 
-  const [rows, totalRows] = await Promise.all([
+  const [rows, totalRows, missingImageRows, pexelsKey] = await Promise.all([
     db
       .select()
       .from(recipesTable)
@@ -49,9 +53,16 @@ export default async function RecipesPage(
       .limit(limit)
       .offset((page - 1) * limit),
     db.select({ count: sql<number>`count(*)` }).from(recipesTable).where(whereClause),
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(recipesTable)
+      .where(or(isNull(recipesTable.imageUrl), eq(recipesTable.imageUrl, ""))),
+    retrievePexelsKey(),
   ]);
   const items = await Promise.all(rows.map((r) => serializeRecipe(r)));
   const total = totalRows[0]?.count ?? 0;
+  const missingImageCount = missingImageRows[0]?.count ?? 0;
+  const hasPexelsKey = Boolean(pexelsKey);
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const hasFilters = Boolean(
     searchParams.search ||
@@ -76,6 +87,11 @@ export default async function RecipesPage(
         title="Recipes"
         actions={
           <>
+            <BulkFetchImagesButton
+              hasPexelsKey={hasPexelsKey}
+              missingCount={missingImageCount}
+              canManage={canManage}
+            />
             <Button asChild variant="outline">
               <Link href="/recipes/generate">Generate with AI</Link>
             </Button>

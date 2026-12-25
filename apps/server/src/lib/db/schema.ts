@@ -293,6 +293,9 @@ export const chores = sqliteTable("chores", {
   // differently. See familyMembers.rewardPreference.
   pointsValue: integer("points_value"),
   currencyValueCents: integer("currency_value_cents"),
+  rotationMode: text("rotation_mode").notNull().default("none"), // 'none' | 'per_completion' | 'weekly'
+  rotationIndex: integer("rotation_index").notNull().default(0),
+  rotationAnchorDate: text("rotation_anchor_date"), // nullable ISO YYYY-MM-DD (used for weekly rotation)
   active: integer("active").notNull().default(1), // soft-disable, keeps completion history
   createdByMemberId: text("created_by_member_id").references(() => familyMembers.id, {
     onDelete: "set null",
@@ -317,6 +320,7 @@ export const choreAssignments = sqliteTable(
       .references(() => familyMembers.id, { onDelete: "cascade" }), // this is the current roster, not history — cascades like member_avoidances
     recurrence: text("recurrence").notNull().default("once"), // 'once' | 'daily' | 'weekly'
     recurrenceDays: text("recurrence_days"), // JSON int[] (0=Mon..6=Sun), only used when recurrence='weekly'
+    turnOrder: integer("turn_order").notNull().default(0),
     active: integer("active").notNull().default(1), // pause without losing the schedule setup
     createdAt: text("created_at").default(sql`(datetime('now'))`),
   },

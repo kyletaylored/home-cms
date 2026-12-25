@@ -2820,6 +2820,303 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recipes/images/bulk-fetch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fetch missing recipe images from Pexels (family_manager+)
+         * @description Finds recipes with no imageUrl (optionally filtered by recipeIds, capped at 50 per request), searches Pexels sequentially using each recipe's name, validates the image URL is https://images.pexels.com, downloads up to 5MB with magic-byte validation, saves the image locally, and updates recipes.imageUrl.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        recipeIds?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Bulk fetch summary */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                updated: number;
+                                skipped: number;
+                                failed: number;
+                                totalMissing: number;
+                                remainingMissing: number;
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Invalid request body (VALIDATION_ERROR) or Pexels API key is not configured (IMAGES_NOT_CONFIGURED) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recipes/import-url/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extract a draft recipe from a web address with AI fallback (family_manager+)
+         * @description Fetches an HTML page using the same SSRF-safe fetcher as POST /recipes/import-url. Checks schema.org Recipe JSON-LD first and returns it with extractionMethod "json-ld" without calling AI. When no JSON-LD Recipe is found, strips non-content HTML to plain text (without sending any household or avoidance data) and calls the configured AI provider with a strict timeout and Zod schema validation. Matches ingredient lines to catalog items by whole name only (catalogMatch is null otherwise). Does not save to the database or download remote images.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        url: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Extracted recipe draft */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                recipe: {
+                                    name: string;
+                                    description: string | null;
+                                    instructions: string | null;
+                                    servings: number;
+                                    prepMinutes: number | null;
+                                    cookMinutes: number | null;
+                                    complexity: number | null;
+                                    kidFriendly: number;
+                                    cuisine: string | null;
+                                    foodGroups: string[];
+                                    tags: string[];
+                                    source: string;
+                                    sourceUrl: string;
+                                    imageUrl: string | null;
+                                    ingredients: {
+                                        raw: string;
+                                        name: string;
+                                        quantity: string | null;
+                                        catalogMatch: {
+                                            id: string;
+                                            name: string;
+                                            nameNormalized: string;
+                                            category: string;
+                                            isBuiltin: number;
+                                            groups?: {
+                                                id: string;
+                                                slug: string;
+                                                name: string;
+                                                isAllergen: number;
+                                                isBuiltin: number;
+                                                sortOrder: number;
+                                                ingredientCount?: number;
+                                            }[];
+                                            groupIds?: string[];
+                                        } | null;
+                                    }[];
+                                };
+                                /** @enum {string} */
+                                extractionMethod: "json-ld" | "ai";
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Invalid or disallowed URL (VALIDATION_ERROR), or no AI provider is configured (AI_NOT_CONFIGURED) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Non-HTML response, oversized page, too many redirects, upstream error, no recipe found (RECIPE_IMPORT_FAILED), or unreadable AI response (AI_PARSE_FAILED) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Could not reach the web address */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example RECIPE_IMPORT_FAILED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Page fetch or AI extraction timed out */
+                504: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example RECIPE_IMPORT_FAILED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recipes/{id}": {
         parameters: {
             query?: never;
@@ -4752,6 +5049,9 @@ export interface paths {
                         icon?: string;
                         pointsValue?: number;
                         currencyValueCents?: number;
+                        /** @enum {string} */
+                        rotationMode?: "none" | "per_completion" | "weekly";
+                        rotationAnchorDate?: string | null;
                     };
                 };
             };
@@ -5007,6 +5307,10 @@ export interface paths {
                         icon?: string;
                         pointsValue?: number | null;
                         currencyValueCents?: number | null;
+                        /** @enum {string} */
+                        rotationMode?: "none" | "per_completion" | "weekly";
+                        rotationIndex?: number;
+                        rotationAnchorDate?: string | null;
                         active?: number;
                     };
                 };
@@ -5174,6 +5478,7 @@ export interface paths {
                          */
                         recurrence?: "once" | "daily" | "weekly";
                         recurrenceDays?: number[];
+                        turnOrder?: number;
                     };
                 };
             };
@@ -5391,6 +5696,7 @@ export interface paths {
                         /** @enum {string} */
                         recurrence?: "once" | "daily" | "weekly";
                         recurrenceDays?: number[] | null;
+                        turnOrder?: number;
                         active?: number;
                     };
                 };
@@ -5676,6 +5982,118 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chores/{id}/skip-turn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Skip the current turn on a rotating chore (family_manager or admin only)
+         * @description Advances rotationIndex by 1 without recording a completion or awarding points/cash. Returns the updated rotationIndex and resolved currentTurnMemberId.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Turn skipped */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SkipTurnResponse"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -12542,6 +12960,16 @@ export interface components {
                 reason?: string;
             }[];
         };
+        BulkFetchRecipeImagesRequest: {
+            recipeIds?: string[];
+        };
+        BulkFetchRecipeImagesResponse: {
+            updated: number;
+            skipped: number;
+            failed: number;
+            totalMissing: number;
+            remainingMissing: number;
+        };
         CalendarEvent: {
             id: string;
             title: string;
@@ -12607,6 +13035,7 @@ export interface components {
             /** @enum {string} */
             recurrence: "once" | "daily" | "weekly";
             recurrenceDays: number[] | null;
+            turnOrder?: number;
             active: number;
             createdAt: string;
         };
@@ -12617,6 +13046,10 @@ export interface components {
                 icon: string | null;
                 pointsValue: number | null;
                 currencyValueCents: number | null;
+                /** @enum {string} */
+                rotationMode?: "none" | "per_completion" | "weekly";
+                rotationIndex?: number;
+                rotationAnchorDate?: string | null;
                 active: number;
                 createdByMemberId: string | null;
                 createdAt: string;
@@ -12627,6 +13060,7 @@ export interface components {
                     /** @enum {string} */
                     recurrence: "once" | "daily" | "weekly";
                     recurrenceDays: number[] | null;
+                    turnOrder?: number;
                     active: number;
                     createdAt: string;
                 }[];
@@ -12638,6 +13072,10 @@ export interface components {
             done: boolean;
             completionId?: string | null;
             completedByMemberId?: string | null;
+            /** @enum {string} */
+            rotationMode?: "none" | "per_completion" | "weekly";
+            currentTurnMemberId?: string | null;
+            rotationMembers?: string[];
         };
         ChoreCompletion: {
             id: string;
@@ -12655,6 +13093,10 @@ export interface components {
             icon: string | null;
             pointsValue: number | null;
             currencyValueCents: number | null;
+            /** @enum {string} */
+            rotationMode?: "none" | "per_completion" | "weekly";
+            rotationIndex?: number;
+            rotationAnchorDate?: string | null;
             active: number;
             createdByMemberId: string | null;
             createdAt: string;
@@ -12665,6 +13107,7 @@ export interface components {
                 /** @enum {string} */
                 recurrence: "once" | "daily" | "weekly";
                 recurrenceDays: number[] | null;
+                turnOrder?: number;
                 active: number;
                 createdAt: string;
             }[];
@@ -12700,6 +13143,7 @@ export interface components {
              */
             recurrence?: "once" | "daily" | "weekly";
             recurrenceDays?: number[];
+            turnOrder?: number;
         };
         CreateChoreCompletion: {
             memberId: string;
@@ -12710,6 +13154,9 @@ export interface components {
             icon?: string;
             pointsValue?: number;
             currencyValueCents?: number;
+            /** @enum {string} */
+            rotationMode?: "none" | "per_completion" | "weekly";
+            rotationAnchorDate?: string | null;
         };
         CreateEntry: {
             dayOfWeek: number;
@@ -12886,6 +13333,48 @@ export interface components {
                 optional: boolean;
             }[];
             instructions: string;
+        };
+        ImportRecipeUrlAiResponse: {
+            recipe: {
+                name: string;
+                description: string | null;
+                instructions: string | null;
+                servings: number;
+                prepMinutes: number | null;
+                cookMinutes: number | null;
+                complexity: number | null;
+                kidFriendly: number;
+                cuisine: string | null;
+                foodGroups: string[];
+                tags: string[];
+                source: string;
+                sourceUrl: string;
+                imageUrl: string | null;
+                ingredients: {
+                    raw: string;
+                    name: string;
+                    quantity: string | null;
+                    catalogMatch: {
+                        id: string;
+                        name: string;
+                        nameNormalized: string;
+                        category: string;
+                        isBuiltin: number;
+                        groups?: {
+                            id: string;
+                            slug: string;
+                            name: string;
+                            isAllergen: number;
+                            isBuiltin: number;
+                            sortOrder: number;
+                            ingredientCount?: number;
+                        }[];
+                        groupIds?: string[];
+                    } | null;
+                }[];
+            };
+            /** @enum {string} */
+            extractionMethod: "json-ld" | "ai";
         };
         ImportRecipeUrlRequest: {
             url: string;
@@ -13413,6 +13902,11 @@ export interface components {
                 checkedByMemberId?: string | null;
             }[];
         };
+        SkipTurnResponse: {
+            choreId: string;
+            rotationIndex: number;
+            currentTurnMemberId: string | null;
+        };
         SmtpSettingsRequest: {
             host: string;
             port: number;
@@ -13560,6 +14054,7 @@ export interface components {
             /** @enum {string} */
             recurrence?: "once" | "daily" | "weekly";
             recurrenceDays?: number[] | null;
+            turnOrder?: number;
             active?: number;
         };
         UpdateChore: {
@@ -13567,6 +14062,10 @@ export interface components {
             icon?: string;
             pointsValue?: number | null;
             currencyValueCents?: number | null;
+            /** @enum {string} */
+            rotationMode?: "none" | "per_completion" | "weekly";
+            rotationIndex?: number;
+            rotationAnchorDate?: string | null;
             active?: number;
         };
         UpdateDashboardWidgetConfigRequest: {

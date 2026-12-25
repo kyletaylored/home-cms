@@ -11,6 +11,7 @@ import {
   ImportedRecipeIngredientSchema,
   ImportedRecipeDraftSchema,
   ImportRecipeUrlResponseSchema,
+  ImportRecipeUrlAiResponseSchema,
   IngredientSchema,
   RecipeComponentSchema,
   IngredientGroupSchema,
@@ -43,6 +44,7 @@ import {
   CreateChoreAssignmentSchema,
   UpdateChoreAssignmentSchema,
   ChoreBoardItemSchema,
+  SkipTurnResponseSchema,
   ChoreCompletionSchema,
   CreateChoreCompletionSchema,
   RewardSchema,
@@ -97,6 +99,7 @@ export type ImportRecipeUrlRequest = z.infer<typeof ImportRecipeUrlRequestSchema
 export type ImportedRecipeIngredient = z.infer<typeof ImportedRecipeIngredientSchema>;
 export type ImportedRecipeDraft = z.infer<typeof ImportedRecipeDraftSchema>;
 export type ImportRecipeUrlResponse = z.infer<typeof ImportRecipeUrlResponseSchema>;
+export type ImportRecipeUrlAiResponse = z.infer<typeof ImportRecipeUrlAiResponseSchema>;
 export type Ingredient = z.infer<typeof IngredientSchema>;
 export type RecipeComponent = z.infer<typeof RecipeComponentSchema>;
 export type IngredientGroup = z.infer<typeof IngredientGroupSchema>;
@@ -129,6 +132,7 @@ export type ChoreAssignment = z.infer<typeof ChoreAssignmentSchema>;
 export type CreateChoreAssignment = z.infer<typeof CreateChoreAssignmentSchema>;
 export type UpdateChoreAssignment = z.infer<typeof UpdateChoreAssignmentSchema>;
 export type ChoreBoardItem = z.infer<typeof ChoreBoardItemSchema>;
+export type SkipTurnResponse = z.infer<typeof SkipTurnResponseSchema>;
 export type ChoreCompletion = z.infer<typeof ChoreCompletionSchema>;
 export type CreateChoreCompletion = z.infer<typeof CreateChoreCompletionSchema>;
 export type Reward = z.infer<typeof RewardSchema>;
