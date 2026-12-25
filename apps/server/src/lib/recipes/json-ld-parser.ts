@@ -231,7 +231,8 @@ function extractInstructionLines(value: unknown, depth = 0): string[] {
   if (Array.isArray(value)) {
     const lines: string[] = [];
     for (const item of value) {
-      lines.push(...extractInstructionLines(item, depth + 1));
+      // Not push(...lines): a very long list would exceed the argument limit and throw.
+      for (const line of extractInstructionLines(item, depth + 1)) lines.push(line);
     }
     return lines;
   }
@@ -247,7 +248,7 @@ function extractInstructionLines(value: unknown, depth = 0): string[] {
         if (heading) sectionLines.push(`## ${heading}`);
       }
       if (obj.itemListElement) {
-        sectionLines.push(...extractInstructionLines(obj.itemListElement, depth + 1));
+        for (const line of extractInstructionLines(obj.itemListElement, depth + 1)) sectionLines.push(line);
       }
       return sectionLines;
     }
@@ -284,8 +285,10 @@ function formatInstructions(value: unknown): string | null {
   return formatted.join("\n");
 }
 
+const MAX_INGREDIENT_LINE_LENGTH = 500;
+
 export function parseIngredientLine(rawLine: string): ParsedRecipeIngredient {
-  const raw = cleanText(rawLine);
+  const raw = cleanText(rawLine).slice(0, MAX_INGREDIENT_LINE_LENGTH);
   if (!raw) return { raw: "", name: "", quantity: null };
 
   // Match a leading numeric/fraction/range quantity, e.g. "1 1/2", "2-3", "2 to 3", "½", "0.5"
@@ -396,7 +399,8 @@ function isWhitespaceChar(code: number): boolean {
 
 function extractJsonLdPayloads(html: string): unknown[] {
   const payloads: unknown[] = [];
-  const lower = html.toLowerCase();
+  // ASCII only, so positions match `html`: toLowerCase() turns "İ" into two characters.
+  const lower = html.replace(/[A-Z]+/g, (letters) => letters.toLowerCase());
   const len = lower.length;
   let pos = 0;
 
@@ -430,21 +434,15 @@ function extractJsonLdPayloads(html: string): unknown[] {
     while (searchFrom < len) {
       const candidate = lower.indexOf("</script", searchFrom);
       if (candidate === -1) break;
-      const gt = lower.indexOf(">", candidate + 8);
-      if (gt === -1) break;
-      let onlyWhitespace = true;
-      for (let i = candidate + 8; i < gt; i++) {
-        if (!isWhitespaceChar(lower.charCodeAt(i))) {
-          onlyWhitespace = false;
-          break;
-        }
-      }
-      if (onlyWhitespace) {
+      // Stop at the first other character. Looking ahead for ">" from every candidate takes quadratic time.
+      let end = candidate + 8;
+      while (end < len && isWhitespaceChar(lower.charCodeAt(end))) end++;
+      if (lower.charCodeAt(end) === 62 /* > */) {
         closeStart = candidate;
-        closeEnd = gt;
+        closeEnd = end;
         break;
       }
-      searchFrom = candidate + 8;
+      searchFrom = end;
     }
 
     if (closeStart === -1 || closeEnd === -1) break;

@@ -2439,7 +2439,7 @@ export interface paths {
         put?: never;
         /**
          * Extract a draft recipe from a web address (family_manager+)
-         * @description Fetches an HTML page from a public http/https URL (blocking private/local/reserved IPv4 and IPv6 addresses, including after redirects, with DNS IP pinning, strict timeout, content-type check, and a 2 MB streaming limit), extracts schema.org Recipe JSON-LD, and matches ingredient lines against the catalog. Does not save to the database or download remote images; returns a draft for user review.
+         * @description Fetches an HTML page from a public http/https URL (blocking private/local/reserved IPv4 and IPv6 addresses, including after redirects, with DNS IP pinning, strict timeout, content-type check, and a 2 MB streaming limit), extracts schema.org Recipe JSON-LD, and matches ingredient lines to catalog items by whole name (catalogMatch is null otherwise). Does not save to the database or download remote images; returns a draft for user review.
          */
         post: {
             parameters: {
@@ -2562,7 +2562,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Non-HTML response, oversized page, too many redirects, upstream error, or no schema.org Recipe found */
+                /** @description Non-HTML response, oversized page, too many redirects, upstream error, or no readable schema.org Recipe found */
                 422: {
                     headers: {
                         [name: string]: unknown;

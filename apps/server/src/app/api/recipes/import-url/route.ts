@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { eq, sql } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { ImportRecipeUrlRequestSchema, type CatalogItem } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
@@ -12,14 +12,10 @@ import { parseRecipeFromHtml } from "@/lib/recipes/json-ld-parser";
 
 const MAX_IMPORTED_INGREDIENTS = 100;
 
-function escapeLikePattern(value: string): string {
-  return value.replace(/[\\%_]/g, "\\$&");
-}
-
 function normalizeForCatalogLookup(name: string): string {
   // Strip trailing parenthetical or comma-separated preparation notes for matching.
   return name
-    .replace(/\([^)]*\)/g, " ")
+    .replace(/\([^()]*\)/g, " ") // not [^)]*: many unclosed "(" would take quadratic time
     .split(",", 1)[0]!
     .toLowerCase()
     .replace(/\s+/g, " ")
@@ -36,24 +32,28 @@ function toCatalogItem(row: typeof ingredientCatalog.$inferSelect): CatalogItem 
   };
 }
 
+/** The name itself, then simple singular and plural forms: the catalog has "eggs" and "onion". */
+function nameVariants(name: string): string[] {
+  const variants = [name, `${name}s`, `${name}es`];
+  if (name.endsWith("ies")) variants.push(`${name.slice(0, -3)}y`);
+  if (name.endsWith("y")) variants.push(`${name.slice(0, -1)}ies`);
+  if (name.endsWith("es")) variants.push(name.slice(0, -2));
+  if (name.endsWith("s")) variants.push(name.slice(0, -1));
+  return variants;
+}
+
+/**
+ * Whole names only. A partial match ("cream" to "sour cream") would look right in the form and could hide something a
+ * family member avoids, so anything else goes to the form's list of ingredients to pick by hand.
+ */
 async function findCatalogMatch(name: string): Promise<CatalogItem | null> {
   const normalized = normalizeForCatalogLookup(name);
   if (!normalized) return null;
 
-  const exact = await db
-    .select()
-    .from(ingredientCatalog)
-    .where(eq(ingredientCatalog.nameNormalized, normalized))
-    .limit(1);
-  if (exact[0]) return toCatalogItem(exact[0]);
-
-  const escaped = escapeLikePattern(normalized);
-  const partial = await db
-    .select()
-    .from(ingredientCatalog)
-    .where(sql`${ingredientCatalog.nameNormalized} LIKE ${`%${escaped}%`} ESCAPE '\\'`)
-    .limit(1);
-  return partial[0] ? toCatalogItem(partial[0]) : null;
+  const variants = nameVariants(normalized);
+  const rows = await db.select().from(ingredientCatalog).where(inArray(ingredientCatalog.nameNormalized, variants));
+  rows.sort((a, b) => variants.indexOf(a.nameNormalized) - variants.indexOf(b.nameNormalized));
+  return rows[0] ? toCatalogItem(rows[0]) : null;
 }
 
 function mapSafeFetchError(error: SafeFetchError): {
@@ -136,7 +136,13 @@ export async function POST(request: NextRequest) {
     return err(ErrorCodes.INTERNAL, "Unexpected error while importing recipe", 500);
   }
 
-  const parsedRecipe = parseRecipeFromHtml(fetchResult.html);
+  let parsedRecipe;
+  try {
+    parsedRecipe = parseRecipeFromHtml(fetchResult.html);
+  } catch (error) {
+    console.error("[recipe-import] Reading the page failed:", error);
+    return err(ErrorCodes.RECIPE_IMPORT_FAILED, "The recipe on that page couldn't be read", 422);
+  }
   if (!parsedRecipe) {
     return err(
       ErrorCodes.RECIPE_IMPORT_FAILED,

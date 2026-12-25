@@ -345,7 +345,7 @@ export function NewRecipeForm() {
             dismissible
             onDismiss={() => setUnmatchedIngredients([])}
           >
-            <p className="mb-2">These lines were not matched to the catalog. Pick them manually if needed:</p>
+            <p className="mb-2">These lines aren&apos;t in the ingredient list above, so they won&apos;t be saved, put on the shopping list or checked against what your family avoids. Add the ones that matter:</p>
             <ul className="list-inside list-disc space-y-0.5 text-sm">
               {unmatchedIngredients.map((line, i) => (
                 <li key={i}>{line}</li>
