@@ -706,6 +706,8 @@ components:
             type: number
             minimum: 0
             maximum: 6
+        turnOrder:
+          type: integer
         active:
           type: number
         createdAt:
@@ -740,6 +742,18 @@ components:
               type:
                 - number
                 - "null"
+            rotationMode:
+              type: string
+              enum:
+                - none
+                - per_completion
+                - weekly
+            rotationIndex:
+              type: integer
+            rotationAnchorDate:
+              type:
+                - string
+                - "null"
             active:
               type: number
             createdByMemberId:
@@ -773,6 +787,8 @@ components:
                       type: number
                       minimum: 0
                       maximum: 6
+                  turnOrder:
+                    type: integer
                   active:
                     type: number
                   createdAt:
@@ -816,6 +832,20 @@ components:
           type:
             - string
             - "null"
+        rotationMode:
+          type: string
+          enum:
+            - none
+            - per_completion
+            - weekly
+        currentTurnMemberId:
+          type:
+            - string
+            - "null"
+        rotationMembers:
+          type: array
+          items:
+            type: string
       required:
         - chore
         - assignmentId
@@ -872,6 +902,18 @@ components:
           type:
             - number
             - "null"
+        rotationMode:
+          type: string
+          enum:
+            - none
+            - per_completion
+            - weekly
+        rotationIndex:
+          type: integer
+        rotationAnchorDate:
+          type:
+            - string
+            - "null"
         active:
           type: number
         createdByMemberId:
@@ -905,6 +947,8 @@ components:
                   type: number
                   minimum: 0
                   maximum: 6
+              turnOrder:
+                type: integer
               active:
                 type: number
               createdAt:
@@ -1014,6 +1058,9 @@ components:
             type: number
             minimum: 0
             maximum: 6
+        turnOrder:
+          type: integer
+          minimum: 0
       required:
         - memberId
     CreateChoreCompletion:
@@ -1040,6 +1087,17 @@ components:
         currencyValueCents:
           type: integer
           minimum: 0
+        rotationMode:
+          type: string
+          enum:
+            - none
+            - per_completion
+            - weekly
+        rotationAnchorDate:
+          type:
+            - string
+            - "null"
+          pattern: ^\d{4}-\d{2}-\d{2}$
       required:
         - name
     CreateEntry:
@@ -3393,6 +3451,21 @@ components:
         - weekStart
         - needToBuy
         - checkPantry
+    SkipTurnResponse:
+      type: object
+      properties:
+        choreId:
+          type: string
+        rotationIndex:
+          type: integer
+        currentTurnMemberId:
+          type:
+            - string
+            - "null"
+      required:
+        - choreId
+        - rotationIndex
+        - currentTurnMemberId
     SmtpSettingsRequest:
       type: object
       properties:
@@ -3878,6 +3951,9 @@ components:
             type: number
             minimum: 0
             maximum: 6
+        turnOrder:
+          type: integer
+          minimum: 0
         active:
           type: number
     UpdateChore:
@@ -3898,6 +3974,19 @@ components:
             - integer
             - "null"
           minimum: 0
+        rotationMode:
+          type: string
+          enum:
+            - none
+            - per_completion
+            - weekly
+        rotationIndex:
+          type: integer
+        rotationAnchorDate:
+          type:
+            - string
+            - "null"
+          pattern: ^\d{4}-\d{2}-\d{2}$
         active:
           type: number
     UpdateDashboardWidgetConfigRequest:
@@ -10471,6 +10560,17 @@ paths:
                 currencyValueCents:
                   type: integer
                   minimum: 0
+                rotationMode:
+                  type: string
+                  enum:
+                    - none
+                    - per_completion
+                    - weekly
+                rotationAnchorDate:
+                  type:
+                    - string
+                    - "null"
+                  pattern: ^\d{4}-\d{2}-\d{2}$
               required:
                 - name
       responses:
@@ -10710,6 +10810,19 @@ paths:
                     - integer
                     - "null"
                   minimum: 0
+                rotationMode:
+                  type: string
+                  enum:
+                    - none
+                    - per_completion
+                    - weekly
+                rotationIndex:
+                  type: integer
+                rotationAnchorDate:
+                  type:
+                    - string
+                    - "null"
+                  pattern: ^\d{4}-\d{2}-\d{2}$
                 active:
                   type: number
       responses:
@@ -11041,6 +11154,9 @@ paths:
                     type: number
                     minimum: 0
                     maximum: 6
+                turnOrder:
+                  type: integer
+                  minimum: 0
               required:
                 - memberId
       responses:
@@ -11229,6 +11345,9 @@ paths:
                     type: number
                     minimum: 0
                     maximum: 6
+                turnOrder:
+                  type: integer
+                  minimum: 0
                 active:
                   type: number
       responses:
@@ -11639,6 +11758,140 @@ paths:
                     type:
                       - object
                       - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "404":
+          description: No resource exists with the given id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: NOT_FOUND
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /chores/{id}/skip-turn:
+    post:
+      tags:
+        - Chores
+      summary: Skip the current turn on a rotating chore (family_manager or admin only)
+      description: Advances rotationIndex by 1 without recording a completion or
+        awarding points/cash. Returns the updated rotationIndex and resolved
+        currentTurnMemberId.
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Turn skipped
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SkipTurnResponse"
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "400":
+          description: Validation failed — see error.message for the Zod issue
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
                     properties:
                       code:
                         type: string

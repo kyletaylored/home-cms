@@ -43,6 +43,7 @@ import {
   CreateChoreAssignmentSchema,
   UpdateChoreAssignmentSchema,
   ChoreBoardItemSchema,
+  SkipTurnResponseSchema,
   ChoreCompletionSchema,
   CreateChoreCompletionSchema,
   RewardSchema,
@@ -129,6 +130,7 @@ export type ChoreAssignment = z.infer<typeof ChoreAssignmentSchema>;
 export type CreateChoreAssignment = z.infer<typeof CreateChoreAssignmentSchema>;
 export type UpdateChoreAssignment = z.infer<typeof UpdateChoreAssignmentSchema>;
 export type ChoreBoardItem = z.infer<typeof ChoreBoardItemSchema>;
+export type SkipTurnResponse = z.infer<typeof SkipTurnResponseSchema>;
 export type ChoreCompletion = z.infer<typeof ChoreCompletionSchema>;
 export type CreateChoreCompletion = z.infer<typeof CreateChoreCompletionSchema>;
 export type Reward = z.infer<typeof RewardSchema>;

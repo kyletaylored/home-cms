@@ -241,6 +241,27 @@ export function registerChoreAndRewardPaths(registry: OpenAPIRegistry) {
   });
 
   registry.registerPath({
+    method: "post",
+    path: "/chores/{id}/skip-turn",
+    tags: ["Chores"],
+    summary: "Skip the current turn on a rotating chore (family_manager or admin only)",
+    description:
+      "Advances rotationIndex by 1 without recording a completion or awarding points/cash. " +
+      "Returns the updated rotationIndex and resolved currentTurnMemberId.",
+    security: bearerAuth,
+    request: {
+      params: z.object({ id: z.string() }),
+    },
+    responses: {
+      200: jsonResponse(Schemas.SkipTurnResponse, "Turn skipped"),
+      400: commonErrors[400],
+      401: commonErrors[401],
+      403: commonErrors[403],
+      404: notFound,
+    },
+  });
+
+  registry.registerPath({
     method: "get",
     path: "/chores/board",
     tags: ["Chores"],

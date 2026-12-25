@@ -9,6 +9,8 @@ import { chores, choreAssignments, familyMembers } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
+import { sortAssignmentsByTurnOrder } from "@/lib/chores/rotation";
+
 export async function GET(request: NextRequest) {
   const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
@@ -16,10 +18,9 @@ export async function GET(request: NextRequest) {
   const allChores = await db.select().from(chores);
   const withAssignments = await Promise.all(
     allChores.map(async (chore) => {
-      const assignments = await db
-        .select()
-        .from(choreAssignments)
-        .where(eq(choreAssignments.choreId, chore.id));
+      const assignments = sortAssignmentsByTurnOrder(
+        await db.select().from(choreAssignments).where(eq(choreAssignments.choreId, chore.id)),
+      );
       return {
         ...chore,
         assignments: assignments.map((a) => ({
@@ -42,12 +43,20 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const parsed = CreateChoreSchema.safeParse(body);
   if (!parsed.success) {
-    return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+    return err(ErrorCodes.VALIDATION_ERROR, "Invalid chore details", 400);
   }
 
   const creatorMember = await db.query.familyMembers.findFirst({
     where: eq(familyMembers.userId, authResult.user.id),
   });
+
+  const rotationMode = parsed.data.rotationMode ?? "none";
+  const rotationAnchorDate =
+    parsed.data.rotationAnchorDate !== undefined
+      ? parsed.data.rotationAnchorDate
+      : rotationMode === "weekly"
+        ? new Date().toISOString().slice(0, 10)
+        : null;
 
   const chore = {
     id: randomUUID(),
@@ -55,6 +64,9 @@ export async function POST(request: NextRequest) {
     icon: parsed.data.icon ?? null,
     pointsValue: parsed.data.pointsValue ?? null,
     currencyValueCents: parsed.data.currencyValueCents ?? null,
+    rotationMode,
+    rotationIndex: 0,
+    rotationAnchorDate,
     createdByMemberId: creatorMember?.id ?? null,
   };
   await db.insert(chores).values(chore);

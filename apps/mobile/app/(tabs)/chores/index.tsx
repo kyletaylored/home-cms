@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { ScrollView, View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { DEFAULT_MEMBER_COLOR, THEME, type ChoreBoardItem } from "@home-cms/shared";
+import { DEFAULT_MEMBER_COLOR, THEME, type ChoreBoardItem, type FamilyMember } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
 import type { ApiData } from "@/lib/api/contract";
 
@@ -13,13 +13,33 @@ function rewardLabel(chore: ChoreBoardItem["chore"]): string {
   return parts.join(" · ");
 }
 
-function ChoreCard({ item, onPress }: { item: ChoreBoardItem; onPress: () => void }) {
+function rotationLabel(item: ChoreBoardItem, members: FamilyMember[]): string | null {
+  if (!item.rotationMode || item.rotationMode === "none") return null;
+  const order = item.rotationMembers ?? [];
+  if (order.length < 2 || !item.currentTurnMemberId) return null;
+  const idx = order.indexOf(item.currentTurnMemberId);
+  if (idx === -1) return "Taking turns";
+  const nextId = order[(idx + 1) % order.length];
+  const nextName = members.find((m) => m.id === nextId)?.name;
+  return nextName ? `Taking turns · Next: ${nextName}` : "Taking turns";
+}
+
+function ChoreCard({
+  item,
+  members,
+  onPress,
+}: {
+  item: ChoreBoardItem;
+  members: FamilyMember[];
+  onPress: () => void;
+}) {
+  const turnText = rotationLabel(item, members);
   return (
     <Pressable
       onPress={onPress}
       disabled={item.done}
       accessibilityRole="button"
-      accessibilityLabel={`${item.chore.name}${item.done ? ", done" : ""}`}
+      accessibilityLabel={`${item.chore.name}${turnText ? `, ${turnText}` : ""}${item.done ? ", done" : ""}`}
       accessibilityState={{ disabled: item.done }}
       className={`flex-row items-center gap-3 rounded-lg border border-border bg-card p-4 ${item.done ? "opacity-50" : ""}`}
       style={{ minHeight: 72 }}
@@ -40,6 +60,7 @@ function ChoreCard({ item, onPress }: { item: ChoreBoardItem; onPress: () => voi
       <View className="flex-1">
         <Text className={`font-medium text-foreground ${item.done ? "line-through" : ""}`}>{item.chore.name}</Text>
         <Text className="text-xs text-muted-foreground">{rewardLabel(item.chore)}</Text>
+        {turnText ? <Text className="text-xs text-muted-foreground">{turnText}</Text> : null}
       </View>
     </Pressable>
   );
@@ -103,7 +124,7 @@ export default function ChoresScreen() {
               </View>
               <View className="gap-2">
                 {memberItems.map((item) => (
-                  <ChoreCard key={`${item.chore.id}-${item.memberId}`} item={item} onPress={() => handlePress(item)} />
+                  <ChoreCard key={`${item.chore.id}-${item.memberId}`} item={item} members={members} onPress={() => handlePress(item)} />
                 ))}
               </View>
             </View>
@@ -117,7 +138,7 @@ export default function ChoresScreen() {
               {dueItems
                 .filter((i) => !i.memberId)
                 .map((item) => (
-                  <ChoreCard key={item.chore.id} item={item} onPress={() => handlePress(item)} />
+                  <ChoreCard key={item.chore.id} item={item} members={members} onPress={() => handlePress(item)} />
                 ))}
             </View>
           </View>
@@ -128,7 +149,7 @@ export default function ChoresScreen() {
             <Text className="text-sm font-medium text-muted-foreground">Done today</Text>
             <View className="gap-2">
               {doneItems.map((item) => (
-                <ChoreCard key={`${item.chore.id}-${item.memberId ?? "anyone"}`} item={item} onPress={() => {}} />
+                <ChoreCard key={`${item.chore.id}-${item.memberId ?? "anyone"}`} item={item} members={members} onPress={() => {}} />
               ))}
             </View>
           </View>

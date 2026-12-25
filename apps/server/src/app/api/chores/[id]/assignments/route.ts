@@ -9,15 +9,16 @@ import { chores, choreAssignments } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
+import { sortAssignmentsByTurnOrder } from "@/lib/chores/rotation";
+
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
 
-  const assignments = await db
-    .select()
-    .from(choreAssignments)
-    .where(eq(choreAssignments.choreId, params.id));
+  const assignments = sortAssignmentsByTurnOrder(
+    await db.select().from(choreAssignments).where(eq(choreAssignments.choreId, params.id)),
+  );
 
   return ok(
     assignments.map((a) => ({
@@ -40,17 +41,14 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   const body = await request.json().catch(() => null);
   const parsed = CreateChoreAssignmentSchema.safeParse(body);
   if (!parsed.success) {
-    return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+    return err(ErrorCodes.VALIDATION_ERROR, "Invalid assignment details", 400);
   }
 
-  const existing = await db
+  const allExisting = await db
     .select()
     .from(choreAssignments)
-    .where(
-      and(eq(choreAssignments.choreId, params.id), eq(choreAssignments.memberId, parsed.data.memberId)),
-    )
-    .limit(1);
-  if (existing.length > 0) {
+    .where(eq(choreAssignments.choreId, params.id));
+  if (allExisting.some((a) => a.memberId === parsed.data.memberId)) {
     return err(
       ErrorCodes.CONFLICT,
       "This chore is already assigned to that person — update the existing assignment instead",
@@ -58,12 +56,14 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     );
   }
 
+  const maxOrder = allExisting.reduce((max, a) => Math.max(max, a.turnOrder ?? 0), -1);
   const assignment = {
     id: randomUUID(),
     choreId: params.id,
     memberId: parsed.data.memberId,
     recurrence: parsed.data.recurrence,
     recurrenceDays: parsed.data.recurrenceDays ? JSON.stringify(parsed.data.recurrenceDays) : null,
+    turnOrder: parsed.data.turnOrder ?? maxOrder + 1,
   };
   await db.insert(choreAssignments).values(assignment);
 

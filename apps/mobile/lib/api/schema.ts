@@ -4752,6 +4752,9 @@ export interface paths {
                         icon?: string;
                         pointsValue?: number;
                         currencyValueCents?: number;
+                        /** @enum {string} */
+                        rotationMode?: "none" | "per_completion" | "weekly";
+                        rotationAnchorDate?: string | null;
                     };
                 };
             };
@@ -5007,6 +5010,10 @@ export interface paths {
                         icon?: string;
                         pointsValue?: number | null;
                         currencyValueCents?: number | null;
+                        /** @enum {string} */
+                        rotationMode?: "none" | "per_completion" | "weekly";
+                        rotationIndex?: number;
+                        rotationAnchorDate?: string | null;
                         active?: number;
                     };
                 };
@@ -5174,6 +5181,7 @@ export interface paths {
                          */
                         recurrence?: "once" | "daily" | "weekly";
                         recurrenceDays?: number[];
+                        turnOrder?: number;
                     };
                 };
             };
@@ -5391,6 +5399,7 @@ export interface paths {
                         /** @enum {string} */
                         recurrence?: "once" | "daily" | "weekly";
                         recurrenceDays?: number[] | null;
+                        turnOrder?: number;
                         active?: number;
                     };
                 };
@@ -5676,6 +5685,118 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chores/{id}/skip-turn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Skip the current turn on a rotating chore (family_manager or admin only)
+         * @description Advances rotationIndex by 1 without recording a completion or awarding points/cash. Returns the updated rotationIndex and resolved currentTurnMemberId.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Turn skipped */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SkipTurnResponse"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -12607,6 +12728,7 @@ export interface components {
             /** @enum {string} */
             recurrence: "once" | "daily" | "weekly";
             recurrenceDays: number[] | null;
+            turnOrder?: number;
             active: number;
             createdAt: string;
         };
@@ -12617,6 +12739,10 @@ export interface components {
                 icon: string | null;
                 pointsValue: number | null;
                 currencyValueCents: number | null;
+                /** @enum {string} */
+                rotationMode?: "none" | "per_completion" | "weekly";
+                rotationIndex?: number;
+                rotationAnchorDate?: string | null;
                 active: number;
                 createdByMemberId: string | null;
                 createdAt: string;
@@ -12627,6 +12753,7 @@ export interface components {
                     /** @enum {string} */
                     recurrence: "once" | "daily" | "weekly";
                     recurrenceDays: number[] | null;
+                    turnOrder?: number;
                     active: number;
                     createdAt: string;
                 }[];
@@ -12638,6 +12765,10 @@ export interface components {
             done: boolean;
             completionId?: string | null;
             completedByMemberId?: string | null;
+            /** @enum {string} */
+            rotationMode?: "none" | "per_completion" | "weekly";
+            currentTurnMemberId?: string | null;
+            rotationMembers?: string[];
         };
         ChoreCompletion: {
             id: string;
@@ -12655,6 +12786,10 @@ export interface components {
             icon: string | null;
             pointsValue: number | null;
             currencyValueCents: number | null;
+            /** @enum {string} */
+            rotationMode?: "none" | "per_completion" | "weekly";
+            rotationIndex?: number;
+            rotationAnchorDate?: string | null;
             active: number;
             createdByMemberId: string | null;
             createdAt: string;
@@ -12665,6 +12800,7 @@ export interface components {
                 /** @enum {string} */
                 recurrence: "once" | "daily" | "weekly";
                 recurrenceDays: number[] | null;
+                turnOrder?: number;
                 active: number;
                 createdAt: string;
             }[];
@@ -12700,6 +12836,7 @@ export interface components {
              */
             recurrence?: "once" | "daily" | "weekly";
             recurrenceDays?: number[];
+            turnOrder?: number;
         };
         CreateChoreCompletion: {
             memberId: string;
@@ -12710,6 +12847,9 @@ export interface components {
             icon?: string;
             pointsValue?: number;
             currencyValueCents?: number;
+            /** @enum {string} */
+            rotationMode?: "none" | "per_completion" | "weekly";
+            rotationAnchorDate?: string | null;
         };
         CreateEntry: {
             dayOfWeek: number;
@@ -13413,6 +13553,11 @@ export interface components {
                 checkedByMemberId?: string | null;
             }[];
         };
+        SkipTurnResponse: {
+            choreId: string;
+            rotationIndex: number;
+            currentTurnMemberId: string | null;
+        };
         SmtpSettingsRequest: {
             host: string;
             port: number;
@@ -13560,6 +13705,7 @@ export interface components {
             /** @enum {string} */
             recurrence?: "once" | "daily" | "weekly";
             recurrenceDays?: number[] | null;
+            turnOrder?: number;
             active?: number;
         };
         UpdateChore: {
@@ -13567,6 +13713,10 @@ export interface components {
             icon?: string;
             pointsValue?: number | null;
             currencyValueCents?: number | null;
+            /** @enum {string} */
+            rotationMode?: "none" | "per_completion" | "weekly";
+            rotationIndex?: number;
+            rotationAnchorDate?: string | null;
             active?: number;
         };
         UpdateDashboardWidgetConfigRequest: {

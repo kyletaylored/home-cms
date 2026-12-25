@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
-import { eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { CreateChoreCompletionSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
-import { chores, choreCompletions, familyMembers, users } from "@/lib/db/schema";
+import { chores, choreAssignments, choreCompletions, familyMembers, users } from "@/lib/db/schema";
 import { resolveReward } from "@/lib/chores/resolveReward";
 import { emitNotification } from "@/lib/notifications/emit";
 import { ok, err } from "@/lib/api/response";
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   const body = await request.json().catch(() => null);
   const parsed = CreateChoreCompletionSchema.safeParse(body);
   if (!parsed.success) {
-    return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+    return err(ErrorCodes.VALIDATION_ERROR, "Invalid completion request", 400);
   }
 
   const member = await db.query.familyMembers.findFirst({
@@ -44,7 +44,23 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     rewardType,
     rewardAmount,
   };
-  await db.insert(choreCompletions).values(completion);
+  await db.transaction((tx) => {
+    tx.insert(choreCompletions).values(completion).run();
+
+    if (chore.rotationMode === "per_completion") {
+      const activeAssignments = tx
+        .select({ id: choreAssignments.id })
+        .from(choreAssignments)
+        .where(and(eq(choreAssignments.choreId, params.id), eq(choreAssignments.active, 1)))
+        .all();
+      if (activeAssignments.length >= 2) {
+        tx.update(chores)
+          .set({ rotationIndex: sql`${chores.rotationIndex} + 1` })
+          .where(eq(chores.id, params.id))
+          .run();
+      }
+    }
+  });
 
   // Notify managers/admins (parents), not the completing member themselves
   // — even if a manager completes their own chore, they don't need a

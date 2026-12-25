@@ -5,6 +5,7 @@ import {
   MEAL_SLOTS,
   MEAL_ENTRY_KINDS,
   CHORE_RECURRENCES,
+  CHORE_ROTATION_MODES,
   REWARD_CURRENCIES,
   BANK_TRANSACTION_TYPES,
   CALENDAR_SOURCE_TYPES,
@@ -402,6 +403,11 @@ export const KidsPickWithRecipeSchema = z.object({
   recipe: RecipeSchema.nullable(),
 });
 
+function isRealIsoDate(value: string): boolean {
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
 // Chores — name/reward config only; who does it and on what schedule lives
 // on ChoreAssignmentSchema, since one chore can be assigned to multiple
 // people who each need their own schedule and completion history.
@@ -411,6 +417,9 @@ export const ChoreSchema = z.object({
   icon: z.string().nullable(),
   pointsValue: z.number().nullable(),
   currencyValueCents: z.number().nullable(),
+  rotationMode: z.enum(CHORE_ROTATION_MODES).optional(),
+  rotationIndex: z.number().int().optional(),
+  rotationAnchorDate: z.string().nullable().optional(),
   active: z.number(),
   createdByMemberId: z.string().nullable(),
   createdAt: z.string(),
@@ -423,6 +432,13 @@ export const CreateChoreSchema = z
     icon: z.string().optional(),
     pointsValue: z.number().int().min(0).optional(),
     currencyValueCents: z.number().int().min(0).optional(),
+    rotationMode: z.enum(CHORE_ROTATION_MODES).optional(),
+    rotationAnchorDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "rotationAnchorDate must be YYYY-MM-DD")
+      .refine(isRealIsoDate, { message: "rotationAnchorDate must be a real date" })
+      .nullable()
+      .optional(),
   })
   .refine((data) => data.pointsValue != null || data.currencyValueCents != null, {
     message: "A chore must offer at least one of pointsValue or currencyValueCents",
@@ -432,6 +448,14 @@ export const UpdateChoreSchema = z.object({
   icon: z.string().optional(),
   pointsValue: z.number().int().min(0).nullable().optional(),
   currencyValueCents: z.number().int().min(0).nullable().optional(),
+  rotationMode: z.enum(CHORE_ROTATION_MODES).optional(),
+  rotationIndex: z.number().int().optional(),
+  rotationAnchorDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "rotationAnchorDate must be YYYY-MM-DD")
+    .refine(isRealIsoDate, { message: "rotationAnchorDate must be a real date" })
+    .nullable()
+    .optional(),
   active: z.number().optional(),
 });
 
@@ -442,6 +466,7 @@ export const ChoreAssignmentSchema = z.object({
   memberId: z.string(),
   recurrence: z.enum(CHORE_RECURRENCES),
   recurrenceDays: z.array(z.number().min(0).max(6)).nullable(), // 0=Mon..6=Sun, only meaningful when recurrence='weekly'
+  turnOrder: z.number().int().optional(),
   active: z.number(),
   createdAt: z.string(),
 });
@@ -449,10 +474,12 @@ export const CreateChoreAssignmentSchema = z.object({
   memberId: z.string(),
   recurrence: z.enum(CHORE_RECURRENCES).default("once"),
   recurrenceDays: z.array(z.number().min(0).max(6)).optional(),
+  turnOrder: z.number().int().min(0).optional(),
 });
 export const UpdateChoreAssignmentSchema = z.object({
   recurrence: z.enum(CHORE_RECURRENCES).optional(),
   recurrenceDays: z.array(z.number().min(0).max(6)).nullable().optional(),
+  turnOrder: z.number().int().min(0).optional(),
   active: z.number().optional(),
 });
 
@@ -472,6 +499,16 @@ export const ChoreBoardItemSchema = z.object({
   // offer an Undo action.
   completionId: z.string().nullable().optional(),
   completedByMemberId: z.string().nullable().optional(),
+  // Optional rotation metadata (additive for backwards compatibility):
+  rotationMode: z.enum(CHORE_ROTATION_MODES).optional(),
+  currentTurnMemberId: z.string().nullable().optional(),
+  rotationMembers: z.array(z.string()).optional(),
+});
+
+export const SkipTurnResponseSchema = z.object({
+  choreId: z.string(),
+  rotationIndex: z.number().int(),
+  currentTurnMemberId: z.string().nullable(),
 });
 
 // Chore completions — append-only event log, mirrors meal_ratings/kids_picks
