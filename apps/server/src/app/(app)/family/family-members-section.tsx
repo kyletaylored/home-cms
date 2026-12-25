@@ -611,7 +611,7 @@ export function FamilyMembersSection({
                       aria-pressed={avatarMode === mode}
                       onClick={() => setAvatarMode(mode)}
                       className={cn(
-                        "min-h-(--touch-target) rounded-sm px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        "min-h-(--touch-target) min-w-(--touch-target) rounded-sm px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                         avatarMode === mode
                           ? "bg-card text-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground",
