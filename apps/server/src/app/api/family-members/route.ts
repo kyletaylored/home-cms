@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const parsed = CreateFamilyMemberSchema.safeParse(body);
   if (!parsed.success) {
-    return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+    return err(ErrorCodes.VALIDATION_ERROR, "Invalid family member data", 400);
   }
 
   const member = {
@@ -43,6 +43,7 @@ export async function POST(request: NextRequest) {
     isKid: parsed.data.isKid,
     avatarColor: parsed.data.avatarColor ?? DEFAULT_MEMBER_COLOR,
     icon: parsed.data.icon ?? null,
+    avatarUrl: null,
     birthday: parsed.data.birthday ?? null,
   };
   await db.insert(familyMembers).values(member);

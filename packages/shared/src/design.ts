@@ -40,34 +40,38 @@ export const THEME = {
 export type ThemeMode = keyof typeof THEME;
 export type ThemeRole = keyof (typeof THEME)["light"];
 
-// Family member colours: the only colour in the UI that means "who". Muted enough to sit beside the
-// leaf-green brand on warm neutrals, distinct enough to tell people apart as a small dot, and dark
-// enough (>= 4.5:1) for white initials on top. The first entry is the default for a new member;
-// every insert path (setup, users API, family-members API, backfill) writes it explicitly rather
-// than relying on family_members.avatar_color's older DB default.
+// Family member colours: the only colour in the UI that means "who". Rich enough to feel lively and
+// distinct as a small dot or avatar circle, harmonized with warm neutrals and the leaf-green brand,
+// and dark enough (>= 4.5:1) for white (#ffffff and #fdfaf4) initials on top. The first entry is
+// the default for a new member; every insert path (setup, users API, family-members API, backfill)
+// writes it explicitly rather than relying on family_members.avatar_color's older DB default.
 export const MEMBER_COLORS = [
-  "#4c78a6", // slate blue (default)
-  "#2a8277", // teal
-  "#538035", // moss
-  "#9b6a21", // honey
-  "#b95835", // terracotta
-  "#c04d5e", // raspberry
-  "#a05c9e", // plum
-  "#7364b8", // violet
-  "#8a6d4b", // walnut
-  "#5f6b73", // slate
+  "#1d5bbf", // cobalt (default)
+  "#0f766e", // ocean teal
+  "#2e7d4f", // emerald
+  "#52731a", // olive moss
+  "#9a5f08", // ochre
+  "#c2410c", // tangerine
+  "#b83b2b", // coral
+  "#b81d4e", // berry
+  "#a2286d", // rosewood
+  "#7b3ea8", // mulberry
+  "#4b48b5", // iris
+  "#475569", // slate
 ] as const;
 /** Plain-language names for MEMBER_COLORS, for accessible labels (same order). */
 export const MEMBER_COLOR_NAMES = [
-  "Slate blue",
-  "Teal",
-  "Moss",
-  "Honey",
-  "Terracotta",
-  "Raspberry",
-  "Plum",
-  "Violet",
-  "Walnut",
+  "Cobalt",
+  "Ocean teal",
+  "Emerald",
+  "Olive moss",
+  "Ochre",
+  "Tangerine",
+  "Coral",
+  "Berry",
+  "Rosewood",
+  "Mulberry",
+  "Iris",
   "Slate",
 ] as const;
 export const DEFAULT_MEMBER_COLOR = MEMBER_COLORS[0];
