@@ -121,7 +121,7 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
     description:
       "Fetches an HTML page from a public http/https URL (blocking private/local/reserved IPv4 and IPv6 addresses, " +
       "including after redirects, with DNS IP pinning, strict timeout, content-type check, and a 2 MB streaming limit), " +
-      "extracts schema.org Recipe JSON-LD, and matches ingredient lines against the catalog. " +
+      "extracts schema.org Recipe JSON-LD, and matches ingredient lines to catalog items by whole name (catalogMatch is null otherwise). " +
       "Does not save to the database or download remote images; returns a draft for user review.",
     security: bearerAuth,
     request: { body: jsonBody(ImportRecipeUrlRequestSchema) },
@@ -131,7 +131,7 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
       401: commonErrors[401],
       403: commonErrors[403],
       422: errorResponse(
-        "Non-HTML response, oversized page, too many redirects, upstream error, or no schema.org Recipe found",
+        "Non-HTML response, oversized page, too many redirects, upstream error, or no readable schema.org Recipe found",
         "RECIPE_IMPORT_FAILED",
       ),
       502: errorResponse("Could not reach the web address", "RECIPE_IMPORT_FAILED"),

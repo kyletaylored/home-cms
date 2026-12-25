@@ -246,4 +246,31 @@ describe("parseRecipeFromHtml", () => {
     expect(parseRecipeFromHtml(withEvilDescription)?.name).toBe("Safe");
     expect(Date.now() - start).toBeLessThan(100);
   });
+
+  it("handles a page near the size limit full of unfinished closing script tags", () => {
+    const evil = `<script type="application/ld+json">${"</script".repeat(220_000)}>`;
+    const start = Date.now();
+    expect(parseRecipeFromHtml(evil)).toBeNull();
+    // Took over 9 seconds when every candidate searched ahead for ">".
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
+  it("accepts whitespace before the end of the closing script tag", () => {
+    const html = `<script type="application/ld+json">{"@type":"Recipe","name":"Soup"}</script \n>`;
+    expect(parseRecipeFromHtml(html)?.name).toBe("Soup");
+  });
+
+  it("finds the recipe after characters that get longer in lower case", () => {
+    const html = `<title>${"\u0130".repeat(5)}</title><script type="application/ld+json">{"@type":"Recipe","name":"Soup"}</script>`;
+    expect(parseRecipeFromHtml(html)?.name).toBe("Soup");
+  });
+
+  it("reads a very long instruction list without throwing", () => {
+    const html = `<script type="application/ld+json">${JSON.stringify({
+      "@type": "Recipe",
+      name: "Long",
+      recipeInstructions: [Array.from({ length: 200_000 }, () => "a")],
+    })}</script>`;
+    expect(parseRecipeFromHtml(html)?.name).toBe("Long");
+  });
 });

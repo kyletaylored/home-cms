@@ -6,6 +6,7 @@ import { db } from "@/lib/db/client";
 import { ingredientCatalog, recipes, users } from "@/lib/db/schema";
 import { hashPassword } from "@/lib/auth/password";
 import { signAccessToken } from "@/lib/auth/jwt";
+import * as jsonLdParser from "@/lib/recipes/json-ld-parser";
 import * as safeFetch from "@/lib/recipes/safe-fetch";
 import { POST } from "./route";
 
@@ -130,6 +131,91 @@ describe("POST /api/recipes/import-url", () => {
     // Ensure no recipe row was auto-saved
     const saved = await db.select().from(recipes).where(eq(recipes.name, recipeTitle));
     expect(saved).toHaveLength(0);
+  });
+
+  it("leaves an ingredient unmatched when the catalog only has a longer name", async () => {
+    const manager = await createUser("family_manager");
+    const word = `cream${randomUUID().slice(0, 6)}`;
+    await db.insert(ingredientCatalog).values({
+      id: randomUUID(),
+      name: `sour ${word}`,
+      nameNormalized: `sour ${word}`,
+      category: "dairy",
+    });
+    vi.spyOn(safeFetch, "safeFetchHtml").mockResolvedValue({
+      finalUrl: "https://recipes.example/soup",
+      contentType: "text/html",
+      html: `<script type="application/ld+json">${JSON.stringify({
+        "@type": "Recipe",
+        name: "Soup",
+        recipeIngredient: [`1 cup ${word}`],
+      })}</script>`,
+    });
+
+    const res = await POST(importReq({ url: "https://recipes.example/soup" }, manager.token));
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.data.recipe.ingredients[0]).toMatchObject({ raw: `1 cup ${word}`, catalogMatch: null });
+  });
+
+  it("matches singular and plural forms of a catalog name", async () => {
+    const manager = await createUser("family_manager");
+    const id = randomUUID().slice(0, 6);
+    for (const name of [`egg${id}xs`, `onion${id}x`, `berry${id}ies`]) {
+      await db.insert(ingredientCatalog).values({ id: randomUUID(), name, nameNormalized: name, category: "other" });
+    }
+    vi.spyOn(safeFetch, "safeFetchHtml").mockResolvedValue({
+      finalUrl: "https://recipes.example/plurals",
+      contentType: "text/html",
+      html: `<script type="application/ld+json">${JSON.stringify({
+        "@type": "Recipe",
+        name: "Plurals",
+        recipeIngredient: [`1 egg${id}x`, `2 onion${id}xs`, `1 berry${id}y`],
+      })}</script>`,
+    });
+
+    const json = await (await POST(importReq({ url: "https://recipes.example/plurals" }, manager.token))).json();
+    expect(json.data.recipe.ingredients.map((i: { catalogMatch: { name: string } | null }) => i.catalogMatch?.name)).toEqual([
+      `egg${id}xs`,
+      `onion${id}x`,
+      `berry${id}ies`,
+    ]);
+  });
+
+  it("isn't slowed down by an ingredient full of unclosed brackets", async () => {
+    const manager = await createUser("family_manager");
+    vi.spyOn(safeFetch, "safeFetchHtml").mockResolvedValue({
+      finalUrl: "https://recipes.example/brackets",
+      contentType: "text/html",
+      html: `<script type="application/ld+json">${JSON.stringify({
+        "@type": "Recipe",
+        name: "Brackets",
+        recipeIngredient: ["(".repeat(1_900_000)],
+      })}</script>`,
+    });
+
+    const start = Date.now();
+    const res = await POST(importReq({ url: "https://recipes.example/brackets" }, manager.token));
+    expect(res.status).toBe(200);
+    expect(Date.now() - start).toBeLessThan(2000);
+  });
+
+  it("returns the error envelope when the page can't be parsed", async () => {
+    const manager = await createUser("family_manager");
+    vi.spyOn(safeFetch, "safeFetchHtml").mockResolvedValue({
+      finalUrl: "https://recipes.example/odd",
+      contentType: "text/html",
+      html: "<html></html>",
+    });
+    vi.spyOn(jsonLdParser, "parseRecipeFromHtml").mockImplementation(() => {
+      throw new RangeError("Maximum call stack size exceeded");
+    });
+
+    const res = await POST(importReq({ url: "https://recipes.example/odd" }, manager.token));
+    expect(res.status).toBe(422);
+    const json = await res.json();
+    expect(json.data).toBeNull();
+    expect(json.error.code).toBe("RECIPE_IMPORT_FAILED");
   });
 
   it("returns 422 when no schema.org Recipe is found", async () => {
