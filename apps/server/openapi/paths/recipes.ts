@@ -7,6 +7,8 @@ import {
   CreateKidsPickSchema,
   ImportRecipeUrlRequestSchema,
   ImportRecipeUrlResponseSchema,
+  BulkFetchRecipeImagesRequestSchema,
+  BulkFetchRecipeImagesResponseSchema,
 } from "@home-cms/shared";
 import { bearerAuth, commonErrors, errorResponse, jsonBody, jsonResponse, notFound } from "../common";
 import { Schemas } from "../components";
@@ -136,6 +138,27 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
       ),
       502: errorResponse("Could not reach the web address", "RECIPE_IMPORT_FAILED"),
       504: errorResponse("Request timed out", "RECIPE_IMPORT_FAILED"),
+    },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/recipes/images/bulk-fetch",
+    tags: ["Recipes"],
+    summary: "Fetch missing recipe images from Pexels (family_manager+)",
+    description:
+      "Finds recipes with no imageUrl (optionally filtered by recipeIds, capped at 50 per request), " +
+      "searches Pexels sequentially using each recipe's name, validates the image URL is https://images.pexels.com, " +
+      "downloads up to 5MB with magic-byte validation, saves the image locally, and updates recipes.imageUrl.",
+    security: bearerAuth,
+    request: { body: jsonBody(BulkFetchRecipeImagesRequestSchema) },
+    responses: {
+      200: jsonResponse(BulkFetchRecipeImagesResponseSchema, "Bulk fetch summary"),
+      400: errorResponse(
+        "Invalid request body (VALIDATION_ERROR) or Pexels API key is not configured (IMAGES_NOT_CONFIGURED)",
+      ),
+      401: commonErrors[401],
+      403: commonErrors[403],
     },
   });
 
