@@ -2820,6 +2820,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recipes/images/bulk-fetch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fetch missing recipe images from Pexels (family_manager+)
+         * @description Finds recipes with no imageUrl (optionally filtered by recipeIds, capped at 50 per request), searches Pexels sequentially using each recipe's name, validates the image URL is https://images.pexels.com, downloads up to 5MB with magic-byte validation, saves the image locally, and updates recipes.imageUrl.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        recipeIds?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Bulk fetch summary */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                updated: number;
+                                skipped: number;
+                                failed: number;
+                                totalMissing: number;
+                                remainingMissing: number;
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Invalid request body (VALIDATION_ERROR) or Pexels API key is not configured (IMAGES_NOT_CONFIGURED) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recipes/{id}": {
         parameters: {
             query?: never;
@@ -12541,6 +12648,16 @@ export interface components {
                 severity?: "dislike" | "avoid";
                 reason?: string;
             }[];
+        };
+        BulkFetchRecipeImagesRequest: {
+            recipeIds?: string[];
+        };
+        BulkFetchRecipeImagesResponse: {
+            updated: number;
+            skipped: number;
+            failed: number;
+            totalMissing: number;
+            remainingMissing: number;
         };
         CalendarEvent: {
             id: string;

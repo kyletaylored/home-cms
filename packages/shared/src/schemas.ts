@@ -850,6 +850,16 @@ export const PexelsPhotoSchema = z.object({
   thumbnail: z.string(),
   photographer: z.string(),
 });
+export const BulkFetchRecipeImagesRequestSchema = z.object({
+  recipeIds: z.array(z.string().min(1)).max(50).optional(),
+});
+export const BulkFetchRecipeImagesResponseSchema = z.object({
+  updated: z.number().int(),
+  skipped: z.number().int(),
+  failed: z.number().int(),
+  totalMissing: z.number().int(),
+  remainingMissing: z.number().int(),
+});
 
 // API response envelope
 export const ApiResponseSchema = <T extends z.ZodType>(dataSchema: T) =>

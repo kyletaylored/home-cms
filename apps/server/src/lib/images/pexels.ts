@@ -37,13 +37,20 @@ export async function validatePexelsKey(apiKey: string): Promise<boolean> {
   }
 }
 
-export async function searchPexelsPhotos(query: string): Promise<PexelsPhoto[]> {
+export async function searchPexelsPhotos(
+  query: string,
+  options?: { timeoutMs?: number },
+): Promise<PexelsPhoto[]> {
   const apiKey = await retrievePexelsKey();
   if (!apiKey) throw new Error("IMAGES_NOT_CONFIGURED: Pexels API key is not configured");
 
+  const timeoutMs = options?.timeoutMs ?? 10_000;
   const response = await fetch(
     `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=12`,
-    { headers: { Authorization: apiKey } },
+    {
+      headers: { Authorization: apiKey },
+      signal: AbortSignal.timeout(timeoutMs),
+    },
   );
   if (!response.ok) throw new Error("IMAGES_NOT_CONFIGURED: Pexels search failed");
 
