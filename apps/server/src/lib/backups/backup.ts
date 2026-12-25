@@ -732,7 +732,9 @@ export async function updateBackupSettings(input: UpdateBackupSettings): Promise
 }
 
 function parseJobStatus(value: string | null | undefined): ScheduledJobStatus | null {
-  if (value === "running" || value === "success" || value === "failed") return value;
+  if (value === "running" || value === "success" || value === "skipped" || value === "failed") {
+    return value;
+  }
   return null;
 }
 

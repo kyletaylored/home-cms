@@ -713,7 +713,7 @@ export const settings = sqliteTable("settings", {
 // in Settings.
 export const scheduledJobs = sqliteTable("scheduled_jobs", {
   id: text("id").primaryKey(),
-  lastStatus: text("last_status"), // 'running' | 'success' | 'failed' | null
+  lastStatus: text("last_status"), // 'running' | 'success' | 'skipped' | 'failed' | null
   lastStartedAt: text("last_started_at"), // ISO datetime, UTC
   lastFinishedAt: text("last_finished_at"), // ISO datetime, UTC
   lastDurationMs: integer("last_duration_ms"),

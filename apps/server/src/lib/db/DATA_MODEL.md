@@ -215,7 +215,7 @@ a first-class design concern" section for the process to follow.
 - **`scheduled_jobs`** — latest execution state for each code-defined background job
   (`id` matches an entry in `lib/jobs/registry.ts`, e.g. `calendar-sync`, `cleanup`). Definitions
   and schedules stay in code (no user-written jobs); this table stores only `lastStatus`
-  (`running`|`success`|`failed`), `lastStartedAt`, `lastFinishedAt`, `lastDurationMs`,
+  (`running`|`success`|`skipped`|`failed`), `lastStartedAt`, `lastFinishedAt`, `lastDurationMs`,
   `lastSummary`, and `lastError` so missed runs are caught up once on startup and stale `running`
   rows left by a crash are recovered on restart. No foreign keys. Cleared by `factoryResetFull()`
   and kept by `factoryResetDataOnly()`.
