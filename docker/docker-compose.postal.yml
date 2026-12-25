@@ -1,6 +1,6 @@
 services:
   postal-mariadb:
-    image: mariadb:11
+    image: mariadb:13
     container_name: home-cms-postal-mariadb
     environment:
       MARIADB_ROOT_PASSWORD: ${POSTAL_DB_ROOT_PASSWORD:-postal}
