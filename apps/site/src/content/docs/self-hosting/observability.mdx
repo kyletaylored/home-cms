@@ -163,6 +163,34 @@ already listens on 4318. Don't turn on `otlp_config` for the same port. If that 
 processor, you can leave out the `delta` line.
 :::
 
+Recreate the Agent's container after either change. To check the port, run this on the Agent's machine: `{"partialSuccess":{}}`
+means the Agent is listening, and `Connection refused` means it isn't.
+
+```bash
+curl -X POST -H 'content-type: application/json' -d '{}' http://localhost:4318/v1/traces
+```
+
+### Logs in Datadog
+
+The Agent doesn't collect logs until you turn that on too. It also needs read access to `/var/run/docker.sock` and to
+Docker's container folder. Set this on the Agent's container:
+
+```bash
+DD_LOGS_ENABLED=true
+```
+
+Then label the `home-cms` service, so the Agent collects its logs and no other container's:
+
+```yaml
+services:
+  home-cms:
+    labels:
+      com.datadoghq.ad.logs: '[{"source": "nodejs", "service": "home-cms"}]'
+```
+
+To collect the logs of every container instead, skip the label and set `DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL=true` on the
+Agent. That can add a lot of log volume.
+
 ### Service, version and environment
 
 Datadog links traces, logs and container metrics through three tags:
