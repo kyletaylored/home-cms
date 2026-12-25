@@ -11,9 +11,9 @@
     "build:docker": "docker build -f docker/Dockerfile -t home-cms/server:latest ."
   },
   "devDependencies": {
-    "prettier": "^3.7.4",
-    "turbo": "^2.10.4",
-    "typescript": "5.9.2"
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "5.9.3"
   },
   "pnpm": {
     "packageExtensions": {
