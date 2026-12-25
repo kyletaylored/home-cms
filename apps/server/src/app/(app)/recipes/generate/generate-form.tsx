@@ -3,21 +3,23 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CUISINES } from "@home-cms/shared";
+import { CUISINES, type CatalogItem } from "@home-cms/shared";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { FoodPicker } from "@/components/food-picker";
 import { useToast } from "@/components/ui/use-toast";
 
 const CONSTRAINT_OPTIONS = ["gluten-free", "dairy-free", "vegetarian", "under-30-minutes", "one-pan"];
 
-interface GeneratedIngredient {
+export interface GeneratedIngredient {
   name: string;
   quantity: string;
   category: string;
   optional: boolean;
+  catalogMatch?: CatalogItem | null;
 }
 
-interface GeneratedRecipe {
+export interface GeneratedRecipe {
   name: string;
   description: string;
   instructions: string;
@@ -32,14 +34,22 @@ interface GeneratedRecipe {
   ingredients: GeneratedIngredient[];
 }
 
+interface MatchedIngredientRow {
+  catalogId: string;
+  name: string;
+  quantity: string;
+}
+
 export function GenerateForm({
   aiConfigured = true,
   aiProviderLabel = "AI",
   isAdmin = false,
+  initialRecipe = null,
 }: {
   aiConfigured?: boolean;
   aiProviderLabel?: string;
   isAdmin?: boolean;
+  initialRecipe?: GeneratedRecipe | null;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -47,7 +57,16 @@ export function GenerateForm({
   const [constraints, setConstraints] = useState<string[]>([]);
   const [cuisine, setCuisine] = useState("any");
   const [loading, setLoading] = useState(false);
-  const [recipe, setRecipe] = useState<GeneratedRecipe | null>(null);
+  const [recipe, setRecipe] = useState<GeneratedRecipe | null>(initialRecipe);
+  const [ingredientRows, setIngredientRows] = useState<MatchedIngredientRow[]>(() =>
+    initialRecipe ? splitGeneratedIngredients(initialRecipe.ingredients).matched : [],
+  );
+  const [unmatchedIngredients, setUnmatchedIngredients] = useState<GeneratedIngredient[]>(() =>
+    initialRecipe ? splitGeneratedIngredients(initialRecipe.ingredients).unmatched : [],
+  );
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerTargetIndex, setPickerTargetIndex] = useState<number | null>(null);
+  const [pickerInitialSearch, setPickerInitialSearch] = useState("");
   const [rawText, setRawText] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -55,9 +74,63 @@ export function GenerateForm({
     setConstraints((c) => (c.includes(value) ? c.filter((v) => v !== value) : [...c, value]));
   }
 
+  function applyRecipe(nextRecipe: GeneratedRecipe) {
+    const { matched, unmatched } = splitGeneratedIngredients(nextRecipe.ingredients);
+    setRecipe(nextRecipe);
+    setIngredientRows(matched);
+    setUnmatchedIngredients(unmatched);
+  }
+
+  function openPickerForUnmatched(index: number) {
+    const item = unmatchedIngredients[index];
+    if (!item) return;
+    setPickerTargetIndex(index);
+    setPickerInitialSearch(item.name);
+    setPickerOpen(true);
+  }
+
+  function openPickerForAdd() {
+    setPickerTargetIndex(null);
+    setPickerInitialSearch("");
+    setPickerOpen(true);
+  }
+
+  function handlePickedIngredients(items: CatalogItem[]) {
+    if (items.length === 0) return;
+    const targetItem = pickerTargetIndex !== null ? unmatchedIngredients[pickerTargetIndex] : null;
+    const fallbackQuantity = targetItem?.quantity ?? "";
+
+    setIngredientRows((rows) => {
+      const existingIds = new Set(rows.map((r) => r.catalogId));
+      const fresh = items.filter((item) => {
+        if (existingIds.has(item.id)) return false;
+        existingIds.add(item.id);
+        return true;
+      });
+      if (fresh.length === 0) return rows;
+      return [
+        ...rows,
+        ...fresh.map((item, i) => ({
+          catalogId: item.id,
+          name: item.name,
+          quantity: i === 0 ? fallbackQuantity : "",
+        })),
+      ];
+    });
+
+    if (pickerTargetIndex !== null) {
+      const resolvedIndex = pickerTargetIndex;
+      setUnmatchedIngredients((list) => list.filter((_, idx) => idx !== resolvedIndex));
+    }
+    setPickerTargetIndex(null);
+    setPickerInitialSearch("");
+  }
+
   async function handleGenerate() {
     setLoading(true);
     setRecipe(null);
+    setIngredientRows([]);
+    setUnmatchedIngredients([]);
     setRawText(null);
     setErrorMessage(null);
     try {
@@ -72,7 +145,7 @@ export function GenerateForm({
         setRawText(json.data?.raw ?? null);
         return;
       }
-      setRecipe(json.data.recipe);
+      applyRecipe(json.data.recipe);
       setRawText(json.data.raw);
     } finally {
       setLoading(false);
@@ -98,7 +171,11 @@ export function GenerateForm({
         tags: recipe.tags,
         source: "ai",
         components: [],
-        ingredients: [],
+        ingredients: ingredientRows.map((row) => ({
+          catalogId: row.catalogId,
+          componentIndex: null,
+          quantity: row.quantity || null,
+        })),
       }),
     });
     const json = await res.json();
@@ -193,13 +270,76 @@ export function GenerateForm({
           <p className="text-xs text-muted-foreground">
             Complexity {recipe.complexity} · {recipe.cuisine} · Serves {recipe.servings}
           </p>
-          <ul className="list-inside list-disc text-sm">
-            {recipe.ingredients.map((ingredient, i) => (
-              <li key={i}>
-                {ingredient.name} — {ingredient.quantity}
-              </li>
-            ))}
-          </ul>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium">Matched ingredients</p>
+              <Button type="button" variant="outline" size="sm" onClick={openPickerForAdd}>
+                Pick ingredients
+              </Button>
+            </div>
+            {ingredientRows.length > 0 ? (
+              <ul className="list-inside list-disc text-sm">
+                {ingredientRows.map((row) => (
+                  <li key={row.catalogId}>
+                    {row.name}
+                    {row.quantity ? ` — ${row.quantity}` : ""}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">No ingredients matched the catalog yet.</p>
+            )}
+          </div>
+
+          {unmatchedIngredients.length > 0 && (
+            <Alert variant="warning" title="Review unmatched ingredients">
+              <p className="mb-2">
+                These generated ingredients aren&apos;t matched in the ingredient list yet, so they
+                won&apos;t be saved, put on the shopping list or checked against what your family
+                avoids. Pick or add each one that matters:
+              </p>
+              <ul className="space-y-2 text-sm">
+                {unmatchedIngredients.map((ingredient, i) => (
+                  <li key={`${ingredient.name}-${i}`} className="flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      {ingredient.name}
+                      {ingredient.quantity ? ` — ${ingredient.quantity}` : ""}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openPickerForUnmatched(i)}
+                    >
+                      Pick or add
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </Alert>
+          )}
+
+          <FoodPicker
+            open={pickerOpen}
+            onOpenChange={(next) => {
+              setPickerOpen(next);
+              if (!next) {
+                setPickerTargetIndex(null);
+                setPickerInitialSearch("");
+              }
+            }}
+            mode="ingredients"
+            title={
+              pickerTargetIndex !== null && unmatchedIngredients[pickerTargetIndex]
+                ? `Match "${unmatchedIngredients[pickerTargetIndex].name}"`
+                : "Pick ingredients"
+            }
+            description="Browse by group or category, search, or add a missing food to the shared list."
+            initialSearch={pickerInitialSearch}
+            onAddIngredients={handlePickedIngredients}
+          />
+
           <div className="whitespace-pre-line text-sm">{recipe.instructions}</div>
           <div className="flex gap-2">
             <Button onClick={handleSave}>Save recipe</Button>
@@ -211,4 +351,25 @@ export function GenerateForm({
       )}
     </div>
   );
+}
+
+function splitGeneratedIngredients(ingredients: GeneratedIngredient[]) {
+  const seen = new Set<string>();
+  const matched: MatchedIngredientRow[] = [];
+  const unmatched: GeneratedIngredient[] = [];
+  for (const item of ingredients) {
+    if (item.catalogMatch) {
+      if (!seen.has(item.catalogMatch.id)) {
+        seen.add(item.catalogMatch.id);
+        matched.push({
+          catalogId: item.catalogMatch.id,
+          name: item.catalogMatch.name,
+          quantity: item.quantity ?? "",
+        });
+      }
+    } else {
+      unmatched.push(item);
+    }
+  }
+  return { matched, unmatched };
 }
