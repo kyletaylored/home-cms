@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Pencil, KeyRound, TriangleAlert, X } from "lucide-react";
 import {
   DEFAULT_MEMBER_COLOR,
@@ -29,6 +29,8 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { IconPicker } from "@/components/ui/icon-picker";
 import { ColorPicker } from "@/components/ui/color-picker";
+import { ImageUpload, type ImageUploadStatus } from "@/components/ui/image-upload";
+import { Switch } from "@/components/ui/switch";
 import { MemberAvatar } from "@/components/member-avatar";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { FoodPicker, type FoodPickerSelectionItem } from "@/components/food-picker";
@@ -48,14 +50,30 @@ interface MemberWithAvoidances {
   isKid: number | null;
   avatarColor: string | null;
   icon: string | null;
+  avatarUrl: string | null;
   birthday: string | null;
   userId: string | null;
   avoidances: Avoidance[];
 }
 
-type Draft = { name: string; icon: string; avatarColor: string; isKid: boolean; birthday: string };
+type AvatarMode = "icon" | "photo";
+type Draft = {
+  name: string;
+  icon: string;
+  avatarColor: string;
+  avatarUrl: string | null;
+  isKid: boolean;
+  birthday: string;
+};
 
-const EMPTY_DRAFT: Draft = { name: "", icon: "", avatarColor: DEFAULT_MEMBER_COLOR, isKid: false, birthday: "" };
+const EMPTY_DRAFT: Draft = {
+  name: "",
+  icon: "",
+  avatarColor: DEFAULT_MEMBER_COLOR,
+  avatarUrl: null,
+  isKid: false,
+  birthday: "",
+};
 
 // MM-DD, no year — matches familyMembers.birthday's storage format. A
 // plain two-select pair (rather than a native <input type="date">, which
@@ -94,30 +112,118 @@ export function FamilyMembersSection({
   const [editDraft, setEditDraft] = useState<Draft>(EMPTY_DRAFT);
   const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [avatarMode, setAvatarMode] = useState<AvatarMode>("icon");
+  const [avatarUploadStatus, setAvatarUploadStatus] = useState<ImageUploadStatus>("idle");
+  const [avatarUploadError, setAvatarUploadError] = useState<string | null>(null);
+  const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
+  const [pendingAvatarPreview, setPendingAvatarPreview] = useState<string | null>(null);
   const [grantingLoginId, setGrantingLoginId] = useState<string | null>(null);
   const [loginDraft, setLoginDraft] = useState(EMPTY_LOGIN_DRAFT);
 
   const editingMember = members.find((m) => m.id === editingId) ?? null;
 
+  useEffect(() => {
+    return () => {
+      if (pendingAvatarPreview) URL.revokeObjectURL(pendingAvatarPreview);
+    };
+  }, [pendingAvatarPreview]);
+
+  function clearPendingAvatar() {
+    if (pendingAvatarPreview) URL.revokeObjectURL(pendingAvatarPreview);
+    setPendingAvatarPreview(null);
+    setPendingAvatarFile(null);
+  }
+
   function openAdd() {
+    clearPendingAvatar();
     setEditDraft(EMPTY_DRAFT);
+    setAvatarMode("icon");
+    setAvatarUploadStatus("idle");
+    setAvatarUploadError(null);
     setAdding(true);
   }
 
   function openEdit(member: MemberWithAvoidances) {
+    clearPendingAvatar();
     setEditDraft({
       name: member.name,
       icon: member.icon ?? "",
       avatarColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR,
+      avatarUrl: member.avatarUrl ?? null,
       isKid: member.isKid === 1,
       birthday: member.birthday ?? "",
     });
+    setAvatarMode(member.avatarUrl ? "photo" : "icon");
+    setAvatarUploadStatus("idle");
+    setAvatarUploadError(null);
     setEditingId(member.id);
   }
 
   function closeDialog() {
+    clearPendingAvatar();
+    setAvatarUploadStatus("idle");
+    setAvatarUploadError(null);
     setAdding(false);
     setEditingId(null);
+  }
+
+  async function uploadAvatarFile(memberId: string, file: File): Promise<string | null> {
+    const formData = new FormData();
+    formData.append("image", file);
+    setAvatarUploadStatus("uploading");
+    setAvatarUploadError(null);
+    const res = await fetch(`/api/family-members/${memberId}/avatar`, {
+      method: "POST",
+      body: formData,
+    });
+    if (!res.ok) {
+      const json = await res.json().catch(() => null);
+      const message = json?.error?.message ?? "Couldn't upload photo. Try again.";
+      setAvatarUploadStatus("error");
+      setAvatarUploadError(message);
+      return null;
+    }
+    const json = await res.json().catch(() => null);
+    setAvatarUploadStatus("idle");
+    return json?.data?.avatarUrl ?? null;
+  }
+
+  async function handleSelectAvatar(file: File) {
+    if (editingId) {
+      const newUrl = await uploadAvatarFile(editingId, file);
+      if (newUrl) {
+        setEditDraft((d) => ({ ...d, avatarUrl: newUrl }));
+        toast({ title: "Photo updated" });
+        refresh();
+      }
+      return;
+    }
+    clearPendingAvatar();
+    setAvatarUploadStatus("idle");
+    setAvatarUploadError(null);
+    setPendingAvatarFile(file);
+    setPendingAvatarPreview(URL.createObjectURL(file));
+  }
+
+  async function handleRemoveAvatar() {
+    if (editingId) {
+      setAvatarUploadStatus("uploading");
+      setAvatarUploadError(null);
+      const res = await fetch(`/api/family-members/${editingId}/avatar`, { method: "DELETE" });
+      if (!res.ok) {
+        setAvatarUploadStatus("error");
+        setAvatarUploadError("Couldn't remove photo. Try again.");
+        return;
+      }
+      setAvatarUploadStatus("idle");
+      setEditDraft((d) => ({ ...d, avatarUrl: null }));
+      toast({ title: "Photo removed" });
+      refresh();
+      return;
+    }
+    clearPendingAvatar();
+    setAvatarUploadStatus("idle");
+    setAvatarUploadError(null);
   }
 
   async function saveAdd() {
@@ -134,11 +240,20 @@ export function FamilyMembersSection({
         birthday: editDraft.birthday || null,
       }),
     });
-    setSaving(false);
     if (!res.ok) {
+      setSaving(false);
       toast({ title: "Failed to add family member", variant: "destructive" });
       return;
     }
+    const created = await res.json().catch(() => null);
+    const createdId = created?.data?.id as string | undefined;
+    if (pendingAvatarFile && createdId) {
+      const uploaded = await uploadAvatarFile(createdId, pendingAvatarFile);
+      if (!uploaded) {
+        toast({ title: "Member added, but photo upload failed", variant: "destructive" });
+      }
+    }
+    setSaving(false);
     closeDialog();
     refresh();
   }
@@ -302,7 +417,12 @@ export function FamilyMembersSection({
           <Card key={member.id}>
             <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
               <div className="flex items-center gap-3">
-                <MemberAvatar name={member.name} icon={member.icon} avatarColor={member.avatarColor} />
+                <MemberAvatar
+                  name={member.name}
+                  icon={member.icon}
+                  avatarColor={member.avatarColor}
+                  avatarUrl={member.avatarUrl}
+                />
                 <div>
                   <CardTitle className="text-base">{member.name}</CardTitle>
                   {(member.isKid === 1 || member.userId) && (
@@ -468,41 +588,106 @@ export function FamilyMembersSection({
           <DialogHeader>
             <DialogTitle>{adding ? "Add family member" : `Edit ${editingMember?.name ?? ""}`}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3">
-            <label className="block text-sm">
-              Name
-              <Input
-                value={editDraft.name}
-                onChange={(e) => setEditDraft((d) => ({ ...d, name: e.target.value }))}
+          <div className="space-y-4">
+            <div className="flex items-center gap-4">
+              <MemberAvatar
+                name={editDraft.name || "?"}
+                icon={editDraft.icon || null}
+                avatarColor={editDraft.avatarColor}
+                avatarUrl={pendingAvatarPreview ?? editDraft.avatarUrl}
+                className="h-14 w-14 text-xl"
               />
-            </label>
-            <div className="flex items-end gap-3">
-              <label className="text-sm">
-                Icon
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex w-fit gap-1 rounded-md bg-secondary p-1" role="group" aria-label="Avatar style">
+                  {(
+                    [
+                      ["icon", "Icon"],
+                      ["photo", "Photo"],
+                    ] as const
+                  ).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={avatarMode === mode}
+                      onClick={() => setAvatarMode(mode)}
+                      className={cn(
+                        "min-h-(--touch-target) rounded-sm px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        avatarMode === mode
+                          ? "bg-card text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {avatarMode === "photo"
+                    ? "JPEG, PNG or WebP up to 5 MB"
+                    : "Choose an emoji or leave blank for initials"}
+                </p>
+              </div>
+            </div>
+
+            {avatarMode === "icon" ? (
+              <div className="space-y-1.5">
+                <span className="block text-sm">Icon</span>
                 <IconPicker
                   value={editDraft.icon || null}
                   onChange={(icon) => setEditDraft((d) => ({ ...d, icon }))}
                 />
-              </label>
-              <label className="text-sm">
-                Color
-                <ColorPicker
-                  value={editDraft.avatarColor}
-                  onChange={(avatarColor) => setEditDraft((d) => ({ ...d, avatarColor }))}
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <span className="block text-sm">Photo</span>
+                <ImageUpload
+                  value={pendingAvatarPreview ?? editDraft.avatarUrl}
+                  onSelect={handleSelectAvatar}
+                  onRemove={handleRemoveAvatar}
+                  status={avatarUploadStatus}
+                  error={avatarUploadError}
+                  shape="round"
+                  label="Photo"
+                  alt={editDraft.name ? `${editDraft.name} avatar` : "Member avatar"}
                 />
-              </label>
-              <label className="flex min-h-(--touch-target) min-w-(--touch-target) items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={editDraft.isKid}
-                  onChange={(e) => setEditDraft((d) => ({ ...d, isKid: e.target.checked }))}
-                />
-                Kid
-              </label>
+              </div>
+            )}
+
+            <label className="block space-y-1.5 text-sm">
+              <span>Name</span>
+              <Input
+                value={editDraft.name}
+                onChange={(e) => setEditDraft((d) => ({ ...d, name: e.target.value }))}
+                placeholder="Member name"
+              />
+            </label>
+
+            <div className="space-y-1.5">
+              <span className="block text-sm">Color</span>
+              <ColorPicker
+                inline
+                value={editDraft.avatarColor}
+                onChange={(avatarColor) => setEditDraft((d) => ({ ...d, avatarColor }))}
+              />
             </div>
-            <label className="block text-sm">
-              Birthday (powers the dashboard birthdays widget)
-              <div className="mt-1 flex gap-2">
+
+            <div className="flex items-center justify-between gap-4 rounded-md border border-border bg-secondary/40 px-3 py-2.5">
+              <label htmlFor="member-is-kid" className="cursor-pointer space-y-0.5">
+                <span className="block text-sm font-medium text-foreground">Kid</span>
+                <span className="block text-xs text-muted-foreground">
+                  Shows in kids&apos; chore board and rewards
+                </span>
+              </label>
+              <Switch
+                id="member-is-kid"
+                checked={editDraft.isKid}
+                onCheckedChange={(checked) => setEditDraft((d) => ({ ...d, isKid: checked }))}
+              />
+            </div>
+
+            <label className="block space-y-1.5 text-sm">
+              <span>Birthday (optional)</span>
+              <div className="flex gap-2">
                 <Select
                   value={editDraft.birthday ? editDraft.birthday.slice(0, 2) : ""}
                   onValueChange={(month) => {

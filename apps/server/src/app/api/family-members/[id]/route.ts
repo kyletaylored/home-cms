@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { familyMembers, recipes, mealRatings } from "@/lib/db/schema";
 import { getMemberAvoidances } from "@/lib/recipes/avoidances";
+import { deleteMemberAvatar } from "@/lib/images/uploads";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -24,7 +25,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   const body = await request.json().catch(() => null);
   const parsed = UpdateFamilyMemberSchema.safeParse(body);
   if (!parsed.success) {
-    return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+    return err(ErrorCodes.VALIDATION_ERROR, "Invalid family member data", 400);
   }
 
   await db
@@ -66,5 +67,6 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
     .set({ ratedByMemberId: null })
     .where(eq(mealRatings.ratedByMemberId, params.id));
   await db.delete(familyMembers).where(eq(familyMembers.id, params.id));
+  deleteMemberAvatar(existing.avatarUrl);
   return ok({});
 }

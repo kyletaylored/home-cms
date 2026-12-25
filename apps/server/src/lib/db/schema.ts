@@ -217,6 +217,7 @@ export const familyMembers = sqliteTable("family_members", {
   // eslint-disable-next-line no-restricted-syntax
   avatarColor: text("avatar_color").default("#6366f1"),
   icon: text("icon"), // nullable emoji/short label
+  avatarUrl: text("avatar_url"), // nullable — custom uploaded photo; falls back to icon or initials
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }), // nullable — set when this member has a login
   rewardPreference: text("reward_preference"), // nullable — 'points' | 'currency', null defaults to 'points'
   birthday: text("birthday"), // nullable 'MM-DD' — no year, powers the dashboard birthdays widget

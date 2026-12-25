@@ -361,6 +361,7 @@ export const FamilyMemberSchema = z.object({
   isKid: z.number(),
   avatarColor: z.string(),
   icon: z.string().nullable(),
+  avatarUrl: z.string().nullable().optional(),
   userId: z.string().nullable(),
   rewardPreference: z.enum(REWARD_CURRENCIES).nullable(),
   createdAt: z.string(),

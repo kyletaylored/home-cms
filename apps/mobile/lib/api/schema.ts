@@ -1302,7 +1302,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a family member (family_manager or admin only)
-         * @description recipes.createdByMemberId and mealRatings.ratedByMemberId referencing this member are nulled out first (that content is kept, just unattributed) since those FKs lost their ON DELETE action via a later ALTER TABLE migration.
+         * @description recipes.createdByMemberId and mealRatings.ratedByMemberId referencing this member are nulled out first (that content is kept, just unattributed) since those FKs lost their ON DELETE action via a later ALTER TABLE migration. Any uploaded member avatar file on disk is also removed.
          */
         delete: {
             parameters: {
@@ -1495,6 +1495,208 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/family-members/{id}/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a custom avatar photo for a family member (family_manager or admin only)
+         * @description Multipart upload, not JSON — form field `image` must be a JPEG/PNG/WebP file under 5MB. Validates the file's actual magic bytes (not the browser-declared Content-Type) and derives the saved extension from those bytes. Saved to disk next to the SQLite file under uploads/members/, replaces any previous uploaded member avatar file, and updates family_members.avatar_url.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Avatar image file */
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        image: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Uploaded */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                avatarUrl: string;
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        /**
+         * Remove a family member's custom avatar photo (family_manager or admin only)
+         * @description Clears avatarUrl to null and removes any stored uploaded file from disk, reverting to icon/initials.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: Record<string, never>;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/family-members/{id}/avoidances": {
@@ -8562,6 +8764,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/uploads/members/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch an uploaded family member avatar image
+         * @description Publicly readable, like profile avatars — household member photos aren't sensitive data, and mobile's <Image>/web's <img> can't attach the app's auth cookie/header to a plain image request anyway. No Authorization header required. Content-Type is derived from the file's magic bytes with `X-Content-Type-Options: nosniff`; non-image files return 404.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    filename: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The image bytes, served with a long-lived Cache-Control (immutable) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/*": string;
+                    };
+                };
+                /** @description No such valid image file — plain-text "Not found" body, not the JSON envelope */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/uploads/recipes/{filename}": {
         parameters: {
             query?: never;
@@ -12584,6 +12834,7 @@ export interface components {
             isKid: number;
             avatarColor: string;
             icon: string | null;
+            avatarUrl?: string | null;
             userId: string | null;
             /** @enum {string|null} */
             rewardPreference: "points" | "currency" | null;

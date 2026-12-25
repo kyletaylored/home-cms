@@ -76,11 +76,61 @@ export function registerFamilyMemberPaths(registry: OpenAPIRegistry) {
     description:
       "recipes.createdByMemberId and mealRatings.ratedByMemberId referencing this member are " +
       "nulled out first (that content is kept, just unattributed) since those FKs lost their " +
-      "ON DELETE action via a later ALTER TABLE migration.",
+      "ON DELETE action via a later ALTER TABLE migration. Any uploaded member avatar file on disk is also removed.",
     security: bearerAuth,
     request: { params: z.object({ id: z.string() }) },
     responses: {
       200: jsonResponse(z.object({}), "Deleted"),
+      401: commonErrors[401],
+      403: commonErrors[403],
+      404: notFound,
+    },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/family-members/{id}/avatar",
+    tags: ["Family Members"],
+    summary: "Upload a custom avatar photo for a family member (family_manager or admin only)",
+    description:
+      "Multipart upload, not JSON — form field `image` must be a JPEG/PNG/WebP file under 5MB. " +
+      "Validates the file's actual magic bytes (not the browser-declared Content-Type) and derives " +
+      "the saved extension from those bytes. Saved to disk next to the SQLite file under uploads/members/, " +
+      "replaces any previous uploaded member avatar file, and updates family_members.avatar_url.",
+    security: bearerAuth,
+    request: {
+      params: z.object({ id: z.string() }),
+      body: {
+        description: "Avatar image file",
+        required: true,
+        content: {
+          "multipart/form-data": {
+            schema: z.object({
+              image: z.string().openapi({ type: "string", format: "binary" }),
+            }),
+          },
+        },
+      },
+    },
+    responses: {
+      200: jsonResponse(z.object({ avatarUrl: z.string() }), "Uploaded"),
+      400: commonErrors[400],
+      401: commonErrors[401],
+      403: commonErrors[403],
+      404: notFound,
+    },
+  });
+
+  registry.registerPath({
+    method: "delete",
+    path: "/family-members/{id}/avatar",
+    tags: ["Family Members"],
+    summary: "Remove a family member's custom avatar photo (family_manager or admin only)",
+    description: "Clears avatarUrl to null and removes any stored uploaded file from disk, reverting to icon/initials.",
+    security: bearerAuth,
+    request: { params: z.object({ id: z.string() }) },
+    responses: {
+      200: jsonResponse(z.object({}), "Removed"),
       401: commonErrors[401],
       403: commonErrors[403],
       404: notFound,

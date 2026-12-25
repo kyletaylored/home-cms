@@ -1,0 +1,1 @@
+ALTER TABLE `family_members` ADD `avatar_url` text;
