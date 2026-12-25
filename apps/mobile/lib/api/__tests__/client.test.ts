@@ -8,7 +8,7 @@ jest.mock("expo-secure-store", () => ({
 }));
 
 const mockFetch = jest.fn();
-global.fetch = mockFetch as unknown as typeof fetch;
+globalThis.fetch = mockFetch as unknown as typeof fetch;
 
 describe("checkServerHealth", () => {
   beforeEach(() => {
