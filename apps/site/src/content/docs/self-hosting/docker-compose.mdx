@@ -13,7 +13,7 @@ with Docker installed.
 ```yaml
 services:
   home-cms:
-    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.2
+    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.3
     container_name: home-cms
     ports:
       - "${PORT:-4663}:3000"
@@ -45,7 +45,7 @@ volumes:
 
 The published image is `ghcr.io/kyletaylored/home-cms`.
 
-- **Now (beta):** prereleases don't move `:latest`, so use a pinned tag such as `0.9.0-beta.2` (image tags drop the
+- **Now (beta):** prereleases don't move `:latest`, so use a pinned tag such as `0.9.0-beta.3` (image tags drop the
   `v` that release names have). The
   [package page on GitHub](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms) lists every published
   tag.
