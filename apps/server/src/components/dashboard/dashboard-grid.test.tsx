@@ -9,6 +9,7 @@ const baseProps = {
     { id: "weather", label: "Weather", defaultWidthCols: 1, defaultHeightRows: 1 },
   ],
   calendarItems: [],
+  overdueTasks: [],
   monthItems: null,
   today: "2026-12-24",
   choreBoard: [],
