@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
 
   postal-rabbitmq:
-    image: rabbitmq:3-management
+    image: rabbitmq:4-management
     container_name: home-cms-postal-rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: postal
