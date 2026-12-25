@@ -21,7 +21,7 @@ import {
   DEFAULT_SETTINGS,
 } from "./schema";
 import { backfillAdminFamilyMembers } from "./backfill";
-import { UPLOADS_DIR, AVATAR_UPLOADS_DIR } from "@/lib/images/uploads";
+import { UPLOADS_DIR, AVATAR_UPLOADS_DIR, MEMBER_AVATAR_UPLOADS_DIR } from "@/lib/images/uploads";
 import { clearJobRunnerAnchors } from "@/lib/jobs/runner";
 
 export type FactoryResetMode = "data-only" | "full";
@@ -59,6 +59,7 @@ async function wipeHouseholdData(): Promise<void> {
 
   emptyDir(UPLOADS_DIR);
   emptyDir(AVATAR_UPLOADS_DIR);
+  emptyDir(MEMBER_AVATAR_UPLOADS_DIR);
 }
 
 // Wipes recipes, meal plans, family members, and their uploaded images —
