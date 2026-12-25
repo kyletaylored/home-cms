@@ -1,0 +1,102 @@
+---
+title: Cross-Platform Compatibility
+description: How Home CMS stays a single Node.js codebase that runs identically on Linux, macOS, and Windows.
+---
+
+**Home CMS does not segment features by OS build.** The server is a single Node.js, Next.js, and SQLite codebase that runs identically on Linux (Docker, TrueNAS SCALE, Synology, Unraid), macOS, and Windows (local development and the planned desktop app tracked in [#113](https://github.com/kyletaylored/home-cms/issues/113)).
+
+Every feature you ship must work across all three operating systems without OS-specific builds or feature flags.
+
+## Formats vs. OS syscalls
+
+Sometimes code mentions "POSIX" — for example, **POSIX ustar** archives or **POSIX directory `fsync`**. Those refer to two very different things:
+
+- **POSIX ustar (file format — works everywhere):** Home CMS writes `.tar.gz` backups using a pure-TypeScript POSIX ustar writer/reader in `apps/server/src/lib/backups/tar.ts` backed by Node's built-in `node:zlib`. It does **not** shell out to a `tar` binary, so backup creation, verification, and extraction produce the exact same archive bytes on Linux, macOS, and Windows.
+- **POSIX directory `fsync` (OS syscall — POSIX only):** Flushing a file with `fsyncSync(fd)` works on every OS. Opening a *directory* handle with `openSync(dirPath, "r")` to `fsyncSync` metadata after creating or renaming files only works on POSIX filesystems (Linux and macOS); Windows throws because it cannot open directories that way. Home CMS calls directory `fsync` only where the OS supports it (see `flushDirIfSupported` in `apps/server/src/lib/backups/backup.ts` and `saveCopy` in `apps/server/src/lib/db/update-database.ts`).
+
+## Contributor rules
+
+### 1. No OS shell-outs
+
+Do not spawn external utilities such as `tar`, `sqlite3`, `cp`, `rm`, `chown`, `chmod`, or `sed`. They vary in flags and availability across Linux distros, macOS, and Windows.
+
+Instead, use Node built-ins (`node:fs`, `node:path`, `node:zlib`, `node:crypto`), `better-sqlite3`, or pure TypeScript:
+
+```ts
+// Good: pure Node.js streaming gzip + POSIX ustar archive (apps/server/src/lib/backups/tar.ts)
+import { createGzip, createGunzip } from "node:zlib";
+import { createReadStream, createWriteStream } from "node:fs";
+import { pipeline } from "node:stream/promises";
+
+// Bad: spawning an external binary
+// execFileSync("tar", ["-czf", outputPath, "-C", dataDir, "."]);
+```
+
+### 2. Paths and filesystems
+
+- Always construct, normalize, and check paths with `node:path` (`join`, `resolve`, `dirname`, `basename`, `relative`, `sep`, `parse`). Never concatenate paths with hardcoded `/` or `\`.
+- Handle Windows drive roots (`C:\`) alongside POSIX `/` when validating absolute paths or blocking filesystem roots. Use `parse(resolved).root === resolved` rather than checking `resolved === "/"`.
+- Account for case-insensitive filesystems on Windows (and default macOS volumes) when comparing paths:
+
+```ts
+// From apps/server/src/lib/backups/backup.ts
+import { parse as parsePath, resolve, sep } from "node:path";
+
+if (parsePath(resolved).root === resolved) {
+  return "Backup folder cannot be the filesystem root";
+}
+
+function isInsideOrEqual(target: string, parent: string): boolean {
+  const normTarget = resolve(target);
+  const normParent = resolve(parent);
+  if (process.platform === "win32") {
+    const a = normTarget.toLowerCase();
+    const b = normParent.toLowerCase();
+    return a === b || a.startsWith(b + sep);
+  }
+  return normTarget === normParent || normTarget.startsWith(normParent + sep);
+}
+```
+
+- Always use forward slashes (`/`) for **archive entry names** and **URLs**, even when reading from Windows paths (`relative(root, fullPath).replace(/\\/g, "/")`).
+- When extracting archives, reject absolute paths, `..` traversal, NUL bytes, and Windows drive prefixes (`/^[A-Za-z]:/`), as `extractTarGzArchive` in `apps/server/src/lib/backups/tar.ts` does.
+
+### 3. Graceful OS fallbacks
+
+- **File `fsync` vs. directory `fsync`:** Always flush important files (like SQLite snapshots and backup archives) with `fsyncSync(fd)`. Guard directory `fsync` behind `process.platform !== "win32"`:
+
+  ```ts
+  // From apps/server/src/lib/backups/backup.ts
+  function flushDirIfSupported(dirPath: string): void {
+    if (process.platform === "win32") return;
+    const fd = openSync(dirPath, "r");
+    try {
+      fsyncSync(fd);
+    } finally {
+      closeSync(fd);
+    }
+  }
+  ```
+
+- **POSIX ownership and mode bits:** `process.getuid` and `process.getgid` do not exist on Windows. Call them with optional chaining (`process.getuid?.()`, `process.getgid?.()`) and provide a plain fallback message when they return `undefined` (see `apps/server/src/lib/db/data-folder.ts`). File modes like `mode: 0o600` on `createWriteStream` are enforced on POSIX and safely ignored on Windows.
+- **Close handles before delete or rename:** Unlike Linux/macOS, Windows prevents deleting or renaming files that still have open handles. Always close `better-sqlite3` connections (`source.close()`) and file descriptors (`closeSync(fd)`) inside `finally` blocks before removing or renaming temporary files or folders.
+- **Portable metadata helpers:** `lstatSync`, `realpathSync`, and `statSync().dev` (used in `backup.ts` for symlink skipping, ancestor resolution, and same-disk warnings) work across Linux, macOS, and Windows.
+
+### 4. Minimal native dependencies
+
+`better-sqlite3` is the only direct native dependency in `apps/server`, and `packages/shared` has zero platform-specific imports. Avoid adding OS-specific native dependencies or packages that require compiling platform-only binaries.
+
+### 5. Cross-platform tests
+
+Unit and integration tests should pass on both Windows and Linux without platform skips, unless a test is strictly verifying an OS-specific API (for example, asserting a POSIX `uid`/`gid` error message format).
+
+Note that **CI currently runs on Linux only** (there is no Windows CI job yet), so contributors should review Windows-specific paths, open-handle cleanup, and OS-fallback code carefully — and run tests locally on Windows when possible. When writing tests that touch the filesystem:
+
+- Create isolated temp directories with `mkdtempSync(join(tmpdir(), "..."))`.
+- Close every SQLite connection and stream before cleaning up the temp directory in `afterEach`.
+- Assert path behavior with `node:path` helpers or forward-slash normalization rather than hardcoded `/` separators.
+
+## What's next?
+
+- [Getting Started](/contributing/getting-started/) — local setup, required checks, and PR stacking
+- [Manual Install](/self-hosting/manual/) — running Home CMS directly with Node.js on Linux, macOS, or Windows
