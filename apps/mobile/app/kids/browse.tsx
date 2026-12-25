@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { View, Text, TextInput, Pressable } from "react-native";
 import { FlashList } from "@shopify/flash-list";
+import { Ionicons } from "@expo/vector-icons";
 import Animated, { useSharedValue, useAnimatedStyle, withSequence, withTiming } from "react-native-reanimated";
-import { CUISINES } from "@home-cms/shared";
+import { CUISINES, DEFAULT_MEMBER_COLOR, THEME } from "@home-cms/shared";
 import type { Recipe, FamilyMember } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
 import { apiClient } from "@/lib/api/client";
@@ -66,23 +67,23 @@ export default function KidsBrowseScreen() {
     await apiClient.post("/kids-picks", {
       body: { recipeId, memberId, weekStart: currentWeekStart() },
     });
-    setToast("Added to your picks!");
+    setToast("Added to your picks");
     setTimeout(() => setToast(null), 2000);
   }
 
   if (!memberId) {
     return (
-      <View className="flex-1 items-center justify-center gap-4 bg-white p-6">
-        <Text className="text-2xl font-bold">Who's picking dinner?</Text>
+      <View className="flex-1 items-center justify-center gap-4 bg-background p-6">
+        <Text className="text-2xl font-semibold text-foreground">Who&apos;s picking dinner?</Text>
         {kids.map((kid) => (
           <Pressable
             key={kid.id}
             onPress={() => select(kid.id, kid.name)}
-            className="w-full max-w-xs items-center rounded-xl py-4"
-            style={{ backgroundColor: kid.avatarColor ?? "#6366f1", minHeight: 56 }}
+            className="w-full max-w-xs items-center rounded-lg py-4"
+            style={{ backgroundColor: kid.avatarColor ?? DEFAULT_MEMBER_COLOR, minHeight: 56 }}
             accessibilityRole="button"
           >
-            <Text className="text-lg font-bold text-white">{kid.name}</Text>
+            <Text className="text-lg font-medium text-white">{kid.name}</Text>
           </Pressable>
         ))}
       </View>
@@ -90,11 +91,12 @@ export default function KidsBrowseScreen() {
   }
 
   return (
-    <View className="flex-1 bg-white">
-      <Text className="p-4 text-2xl font-bold">Hi {memberName}, what do you want for dinner?</Text>
+    <View className="flex-1 bg-background">
+      <Text className="p-4 text-2xl font-semibold text-foreground">Hi {memberName}, what do you want for dinner?</Text>
 
       <TextInput
-        className="mx-4 mb-2 rounded-md border border-gray-300 px-3 py-2"
+        className="mx-4 mb-2 rounded-md border border-input bg-card px-3 py-2 text-foreground"
+        placeholderTextColor={THEME.light.mutedForeground}
         placeholder="Search"
         value={search}
         onChangeText={setSearch}
@@ -103,8 +105,8 @@ export default function KidsBrowseScreen() {
       <View className="mb-2 flex-row flex-wrap gap-2 px-4">
         {CUISINES.slice(0, 8).map((c) => (
           <Pressable key={c} onPress={() => setCuisine(cuisine === c ? null : c)}>
-            <View className={`rounded-full px-3 py-1 ${cuisine === c ? "bg-primary" : "bg-gray-100"}`}>
-              <Text className={cuisine === c ? "text-xs text-white" : "text-xs text-gray-700"}>{c}</Text>
+            <View className={`rounded-md px-3 py-1.5 ${cuisine === c ? "bg-primary" : "bg-secondary"}`}>
+              <Text className={cuisine === c ? "text-xs font-medium text-primary-foreground" : "text-xs text-foreground"}>{c}</Text>
             </View>
           </Pressable>
         ))}
@@ -120,12 +122,12 @@ export default function KidsBrowseScreen() {
             <RecipeCard recipe={item} size="featured" onPress={() => pickRecipe(item.id)} />
             <Pressable
               onPress={() => pickRecipe(item.id)}
-              className="mt-2 items-center rounded-full bg-primary py-3"
+              className="mt-2 items-center justify-center rounded-md bg-primary py-3"
               style={{ minHeight: 56 }}
               accessibilityRole="button"
               accessibilityLabel={`I want ${item.name}`}
             >
-              <Text className="text-lg font-bold text-white">I want this!</Text>
+              <Text className="text-lg font-medium text-primary-foreground">I want this</Text>
             </Pressable>
           </View>
         )}
@@ -136,34 +138,34 @@ export default function KidsBrowseScreen() {
         pointerEvents="none"
         className="absolute inset-0 items-center justify-center"
       >
-        <Text style={{ fontSize: 80 }}>⭐</Text>
+        <Ionicons name="star" size={72} color={THEME.light.primary} />
       </Animated.View>
 
       {toast && (
         <View className="absolute bottom-24 w-full items-center">
-          <View className="rounded-full bg-black/80 px-4 py-2">
-            <Text className="text-white">{toast}</Text>
+          <View className="rounded-md bg-foreground px-4 py-2">
+            <Text className="text-background">{toast}</Text>
           </View>
         </View>
       )}
 
-      <View className="flex-row border-t border-gray-200">
-        <Pressable className="flex-1 items-center py-4" style={{ minHeight: 56 }}>
-          <Text className="font-bold text-primary">Browse</Text>
+      <View className="flex-row border-t border-border bg-card">
+        <Pressable className="flex-1 items-center justify-center py-4" style={{ minHeight: 56 }}>
+          <Text className="font-medium text-primary-text">Browse</Text>
         </Pressable>
         <Pressable
           onPress={() => router.push("/kids/picks")}
-          className="flex-1 items-center py-4"
+          className="flex-1 items-center justify-center py-4"
           style={{ minHeight: 56 }}
         >
-          <Text className="text-gray-500">My Picks</Text>
+          <Text className="text-muted-foreground">My picks</Text>
         </Pressable>
         <Pressable
           onPress={() => router.push("/kids/chores")}
-          className="flex-1 items-center py-4"
+          className="flex-1 items-center justify-center py-4"
           style={{ minHeight: 56 }}
         >
-          <Text className="text-gray-500">Chores</Text>
+          <Text className="text-muted-foreground">Chores</Text>
         </Pressable>
       </View>
     </View>

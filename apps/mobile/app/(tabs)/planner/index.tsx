@@ -112,10 +112,10 @@ export default function PlannerScreen() {
   }
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-background">
       {offline && (
-        <View className="bg-amber-100 p-2">
-          <Text className="text-center text-xs text-amber-800">
+        <View className="border-b border-border bg-secondary p-2">
+          <Text className="text-center text-xs text-foreground">
             {cacheAgeMs && cacheAgeMs > 24 * 60 * 60 * 1000
               ? "Showing saved data from earlier"
               : "Offline — showing saved data"}
@@ -126,10 +126,10 @@ export default function PlannerScreen() {
       <ScrollView refreshControl={<RefreshControl refreshing={loading} onRefresh={refetch} />}>
         <View className="gap-4 p-4">
           {kidPicks.length > 0 && (
-            <View className="rounded-md bg-indigo-50 p-3">
+            <View className="rounded-lg border border-border bg-primary-light p-3">
               <Pressable onPress={() => setBannerOpen((o) => !o)} accessibilityRole="button">
-                <Text className="font-semibold text-primary">
-                  {bannerOpen ? "▾" : "▸"} The kids voted! ({kidPicks.length})
+                <Text className="font-medium text-primary-text">
+                  {bannerOpen ? "▾" : "▸"} The kids voted ({kidPicks.length})
                 </Text>
               </Pressable>
               {bannerOpen && (
@@ -144,7 +144,7 @@ export default function PlannerScreen() {
                             onPress={() => setAddToPlanPick(pick)}
                             className="mt-2 items-center rounded-md bg-primary py-2"
                           >
-                            <Text className="text-sm font-semibold text-white">Add to plan</Text>
+                            <Text className="text-sm font-medium text-primary-foreground">Add to plan</Text>
                           </Pressable>
                         </View>
                       ))}
@@ -155,21 +155,21 @@ export default function PlannerScreen() {
           )}
 
           <View className="flex-row items-center justify-between">
-            <Text className="text-lg font-semibold">This week</Text>
+            <Text className="text-lg font-semibold text-foreground">This week</Text>
             <View className="flex-row gap-2">
               <Pressable
                 onPress={fillWeek}
                 disabled={busy || offline}
-                className="rounded-md border border-gray-300 px-3 py-1.5 disabled:opacity-50"
+                className="rounded-md border border-border bg-card px-3 py-1.5 disabled:opacity-50"
               >
-                <Text className="text-sm">Fill my week</Text>
+                <Text className="text-sm text-foreground">Fill my week</Text>
               </Pressable>
               <Pressable
                 onPress={publishToCalendar}
                 disabled={busy || offline}
-                className="rounded-md border border-gray-300 px-3 py-1.5 disabled:opacity-50"
+                className="rounded-md border border-border bg-card px-3 py-1.5 disabled:opacity-50"
               >
-                <Text className="text-sm">Publish</Text>
+                <Text className="text-sm text-foreground">Publish</Text>
               </Pressable>
             </View>
           </View>
@@ -180,10 +180,10 @@ export default function PlannerScreen() {
               return (
                 <View
                   key={day}
-                  className="gap-1 rounded-md bg-gray-50 p-2"
+                  className="gap-1 rounded-lg border border-border bg-secondary p-2"
                   style={isTablet ? { width: "13%", minHeight: 100 } : { minHeight: 100 }}
                 >
-                  <Text className="text-xs font-bold text-gray-500">{label}</Text>
+                  <Text className="text-xs font-medium text-muted-foreground">{label}</Text>
                   {dayEntries.map(
                     (entry) =>
                       entry.recipe && (
@@ -198,9 +198,9 @@ export default function PlannerScreen() {
                   <Pressable
                     onPress={() => openPicker(day)}
                     disabled={offline}
-                    className="items-center rounded-md border border-dashed border-gray-300 py-1"
+                    className="items-center rounded-md border border-dashed border-border py-1"
                   >
-                    <Text className="text-xs text-gray-500">+</Text>
+                    <Text className="text-xs text-muted-foreground">+</Text>
                   </Pressable>
                 </View>
               );
@@ -210,9 +210,9 @@ export default function PlannerScreen() {
       </ScrollView>
 
       <Modal visible={pickerDay !== null} animationType="slide" onRequestClose={() => setPickerDay(null)}>
-        <ScrollView className="flex-1 bg-white p-3">
+        <ScrollView className="flex-1 bg-background p-3">
           <Pressable onPress={() => setPickerDay(null)} className="mb-2 self-end">
-            <Text className="text-primary">Close</Text>
+            <Text className="font-medium text-primary-text">Close</Text>
           </Pressable>
           <View className="gap-2">
             {recipes.map((recipe) => (
@@ -228,20 +228,20 @@ export default function PlannerScreen() {
         transparent
         onRequestClose={() => setAddToPlanPick(null)}
       >
-        <View className="flex-1 items-center justify-center bg-black/40 p-6">
-          <View className="w-full max-w-xs gap-2 rounded-xl bg-white p-4">
-            <Text className="mb-2 font-semibold">Add {addToPlanPick?.recipe?.name} to which day?</Text>
+        <View className="flex-1 items-center justify-center bg-foreground/40 p-6">
+          <View className="w-full max-w-xs gap-2 rounded-lg border border-border bg-card p-4">
+            <Text className="mb-2 font-medium text-foreground">Add {addToPlanPick?.recipe?.name} to which day?</Text>
             {DAY_LABELS.map((label, day) => (
               <Pressable
                 key={day}
                 onPress={() => assignKidPickToDay(day)}
-                className="rounded-md border border-gray-200 py-2"
+                className="rounded-md border border-border bg-card py-2"
               >
-                <Text className="text-center">{label}</Text>
+                <Text className="text-center text-foreground">{label}</Text>
               </Pressable>
             ))}
             <Pressable onPress={() => setAddToPlanPick(null)} className="items-center py-2">
-              <Text className="text-gray-500">Cancel</Text>
+              <Text className="text-muted-foreground">Cancel</Text>
             </Pressable>
           </View>
         </View>
