@@ -13,6 +13,7 @@ import { randomUUID } from "node:crypto";
 import { serializeRecipe } from "@/lib/recipes/serialize";
 import type { MealSlot, MealEntryKind } from "@home-cms/shared";
 import { PageBody } from "@/components/page-body";
+import { PageHeader } from "@/components/page-header";
 
 export default async function PlannerPage(
   props: {
@@ -62,26 +63,30 @@ export default async function PlannerPage(
 
   return (
     <PageBody>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Link
-            href={`/planner?week=${addWeeks(weekStart, -1)}`}
-            className="flex h-11 w-11 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary"
-            aria-label="Previous week"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">{formatWeekRange(weekStart)}</h1>
-          <Link
-            href={`/planner?week=${addWeeks(weekStart, 1)}`}
-            className="flex h-11 w-11 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary"
-            aria-label="Next week"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <PlannerActions planId={plan!.id} weekStart={weekStart} entries={entries} />
-      </div>
+      <PageHeader
+        title={formatWeekRange(weekStart)}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2">
+              <Link
+                href={`/planner?week=${addWeeks(weekStart, -1)}`}
+                className="flex h-11 w-11 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary"
+                aria-label="Previous week"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Link>
+              <Link
+                href={`/planner?week=${addWeeks(weekStart, 1)}`}
+                className="flex h-11 w-11 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary"
+                aria-label="Next week"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <PlannerActions planId={plan!.id} weekStart={weekStart} entries={entries} />
+          </div>
+        }
+      />
 
       <NutritionPanel weekStart={weekStart} />
 

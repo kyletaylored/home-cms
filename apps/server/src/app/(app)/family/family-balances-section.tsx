@@ -12,6 +12,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
+import { EmptyState } from "@/components/empty-state";
 import { PinPad } from "@/components/pin-pad";
 import { MemberBalanceCard } from "@/components/member-balance-card";
 import { MemberDot } from "@/components/member-dot";
@@ -161,45 +162,49 @@ export function FamilyBalancesSection({
         <h2 className="text-sm font-medium text-muted-foreground">
           Transaction history
         </h2>
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
-          {[...groups.entries()].map(([day, entries]) => (
-            <div key={day}>
-              <div className="bg-secondary px-4 py-2 text-xs font-medium text-muted-foreground">{formatDay(day)}</div>
-              {entries.map((entry) => {
-                const member = members.find((m) => m.id === entry.memberId);
-                const Icon = HISTORY_ICON[entry.kind];
-                return (
-                  <div
-                    key={entry.id}
-                    className="flex min-h-12 items-center gap-4 border-t border-border px-4 py-3"
-                  >
-                    <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{entry.description}</p>
-                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        {member && (
-                          <MemberDot color={member.avatarColor ?? DEFAULT_MEMBER_COLOR} />
-                        )}
-                        {member?.name ?? "Unknown"}
-                      </p>
-                    </div>
-                    <span
-                      className={cn(
-                        "text-base font-medium tabular-nums",
-                        entry.amount < 0 ? "text-destructive" : "text-primary",
-                      )}
+        {history.length === 0 ? (
+          <EmptyState
+            title="No activity yet"
+            description="Completed chores and redemptions show up here"
+          />
+        ) : (
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
+            {[...groups.entries()].map(([day, entries]) => (
+              <div key={day}>
+                <div className="bg-secondary px-4 py-2 text-xs font-medium text-muted-foreground">{formatDay(day)}</div>
+                {entries.map((entry) => {
+                  const member = members.find((m) => m.id === entry.memberId);
+                  const Icon = HISTORY_ICON[entry.kind];
+                  return (
+                    <div
+                      key={entry.id}
+                      className="flex min-h-12 items-center gap-4 border-t border-border px-4 py-3"
                     >
-                      {formatAmount(entry)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-          {history.length === 0 && (
-            <p className="px-4 py-6 text-sm text-muted-foreground">No activity yet. Completed chores and redemptions show up here.</p>
-          )}
-        </div>
+                      <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{entry.description}</p>
+                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          {member && (
+                            <MemberDot color={member.avatarColor ?? DEFAULT_MEMBER_COLOR} />
+                          )}
+                          {member?.name ?? "Unknown"}
+                        </p>
+                      </div>
+                      <span
+                        className={cn(
+                          "text-base font-medium tabular-nums",
+                          entry.amount < 0 ? "text-destructive" : "text-primary",
+                        )}
+                      >
+                        {formatAmount(entry)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <Dialog open={payoutMemberId !== null} onOpenChange={(open) => !open && setPayoutMemberId(null)}>

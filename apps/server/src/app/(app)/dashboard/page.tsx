@@ -6,6 +6,7 @@ import { DashboardGrid } from "@/components/dashboard/dashboard-grid";
 import { getOnboardingSteps } from "@/lib/onboarding/getOnboardingSteps";
 import { OnboardingCard } from "@/components/onboarding-card";
 import { PageBody } from "@/components/page-body";
+import { PageHeader } from "@/components/page-header";
 
 export default async function DashboardPage() {
   const user = await requireUser();
@@ -19,7 +20,7 @@ export default async function DashboardPage() {
 
   return (
     <PageBody>
-      <h1 className="text-2xl font-semibold tracking-tight">Home</h1>
+      <PageHeader title="Home" />
       {onboarding && <OnboardingCard steps={onboarding} />}
       <DashboardGrid {...data} isAdmin={isAdmin} isKiosk={isKiosk} />
     </PageBody>
