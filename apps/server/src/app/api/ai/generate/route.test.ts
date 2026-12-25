@@ -188,4 +188,48 @@ describe("POST /api/ai/generate", () => {
       catalogMatch: null,
     });
   });
+
+  it("does not strip parentheticals or commas when matching AI-generated ingredients", async () => {
+    const user = await createUser();
+    const suffix = randomUUID().slice(0, 6);
+    const flourWord = `flour${suffix}`;
+    const oilWord = `oil${suffix}`;
+
+    await db.insert(ingredientCatalog).values([
+      {
+        id: randomUUID(),
+        name: flourWord,
+        nameNormalized: flourWord,
+        category: "pantry",
+        isBuiltin: 0,
+      },
+      {
+        id: randomUUID(),
+        name: oilWord,
+        nameNormalized: oilWord,
+        category: "pantry",
+        isBuiltin: 0,
+      },
+    ]);
+
+    vi.spyOn(activeProvider, "generateWithActiveProvider").mockResolvedValue(
+      validGeneratedPayload([
+        { name: `${flourWord} (almond)`, quantity: "1 cup", category: "pantry", optional: false },
+        { name: `${oilWord}, peanut`, quantity: "2 tbsp", category: "pantry", optional: false },
+      ]),
+    );
+
+    const res = await POST(generateReq({ prompt: "stir fry" }, user.token));
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.error).toBeNull();
+    expect(json.data.recipe.ingredients[0]).toMatchObject({
+      name: `${flourWord} (almond)`,
+      catalogMatch: null,
+    });
+    expect(json.data.recipe.ingredients[1]).toMatchObject({
+      name: `${oilWord}, peanut`,
+      catalogMatch: null,
+    });
+  });
 });

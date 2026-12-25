@@ -1,14 +1,14 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, lt } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { familyMembers, dashboardLayouts, dashboardLayoutWidgets, dashboardWidgetDefinitions } from "@/lib/db/schema";
+import { familyMembers, dashboardLayouts, dashboardLayoutWidgets, dashboardWidgetDefinitions, tasks } from "@/lib/db/schema";
 import { getUnifiedRange } from "@/lib/calendar/getUnifiedRange";
-import { addDays, monthGridDates } from "@/lib/calendar/dateRange";
+import { addDays, dateOnly, monthGridDates } from "@/lib/calendar/dateRange";
 import { getChoreBoard } from "@/lib/chores/getChoreBoard";
 import { getForecast } from "@/lib/weather/getForecast";
 import { getBalance } from "@/lib/chores/getBalance";
 import { getActiveListsWithItems } from "@/lib/lists/getListsWithItems";
 import { computeUpcomingBirthdays } from "@/lib/family/getUpcomingBirthdays";
-import type { MemberBalance } from "@home-cms/shared";
+import type { MemberBalance, UnifiedCalendarItem } from "@home-cms/shared";
 import type { DashboardWidgetRow, DashboardCatalogEntry } from "@/components/dashboard/dashboard-grid";
 import { householdToday } from "@/lib/date-household";
 
@@ -16,6 +16,7 @@ export interface DashboardData {
   widgets: DashboardWidgetRow[];
   catalog: DashboardCatalogEntry[];
   calendarItems: Awaited<ReturnType<typeof getUnifiedRange>>;
+  overdueTasks: Array<Extract<UnifiedCalendarItem, { kind: "task" }>>;
   monthItems: Awaited<ReturnType<typeof getUnifiedRange>> | null;
   today: string;
   choreBoard: Awaited<ReturnType<typeof getChoreBoard>>;
@@ -62,8 +63,12 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
   const hasMonthWidget = widgets.some((w) => w.widgetDefinitionId === "calendar_month");
   const monthDates = hasMonthWidget ? monthGridDates(today) : null;
 
-  const [rangeItems, monthRangeItems, choreBoard, forecast, balances, lists] = await Promise.all([
+  const [rangeItems, overdueTaskRows, monthRangeItems, choreBoard, forecast, balances, lists] = await Promise.all([
     getUnifiedRange(today, addDays(today, 3)),
+    db
+      .select()
+      .from(tasks)
+      .where(and(isNotNull(tasks.dueAt), isNull(tasks.completedAt), lt(tasks.dueAt, today))),
     monthDates ? getUnifiedRange(monthDates[0], monthDates[monthDates.length - 1]) : Promise.resolve(null),
     getChoreBoard(),
     getForecast(),
@@ -74,6 +79,14 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
   // chores get their own dedicated widget (and page), so they're excluded
   // here the same way the main calendar's chore filter defaults to off.
   const calendarItems = rangeItems.filter((item) => item.kind !== "chore");
+  const overdueTasks: Array<Extract<UnifiedCalendarItem, { kind: "task" }>> = overdueTaskRows.map((task) => ({
+    kind: "task",
+    id: task.id,
+    title: task.title,
+    date: dateOnly(task.dueAt!),
+    completed: false,
+    memberId: task.assignedMemberId,
+  }));
   const monthItems = monthRangeItems ? monthRangeItems.filter((item) => item.kind !== "chore") : null;
 
   const birthdays = computeUpcomingBirthdays(allMembers, today);
@@ -82,6 +95,7 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
     widgets,
     catalog,
     calendarItems,
+    overdueTasks,
     monthItems,
     today,
     choreBoard,

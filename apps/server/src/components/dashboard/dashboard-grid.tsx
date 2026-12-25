@@ -42,6 +42,7 @@ export interface DashboardCatalogEntry {
 
 interface DashboardData {
   calendarItems: UnifiedCalendarItem[];
+  overdueTasks: UnifiedCalendarItem[];
   monthItems: UnifiedCalendarItem[] | null;
   today: string;
   choreBoard: ChoreBoardItem[];
@@ -73,7 +74,13 @@ const WIDGET_REGISTRY: Record<string, (data: DashboardData, row: DashboardWidget
   member_schedule: (data) => (
     <MemberScheduleWidget items={data.calendarItems} today={data.today} members={data.members} />
   ),
-  tasks_today: (data) => <TasksTodayWidget items={data.calendarItems} today={data.today} members={data.members} />,
+  tasks_today: (data) => (
+    <TasksTodayWidget
+      items={[...data.overdueTasks, ...data.calendarItems]}
+      today={data.today}
+      members={data.members}
+    />
+  ),
   list_preview: (data, row) => <ListPreviewWidget widgetId={row.id} configJson={row.configJson} lists={data.lists} />,
   birthdays: (data) => <BirthdaysWidget birthdays={data.birthdays} />,
   leaderboard: (data) => <LeaderboardWidget members={data.members} balances={data.balances} />,
@@ -351,8 +358,8 @@ export function DashboardGrid({
               layout={layout}
               width={containerWidth}
               gridConfig={{ cols: COLS, rowHeight: ROW_HEIGHT * rootScale(), margin: [16, 16], containerPadding: [0, 0] }}
-              // Without `cancel`, dragging claims the touch and a tap on Remove never becomes a click.
-              dragConfig={{ enabled: canEdit, cancel: "button, a, input, select" }}
+              // Without `cancel`, dragging claims the touch and a tap on Remove or a task label never becomes a click.
+              dragConfig={{ enabled: canEdit, cancel: "button, a, input, select, label" }}
               resizeConfig={{ enabled: canEdit }}
               autoSize
               onDragStop={(nextLayout) => persistLayout(nextLayout)}

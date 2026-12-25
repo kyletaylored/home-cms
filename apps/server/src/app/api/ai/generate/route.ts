@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
   const ingredientsWithCatalogMatch = await Promise.all(
     validated.data.ingredients.map(async (ingredient) => ({
       ...ingredient,
-      catalogMatch: await findCatalogMatch(ingredient.name),
+      catalogMatch: await findCatalogMatch(ingredient.name, { stripNotes: false }),
     })),
   );
 

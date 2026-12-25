@@ -17,7 +17,7 @@ import {
 import { getSetting, setSetting } from "@/lib/db/settings";
 import { hashPassword } from "@/lib/auth/password";
 import { storeGeminiKey, retrieveGeminiKey } from "@/lib/ai/gemini";
-import { UPLOADS_DIR, AVATAR_UPLOADS_DIR } from "@/lib/images/uploads";
+import { UPLOADS_DIR, AVATAR_UPLOADS_DIR, MEMBER_AVATAR_UPLOADS_DIR } from "@/lib/images/uploads";
 import { createRecipe, createFamilyMember, createPlan, createCatalogItem } from "@/test/fixtures";
 import { factoryResetDataOnly, factoryResetFull, runFactoryReset } from "./factory-reset";
 
@@ -67,8 +67,10 @@ async function memberExists(id: string) {
 function seedUploadFiles() {
   mkdirSync(UPLOADS_DIR, { recursive: true });
   mkdirSync(AVATAR_UPLOADS_DIR, { recursive: true });
+  mkdirSync(MEMBER_AVATAR_UPLOADS_DIR, { recursive: true });
   writeFileSync(`${UPLOADS_DIR}/${randomUUID()}-1.jpg`, "img");
   writeFileSync(`${AVATAR_UPLOADS_DIR}/${randomUUID()}-1.png`, "img");
+  writeFileSync(`${MEMBER_AVATAR_UPLOADS_DIR}/${randomUUID()}-1.png`, "img");
 }
 
 beforeEach(() => {
@@ -141,12 +143,14 @@ describe("factoryResetDataOnly", () => {
     await factoryResetDataOnly();
     expect(readdirSync(UPLOADS_DIR)).toHaveLength(0);
     expect(readdirSync(AVATAR_UPLOADS_DIR)).toHaveLength(0);
+    expect(readdirSync(MEMBER_AVATAR_UPLOADS_DIR)).toHaveLength(0);
   });
 
   it("does not throw when the upload directories do not exist yet", async () => {
     await createLoginUser();
     rmSync(UPLOADS_DIR, { recursive: true, force: true });
     rmSync(AVATAR_UPLOADS_DIR, { recursive: true, force: true });
+    rmSync(MEMBER_AVATAR_UPLOADS_DIR, { recursive: true, force: true });
     await expect(factoryResetDataOnly()).resolves.toBeUndefined();
   });
 });
@@ -191,6 +195,7 @@ describe("factoryResetFull", () => {
     await factoryResetFull();
     expect(readdirSync(UPLOADS_DIR)).toHaveLength(0);
     expect(readdirSync(AVATAR_UPLOADS_DIR)).toHaveLength(0);
+    expect(readdirSync(MEMBER_AVATAR_UPLOADS_DIR)).toHaveLength(0);
   });
 
   it("does not recreate a roster entry for the deleted admin", async () => {

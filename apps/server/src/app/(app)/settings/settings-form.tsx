@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
@@ -422,12 +422,19 @@ export function SettingsForm({
     }
   }
 
-  const visibleSections = SETTINGS_SECTIONS.filter((section) => {
-    if (section.id === "backups") return Boolean(backupsSection);
-    if (section.id === "scheduled-jobs") return Boolean(scheduledJobsSection);
-    if (section.id === "updates") return Boolean(updatesSection);
-    return true;
-  });
+  const hasBackups = Boolean(backupsSection);
+  const hasScheduledJobs = Boolean(scheduledJobsSection);
+  const hasUpdates = Boolean(updatesSection);
+  const visibleSections = useMemo(
+    () =>
+      SETTINGS_SECTIONS.filter((section) => {
+        if (section.id === "backups") return hasBackups;
+        if (section.id === "scheduled-jobs") return hasScheduledJobs;
+        if (section.id === "updates") return hasUpdates;
+        return true;
+      }),
+    [hasBackups, hasScheduledJobs, hasUpdates],
+  );
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
