@@ -1,6 +1,13 @@
 import type { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
-import { CreateRecipeSchema, CreateMealRatingSchema, CreateCatalogItemSchema, CreateKidsPickSchema } from "@home-cms/shared";
+import {
+  CreateRecipeSchema,
+  CreateMealRatingSchema,
+  CreateCatalogItemSchema,
+  CreateKidsPickSchema,
+  ImportRecipeUrlRequestSchema,
+  ImportRecipeUrlResponseSchema,
+} from "@home-cms/shared";
 import { bearerAuth, commonErrors, errorResponse, jsonBody, jsonResponse, notFound } from "../common";
 import { Schemas } from "../components";
 
@@ -103,6 +110,32 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
       400: commonErrors[400],
       401: commonErrors[401],
       403: commonErrors[403],
+    },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/recipes/import-url",
+    tags: ["Recipes"],
+    summary: "Extract a draft recipe from a web address (family_manager+)",
+    description:
+      "Fetches an HTML page from a public http/https URL (blocking private/local/reserved IPv4 and IPv6 addresses, " +
+      "including after redirects, with DNS IP pinning, strict timeout, content-type check, and a 2 MB streaming limit), " +
+      "extracts schema.org Recipe JSON-LD, and matches ingredient lines against the catalog. " +
+      "Does not save to the database or download remote images; returns a draft for user review.",
+    security: bearerAuth,
+    request: { body: jsonBody(ImportRecipeUrlRequestSchema) },
+    responses: {
+      200: jsonResponse(ImportRecipeUrlResponseSchema, "Extracted recipe draft"),
+      400: errorResponse("Invalid or disallowed URL (VALIDATION_ERROR)"),
+      401: commonErrors[401],
+      403: commonErrors[403],
+      422: errorResponse(
+        "Non-HTML response, oversized page, too many redirects, upstream error, or no schema.org Recipe found",
+        "RECIPE_IMPORT_FAILED",
+      ),
+      502: errorResponse("Could not reach the web address", "RECIPE_IMPORT_FAILED"),
+      504: errorResponse("Request timed out", "RECIPE_IMPORT_FAILED"),
     },
   });
 

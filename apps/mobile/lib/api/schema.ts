@@ -2428,6 +2428,196 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recipes/import-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extract a draft recipe from a web address (family_manager+)
+         * @description Fetches an HTML page from a public http/https URL (blocking private/local/reserved IPv4 and IPv6 addresses, including after redirects, with DNS IP pinning, strict timeout, content-type check, and a 2 MB streaming limit), extracts schema.org Recipe JSON-LD, and matches ingredient lines against the catalog. Does not save to the database or download remote images; returns a draft for user review.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        url: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Extracted recipe draft */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                recipe: {
+                                    name: string;
+                                    description: string | null;
+                                    instructions: string | null;
+                                    servings: number;
+                                    prepMinutes: number | null;
+                                    cookMinutes: number | null;
+                                    complexity: number | null;
+                                    kidFriendly: number;
+                                    cuisine: string | null;
+                                    foodGroups: string[];
+                                    tags: string[];
+                                    source: string;
+                                    sourceUrl: string;
+                                    imageUrl: string | null;
+                                    ingredients: {
+                                        raw: string;
+                                        name: string;
+                                        quantity: string | null;
+                                        catalogMatch: {
+                                            id: string;
+                                            name: string;
+                                            nameNormalized: string;
+                                            category: string;
+                                            isBuiltin: number;
+                                            groups?: {
+                                                id: string;
+                                                slug: string;
+                                                name: string;
+                                                isAllergen: number;
+                                                isBuiltin: number;
+                                                sortOrder: number;
+                                                ingredientCount?: number;
+                                            }[];
+                                            groupIds?: string[];
+                                        } | null;
+                                    }[];
+                                };
+                                /** @enum {string} */
+                                extractionMethod: "json-ld";
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Invalid or disallowed URL (VALIDATION_ERROR) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Non-HTML response, oversized page, too many redirects, upstream error, or no schema.org Recipe found */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example RECIPE_IMPORT_FAILED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Could not reach the web address */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example RECIPE_IMPORT_FAILED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Request timed out */
+                504: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example RECIPE_IMPORT_FAILED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/recipes/{id}": {
         parameters: {
             query?: never;
@@ -4116,7 +4306,7 @@ export interface paths {
         };
         /**
          * Get the aggregated shopping list for a given week
-         * @description Aggregates ingredients across that week's "dinner" entries only (leftovers/freeform entries contribute nothing). Quantities are summed when every source uses the same unit; otherwise they're joined as a literal "3 cups + 2 tbsp" string and the item is flagged ambiguous: true. Items are split into needToBuy vs. checkPantry by ingredient category (staples default to needToBuy). If no plan exists yet for week_start, returns an empty list rather than 404 — unlike GET /meal-plans, this endpoint never creates a plan as a side effect.
+         * @description Aggregates ingredients across that week's "dinner" entries only (leftovers/freeform entries contribute nothing). Quantities are summed when every source uses the same unit; otherwise they're joined as a literal "3 cups + 2 tbsp" string and the item is flagged ambiguous: true. Items are split into needToBuy vs. checkPantry by ingredient category (staples default to needToBuy), and merged with persisted household tick state from shopping_list_checks. If no plan exists yet for week_start, returns an empty list rather than 404 — unlike GET /meal-plans, this endpoint never creates a plan as a side effect.
          */
         get: {
             parameters: {
@@ -4181,6 +4371,105 @@ export interface paths {
             };
         };
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shopping-list/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set whether a shopping list item is ticked for a week
+         * @description Idempotently marks a catalog ingredient as picked up (checked: true, upserting a shopping_list_checks row attributed to the caller's linked family member) or unticked (checked: false, deleting the row). Ticks are shared across the household for the week and survive reloads and meal-plan edits. Never creates a meal plan as a side effect.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetShoppingCheck"];
+                };
+            };
+            responses: {
+                /** @description Updated check state for the item and week */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ShoppingCheckState"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Ingredient not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -11588,6 +11877,277 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get current version, latest available release, and update-check setting
+         * @description Admin only. Returns the running app version, release channel (`stable` or `prerelease`), whether daily automatic update checks are enabled, the latest known release from GitHub (if any), a validated release-notes link, and the next scheduled check time. Never sends household data when checking GitHub and never updates automatically.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current update status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["UpdateStatus"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Enable or disable daily automatic update checks
+         * @description Admin only. Toggles the scheduled `update-check` job on or off. Manual checks remain available via `POST /updates/check`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Update-check preference */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCheckSettings"];
+                };
+            };
+            responses: {
+                /** @description Updated status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["UpdateStatus"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/updates/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check GitHub Releases for a newer version immediately
+         * @description Admin only. Runs the `update-check` scheduled job synchronously using the shared job lock. Sends no household data, cookies, tokens, or instance identifiers. Network, timeout, and response-format failures are handled gracefully and returned as 200 with `status.lastOutcome: "unavailable"`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Completed update-check job state and status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["UpdateCheckRunResponse"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description The request conflicts with existing state */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example CONFLICT */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -12076,6 +12636,111 @@ export interface components {
             }[];
             instructions: string;
         };
+        ImportRecipeUrlRequest: {
+            url: string;
+        };
+        ImportRecipeUrlResponse: {
+            recipe: {
+                name: string;
+                description: string | null;
+                instructions: string | null;
+                servings: number;
+                prepMinutes: number | null;
+                cookMinutes: number | null;
+                complexity: number | null;
+                kidFriendly: number;
+                cuisine: string | null;
+                foodGroups: string[];
+                tags: string[];
+                source: string;
+                sourceUrl: string;
+                imageUrl: string | null;
+                ingredients: {
+                    raw: string;
+                    name: string;
+                    quantity: string | null;
+                    catalogMatch: {
+                        id: string;
+                        name: string;
+                        nameNormalized: string;
+                        category: string;
+                        isBuiltin: number;
+                        groups?: {
+                            id: string;
+                            slug: string;
+                            name: string;
+                            isAllergen: number;
+                            isBuiltin: number;
+                            sortOrder: number;
+                            ingredientCount?: number;
+                        }[];
+                        groupIds?: string[];
+                    } | null;
+                }[];
+            };
+            /** @enum {string} */
+            extractionMethod: "json-ld";
+        };
+        ImportedRecipeDraft: {
+            name: string;
+            description: string | null;
+            instructions: string | null;
+            servings: number;
+            prepMinutes: number | null;
+            cookMinutes: number | null;
+            complexity: number | null;
+            kidFriendly: number;
+            cuisine: string | null;
+            foodGroups: string[];
+            tags: string[];
+            source: string;
+            sourceUrl: string;
+            imageUrl: string | null;
+            ingredients: {
+                raw: string;
+                name: string;
+                quantity: string | null;
+                catalogMatch: {
+                    id: string;
+                    name: string;
+                    nameNormalized: string;
+                    category: string;
+                    isBuiltin: number;
+                    groups?: {
+                        id: string;
+                        slug: string;
+                        name: string;
+                        isAllergen: number;
+                        isBuiltin: number;
+                        sortOrder: number;
+                        ingredientCount?: number;
+                    }[];
+                    groupIds?: string[];
+                } | null;
+            }[];
+        };
+        ImportedRecipeIngredient: {
+            raw: string;
+            name: string;
+            quantity: string | null;
+            catalogMatch: {
+                id: string;
+                name: string;
+                nameNormalized: string;
+                category: string;
+                isBuiltin: number;
+                groups?: {
+                    id: string;
+                    slug: string;
+                    name: string;
+                    isAllergen: number;
+                    isBuiltin: number;
+                    sortOrder: number;
+                    ingredientCount?: number;
+                }[];
+                groupIds?: string[];
+            } | null;
+        };
         IngredientGroup: {
             id: string;
             slug: string;
@@ -12449,12 +13114,28 @@ export interface components {
             nextRunAt: string;
             running: boolean;
         };
+        SetShoppingCheck: {
+            weekStart: string;
+            catalogId: string;
+            checked: boolean;
+        };
+        ShoppingCheckState: {
+            weekStart: string;
+            catalogId: string;
+            checked: boolean;
+            checkedAt: string | null;
+            checkedByMemberId: string | null;
+        };
         ShoppingItem: {
             name: string;
             quantity: string;
             category: string;
             ambiguous: boolean;
             sourceRecipes: string[];
+            catalogId?: string;
+            checked?: boolean;
+            checkedAt?: string | null;
+            checkedByMemberId?: string | null;
         };
         ShoppingList: {
             weekStart: string;
@@ -12464,6 +13145,10 @@ export interface components {
                 category: string;
                 ambiguous: boolean;
                 sourceRecipes: string[];
+                catalogId?: string;
+                checked?: boolean;
+                checkedAt?: string | null;
+                checkedByMemberId?: string | null;
             }[];
             checkPantry: {
                 name: string;
@@ -12471,6 +13156,10 @@ export interface components {
                 category: string;
                 ambiguous: boolean;
                 sourceRecipes: string[];
+                catalogId?: string;
+                checked?: boolean;
+                checkedAt?: string | null;
+                checkedByMemberId?: string | null;
             }[];
         };
         SmtpSettingsRequest: {
@@ -12562,6 +13251,60 @@ export interface components {
             filterTasks?: boolean;
             filterChores?: boolean;
         };
+        UpdateCheckRunResponse: {
+            job: {
+                id: string;
+                name: string;
+                description: string;
+                schedule: {
+                    /** @enum {string} */
+                    kind: "interval";
+                    everyMinutes: number;
+                } | {
+                    /** @enum {string} */
+                    kind: "daily";
+                    hour: number;
+                    minute: number;
+                } | {
+                    /** @enum {string} */
+                    kind: "weekly";
+                    dayOfWeek: number;
+                    hour: number;
+                    minute: number;
+                };
+                scheduleLabel: string;
+                timeZone: string;
+                /** @enum {string|null} */
+                lastStatus: "running" | "success" | "failed" | null;
+                lastStartedAt: string | null;
+                lastFinishedAt: string | null;
+                lastDurationMs: number | null;
+                lastSummary: string | null;
+                lastError: string | null;
+                nextRunAt: string;
+                running: boolean;
+            };
+            status: {
+                currentVersion: string;
+                /** @enum {string} */
+                channel: "stable" | "prerelease";
+                enabled: boolean;
+                updateAvailable: boolean;
+                latestVersion: string | null;
+                latestTag: string | null;
+                latestIsPrerelease: boolean | null;
+                releaseNotesUrl: string | null;
+                publishedAt: string | null;
+                lastCheckedAt: string | null;
+                /** @enum {string|null} */
+                lastOutcome: "up_to_date" | "update_available" | "unavailable" | "skipped" | null;
+                lastNote: string | null;
+                nextCheckAt: string | null;
+            };
+        };
+        UpdateCheckSettings: {
+            enabled: boolean;
+        };
         UpdateChoreAssignment: {
             /** @enum {string} */
             recurrence?: "once" | "daily" | "weekly";
@@ -12635,6 +13378,23 @@ export interface components {
         };
         UpdateSettings: {
             [key: string]: string;
+        };
+        UpdateStatus: {
+            currentVersion: string;
+            /** @enum {string} */
+            channel: "stable" | "prerelease";
+            enabled: boolean;
+            updateAvailable: boolean;
+            latestVersion: string | null;
+            latestTag: string | null;
+            latestIsPrerelease: boolean | null;
+            releaseNotesUrl: string | null;
+            publishedAt: string | null;
+            lastCheckedAt: string | null;
+            /** @enum {string|null} */
+            lastOutcome: "up_to_date" | "update_available" | "unavailable" | "skipped" | null;
+            lastNote: string | null;
+            nextCheckAt: string | null;
         };
         UpdateTask: {
             title?: string;

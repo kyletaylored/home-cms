@@ -147,11 +147,20 @@ a first-class design concern" section for the process to follow.
 ## Lists
 
 - **`lists`** / **`list_items`** — general-purpose, first-class lists (packing, wishlist, grocery
-  extras). **Deliberately separate from the computed weekly shopping list** — the shopping list has
-  no table at all; it's recomputed live from meal-plan ingredients in `lib/shopping/aggregate.ts`,
-  so it never goes stale and never needs reconciliation against manually-added items. A household
-  that wants a manual grocery-extras list just creates one of these instead. `icon` is a free-form
+  extras). **Deliberately separate from the computed weekly shopping list** — the shopping list
+  itself is still recomputed live from meal-plan ingredients in `lib/shopping/aggregate.ts`, so it
+  never goes stale and never needs reconciliation against manually-added items. A household that
+  wants a manual grocery-extras list just creates one of these instead. `icon` is a free-form
   string (not a closed enum), the same flexible-identifier pattern chores/rewards use.
+- **`shopping_list_checks`** — checked-state overlay for the computed weekly shopping list
+  (unique on `(week_start, catalog_id)`). Presence of a row means ticked; unticking deletes the row.
+  Scoped by `week_start` (not `meal_plans.id`) to match `kids_picks` and avoid creating a meal plan
+  as a side effect of viewing or ticking the list. `catalogId` → `ingredient_catalog.id`
+  (`ON DELETE CASCADE`, so deleting an unused ingredient cleans up stale ticks automatically while
+  renaming an ingredient keeps its tick). `checkedByMemberId` → `family_members.id`
+  (`ON DELETE SET NULL`, household-wide tick survives if the member who ticked it is removed).
+  `checkedAt` records when the item was last ticked. Cleared by `wipeHouseholdData()` on factory
+  reset.
 
 ## Dashboard
 

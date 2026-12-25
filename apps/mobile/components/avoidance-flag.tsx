@@ -10,11 +10,13 @@ function AvoidanceFlagListBase({ flags }: { flags: AvoidanceFlag[] }) {
       {flags.map((flag, index) => (
         <View
           key={`${flag.memberId}-${flag.avoidanceValue}-${index}`}
-          className={`rounded-full px-2 py-0.5 ${flag.severity === "avoid" ? "bg-red-100" : "bg-amber-100"}`}
+          className={`rounded-sm border px-2 py-0.5 ${
+            flag.severity === "avoid" ? "border-destructive bg-card" : "border-border bg-secondary"
+          }`}
           accessibilityLabel={`${flag.memberName} ${flag.severity}s ${flag.avoidanceValue}`}
         >
           <Text
-            className={`text-[10px] ${flag.severity === "avoid" ? "text-red-800" : "text-amber-800"}`}
+            className={`text-xs ${flag.severity === "avoid" ? "text-destructive" : "text-foreground"}`}
           >
             {flag.memberName}: {flag.avoidanceValue}
           </Text>

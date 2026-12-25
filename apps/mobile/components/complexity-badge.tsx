@@ -3,14 +3,14 @@ import { View, Text } from "react-native";
 import { complexityLevel, COMPLEXITY_LABELS } from "@home-cms/shared";
 
 const LEVEL_CLASSES: Record<string, string> = {
-  low: "bg-green-100",
-  medium: "bg-amber-100",
-  high: "bg-red-100",
+  low: "bg-primary-light",
+  medium: "bg-secondary border border-border",
+  high: "bg-card border border-border",
 };
 const LEVEL_TEXT_CLASSES: Record<string, string> = {
-  low: "text-green-800",
-  medium: "text-amber-800",
-  high: "text-red-800",
+  low: "text-primary-text",
+  medium: "text-foreground",
+  high: "text-foreground",
 };
 
 function ComplexityBadgeBase({ complexity }: { complexity: number }) {
@@ -19,7 +19,7 @@ function ComplexityBadgeBase({ complexity }: { complexity: number }) {
 
   return (
     <View
-      className={`rounded-full px-2 py-0.5 ${LEVEL_CLASSES[level]}`}
+      className={`rounded-sm px-2 py-0.5 ${LEVEL_CLASSES[level]}`}
       accessibilityLabel={`Complexity: ${label}`}
     >
       <Text className={`text-xs font-medium ${LEVEL_TEXT_CLASSES[level]}`}>{label}</Text>

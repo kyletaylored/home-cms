@@ -11,6 +11,7 @@ export const ErrorCodes = {
   CALENDAR_ERROR: "CALENDAR_ERROR",
   SETUP_REQUIRED: "SETUP_REQUIRED",
   PIN_LOCKED: "PIN_LOCKED",
+  RECIPE_IMPORT_FAILED: "RECIPE_IMPORT_FAILED",
 } as const;
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];

@@ -25,8 +25,7 @@ test.describe("recipe journey", () => {
       // 1. Create. The new-recipe form has no image field: the photo is added afterwards on the detail page.
       await page.goto("/recipes/new");
       await page.waitForLoadState("networkidle");
-      // The name input has only a placeholder (no label), so it is found by placeholder.
-      await page.getByPlaceholder("Recipe name").fill(name);
+      await page.getByLabel("Name").fill(name);
       await page.getByRole("button", { name: "Pick ingredients", exact: true }).click();
       const picker = page.getByRole("dialog");
       await expect(picker).toBeVisible();
@@ -66,16 +65,25 @@ test.describe("recipe journey", () => {
       });
       expect(decoded, "uploaded image decodes in the browser").toBe(true);
 
-      // 4. Edit. The detail page's only edit surface is the photo (name and ingredients have no edit form), so
-      // "edit" means replacing the image: the stored file changes and the page points at the new one.
+      // 4. Edit recipe details (name) and replace the photo.
+      const updatedName = `${name} Updated`;
+      await page.getByRole("button", { name: "Edit recipe", exact: true }).click();
+      const editDialog = page.getByRole("dialog", { name: "Edit recipe" });
+      await expect(editDialog).toBeVisible();
+      await editDialog.getByLabel("Name").fill(updatedName);
+      await editDialog.getByRole("button", { name: "Save changes", exact: true }).click();
+      await expect(editDialog).toBeHidden();
+      await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible();
+
       await page.getByRole("button", { name: "Change photo" }).click();
       await page.locator('input[type="file"]').setInputFiles({
         name: "tiny-2.png",
         mimeType: "image/png",
         buffer: PNG_1X1,
       });
-      await expect(photo).not.toHaveAttribute("src", firstSrc as string);
-      await expect(photo).toHaveAttribute("src", /^\/api\/uploads\/recipes\/.+\.png$/);
+      const updatedPhoto = page.getByRole("img", { name: updatedName, exact: true });
+      await expect(updatedPhoto).not.toHaveAttribute("src", firstSrc as string);
+      await expect(updatedPhoto).toHaveAttribute("src", /^\/api\/uploads\/recipes\/.+\.png$/);
 
       // 5. Rate. The rating form lives at the bottom of the detail page.
       await page.getByLabel("Rated by").selectOption({ label: "Kid 2" });
@@ -85,13 +93,17 @@ test.describe("recipe journey", () => {
       await expect(page.getByText(note)).toBeVisible();
       await expect(page.getByText(/Kid 2 on /)).toBeVisible();
 
-      // 6. Delete. The UI has no delete control for recipes, so the journey uses the API (same cookies).
-      const del = await page.request.delete(`/api/recipes/${recipeId}`);
-      expect(del.status(), "DELETE /api/recipes/[id]").toBe(200);
+      // 6. Delete through the UI confirmation dialog.
+      await page.getByRole("button", { name: "Delete recipe", exact: true }).click();
+      const deleteDialog = page.getByRole("alertdialog");
+      await expect(deleteDialog).toBeVisible();
+      await deleteDialog.getByRole("button", { name: "Delete recipe", exact: true }).click();
+      await expect(page).toHaveURL(/\/recipes$/);
+
       const gone = await page.goto(`/recipes/${recipeId}`);
       await page.waitForLoadState("networkidle");
       // The deleted recipe's name must no longer render, whatever the status.
-      await expect(page.getByRole("heading", { name, exact: true })).toBeHidden();
+      await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeHidden();
       // App bug: the detail route has a loading.tsx, so the 200 is streamed before notFound() fires and a deleted
       // recipe answers HTTP 200 (soft 404). Expected 404; fails on every Chromium project until fixed.
       test.fail(true, "GET /recipes/[id] for a deleted recipe returns 200 (soft 404) because of loading.tsx streaming.");

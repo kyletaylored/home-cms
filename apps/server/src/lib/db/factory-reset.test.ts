@@ -9,6 +9,7 @@ import {
   recipes,
   familyMembers,
   mealPlans,
+  shoppingListChecks,
   settings,
   SETTING_KEYS,
   DEFAULT_SETTINGS,
@@ -17,7 +18,7 @@ import { getSetting, setSetting } from "@/lib/db/settings";
 import { hashPassword } from "@/lib/auth/password";
 import { storeGeminiKey, retrieveGeminiKey } from "@/lib/ai/gemini";
 import { UPLOADS_DIR, AVATAR_UPLOADS_DIR } from "@/lib/images/uploads";
-import { createRecipe, createFamilyMember, createPlan } from "@/test/fixtures";
+import { createRecipe, createFamilyMember, createPlan, createCatalogItem } from "@/test/fixtures";
 import { factoryResetDataOnly, factoryResetFull, runFactoryReset } from "./factory-reset";
 
 vi.stubEnv("ENCRYPTION_KEY", "e".repeat(64));
@@ -81,10 +82,18 @@ describe("factoryResetDataOnly", () => {
     await db.insert(familyMembers).values({ id: kid, name: "Kid", isKid: 1 });
     const recipeId = await createRecipe({ name: `Doomed ${randomUUID()}` });
     const planId = await createPlan("2031-01-06");
+    const catalogId = await createCatalogItem(`Doomed Ing ${randomUUID().slice(0, 8)}`);
+    await db.insert(shoppingListChecks).values({
+      id: randomUUID(),
+      weekStart: "2031-01-06",
+      catalogId,
+      checkedByMemberId: admin.memberId,
+    });
     await factoryResetDataOnly();
 
     expect(await recipeExists(recipeId)).toBe(false);
     expect((await db.select().from(mealPlans).where(eq(mealPlans.id, planId))).length).toBe(0);
+    expect((await db.select().from(shoppingListChecks)).length).toBe(0);
     expect(await memberExists(kid)).toBe(false);
     expect(await memberExists(admin.memberId)).toBe(false);
   });

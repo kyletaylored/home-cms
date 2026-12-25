@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Settings, Gift, Banknote, PartyPopper, CheckCircle2 } from "lucide-react";
+import { Gift, Banknote, PartyPopper, CheckCircle2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +13,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
+import { EmptyState } from "@/components/empty-state";
 import { PinPad } from "@/components/pin-pad";
 import { initials } from "@/lib/avatar-shared";
 import { cn } from "@/lib/utils";
@@ -123,17 +123,6 @@ export function RewardsView({
 
   return (
     <div className="space-y-8">
-      {canManage && (
-        <div className="flex justify-end">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/rewards/manage">
-              <Settings className="h-4 w-4" />
-              Manage rewards
-            </Link>
-          </Button>
-        </div>
-      )}
-
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-muted-foreground">
           Balances
@@ -203,74 +192,85 @@ export function RewardsView({
         <h2 className="text-sm font-medium text-muted-foreground">
           Reward catalog
         </h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {rewards.map((reward) => {
-            const available = viewingBalance
-              ? reward.costType === "points"
-                ? viewingBalance.points
-                : viewingBalance.currencyCents
-              : 0;
-            const affordable = available >= reward.cost;
-            const progressPct = Math.min(100, (available / reward.cost) * 100);
-            const costLabel = reward.costType === "points" ? `${formatPoints(reward.cost)} pts` : formatCents(reward.cost, currency);
-            const availableLabel =
-              reward.costType === "points" ? `${formatPoints(available)} pts` : formatCents(available, currency);
+        {rewards.length === 0 ? (
+          <EmptyState
+            variant={canManage ? "first-use" : "no-permission"}
+            title="No rewards yet"
+            description={
+              canManage
+                ? "Add rewards from Manage rewards so the family can redeem them"
+                : "Ask a parent to add rewards"
+            }
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {rewards.map((reward) => {
+              const available = viewingBalance
+                ? reward.costType === "points"
+                  ? viewingBalance.points
+                  : viewingBalance.currencyCents
+                : 0;
+              const affordable = available >= reward.cost;
+              const progressPct = Math.min(100, (available / reward.cost) * 100);
+              const costLabel = reward.costType === "points" ? `${formatPoints(reward.cost)} pts` : formatCents(reward.cost, currency);
+              const availableLabel =
+                reward.costType === "points" ? `${formatPoints(available)} pts` : formatCents(available, currency);
 
-            return (
-              <div key={reward.id} data-testid="reward-card" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary text-2xl">
-                    {reward.icon ?? "🎁"}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-base font-medium">{reward.name}</p>
-                    {reward.description && (
-                      <p className="line-clamp-2 text-sm text-muted-foreground">{reward.description}</p>
+              return (
+                <div key={reward.id} data-testid="reward-card" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary text-2xl">
+                      {reward.icon ?? "🎁"}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-base font-medium">{reward.name}</p>
+                      {reward.description && (
+                        <p className="line-clamp-2 text-sm text-muted-foreground">{reward.description}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-baseline justify-between text-sm">
+                      <span className="text-muted-foreground">{availableLabel} / {costLabel}</span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+                      <div
+                        className="h-full rounded-full bg-primary transition-[width]"
+                        style={{ width: `${progressPct}%` }}
+                      />
+                    </div>
+                    {affordable ? (
+                      <p className="flex items-center gap-1 text-sm font-medium text-primary">
+                        <CheckCircle2 className="h-4 w-4" /> Ready to redeem
+                      </p>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        {reward.costType === "points"
+                          ? `${formatPoints(reward.cost - available)} more pts`
+                          : `${formatCents(reward.cost - available, currency)} more`}{" "}
+                        to go
+                      </p>
                     )}
                   </div>
-                </div>
 
-                <div className="space-y-1.5">
-                  <div className="flex items-baseline justify-between text-sm">
-                    <span className="text-muted-foreground">{availableLabel} / {costLabel}</span>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
-                    <div
-                      className="h-full rounded-full bg-primary transition-[width]"
-                      style={{ width: `${progressPct}%` }}
-                    />
-                  </div>
-                  {affordable ? (
-                    <p className="flex items-center gap-1 text-sm font-medium text-primary">
-                      <CheckCircle2 className="h-4 w-4" /> Ready to redeem
-                    </p>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">
-                      {reward.costType === "points"
-                        ? `${formatPoints(reward.cost - available)} more pts`
-                        : `${formatCents(reward.cost - available, currency)} more`}{" "}
-                      to go
-                    </p>
-                  )}
+                  <Button
+                    disabled={!affordable || !viewingMemberId}
+                    className="w-full"
+                    onClick={() => {
+                      setRedeeming(reward);
+                      setPin("");
+                      setCelebrating(false);
+                    }}
+                  >
+                    <Gift className="h-4 w-4" />
+                    Redeem
+                  </Button>
                 </div>
-
-                <Button
-                  disabled={!affordable || !viewingMemberId}
-                  className="w-full"
-                  onClick={() => {
-                    setRedeeming(reward);
-                    setPin("");
-                    setCelebrating(false);
-                  }}
-                >
-                  <Gift className="h-4 w-4" />
-                  Redeem
-                </Button>
-              </div>
-            );
-          })}
-          {rewards.length === 0 && <p className="text-sm text-muted-foreground">No rewards yet.</p>}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <Dialog open={redeeming !== null} onOpenChange={(open) => !open && !celebrating && setRedeeming(null)}>

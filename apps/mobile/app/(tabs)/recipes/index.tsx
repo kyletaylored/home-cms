@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { FlashList } from "@shopify/flash-list";
 import { View, Text, TextInput, Pressable, Switch } from "react-native";
-import { CUISINES } from "@home-cms/shared";
+import { CUISINES, THEME } from "@home-cms/shared";
 import type { Recipe } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
 import { apiClient } from "@/lib/api/client";
@@ -44,11 +44,12 @@ export default function RecipesScreen() {
   }, [loadRecipes]);
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-background">
       <View className="gap-2 p-3">
         <TextInput
-          className="rounded-md border border-gray-300 px-3 py-2"
-          placeholder="Search recipes..."
+          className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
+          placeholderTextColor={THEME.light.mutedForeground}
+          placeholder="Search recipes"
           value={search}
           onChangeText={setSearch}
           accessibilityLabel="Search recipes"
@@ -56,15 +57,20 @@ export default function RecipesScreen() {
         <View className="flex-row flex-wrap gap-2">
           {CUISINES.slice(0, 8).map((c) => (
             <Pressable key={c} onPress={() => setCuisine(cuisine === c ? null : c)}>
-              <View className={`rounded-full px-3 py-1 ${cuisine === c ? "bg-primary" : "bg-gray-100"}`}>
-                <Text className={`text-xs ${cuisine === c ? "text-white" : "text-gray-700"}`}>{c}</Text>
+              <View className={`rounded-md px-3 py-1.5 ${cuisine === c ? "bg-primary" : "bg-secondary"}`}>
+                <Text className={`text-xs ${cuisine === c ? "font-medium text-primary-foreground" : "text-foreground"}`}>{c}</Text>
               </View>
             </Pressable>
           ))}
         </View>
         <View className="flex-row items-center gap-2">
-          <Switch value={kidFriendlyOnly} onValueChange={setKidFriendlyOnly} />
-          <Text className="text-sm">Kid-friendly only</Text>
+          <Switch
+            value={kidFriendlyOnly}
+            onValueChange={setKidFriendlyOnly}
+            trackColor={{ false: THEME.light.secondary, true: THEME.light.primary }}
+            thumbColor={THEME.light.card}
+          />
+          <Text className="text-sm text-foreground">Kid-friendly only</Text>
         </View>
       </View>
 

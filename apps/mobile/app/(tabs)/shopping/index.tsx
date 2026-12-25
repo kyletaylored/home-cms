@@ -1,5 +1,6 @@
 import { ScrollView, View, Text, Pressable } from "react-native";
-import type { ShoppingItem } from "@home-cms/shared";
+import { Ionicons } from "@expo/vector-icons";
+import { THEME, type ShoppingItem } from "@home-cms/shared";
 import { useApi } from "@/lib/hooks/use-api";
 import { useShoppingChecks } from "@/lib/hooks/use-shopping-checks";
 import { useTabletLayout } from "@/lib/hooks/use-tablet-layout";
@@ -20,20 +21,25 @@ function ItemRow({ item, weekStart }: { item: ShoppingItem; weekStart: string })
   return (
     <Pressable
       onPress={() => toggle(weekStart, item.name)}
-      className="flex-row items-center gap-2 py-1"
+      className="flex-row items-center gap-2 py-2"
+      style={{ minHeight: 44 }}
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       accessibilityLabel={`Mark ${item.name} as picked up`}
     >
-      <View className={`h-5 w-5 items-center justify-center rounded border ${checked ? "border-primary bg-primary" : "border-gray-300"}`}>
-        {checked && <Text className="text-xs text-white">✓</Text>}
+      <View
+        className={`h-5 w-5 items-center justify-center rounded-sm border ${
+          checked ? "border-primary bg-primary" : "border-input bg-card"
+        }`}
+      >
+        {checked && <Ionicons name="checkmark" size={14} color={THEME.light.primaryForeground} />}
       </View>
-      <Text className={`flex-1 ${checked ? "text-gray-400 line-through" : ""}`}>
+      <Text className={`flex-1 ${checked ? "text-muted-foreground line-through" : "text-foreground"}`}>
         {item.name} — {item.quantity}
       </Text>
       {item.ambiguous && (
-        <View className="rounded-full bg-amber-100 px-2 py-0.5">
-          <Text className="text-[10px] text-amber-800">check amount</Text>
+        <View className="rounded-sm border border-border bg-secondary px-2 py-0.5">
+          <Text className="text-xs text-foreground">Check amount</Text>
         </View>
       )}
     </Pressable>
@@ -46,16 +52,16 @@ export default function ShoppingScreen() {
   const { data: list } = useApi("/shopping-list", { query: { week_start: weekStart } });
 
   return (
-    <ScrollView>
+    <ScrollView className="flex-1 bg-background">
       <View className={`gap-4 p-4 ${isTablet ? "flex-row" : ""}`}>
-        <View className="flex-1 gap-1">
-          <Text className="font-semibold">Need to buy ({list?.needToBuy.length ?? 0})</Text>
+        <View className="flex-1 gap-1 rounded-lg border border-border bg-card p-4">
+          <Text className="font-medium text-foreground">Need to buy ({list?.needToBuy.length ?? 0})</Text>
           {list?.needToBuy.map((item) => (
             <ItemRow key={item.name} item={item} weekStart={weekStart} />
           ))}
         </View>
-        <View className="flex-1 gap-1">
-          <Text className="font-semibold">Check pantry ({list?.checkPantry.length ?? 0})</Text>
+        <View className="flex-1 gap-1 rounded-lg border border-border bg-card p-4">
+          <Text className="font-medium text-foreground">Check pantry ({list?.checkPantry.length ?? 0})</Text>
           {list?.checkPantry.map((item) => (
             <ItemRow key={item.name} item={item} weekStart={weekStart} />
           ))}

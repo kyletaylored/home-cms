@@ -1,4 +1,7 @@
+import Link from "next/link";
+import { Settings } from "lucide-react";
 import { eq } from "drizzle-orm";
+import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
@@ -6,6 +9,7 @@ import { rewards, familyMembers } from "@/lib/db/schema";
 import { getBalance } from "@/lib/chores/getBalance";
 import { RewardsView } from "./rewards-view";
 import { PageBody } from "@/components/page-body";
+import { PageHeader } from "@/components/page-header";
 
 export default async function RewardsPage() {
   const user = await requireUser();
@@ -19,12 +23,20 @@ export default async function RewardsPage() {
 
   return (
     <PageBody>
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Rewards</h1>
-        <p className="text-sm text-muted-foreground">
-          Everyone&apos;s balance, and what it can buy. Cashing out needs the household PIN.
-        </p>
-      </div>
+      <PageHeader
+        title="Rewards"
+        description="Everyone's balance, and what it can buy. Cashing out needs the household PIN."
+        actions={
+          canManage ? (
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/rewards/manage">
+                <Settings className="h-4 w-4" />
+                Manage rewards
+              </Link>
+            </Button>
+          ) : undefined
+        }
+      />
       <RewardsView
         rewards={activeRewards}
         members={members}

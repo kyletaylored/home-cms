@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CUISINES } from "@home-cms/shared";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -30,7 +32,15 @@ interface GeneratedRecipe {
   ingredients: GeneratedIngredient[];
 }
 
-export function GenerateForm() {
+export function GenerateForm({
+  aiConfigured = true,
+  aiProviderLabel = "AI",
+  isAdmin = false,
+}: {
+  aiConfigured?: boolean;
+  aiProviderLabel?: string;
+  isAdmin?: boolean;
+}) {
   const router = useRouter();
   const { toast } = useToast();
   const [prompt, setPrompt] = useState("");
@@ -102,6 +112,24 @@ export function GenerateForm() {
 
   return (
     <div className="space-y-6">
+      {!aiConfigured && (
+        <Alert
+          variant="warning"
+          title={`No ${aiProviderLabel} API key configured`}
+          action={
+            isAdmin ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href="/settings">Open Settings</Link>
+              </Button>
+            ) : undefined
+          }
+        >
+          {isAdmin
+            ? `Add an API key for ${aiProviderLabel} in Settings to generate recipes.`
+            : `Ask an admin to add an API key for ${aiProviderLabel} in Settings to generate recipes.`}
+        </Alert>
+      )}
+
       <textarea
         placeholder="Describe the meal you want (e.g. 'a quick weeknight chicken dinner the kids will eat')"
         value={prompt}
@@ -144,7 +172,7 @@ export function GenerateForm() {
         </select>
       </label>
 
-      <Button onClick={handleGenerate} disabled={loading || !prompt.trim()}>
+      <Button onClick={handleGenerate} disabled={loading || !aiConfigured || !prompt.trim()}>
         {loading ? "Generating..." : "Generate"}
       </Button>
 

@@ -57,14 +57,14 @@ export function PinPad({
     <View className="gap-4">
       <Animated.View style={shakeStyle} className="flex-row justify-center gap-3">
         {[0, 1, 2, 3].map((i) => (
-          <View key={i} className={`h-4 w-4 rounded-full ${i < pin.length ? "bg-primary" : "bg-gray-200"}`} />
+          <View key={i} className={`h-4 w-4 rounded-full ${i < pin.length ? "bg-primary" : "bg-secondary"}`} />
         ))}
       </Animated.View>
 
       {locked ? (
-        <Text className="text-center text-red-600">{lockedMessage ?? "Try again shortly"}</Text>
+        <Text className="text-center text-destructive">{lockedMessage ?? "Try again shortly"}</Text>
       ) : (
-        incorrect && <Text className="text-center text-red-600">Incorrect PIN, try again</Text>
+        incorrect && <Text className="text-center text-destructive">Incorrect PIN, try again</Text>
       )}
 
       <View className="flex-row flex-wrap justify-center">
@@ -75,10 +75,10 @@ export function PinPad({
             disabled={!key || locked}
             accessibilityRole="button"
             accessibilityLabel={key === "⌫" ? "Backspace" : `Digit ${key}`}
-            className="m-1 h-16 w-16 items-center justify-center rounded-full bg-gray-100"
+            className="m-1 h-16 w-16 items-center justify-center rounded-full bg-secondary"
             style={{ minWidth: 56, minHeight: 56 }}
           >
-            <Text className="text-xl">{key}</Text>
+            <Text className="text-xl text-foreground">{key}</Text>
           </Pressable>
         ))}
       </View>

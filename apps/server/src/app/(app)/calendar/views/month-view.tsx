@@ -1,5 +1,6 @@
 "use client";
 
+import { MoveHorizontal } from "lucide-react";
 import { MemberDot } from "@/components/member-dot";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
 import { monthGridDates } from "@/lib/calendar/dateRange";
@@ -33,8 +34,13 @@ export function MonthView({
     // so a narrow viewport scrolls horizontally instead of cramming each
     // day cell down to illegibility — min-w-160 keeps every cell at a
     // readable ~90px+ even on a phone-width screen.
-    <div className="overflow-x-auto rounded-xl border bg-card">
-      <div className="min-w-160">
+    <div className="space-y-2">
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground sm:hidden">
+        <MoveHorizontal className="h-3.5 w-3.5" aria-hidden />
+        Scroll sideways to see all 7 days
+      </p>
+      <div className="overflow-x-auto rounded-xl border bg-card">
+        <div className="min-w-160">
         <div className="grid grid-cols-7 border-b border-border">
           {DAY_LABELS.map((label) => (
             <div key={label} className="p-2 text-center text-xs font-medium text-muted-foreground">
@@ -108,6 +114,7 @@ export function MonthView({
             );
           })}
         </div>
+      </div>
       </div>
     </div>
   );

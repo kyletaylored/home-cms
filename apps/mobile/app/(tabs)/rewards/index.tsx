@@ -1,7 +1,8 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { ScrollView, View, Text, Pressable } from "react-native";
-import type { Reward, FamilyMember, MemberBalance } from "@home-cms/shared";
+import { Ionicons } from "@expo/vector-icons";
+import { DEFAULT_MEMBER_COLOR, THEME, type Reward, type FamilyMember, type MemberBalance } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
 import { RedeemPinSheet } from "@/components/redeem-pin-sheet";
 
@@ -52,27 +53,27 @@ export default function RewardsScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <Text className="text-gray-400">Loading rewards...</Text>
+      <View className="flex-1 items-center justify-center bg-background">
+        <Text className="text-muted-foreground">Loading rewards</Text>
       </View>
     );
   }
 
   return (
-    <ScrollView className="flex-1 bg-white">
+    <ScrollView className="flex-1 bg-background">
       <View className="gap-6 p-4">
         <View className="gap-2">
-          <Text className="text-sm font-semibold text-gray-500">Balances</Text>
+          <Text className="text-sm font-medium text-muted-foreground">Balances</Text>
           <View className="flex-row flex-wrap gap-2">
             {members.map((member) => {
               const balance = balanceFor(member.id, balances);
               return (
-                <View key={member.id} className="min-w-[140px] flex-1 gap-1 rounded-xl border border-gray-200 p-3">
+                <View key={member.id} className="min-w-[140px] flex-1 gap-1 rounded-lg border border-border bg-card p-3">
                   <View className="flex-row items-center gap-2">
-                    <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: member.avatarColor ?? "#6366f1" }} />
-                    <Text className="font-semibold">{member.name}</Text>
+                    <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }} />
+                    <Text className="font-medium text-foreground">{member.name}</Text>
                   </View>
-                  <Text className="text-xs text-gray-500">
+                  <Text className="text-xs text-muted-foreground">
                     {balance.points} pts · ${(balance.currencyCents / 100).toFixed(2)}
                   </Text>
                 </View>
@@ -82,18 +83,24 @@ export default function RewardsScreen() {
         </View>
 
         <View className="gap-2">
-          <Text className="text-sm font-semibold text-gray-500">Catalog</Text>
+          <Text className="text-sm font-medium text-muted-foreground">Catalog</Text>
           <View className="gap-2">
             {rewards.map((reward) => (
-              <View key={reward.id} className="gap-2 rounded-xl border border-gray-200 p-4">
+              <View key={reward.id} className="gap-2 rounded-lg border border-border bg-card p-4">
                 <View className="flex-row items-center gap-2">
-                  <Text style={{ fontSize: 22 }}>{reward.icon ?? "🎁"}</Text>
-                  <Text className="flex-1 font-semibold">{reward.name}</Text>
-                  <Text className="text-xs text-gray-500">
+                  <View className="h-9 w-9 items-center justify-center rounded-md bg-secondary">
+                    {reward.icon ? (
+                      <Text style={{ fontSize: 18 }}>{reward.icon}</Text>
+                    ) : (
+                      <Ionicons name="gift-outline" size={18} color={THEME.light.mutedForeground} />
+                    )}
+                  </View>
+                  <Text className="flex-1 font-medium text-foreground">{reward.name}</Text>
+                  <Text className="text-xs text-muted-foreground">
                     {reward.costType === "points" ? `${reward.cost} pts` : `$${(reward.cost / 100).toFixed(2)}`}
                   </Text>
                 </View>
-                {reward.description && <Text className="text-xs text-gray-500">{reward.description}</Text>}
+                {reward.description && <Text className="text-xs text-muted-foreground">{reward.description}</Text>}
                 <View className="flex-row flex-wrap gap-2">
                   {members.map((member) => {
                     const balance = balanceFor(member.id, balances);
@@ -104,12 +111,12 @@ export default function RewardsScreen() {
                         key={member.id}
                         disabled={!affordable}
                         onPress={() => setRedeeming({ reward, memberId: member.id })}
-                        className={`rounded-full px-3 py-2 ${affordable ? "bg-primary" : "bg-gray-200"}`}
+                        className={`justify-center rounded-md px-3 py-2 ${affordable ? "bg-primary" : "bg-secondary"}`}
                         style={{ minHeight: 44 }}
                         accessibilityRole="button"
                         accessibilityLabel={`Redeem ${reward.name} for ${member.name}`}
                       >
-                        <Text className={`text-xs font-semibold ${affordable ? "text-white" : "text-gray-400"}`}>
+                        <Text className={`text-xs font-medium ${affordable ? "text-primary-foreground" : "text-muted-foreground"}`}>
                           {member.name}
                         </Text>
                       </Pressable>
@@ -118,7 +125,7 @@ export default function RewardsScreen() {
                 </View>
               </View>
             ))}
-            {rewards.length === 0 && <Text className="text-gray-400">No rewards yet.</Text>}
+            {rewards.length === 0 && <Text className="text-muted-foreground">No rewards yet</Text>}
           </View>
         </View>
       </View>
