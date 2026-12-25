@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, CircleAlert, Loader2, Play } from "lucide-react";
+import { Check, CircleAlert, Loader2, MinusCircle, Play } from "lucide-react";
 import type { ScheduledJob } from "@home-cms/shared";
 import { SettingsSection } from "@/components/settings-section";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +54,14 @@ function StatusBadge({ job, busy }: { job: ScheduledJob; busy: boolean }) {
       <Badge variant="default">
         <Check className="h-3 w-3" aria-hidden />
         Succeeded
+      </Badge>
+    );
+  }
+  if (job.lastStatus === "skipped") {
+    return (
+      <Badge variant="secondary">
+        <MinusCircle className="h-3 w-3" aria-hidden />
+        Skipped
       </Badge>
     );
   }
@@ -126,6 +134,11 @@ export function ScheduledJobsSection({
             description: updated.lastError ?? "Check the error details below",
             variant: "destructive",
           });
+        } else if (updated.lastStatus === "skipped") {
+          toast({
+            title: `Skipped ${updated.name}`,
+            description: updated.lastSummary ?? undefined,
+          });
         } else {
           toast({ title: `Finished ${updated.name}` });
         }
@@ -186,9 +199,10 @@ export function ScheduledJobsSection({
                     </dd>
                   </div>
                 </dl>
-                {job.lastStatus === "success" && job.lastSummary && (
-                  <p className="text-xs text-muted-foreground">{job.lastSummary}</p>
-                )}
+                {(job.lastStatus === "success" || job.lastStatus === "skipped") &&
+                  job.lastSummary && (
+                    <p className="text-xs text-muted-foreground">{job.lastSummary}</p>
+                  )}
                 {job.lastStatus === "failed" && job.lastError && (
                   <p role="alert" className="flex items-start gap-1.5 text-xs text-destructive">
                     <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />

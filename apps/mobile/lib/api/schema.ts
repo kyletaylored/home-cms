@@ -11644,7 +11644,7 @@ export interface paths {
         put?: never;
         /**
          * Run a scheduled job immediately
-         * @description Admin only. Runs the job synchronously and returns its updated state. Job execution failures are recorded on the job (`lastStatus: "failed"`, `lastError`) and returned as 200. Returns 409 if the job is already running and 404 if the job id is unknown.
+         * @description Admin only. Runs the job synchronously and returns its updated state. When a job has nothing to do because it is turned off or unconfigured, it records `lastStatus: "skipped"` with a plain-English `lastSummary`. Job execution failures are recorded on the job (`lastStatus: "failed"`, `lastError`) and returned as 200. Returns 409 if the job is already running and 404 if the job id is unknown.
          */
         post: {
             parameters: {
@@ -12463,7 +12463,7 @@ export interface components {
         BackupFrequency: "hourly" | "daily" | "weekly";
         BackupLastRun: {
             /** @enum {string|null} */
-            status: "running" | "success" | "failed" | null;
+            status: "running" | "success" | "skipped" | "failed" | null;
             startedAt: string | null;
             finishedAt: string | null;
             durationMs: number | null;
@@ -12493,7 +12493,7 @@ export interface components {
             nextRunAt: string | null;
             lastRun: {
                 /** @enum {string|null} */
-                status: "running" | "success" | "failed" | null;
+                status: "running" | "success" | "skipped" | "failed" | null;
                 startedAt: string | null;
                 finishedAt: string | null;
                 durationMs: number | null;
@@ -13287,7 +13287,7 @@ export interface components {
                 scheduleLabel: string;
                 timeZone: string;
                 /** @enum {string|null} */
-                lastStatus: "running" | "success" | "failed" | null;
+                lastStatus: "running" | "success" | "skipped" | "failed" | null;
                 lastStartedAt: string | null;
                 lastFinishedAt: string | null;
                 lastDurationMs: number | null;
@@ -13316,7 +13316,7 @@ export interface components {
                 nextRunAt: string | null;
                 lastRun: {
                     /** @enum {string|null} */
-                    status: "running" | "success" | "failed" | null;
+                    status: "running" | "success" | "skipped" | "failed" | null;
                     startedAt: string | null;
                     finishedAt: string | null;
                     durationMs: number | null;
@@ -13356,7 +13356,7 @@ export interface components {
             scheduleLabel: string;
             timeZone: string;
             /** @enum {string|null} */
-            lastStatus: "running" | "success" | "failed" | null;
+            lastStatus: "running" | "success" | "skipped" | "failed" | null;
             lastStartedAt: string | null;
             lastFinishedAt: string | null;
             lastDurationMs: number | null;
@@ -13526,7 +13526,7 @@ export interface components {
                 scheduleLabel: string;
                 timeZone: string;
                 /** @enum {string|null} */
-                lastStatus: "running" | "success" | "failed" | null;
+                lastStatus: "running" | "success" | "skipped" | "failed" | null;
                 lastStartedAt: string | null;
                 lastFinishedAt: string | null;
                 lastDurationMs: number | null;

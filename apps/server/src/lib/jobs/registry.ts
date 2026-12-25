@@ -25,9 +25,16 @@ export const JOBS: readonly JobDefinition[] = [
     schedule: { kind: "interval", everyMinutes: 5 },
     run: async () => {
       const result = await runSyncCycle();
-      return {
-        summary: result.ran ? result.reason : `Skipped (${result.reason ?? "not configured"})`,
-      };
+      if (!result.ran) {
+        const summary =
+          result.reason === "disabled"
+            ? "Google Calendar sync is turned off"
+            : result.reason === "no linked Google account"
+              ? "No Google Calendar connected"
+              : result.reason ?? "Google Calendar is not configured";
+        return { status: "skipped", summary };
+      }
+      return { summary: result.reason };
     },
   },
   {

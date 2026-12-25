@@ -408,17 +408,65 @@ describe("built-in registry and listJobs", () => {
     expect(cleanupJob?.nextRunAt).toBe("2026-07-16T08:00:00.000Z");
   });
 
+  it("records skipped status cleanly and clears lastError from a previous failure", async () => {
+    await db.insert(scheduledJobs).values({
+      id: "skip-job",
+      lastStatus: "failed",
+      lastStartedAt: "2026-07-15T10:00:00.000Z",
+      lastError: "previous boom",
+    });
+
+    const testJobs: JobDefinition[] = [
+      {
+        id: "skip-job",
+        name: "Skip job",
+        description: "Skips cleanly when unconfigured",
+        schedule: { kind: "interval", everyMinutes: 5 },
+        run: async () => ({ status: "skipped", summary: "Not configured" }),
+      },
+    ];
+
+    const outcome = await runJob("skip-job", { jobs: testJobs, trigger: "manual" });
+    expect(outcome.started).toBe(true);
+    if (outcome.started) {
+      expect(outcome.job.lastStatus).toBe("skipped");
+      expect(outcome.job.lastSummary).toBe("Not configured");
+      expect(outcome.job.lastError).toBeNull();
+    }
+
+    const row = await db.query.scheduledJobs.findFirst({ where: eq(scheduledJobs.id, "skip-job") });
+    expect(row?.lastStatus).toBe("skipped");
+    expect(row?.lastSummary).toBe("Not configured");
+    expect(row?.lastError).toBeNull();
+  });
+
   it("runs calendar-sync through the runner and persists skipped state when disabled", async () => {
     const outcome = await runJob("calendar-sync", { trigger: "manual" });
     expect(outcome.started).toBe(true);
     if (outcome.started) {
-      expect(outcome.job.lastStatus).toBe("success");
-      expect(outcome.job.lastSummary).toBe("Skipped (disabled)");
+      expect(outcome.job.lastStatus).toBe("skipped");
+      expect(outcome.job.lastSummary).toBe("Google Calendar sync is turned off");
     }
 
     const row = await db.query.scheduledJobs.findFirst({ where: eq(scheduledJobs.id, "calendar-sync") });
-    expect(row?.lastStatus).toBe("success");
-    expect(row?.lastSummary).toBe("Skipped (disabled)");
+    expect(row?.lastStatus).toBe("skipped");
+    expect(row?.lastSummary).toBe("Google Calendar sync is turned off");
+  });
+
+  it("runs calendar-sync and persists skipped state when enabled with no linked account", async () => {
+    await db.update(users).set({ googleRefreshToken: null });
+    await setSetting(SETTING_KEYS.GCAL_ENABLED, "1");
+
+    const outcome = await runJob("calendar-sync", { trigger: "manual" });
+    expect(outcome.started).toBe(true);
+    if (outcome.started) {
+      expect(outcome.job.lastStatus).toBe("skipped");
+      expect(outcome.job.lastSummary).toBe("No Google Calendar connected");
+    }
+
+    const row = await db.query.scheduledJobs.findFirst({ where: eq(scheduledJobs.id, "calendar-sync") });
+    expect(row?.lastStatus).toBe("skipped");
+    expect(row?.lastSummary).toBe("No Google Calendar connected");
   });
 
   it("guards throwing isEnabled and resolveSchedule hooks without crashing ticks or listJobs", async () => {
