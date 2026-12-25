@@ -12,6 +12,7 @@ interface MemberWithAvoidances {
   isKid: number | null;
   avatarColor: string | null;
   icon: string | null;
+  avatarUrl: string | null;
   birthday: string | null;
   userId: string | null;
   avoidances: Avoidance[];

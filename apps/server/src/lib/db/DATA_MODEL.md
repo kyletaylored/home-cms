@@ -41,8 +41,9 @@ a first-class design concern" section for the process to follow.
 - **`users`** — login/auth identity only: `username`, `passwordHash`, `role` (`admin`|`member`),
   optional `email`/`avatarUrl`/`googleRefreshToken`. Not referenced by feature data.
 - **`family_members`** — the household roster; the first-class identity for authorship/assignment
-  across the app. `avatarColor` (default `#6366f1`) and `icon` back every avatar rendering and the
-  chores page's per-person color-coding. `userId` (nullable) links to a login. `rewardPreference`
+  across the app. `avatarColor` (default `#6366f1`), `icon`, and optional `avatarUrl` (uploaded
+  member photo stored under `uploads/members/`) back every avatar rendering and the chores page's
+  per-person color-coding. `userId` (nullable) links to a login. `rewardPreference`
   (`points`|`currency`, nullable) resolves which currency a chore completion pays out in. `birthday`
   (nullable, `'MM-DD'`, no year — age isn't needed and this avoids storing DOB) powers the
   dashboard's `birthdays` widget (`lib/family/getUpcomingBirthdays.ts`).
@@ -215,7 +216,7 @@ a first-class design concern" section for the process to follow.
 - **`scheduled_jobs`** — latest execution state for each code-defined background job
   (`id` matches an entry in `lib/jobs/registry.ts`, e.g. `calendar-sync`, `cleanup`). Definitions
   and schedules stay in code (no user-written jobs); this table stores only `lastStatus`
-  (`running`|`success`|`failed`), `lastStartedAt`, `lastFinishedAt`, `lastDurationMs`,
+  (`running`|`success`|`skipped`|`failed`), `lastStartedAt`, `lastFinishedAt`, `lastDurationMs`,
   `lastSummary`, and `lastError` so missed runs are caught up once on startup and stale `running`
   rows left by a crash are recovered on restart. No foreign keys. Cleared by `factoryResetFull()`
   and kept by `factoryResetDataOnly()`.

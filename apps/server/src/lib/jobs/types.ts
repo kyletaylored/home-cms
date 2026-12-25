@@ -10,6 +10,7 @@ export interface JobContext {
 
 export interface JobResult {
   summary?: string;
+  status?: "success" | "skipped";
 }
 
 export interface JobDefinition {

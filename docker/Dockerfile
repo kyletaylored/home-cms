@@ -50,6 +50,9 @@ COPY --from=builder /app/apps/server/.next/standalone ./
 COPY --from=builder /app/apps/server/.next/static ./apps/server/.next/static
 COPY --from=builder /app/apps/server/public ./apps/server/public
 COPY --from=builder /app/apps/server/drizzle ./apps/server/drizzle
+# Create .next/cache as sticky world-writable so Next.js standalone can write cache files
+# whether the container runs as nextjs (1001:1001), TrueNAS apps (568:568), or any arbitrary UID.
+RUN mkdir -p /app/apps/server/.next/cache && chmod 1777 /app/apps/server/.next/cache
 RUN mkdir -p /app/data && chown nextjs:nodejs /app/data
 USER nextjs
 EXPOSE 3000

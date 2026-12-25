@@ -33,4 +33,120 @@ describe("GenerateForm", () => {
     );
     expect(html).not.toContain("API key configured");
   });
+
+  it("displays matched and unmatched ingredients with a picker control", () => {
+    const html = renderToStaticMarkup(
+      <GenerateForm
+        aiConfigured
+        aiProviderLabel="Gemini"
+        isAdmin
+        initialRecipe={{
+          name: "Creamy Pasta",
+          description: "Quick pasta",
+          instructions: "Boil and stir.",
+          servings: 4,
+          prepMinutes: 10,
+          cookMinutes: 15,
+          complexity: 2,
+          kidFriendly: 1,
+          cuisine: "italian",
+          foodGroups: ["dairy"],
+          tags: [],
+          ingredients: [
+            {
+              name: "eggs",
+              quantity: "2 large",
+              category: "protein",
+              optional: false,
+              catalogMatch: {
+                id: "cat-egg",
+                name: "eggs",
+                nameNormalized: "eggs",
+                category: "protein",
+                isBuiltin: 1,
+              },
+            },
+            {
+              name: "milk",
+              quantity: "1 cup",
+              category: "dairy",
+              optional: false,
+              catalogMatch: null,
+            },
+          ],
+        }}
+      />,
+    );
+    expect(html).toContain("Matched ingredients");
+    expect(html).toContain("eggs — 2 large");
+    expect(html).toContain('aria-label="Remove eggs"');
+    expect(html).toContain("Review unmatched ingredients");
+    expect(html).toContain("milk — 1 cup");
+    expect(html).toContain("Pick or add");
+  });
+
+  it("combines quantities when duplicate catalog matches appear and preserves optional", () => {
+    const flour = {
+      id: "cat-flour",
+      name: "flour",
+      nameNormalized: "flour",
+      category: "pantry",
+      isBuiltin: 1,
+    };
+    const herb = {
+      id: "cat-herb",
+      name: "parsley",
+      nameNormalized: "parsley",
+      category: "produce",
+      isBuiltin: 1,
+    };
+    const html = renderToStaticMarkup(
+      <GenerateForm
+        aiConfigured
+        aiProviderLabel="Gemini"
+        isAdmin
+        initialRecipe={{
+          name: "Herb Flatbread",
+          description: "Simple flatbread",
+          instructions: "Mix and bake.",
+          servings: 4,
+          prepMinutes: 10,
+          cookMinutes: 15,
+          complexity: 2,
+          kidFriendly: 1,
+          cuisine: "mediterranean",
+          foodGroups: ["grain"],
+          tags: [],
+          ingredients: [
+            {
+              name: "flour",
+              quantity: "1 cup",
+              category: "pantry",
+              optional: false,
+              catalogMatch: flour,
+            },
+            {
+              name: "flour",
+              quantity: "2 tbsp",
+              category: "pantry",
+              optional: false,
+              catalogMatch: flour,
+            },
+            {
+              name: "parsley",
+              quantity: "1 tbsp",
+              category: "produce",
+              optional: true,
+              catalogMatch: herb,
+            },
+          ],
+        }}
+      />,
+    );
+    expect(html).toContain("flour — 1 cup + 2 tbsp");
+    expect(html).toContain("parsley — 1 tbsp");
+    expect(html).toContain("(optional)");
+    expect(html).toContain('aria-label="Remove flour"');
+    expect(html).toContain('aria-label="Remove parsley"');
+  });
 });

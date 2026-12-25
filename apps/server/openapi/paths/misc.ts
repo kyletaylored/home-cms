@@ -411,6 +411,26 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
 
   registry.registerPath({
     method: "get",
+    path: "/uploads/members/{filename}",
+    tags: ["Uploads"],
+    summary: "Fetch an uploaded family member avatar image",
+    description:
+      "Publicly readable, like profile avatars — household member photos aren't sensitive data, and " +
+      "mobile's <Image>/web's <img> can't attach the app's auth cookie/header to a plain image " +
+      "request anyway. No Authorization header required. Content-Type is derived from the file's " +
+      "magic bytes with `X-Content-Type-Options: nosniff`; non-image files return 404.",
+    request: { params: z.object({ filename: z.string() }) },
+    responses: {
+      200: {
+        description: "The image bytes, served with a long-lived Cache-Control (immutable)",
+        content: { "image/*": { schema: { type: "string", format: "binary" } } },
+      },
+      404: { description: "No such valid image file — plain-text \"Not found\" body, not the JSON envelope" },
+    },
+  });
+
+  registry.registerPath({
+    method: "get",
     path: "/uploads/recipes/{filename}",
     tags: ["Uploads"],
     summary: "Fetch an uploaded recipe/meal photo",

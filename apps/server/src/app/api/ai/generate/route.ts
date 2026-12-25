@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { like } from "drizzle-orm";
 import {
   GenerateRecipeRequestSchema,
   GeneratedRecipeSchema,
@@ -7,8 +6,7 @@ import {
 import { requireAuth } from "@/lib/auth/middleware";
 import { generateWithActiveProvider } from "@/lib/ai/activeProvider";
 import { buildRecipePrompt } from "@/lib/ai/prompt-builder";
-import { db } from "@/lib/db/client";
-import { ingredientCatalog } from "@/lib/db/schema";
+import { findCatalogMatch } from "@/lib/recipes/catalog-match";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -19,7 +17,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const parsed = GenerateRecipeRequestSchema.safeParse(body);
   if (!parsed.success) {
-    return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+    return err(ErrorCodes.VALIDATION_ERROR, "Invalid recipe generation request", 400);
   }
 
   const { system, user } = await buildRecipePrompt({
@@ -52,22 +50,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         data: { raw: rawText },
-        error: { code: ErrorCodes.AI_PARSE_FAILED, message: validated.error.message },
+        error: {
+          code: ErrorCodes.AI_PARSE_FAILED,
+          message: "AI response did not match the expected recipe format",
+        },
       },
       { status: 422 },
     );
   }
 
   const ingredientsWithCatalogMatch = await Promise.all(
-    validated.data.ingredients.map(async (ingredient) => {
-      const normalized = ingredient.name.toLowerCase().trim();
-      const matches = await db
-        .select()
-        .from(ingredientCatalog)
-        .where(like(ingredientCatalog.nameNormalized, `%${normalized}%`))
-        .limit(1);
-      return { ...ingredient, catalogMatch: matches[0] ?? null };
-    }),
+    validated.data.ingredients.map(async (ingredient) => ({
+      ...ingredient,
+      catalogMatch: await findCatalogMatch(ingredient.name, { stripNotes: false }),
+    })),
   );
 
   const recipe = {

@@ -164,7 +164,7 @@ export function UpdatesSection({
   }
 
   return (
-    <div id="updates" className="scroll-mt-6">
+    <div id="updates" className="scroll-mt-20">
       <SettingsSection
         title="Updates"
         description="Home CMS checks GitHub Releases once a day with no household data sent. It only notifies admins and never updates by itself"

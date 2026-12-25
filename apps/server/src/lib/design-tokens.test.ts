@@ -84,7 +84,10 @@ describe("design tokens", () => {
   });
 
   it("every member colour carries white initials at 4.5:1", () => {
-    for (const color of MEMBER_COLORS) expect(contrast("#ffffff", color), color).toBeGreaterThanOrEqual(4.5);
+    for (const color of MEMBER_COLORS) {
+      expect(contrast("#ffffff", color), `${color} vs #ffffff`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast("#fdfaf4", color), `${color} vs #fdfaf4`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
 

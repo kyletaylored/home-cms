@@ -17,11 +17,11 @@ export function FamilyBalancesWidget({
   const { currency } = useUnits();
 
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
+    <Card className="flex h-full flex-col overflow-hidden">
+      <CardHeader className="shrink-0 pb-2">
         <CardTitle className="text-sm text-muted-foreground">Family balances</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex flex-wrap gap-4">
           {members.map((member) => {
             const balance = balances.find((b) => b.memberId === member.id);

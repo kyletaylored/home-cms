@@ -217,6 +217,7 @@ export const familyMembers = sqliteTable("family_members", {
   // eslint-disable-next-line no-restricted-syntax
   avatarColor: text("avatar_color").default("#6366f1"),
   icon: text("icon"), // nullable emoji/short label
+  avatarUrl: text("avatar_url"), // nullable — custom uploaded photo; falls back to icon or initials
   userId: text("user_id").references(() => users.id, { onDelete: "set null" }), // nullable — set when this member has a login
   rewardPreference: text("reward_preference"), // nullable — 'points' | 'currency', null defaults to 'points'
   birthday: text("birthday"), // nullable 'MM-DD' — no year, powers the dashboard birthdays widget
@@ -713,7 +714,7 @@ export const settings = sqliteTable("settings", {
 // in Settings.
 export const scheduledJobs = sqliteTable("scheduled_jobs", {
   id: text("id").primaryKey(),
-  lastStatus: text("last_status"), // 'running' | 'success' | 'failed' | null
+  lastStatus: text("last_status"), // 'running' | 'success' | 'skipped' | 'failed' | null
   lastStartedAt: text("last_started_at"), // ISO datetime, UTC
   lastFinishedAt: text("last_finished_at"), // ISO datetime, UTC
   lastDurationMs: integer("last_duration_ms"),

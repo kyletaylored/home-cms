@@ -1,0 +1,57 @@
+import { describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { ScheduledJob } from "@home-cms/shared";
+
+vi.mock("@/components/ui/use-toast", () => ({
+  useToast: () => ({ toast: vi.fn() }),
+}));
+
+import { ScheduledJobsSection } from "./scheduled-jobs-section";
+
+function makeJob(overrides: Partial<ScheduledJob>): ScheduledJob {
+  return {
+    id: "calendar-sync",
+    name: "Google Calendar sync",
+    description: "Pulls and pushes household events, meals, and tasks when Google Calendar is enabled and linked",
+    schedule: { kind: "interval", everyMinutes: 5 },
+    scheduleLabel: "Every 5 minutes",
+    timeZone: "UTC",
+    lastStatus: "skipped",
+    lastStartedAt: "2026-07-15T12:00:00.000Z",
+    lastFinishedAt: "2026-07-15T12:00:00.050Z",
+    lastDurationMs: 50,
+    lastSummary: "No Google Calendar connected",
+    lastError: null,
+    nextRunAt: "2026-07-15T12:05:00.000Z",
+    running: false,
+    ...overrides,
+  };
+}
+
+describe("ScheduledJobsSection", () => {
+  it("renders skipped status with a quiet neutral badge and the reason message", () => {
+    const html = renderToStaticMarkup(
+      <ScheduledJobsSection
+        initialJobs={[makeJob({ lastStatus: "skipped", lastSummary: "No Google Calendar connected" })]}
+      />,
+    );
+
+    expect(html).toContain("Skipped");
+    expect(html).toContain("No Google Calendar connected");
+    expect(html).toContain("bg-secondary");
+    expect(html).toContain("text-muted-foreground");
+    expect(html).not.toContain("Succeeded");
+  });
+
+  it("renders succeeded status with its summary message", () => {
+    const html = renderToStaticMarkup(
+      <ScheduledJobsSection
+        initialJobs={[makeJob({ lastStatus: "success", lastSummary: "pulled 2, pushed 1" })]}
+      />,
+    );
+
+    expect(html).toContain("Succeeded");
+    expect(html).toContain("pulled 2, pushed 1");
+    expect(html).not.toContain("Skipped");
+  });
+});

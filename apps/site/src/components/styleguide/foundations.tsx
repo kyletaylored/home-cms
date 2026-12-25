@@ -87,7 +87,20 @@ export function ColourSection() {
   );
 }
 
-const NAMES = ["Parent", "Kid 1", "Kid 2", "Grandma", "Uncle Sam", "Sitter", "Cousin Pat", "Neighbour", "Coach", "Guest"];
+const NAMES = [
+  "Parent",
+  "Kid 1",
+  "Kid 2",
+  "Grandma",
+  "Uncle Sam",
+  "Sitter",
+  "Cousin Pat",
+  "Neighbour",
+  "Coach",
+  "Guest",
+  "Aunt Jo",
+  "Friend",
+];
 
 export function MemberColoursSection() {
   return (
@@ -96,14 +109,14 @@ export function MemberColoursSection() {
       title="Member colours"
       description="The only colour besides the green accent that means anything: it means a person."
     >
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
         {MEMBER_COLORS.map((color, i) => (
           <div key={color} className="min-w-0 space-y-1.5">
             <div
               className="flex h-14 items-center justify-center rounded-lg text-base font-medium text-white"
               style={{ backgroundColor: color }}
             >
-              {initials(NAMES[i])}
+              {initials(NAMES[i] ?? "Member")}
             </div>
             <p className="font-mono text-xs">{color}</p>
             {color === DEFAULT_MEMBER_COLOR && <p className="text-xs text-muted-foreground">Default for a new member</p>}

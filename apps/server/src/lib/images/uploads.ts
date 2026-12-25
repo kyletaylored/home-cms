@@ -1,14 +1,16 @@
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, existsSync, unlinkSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 
-// User-generated image uploads (recipe photos, profile avatars) live next to
-// the SQLite file (same DATABASE_PATH-relative directory the Docker volume
-// already mounts), so they persist the same way the database does — see
+// User-generated image uploads (recipe photos, profile avatars, member avatars)
+// live next to the SQLite file (same DATABASE_PATH-relative directory the Docker
+// volume already mounts), so they persist the same way the database does — see
 // docker-compose.yml's `home_cms_data` volume.
 const databasePath = process.env.DATABASE_PATH ?? "./data/home-cms.db";
 const UPLOADS_ROOT = resolve(join(dirname(databasePath), "uploads"));
 export const UPLOADS_DIR = join(UPLOADS_ROOT, "recipes");
 export const AVATAR_UPLOADS_DIR = join(UPLOADS_ROOT, "avatars");
+export const MEMBER_AVATAR_UPLOADS_DIR = join(UPLOADS_ROOT, "members");
+const MEMBER_AVATAR_PUBLIC_PREFIX = "/api/uploads/members/";
 
 export type SupportedImageMimeType = "image/jpeg" | "image/png" | "image/webp";
 
@@ -70,6 +72,10 @@ export function saveUserAvatar(userId: string, data: Buffer): string {
   return saveImage(AVATAR_UPLOADS_DIR, "/api/uploads/avatars", userId, data);
 }
 
+export function saveMemberAvatar(memberId: string, data: Buffer): string {
+  return saveImage(MEMBER_AVATAR_UPLOADS_DIR, "/api/uploads/members", memberId, data);
+}
+
 // Guards against path traversal (`../../etc/passwd`) — filename must resolve
 // to a path directly inside the given upload directory.
 function readFile(dir: string, filename: string): Buffer | null {
@@ -85,4 +91,29 @@ export function readUploadedFile(filename: string): Buffer | null {
 
 export function readUploadedAvatar(filename: string): Buffer | null {
   return readFile(AVATAR_UPLOADS_DIR, filename);
+}
+
+export function readUploadedMemberAvatar(filename: string): Buffer | null {
+  return readFile(MEMBER_AVATAR_UPLOADS_DIR, filename);
+}
+
+/**
+ * Best-effort removal of a stored member avatar upload. Silently ignores null,
+ * external URLs, path-traversal attempts, and missing files (ENOENT).
+ */
+export function deleteMemberAvatar(avatarUrl: string | null | undefined): void {
+  if (!avatarUrl || !avatarUrl.startsWith(MEMBER_AVATAR_PUBLIC_PREFIX)) return;
+  const filename = avatarUrl.slice(MEMBER_AVATAR_PUBLIC_PREFIX.length);
+  if (!filename || filename.includes("/") || filename.includes("\\")) return;
+
+  const filePath = resolve(join(MEMBER_AVATAR_UPLOADS_DIR, filename));
+  if (!filePath.startsWith(MEMBER_AVATAR_UPLOADS_DIR + sep)) return;
+
+  try {
+    unlinkSync(filePath);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code !== "ENOENT") {
+      // Best-effort cleanup; leave non-ENOENT failures non-fatal.
+    }
+  }
 }

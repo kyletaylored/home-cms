@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { SettingsSection } from "@/components/settings-section";
+import { SETTINGS_SECTIONS, SettingsSectionNav } from "./settings-section-nav";
 import {
   Dialog,
   DialogContent,
@@ -420,9 +421,26 @@ export function SettingsForm({
     }
   }
 
+  const hasBackups = Boolean(backupsSection);
+  const hasScheduledJobs = Boolean(scheduledJobsSection);
+  const hasUpdates = Boolean(updatesSection);
+  const visibleSections = useMemo(
+    () =>
+      SETTINGS_SECTIONS.filter((section) => {
+        if (section.id === "backups") return hasBackups;
+        if (section.id === "scheduled-jobs") return hasScheduledJobs;
+        if (section.id === "updates") return hasUpdates;
+        return true;
+      }),
+    [hasBackups, hasScheduledJobs, hasUpdates],
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+      <SettingsSectionNav sections={visibleSections} />
+      <div className="min-w-0 flex-1 space-y-6">
       <SettingsSection
+        id="users"
         title="Users"
         description="Manage logins — invite a family member, change roles, or remove access."
       >
@@ -433,7 +451,7 @@ export function SettingsForm({
         </Link>
       </SettingsSection>
 
-      <SettingsSection title="Navigation layout">
+      <SettingsSection id="navigation" title="Navigation layout">
         <p className="text-sm text-muted-foreground">
           &quot;Auto&quot; switches between the vertical sidebar and a horizontal bottom bar based on
           whether your screen is in landscape or portrait — rotate a tablet and it follows. Force a
@@ -452,7 +470,7 @@ export function SettingsForm({
         </Select>
       </SettingsSection>
 
-      <Card>
+      <Card id="household" className="scroll-mt-20">
         <CardHeader>
           <CardTitle className="text-base">Household &amp; meal planning</CardTitle>
         </CardHeader>
@@ -531,7 +549,7 @@ export function SettingsForm({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="units" className="scroll-mt-20">
         <CardHeader>
           <CardTitle className="text-base">Units &amp; formats</CardTitle>
         </CardHeader>
@@ -591,7 +609,7 @@ export function SettingsForm({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="ai-providers" className="scroll-mt-20">
         <CardHeader>
           <CardTitle className="text-base">AI providers</CardTitle>
         </CardHeader>
@@ -668,7 +686,7 @@ export function SettingsForm({
         </CardContent>
       </Card>
 
-      <SettingsSection title="Recipe photos (Pexels)">
+      <SettingsSection id="pexels" title="Recipe photos (Pexels)">
         <p className="text-sm text-muted-foreground">
           Optional — lets you search stock photos for recipe cover images.
         </p>
@@ -685,7 +703,7 @@ export function SettingsForm({
         </div>
       </SettingsSection>
 
-      <SettingsSection title="Integrations — Google OAuth">
+      <SettingsSection id="google-oauth" title="Integrations — Google OAuth">
         <p className="text-sm text-muted-foreground">
           Used for &quot;Sign in with Google&quot; and Google Calendar sync.{" "}
           <span className="font-medium text-foreground">
@@ -739,7 +757,7 @@ export function SettingsForm({
         </div>
       </SettingsSection>
 
-      <SettingsSection title="Email (SMTP)">
+      <SettingsSection id="email" title="Email (SMTP)">
         <p className="text-sm text-muted-foreground">
           Used to send password-reset emails. Point this at any SMTP relay you already have —
           Gmail, your own mail server, or a provider like Resend or SES.{" "}
@@ -806,7 +824,7 @@ export function SettingsForm({
         </div>
       </SettingsSection>
 
-      <SettingsSection title="Observability">
+      <SettingsSection id="observability" title="Observability">
         <div>
           <p className="text-sm font-medium">OpenTelemetry (server traces &amp; metrics)</p>
           <p className="text-sm text-muted-foreground">
@@ -853,7 +871,7 @@ export function SettingsForm({
         </div>
       </SettingsSection>
 
-      <SettingsSection title="Kids mode PIN">
+      <SettingsSection id="kids-pin" title="Kids mode PIN">
         <p className="text-sm text-muted-foreground">
           Required to exit kids mode on the mobile app.
         </p>
@@ -877,7 +895,7 @@ export function SettingsForm({
 
       {updatesSection}
 
-      <SettingsSection title="Danger zone" tone="danger">
+      <SettingsSection id="danger-zone" title="Danger zone" tone="danger">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
           <div>
             <p className="text-sm font-medium">Reset household data</p>
@@ -926,6 +944,7 @@ export function SettingsForm({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 }

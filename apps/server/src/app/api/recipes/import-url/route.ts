@@ -1,60 +1,14 @@
 import { type NextRequest } from "next/server";
-import { inArray } from "drizzle-orm";
-import { ImportRecipeUrlRequestSchema, type CatalogItem } from "@home-cms/shared";
+import { ImportRecipeUrlRequestSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
-import { db } from "@/lib/db/client";
-import { ingredientCatalog } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
+import { findCatalogMatch } from "@/lib/recipes/catalog-match";
 import { safeFetchHtml, SafeFetchError } from "@/lib/recipes/safe-fetch";
 import { parseRecipeFromHtml } from "@/lib/recipes/json-ld-parser";
 
 const MAX_IMPORTED_INGREDIENTS = 100;
-
-function normalizeForCatalogLookup(name: string): string {
-  // Strip trailing parenthetical or comma-separated preparation notes for matching.
-  return name
-    .replace(/\([^()]*\)/g, " ") // not [^)]*: many unclosed "(" would take quadratic time
-    .split(",", 1)[0]!
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function toCatalogItem(row: typeof ingredientCatalog.$inferSelect): CatalogItem {
-  return {
-    id: row.id,
-    name: row.name,
-    nameNormalized: row.nameNormalized,
-    category: row.category,
-    isBuiltin: row.isBuiltin ?? 0,
-  };
-}
-
-/** The name itself, then simple singular and plural forms: the catalog has "eggs" and "onion". */
-function nameVariants(name: string): string[] {
-  const variants = [name, `${name}s`, `${name}es`];
-  if (name.endsWith("ies")) variants.push(`${name.slice(0, -3)}y`);
-  if (name.endsWith("y")) variants.push(`${name.slice(0, -1)}ies`);
-  if (name.endsWith("es")) variants.push(name.slice(0, -2));
-  if (name.endsWith("s")) variants.push(name.slice(0, -1));
-  return variants;
-}
-
-/**
- * Whole names only. A partial match ("cream" to "sour cream") would look right in the form and could hide something a
- * family member avoids, so anything else goes to the form's list of ingredients to pick by hand.
- */
-async function findCatalogMatch(name: string): Promise<CatalogItem | null> {
-  const normalized = normalizeForCatalogLookup(name);
-  if (!normalized) return null;
-
-  const variants = nameVariants(normalized);
-  const rows = await db.select().from(ingredientCatalog).where(inArray(ingredientCatalog.nameNormalized, variants));
-  rows.sort((a, b) => variants.indexOf(a.nameNormalized) - variants.indexOf(b.nameNormalized));
-  return rows[0] ? toCatalogItem(rows[0]) : null;
-}
 
 function mapSafeFetchError(error: SafeFetchError): {
   code: string;

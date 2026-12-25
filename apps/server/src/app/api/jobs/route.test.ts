@@ -94,7 +94,7 @@ describe("POST /api/jobs/[id]/run", () => {
     }
   });
 
-  it("runs a known job and returns its updated state", async () => {
+  it("runs calendar-sync when disabled and returns skipped status with a clear message", async () => {
     const token = await tokenFor("admin");
     const res = await runJobRoute.POST(makeRequest("/api/jobs/calendar-sync/run", "POST", token), {
       params: Promise.resolve({ id: "calendar-sync" }),
@@ -103,8 +103,23 @@ describe("POST /api/jobs/[id]/run", () => {
     const body = await res.json();
     expect(body.error).toBeNull();
     expect(body.data.id).toBe("calendar-sync");
-    expect(body.data.lastStatus).toBe("success");
-    expect(body.data.lastSummary).toBe("Skipped (disabled)");
+    expect(body.data.lastStatus).toBe("skipped");
+    expect(body.data.lastSummary).toBe("Google Calendar sync is turned off");
+  });
+
+  it("runs calendar-sync when enabled with no connected account and returns skipped status", async () => {
+    await db.update(users).set({ googleRefreshToken: null });
+    await setSetting(SETTING_KEYS.GCAL_ENABLED, "1");
+    const token = await tokenFor("admin");
+    const res = await runJobRoute.POST(makeRequest("/api/jobs/calendar-sync/run", "POST", token), {
+      params: Promise.resolve({ id: "calendar-sync" }),
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.error).toBeNull();
+    expect(body.data.id).toBe("calendar-sync");
+    expect(body.data.lastStatus).toBe("skipped");
+    expect(body.data.lastSummary).toBe("No Google Calendar connected");
   });
 
   it("returns 409 if the job is already running", async () => {

@@ -9,6 +9,7 @@ const baseProps = {
     { id: "weather", label: "Weather", defaultWidthCols: 1, defaultHeightRows: 1 },
   ],
   calendarItems: [],
+  overdueTasks: [],
   monthItems: null,
   today: "2026-12-24",
   choreBoard: [],
@@ -30,5 +31,13 @@ describe("DashboardGrid", () => {
     expect(html).not.toContain("Edit widgets");
     expect(html).not.toContain("Add widget");
     expect(html).not.toContain("Remove ");
+  });
+
+  it("renders widget cards with pinned headers and inner scrollable bodies", () => {
+    const html = renderToStaticMarkup(<DashboardGrid {...baseProps} />);
+    expect(html).toContain("flex h-full flex-col overflow-hidden");
+    expect(html).toContain("shrink-0 pb-2");
+    expect(html).toContain("min-h-0 flex-1");
+    expect(html).toContain("overflow-y-auto");
   });
 });

@@ -26,9 +26,11 @@ export function registerJobPaths(registry: OpenAPIRegistry) {
     tags: ["Jobs"],
     summary: "Run a scheduled job immediately",
     description:
-      "Admin only. Runs the job synchronously and returns its updated state. Job execution " +
-      "failures are recorded on the job (`lastStatus: \"failed\"`, `lastError`) and returned as " +
-      "200. Returns 409 if the job is already running and 404 if the job id is unknown.",
+      "Admin only. Runs the job synchronously and returns its updated state. When a job has " +
+      "nothing to do because it is turned off or unconfigured, it records `lastStatus: \"skipped\"` " +
+      "with a plain-English `lastSummary`. Job execution failures are recorded on the job " +
+      "(`lastStatus: \"failed\"`, `lastError`) and returned as 200. Returns 409 if the job is " +
+      "already running and 404 if the job id is unknown.",
     security: bearerAuth,
     request: { params: z.object({ id: z.string() }) },
     responses: {

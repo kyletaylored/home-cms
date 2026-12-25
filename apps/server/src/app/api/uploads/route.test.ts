@@ -3,8 +3,9 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
-import { AVATAR_UPLOADS_DIR, UPLOADS_DIR } from "@/lib/images/uploads";
+import { AVATAR_UPLOADS_DIR, MEMBER_AVATAR_UPLOADS_DIR, UPLOADS_DIR } from "@/lib/images/uploads";
 import { GET as getAvatar } from "./avatars/[filename]/route";
+import { GET as getMemberAvatar } from "./members/[filename]/route";
 import { GET as getRecipe } from "./recipes/[filename]/route";
 
 const JPEG_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46]);
@@ -29,6 +30,7 @@ afterEach(() => {
 
 describe.each([
   { name: "avatars", dir: AVATAR_UPLOADS_DIR, handler: getAvatar },
+  { name: "members", dir: MEMBER_AVATAR_UPLOADS_DIR, handler: getMemberAvatar },
   { name: "recipes", dir: UPLOADS_DIR, handler: getRecipe },
 ])("GET /api/uploads/$name/[filename]", ({ name, dir, handler }) => {
   it("derives Content-Type from real bytes and sets nosniff", async () => {

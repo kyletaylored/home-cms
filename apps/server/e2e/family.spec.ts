@@ -33,9 +33,10 @@ test.describe("family journey", () => {
     const name = `E2E Member ${uid}`;
     const avoidance = `olive-${uid}`;
     const keep = `tofu-${uid}`;
-    const colourName = "Raspberry"; // the ColorPicker swatch for #c04d5e (MEMBER_COLOR_NAMES)
-    const colourRgb = "rgb(192, 77, 94)";
+    const colourName = "Berry"; // the ColorPicker swatch for #b81d4e (MEMBER_COLOR_NAMES)
+    const colourRgb = "rgb(184, 29, 78)";
     const icon = "🎨"; // a preset in the IconPicker
+    const iconLabel = "Art";
 
     // The card is the nearest ancestor of the member's heading that holds its "Pick foods" button.
     const cardOf = (page: Page) =>
@@ -52,8 +53,7 @@ test.describe("family journey", () => {
       const dialog = page.getByRole("dialog");
       await dialog.getByLabel("Name", { exact: true }).fill(name);
       await dialog.getByRole("button", { name: "Choose an icon" }).click();
-      await dialog.getByRole("button", { name: icon, exact: true }).click();
-      await dialog.getByRole("button", { name: "Choose a color" }).click();
+      await page.getByRole("button", { name: iconLabel, exact: true }).click();
       await dialog.getByRole("button", { name: colourName, exact: true }).click();
       const created = await mutateThenReload(
         page,
@@ -107,11 +107,11 @@ test.describe("family journey", () => {
 
       // 3. The saved icon and colour come back in the edit dialog.
       await card.getByRole("button", { name: `Edit ${name}` }).click();
-      await expect(dialog.getByRole("button", { name: "Choose a color" })).toHaveCSS(
-        "background-color",
-        colourRgb,
+      await expect(dialog.getByRole("button", { name: colourName, exact: true })).toHaveAttribute(
+        "aria-pressed",
+        "true",
       );
-      await expect(dialog.getByRole("button", { name: "Choose an icon" })).toHaveText(icon);
+      await expect(dialog.getByRole("button", { name: "Choose an icon" })).toContainText(icon);
       await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
       await expect(dialog).toBeHidden();
 

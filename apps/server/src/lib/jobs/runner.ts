@@ -33,7 +33,9 @@ function getRunnerState(): RunnerState {
 }
 
 function parseStatus(value: string | null): ScheduledJobStatus | null {
-  if (value === "running" || value === "success" || value === "failed") return value;
+  if (value === "running" || value === "success" || value === "skipped" || value === "failed") {
+    return value;
+  }
   return null;
 }
 
@@ -239,7 +241,7 @@ export async function runJob(id: string, options: RunJobOptions = {}): Promise<R
       await db
         .update(scheduledJobs)
         .set({
-          lastStatus: "success",
+          lastStatus: result?.status === "skipped" ? "skipped" : "success",
           lastFinishedAt: finishedIso,
           lastDurationMs: durationMs,
           lastSummary: result?.summary ?? null,
