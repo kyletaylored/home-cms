@@ -5,7 +5,8 @@ import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
 import { initials } from "@/lib/avatar-shared";
 import { cn } from "@/lib/utils";
 
-const SAFE_MEMBER_AVATAR_URL = /^\/api\/uploads\/members\/[a-zA-Z0-9._-]+$/;
+const SAFE_MEMBER_AVATAR_URL =
+  /^(\/api\/uploads\/members\/[a-zA-Z0-9._-]+|blob:https?:\/\/[a-zA-Z0-9.:-]+\/[0-9a-fA-F-]+)$/;
 
 /**
  * A family member's round marker: their uploaded photo if available and loaded, otherwise their
