@@ -9,7 +9,7 @@ import { isSmtpConfigured } from "@/lib/email/smtp-settings";
 import { listJobs } from "@/lib/jobs/runner";
 import { getBackupOverview } from "@/lib/backups/backup";
 import { getUpdateStatus } from "@/lib/updates/update-check";
-import { isOtelEnabled } from "@/lib/telemetry/config";
+import { DEFAULT_SERVICE_NAME, isOtelEnabled } from "@/lib/telemetry/config";
 import { PageHeader } from "@/components/page-header";
 import { SettingsForm } from "./settings-form";
 import { BackupsSection } from "./backups-section";
@@ -84,6 +84,7 @@ export default async function SettingsPage() {
         otelStatus={{
           enabled: isOtelEnabled(),
           endpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT || null,
+          serviceName: process.env.OTEL_SERVICE_NAME || DEFAULT_SERVICE_NAME,
         }}
         backupsSection={<BackupsSection initialOverview={backupOverview} hour12={hour12} />}
         scheduledJobsSection={<ScheduledJobsSection initialJobs={scheduledJobs} hour12={hour12} />}
