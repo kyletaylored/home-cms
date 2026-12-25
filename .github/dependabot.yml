@@ -1,0 +1,153 @@
+# Dependabot opens two kinds of pull request:
+# - security updates: as soon as a fix exists, whatever the schedule. Only `groups` and plain `ignore` rules apply.
+# - version updates: weekly, grouped, and only once a release has been out for a few days.
+# Rules that use `update-types: version-update:…` don't hold back security updates.
+version: 2
+
+updates:
+  # The pnpm workspace: apps/*, packages/* and the root share one lockfile, so one entry covers them all.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Chicago
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    commit-message:
+      prefix: chore
+      include: scope
+    # A hijacked release is usually pulled within days, so wait before taking a new version.
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    exclude-paths:
+      - "_archive/**"
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      next:
+        patterns: [next, eslint-config-next, "@next/*"]
+        update-types: [minor, patch]
+      opentelemetry:
+        # These packages only work together at matching versions, and their 0.x minors can break.
+        patterns: ["@opentelemetry/*"]
+      docs-site:
+        patterns: [astro, "@astrojs/*"]
+        update-types: [minor, patch]
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
+      production:
+        dependency-type: production
+        update-types: [minor, patch]
+    ignore:
+      # The mobile app's versions are set by its Expo SDK. Move them with `npx expo install --fix`, not one by one.
+      - dependency-name: "expo"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "expo-*"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "@expo/*"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "jest-expo"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "eslint-config-expo"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "react-native"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "react-native-*"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "@shopify/flash-list"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "nativewind"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      # React stays on 19 for the server and site, and on 18.2 for mobile (see AGENTS.md).
+      - dependency-name: "react"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "react-dom"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "react-test-renderer"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "@types/react"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: "@types/react-dom"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      # Majors of the locked stack are planned work, not a routine bump.
+      - dependency-name: "next"
+        update-types: [version-update:semver-major]
+      - dependency-name: "next-auth"
+        update-types: [version-update:semver-major]
+      - dependency-name: "tailwindcss"
+        update-types: [version-update:semver-major]
+      - dependency-name: "zod"
+        update-types: [version-update:semver-major]
+      - dependency-name: "typescript"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      # Follows the Node version in docker/Dockerfile.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+
+  # _archive/cms is kept for reference and is never installed or built. `exclude-paths` doesn't cover security updates,
+  # so this entry ignores everything there.
+  - package-ecosystem: npm
+    directory: /_archive/cms
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: "*"
+
+  # The workflows pin actions to commits. Dependabot updates the commit and the version comment together.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Chicago
+    labels: [dependencies]
+    commit-message:
+      prefix: ci
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The base image of the published container.
+  - package-ecosystem: docker
+    directory: /docker
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Chicago
+    labels: [dependencies]
+    commit-message:
+      prefix: build
+    cooldown:
+      default-days: 7
+    ignore:
+      # Move to the next Node LTS on purpose, together with @types/node.
+      - dependency-name: "node"
+        update-types: [version-update:semver-major]
+
+  # The example compose files. docker/truenas/compose.yaml is left out: the release process sets its version.
+  - package-ecosystem: docker-compose
+    directory: /docker
+    schedule:
+      interval: monthly
+    labels: [dependencies]
+    commit-message:
+      prefix: build
+    cooldown:
+      default-days: 7
+    groups:
+      compose:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "home-cms/server"
