@@ -22,6 +22,10 @@ env:
   ENCRYPTION_KEY: d014c8826b974c2d8c989618d5e32a8da235186cdeadfbe50ca453b376556e78
   NEXTAUTH_URL: http://localhost:3000
 
+# Jobs that need more ask for it themselves.
+permissions:
+  contents: read
+
 jobs:
   changes:
     name: Detect changed areas
@@ -34,7 +38,7 @@ jobs:
     steps:
       - name: Checkout
         if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'full-e2e')
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # On a pull request HEAD is the merge commit, so HEAD^1 is the base branch tip.
           fetch-depth: 2
@@ -126,13 +130,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: lts/*
           cache: pnpm
@@ -160,16 +164,16 @@ jobs:
       OASDIFF_SHA256: f426537c8798109d096d2b72e63b02bfcc1de03f3b732c215032b872f76b39c9
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # On a pull request HEAD is the merge commit, so its first parent is the base branch.
           fetch-depth: 2
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: lts/*
           cache: pnpm
@@ -204,13 +208,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: lts/*
           cache: pnpm
@@ -232,13 +236,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: lts/*
           cache: pnpm
@@ -268,13 +272,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: lts/*
           cache: pnpm
@@ -326,13 +330,13 @@ jobs:
       OBSCURA_SHA256: c96b3997f6a9993b113d3f680d4c0799583dace51bc6329803b34d9ec9c71b25
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: lts/*
           cache: pnpm
@@ -362,7 +366,7 @@ jobs:
 
       - name: Cache Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}-chromium
@@ -377,7 +381,7 @@ jobs:
 
       - name: Restore Next.js E2E webpack cache (PR)
         if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/server/.next-e2e/cache/webpack
           key: next-e2e-wp-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'apps/server/package.json', 'apps/server/next.config.*', 'apps/server/tsconfig.json', 'apps/server/tailwind.config.ts', 'apps/server/postcss.config.cjs') }}-${{ github.sha }}
@@ -386,7 +390,7 @@ jobs:
 
       - name: Cache Next.js E2E webpack cache (main)
         if: github.event_name != 'pull_request'
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/server/.next-e2e/cache/webpack
           key: next-e2e-wp-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'apps/server/package.json', 'apps/server/next.config.*', 'apps/server/tsconfig.json', 'apps/server/tailwind.config.ts', 'apps/server/postcss.config.cjs') }}-${{ github.sha }}
@@ -405,7 +409,7 @@ jobs:
       - name: Upload Playwright report
         id: upload-report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-attempt-${{ github.run_attempt }}
           path: apps/server/playwright-report

@@ -297,6 +297,10 @@ Several agents and people often work here at the same time.
 - **Browser tests use ports 3100 and 3101** in every worktree. Check that they are free, and run one set at a time.
 - **Stop only what you started.** Leave no command, server or container running when you finish.
 - **Stay on your issue.** File anything else you find as a new issue.
+- **GitHub Actions are pinned to commits**, with the version in a comment (`uses: owner/action@<sha> # v1.2.3`). Only
+  GitHub's own actions, `docker/*`, `pnpm/action-setup` and `softprops/action-gh-release` may run: a new one needs Kyle to
+  allow it in the repository settings. Dependabot updates the pins (`.github/dependabot.yml`).
+- **`main` only takes pull requests whose CI checks pass**, and a `v*` tag can't be moved or deleted once pushed.
 
 ## Checks before a pull request
 
