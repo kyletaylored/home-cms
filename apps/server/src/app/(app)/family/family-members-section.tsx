@@ -172,10 +172,18 @@ export function FamilyMembersSection({
     formData.append("image", file);
     setAvatarUploadStatus("uploading");
     setAvatarUploadError(null);
-    const res = await fetch(`/api/family-members/${memberId}/avatar`, {
-      method: "POST",
-      body: formData,
-    });
+    let res: Response;
+    try {
+      res = await fetch(`/api/family-members/${memberId}/avatar`, {
+        method: "POST",
+        body: formData,
+      });
+    } catch {
+      const message = "Couldn't upload photo. Check your connection and try again.";
+      setAvatarUploadStatus("error");
+      setAvatarUploadError(message);
+      return null;
+    }
     if (!res.ok) {
       const json = await res.json().catch(() => null);
       const message = json?.error?.message ?? "Couldn't upload photo. Try again.";
@@ -229,56 +237,81 @@ export function FamilyMembersSection({
   async function saveAdd() {
     if (!editDraft.name.trim()) return;
     setSaving(true);
-    const res = await fetch("/api/family-members", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: editDraft.name,
-        isKid: editDraft.isKid ? 1 : 0,
-        avatarColor: editDraft.avatarColor,
-        icon: editDraft.icon || undefined,
-        birthday: editDraft.birthday || null,
-      }),
-    });
-    if (!res.ok) {
-      setSaving(false);
-      toast({ title: "Failed to add family member", variant: "destructive" });
-      return;
-    }
-    const created = await res.json().catch(() => null);
-    const createdId = created?.data?.id as string | undefined;
-    if (pendingAvatarFile && createdId) {
-      const uploaded = await uploadAvatarFile(createdId, pendingAvatarFile);
-      if (!uploaded) {
-        toast({ title: "Member added, but photo upload failed", variant: "destructive" });
+    try {
+      const res = await fetch("/api/family-members", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: editDraft.name,
+          isKid: editDraft.isKid ? 1 : 0,
+          avatarColor: editDraft.avatarColor,
+          icon: editDraft.icon.trim() || undefined,
+          birthday: editDraft.birthday || null,
+        }),
+      });
+      if (!res.ok) {
+        toast({ title: "Failed to add family member", variant: "destructive" });
+        return;
       }
+      const created = await res.json().catch(() => null);
+      const createdId = created?.data?.id as string | undefined;
+      if (avatarMode === "photo" && pendingAvatarFile && createdId) {
+        const uploaded = await uploadAvatarFile(createdId, pendingAvatarFile);
+        if (!uploaded) {
+          toast({ title: "Member added, but photo upload failed", variant: "destructive" });
+        }
+      } else if (avatarMode === "icon" && pendingAvatarFile) {
+        clearPendingAvatar();
+      }
+      closeDialog();
+      refresh();
+    } catch {
+      toast({ title: "Failed to add family member", variant: "destructive" });
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
-    closeDialog();
-    refresh();
   }
 
   async function saveEdit() {
     if (!editingId || !editDraft.name.trim()) return;
     setSaving(true);
-    const res = await fetch(`/api/family-members/${editingId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: editDraft.name,
-        icon: editDraft.icon || undefined,
-        avatarColor: editDraft.avatarColor,
-        isKid: editDraft.isKid ? 1 : 0,
-        birthday: editDraft.birthday || null,
-      }),
-    });
-    setSaving(false);
-    if (!res.ok) {
+    try {
+      const res = await fetch(`/api/family-members/${editingId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: editDraft.name,
+          icon: editDraft.icon.trim(),
+          avatarColor: editDraft.avatarColor,
+          isKid: editDraft.isKid ? 1 : 0,
+          birthday: editDraft.birthday || null,
+        }),
+      });
+      if (!res.ok) {
+        toast({ title: "Failed to save family member", variant: "destructive" });
+        return;
+      }
+      if (avatarMode === "icon" && editDraft.avatarUrl) {
+        try {
+          const deleteRes = await fetch(`/api/family-members/${editingId}/avatar`, {
+            method: "DELETE",
+          });
+          if (!deleteRes.ok) {
+            toast({ title: "Member saved, but couldn't remove photo", variant: "destructive" });
+          } else {
+            setEditDraft((d) => ({ ...d, avatarUrl: null }));
+          }
+        } catch {
+          toast({ title: "Member saved, but couldn't remove photo", variant: "destructive" });
+        }
+      }
+      closeDialog();
+      refresh();
+    } catch {
       toast({ title: "Failed to save family member", variant: "destructive" });
-      return;
+    } finally {
+      setSaving(false);
     }
-    closeDialog();
-    refresh();
   }
 
   async function removeMember(id: string) {
@@ -594,7 +627,7 @@ export function FamilyMembersSection({
                 name={editDraft.name || "?"}
                 icon={editDraft.icon || null}
                 avatarColor={editDraft.avatarColor}
-                avatarUrl={pendingAvatarPreview ?? editDraft.avatarUrl}
+                avatarUrl={avatarMode === "photo" ? (pendingAvatarPreview ?? editDraft.avatarUrl) : null}
                 className="h-14 w-14 text-xl"
               />
               <div className="min-w-0 flex-1 space-y-2">

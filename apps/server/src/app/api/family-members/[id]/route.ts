@@ -28,9 +28,16 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
     return err(ErrorCodes.VALIDATION_ERROR, "Invalid family member data", 400);
   }
 
+  const updates = {
+    ...parsed.data,
+    ...(parsed.data.icon !== undefined
+      ? { icon: parsed.data.icon === "" ? null : parsed.data.icon }
+      : {}),
+  };
+
   await db
     .update(familyMembers)
-    .set(parsed.data)
+    .set(updates)
     .where(eq(familyMembers.id, params.id));
 
   const updated = await db.query.familyMembers.findFirst({
