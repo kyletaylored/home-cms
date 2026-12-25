@@ -15,11 +15,12 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
   const params = await props.params;
   const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
-  const roleCheck = requireRole(authResult, "household_member");
-  if (roleCheck) return roleCheck;
+
+  const chore = await db.query.chores.findFirst({ where: eq(chores.id, params.id) });
+  if (!chore) return ok([]);
 
   const assignments = sortAssignmentsByTurnOrder(
-    await db.select().from(choreAssignments).where(eq(choreAssignments.choreId, params.id)),
+    await db.select().from(choreAssignments).where(eq(choreAssignments.choreId, chore.id)),
   );
 
   return ok(
