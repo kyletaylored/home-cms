@@ -145,7 +145,7 @@ See [App strategy](#app-strategy).
 ### Post-1.0 backlog
 - More notification sources (calendar reminders, meal-plan reminders). Push notifications are in Phase 5.
 - A design pass per `docs/design-brief.md`.
-- Major dependency bumps on the server (better-sqlite3 13, vitest 5, eslint 10, nodemailer 10,
+- Major dependency bumps on the server (better-sqlite3 13, vitest 5, eslint 10,
   zod-to-openapi 9).
 - Out-of-scope v1 items from the PRD: URL recipe import, nutrition, PDF export.
 

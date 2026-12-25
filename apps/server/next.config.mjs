@@ -17,6 +17,12 @@ const nextConfig = {
     GIT_SHA: process.env.GIT_SHA ?? "",
     GIT_REPOSITORY_URL: process.env.GIT_REPOSITORY_URL ?? "",
   },
+  // The app never uses next/image. This turns off the public /_next/image endpoint, which decodes images with sharp and
+  // has had critical remote code execution holes (GHSA-2xp9-vwfh-vxw4, GHSA-2464-fhr4-w9xw).
+  images: { unoptimized: true },
+  // By default `next dev` writes its own instructions for coding agents into AGENTS.md. Ours is written by hand.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   turbopack: {
     // Next 16's Turbopack root auto-detection walks up looking for
     // lockfiles and can land on an unrelated one outside this repo entirely

@@ -1594,8 +1594,8 @@ existing session, not just the password itself.
 **SMTP is admin-configurable, not bundled.** Following the same "bring your own credentials" pattern
 as the Gemini/Pexels/Google-OAuth settings (`lib/email/smtp-settings.ts`, encrypted password at rest),
 an admin points FamilyPlate at whatever mail relay they already have — no bundled mail server
-container. `lib/email/mailer.ts` wraps `nodemailer` (pinned to `^7` to satisfy `next-auth`'s optional
-peer-dependency range, even though this app doesn't use next-auth's own `EmailProvider`). A "Send test
+container. `lib/email/mailer.ts` wraps `nodemailer` (newer than `next-auth`'s optional
+peer-dependency range, which doesn't matter because this app doesn't use next-auth's own `EmailProvider`). A "Send test
 email" button (`POST /api/settings/smtp/test`) sends to the signed-in admin's own address as an
 immediate configuration-works/doesn't-work signal, same spirit as `validateGeminiKey`.
 
