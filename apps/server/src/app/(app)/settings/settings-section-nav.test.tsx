@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SettingsForm } from "./settings-form";
-import { SETTINGS_SECTIONS, SettingsSectionNav } from "./settings-section-nav";
+import {
+  BOTTOM_SCROLL_THRESHOLD_PX,
+  SETTINGS_SECTIONS,
+  SettingsSectionNav,
+  isNearPageBottom,
+} from "./settings-section-nav";
 import { ScheduledJobsSection } from "./scheduled-jobs-section";
 
 vi.mock("next/navigation", () => ({
@@ -74,5 +79,14 @@ describe("SettingsSectionNav", () => {
     expect(hrefs).not.toContain("#scheduled-jobs");
     expect(hrefs).not.toContain("#updates");
     expect(hrefs.length).toBe(SETTINGS_SECTIONS.length - 3);
+  });
+
+  it("detects when scrolled near the bottom of the page", () => {
+    expect(BOTTOM_SCROLL_THRESHOLD_PX).toBe(40);
+    expect(isNearPageBottom(800, 1200, 2000)).toBe(true);
+    expect(isNearPageBottom(800, 1160, 2000)).toBe(true);
+    expect(isNearPageBottom(800, 1159, 2000)).toBe(false);
+    expect(isNearPageBottom(800, 0, 2000)).toBe(false);
+    expect(isNearPageBottom(800, 0, 0)).toBe(false);
   });
 });

@@ -26,6 +26,17 @@ export const SETTINGS_SECTIONS: readonly SettingsNavItem[] = [
   { id: "danger-zone", label: "Danger zone", tone: "danger" },
 ];
 
+export const BOTTOM_SCROLL_THRESHOLD_PX = 40;
+
+export function isNearPageBottom(
+  innerHeight: number,
+  scrollY: number,
+  scrollHeight: number,
+  threshold = BOTTOM_SCROLL_THRESHOLD_PX,
+): boolean {
+  return scrollHeight > 0 && innerHeight + scrollY >= scrollHeight - threshold;
+}
+
 export function SettingsSectionNav({
   sections,
   className,
@@ -34,11 +45,14 @@ export function SettingsSectionNav({
   className?: string;
 }) {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? "");
+  const sectionIdsKey = sections.map((section) => section.id).join(",");
 
   useEffect(() => {
-    if (sections.length === 0) return;
+    if (!sectionIdsKey) return;
 
-    const sectionIds = sections.map((section) => section.id);
+    const sectionIds = sectionIdsKey.split(",");
+    const lastId = sectionIds[sectionIds.length - 1];
+
     const syncFromHash = () => {
       const hashId = window.location.hash.replace(/^#/, "");
       if (hashId && sectionIds.includes(hashId)) {
@@ -46,11 +60,36 @@ export function SettingsSectionNav({
       }
     };
 
+    const handleScroll = () => {
+      if (
+        lastId &&
+        isNearPageBottom(
+          window.innerHeight,
+          window.scrollY,
+          document.documentElement.scrollHeight,
+        )
+      ) {
+        setActiveId(lastId);
+      }
+    };
+
+    const rafId = window.requestAnimationFrame(() => {
+      const hashId = window.location.hash.replace(/^#/, "");
+      if (hashId && sectionIds.includes(hashId)) {
+        setActiveId(hashId);
+      } else {
+        handleScroll();
+      }
+    });
+
     window.addEventListener("hashchange", syncFromHash);
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     if (typeof IntersectionObserver === "undefined") {
       return () => {
+        window.cancelAnimationFrame(rafId);
         window.removeEventListener("hashchange", syncFromHash);
+        window.removeEventListener("scroll", handleScroll);
       };
     }
 
@@ -63,6 +102,17 @@ export function SettingsSectionNav({
           } else {
             visible.delete(entry.target.id);
           }
+        }
+        if (
+          lastId &&
+          isNearPageBottom(
+            window.innerHeight,
+            window.scrollY,
+            document.documentElement.scrollHeight,
+          )
+        ) {
+          setActiveId(lastId);
+          return;
         }
         const topmost = sectionIds.find((id) => visible.has(id));
         if (topmost) {
@@ -83,10 +133,12 @@ export function SettingsSectionNav({
     }
 
     return () => {
+      window.cancelAnimationFrame(rafId);
       window.removeEventListener("hashchange", syncFromHash);
+      window.removeEventListener("scroll", handleScroll);
       observer.disconnect();
     };
-  }, [sections]);
+  }, [sectionIdsKey]);
 
   function handleClick(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
     const target = typeof document !== "undefined" ? document.getElementById(id) : null;
