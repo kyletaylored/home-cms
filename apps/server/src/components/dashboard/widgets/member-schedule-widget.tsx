@@ -33,11 +33,11 @@ export function MemberScheduleWidget({
   const unassigned = todayItems.filter((item) => item.kind === "meal" || itemMemberId(item) === null);
 
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
+    <Card className="flex h-full flex-col overflow-hidden">
+      <CardHeader className="shrink-0 pb-2">
         <CardTitle className="text-sm text-muted-foreground">Today by person</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="min-h-0 flex-1 overflow-y-auto">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {byMember.map(({ member, items: memberItems }) => (
             <div key={member.id} className="min-w-0">

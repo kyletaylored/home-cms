@@ -8,11 +8,11 @@ export function UpcomingChoresWidget({ board }: { board: ChoreBoardItem[] }) {
   const due = board.filter((item) => item.due && !item.done);
 
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
+    <Card className="flex h-full flex-col overflow-hidden">
+      <CardHeader className="shrink-0 pb-2">
         <CardTitle className="text-sm text-muted-foreground">Chores due today</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent className="min-h-0 flex-1 space-y-2 overflow-y-auto">
         {due.length === 0 ? (
           <p className="text-sm text-muted-foreground">All caught up</p>
         ) : (

@@ -13,11 +13,11 @@ function daysUntilLabel(daysUntil: number): string {
 
 export function BirthdaysWidget({ birthdays }: { birthdays: UpcomingBirthday[] }) {
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
+    <Card className="flex h-full flex-col overflow-hidden">
+      <CardHeader className="shrink-0 pb-2">
         <CardTitle className="text-sm text-muted-foreground">Upcoming birthdays</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent className="min-h-0 flex-1 space-y-2 overflow-y-auto">
         {birthdays.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No birthdays set. Add one from a member&apos;s profile in Settings

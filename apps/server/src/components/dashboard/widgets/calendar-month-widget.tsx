@@ -31,11 +31,11 @@ export function CalendarMonthWidget({
   });
 
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
+    <Card className="flex h-full flex-col overflow-hidden">
+      <CardHeader className="shrink-0 pb-2">
         <CardTitle className="text-sm text-muted-foreground">{monthLabel}</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="min-h-0 flex-1 overflow-y-auto">
         <div className="grid grid-cols-7 gap-1 text-center">
           {DAY_LABELS.map((label, i) => (
             <span key={i} className="text-xs font-semibold text-muted-foreground">

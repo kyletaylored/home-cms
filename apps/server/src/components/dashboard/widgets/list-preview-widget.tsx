@@ -57,11 +57,11 @@ export function ListPreviewWidget({
 
   if (!effectiveListId || !list) {
     return (
-      <Card className="h-full">
-        <CardHeader className="pb-2">
+      <Card className="flex h-full flex-col overflow-hidden">
+        <CardHeader className="shrink-0 pb-2">
           <CardTitle className="text-sm text-muted-foreground">List</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2">
+        <CardContent className="min-h-0 flex-1 space-y-2 overflow-y-auto">
           {lists.length === 0 ? (
             <p className="text-sm text-muted-foreground">No lists yet. Create one on the Lists page</p>
           ) : (
@@ -88,14 +88,14 @@ export function ListPreviewWidget({
   }
 
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
+    <Card className="flex h-full flex-col overflow-hidden">
+      <CardHeader className="shrink-0 pb-2">
         <CardTitle className="text-sm text-muted-foreground">
           {list.icon ? `${list.icon} ` : ""}
           {list.name}
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent className="min-h-0 flex-1 space-y-2 overflow-y-auto">
         {list.items.length === 0 ? (
           <p className="text-sm text-muted-foreground">This list is empty</p>
         ) : (
