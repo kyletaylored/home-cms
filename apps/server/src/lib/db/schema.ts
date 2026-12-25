@@ -672,6 +672,35 @@ export const listItems = sqliteTable(
   }),
 );
 
+// Checked-state overlay for the computed weekly shopping list
+// (lib/shopping/aggregate.ts). The list itself stays live-computed from
+// meal_plan_entries -> ingredients -> ingredient_catalog with no stored
+// line-item rows; this table stores only which catalog items are currently
+// ticked for a given week so ticks survive reloads, meal-plan edits, and
+// sync across household devices. Unticking deletes the row. Scoped by
+// week_start (not meal_plans.id) to match kids_picks and avoid creating a
+// meal plan as a side effect of viewing or ticking the list.
+export const shoppingListChecks = sqliteTable(
+  "shopping_list_checks",
+  {
+    id: text("id").primaryKey(), // uuid
+    weekStart: text("week_start").notNull(), // ISO date, Monday (YYYY-MM-DD)
+    catalogId: text("catalog_id")
+      .notNull()
+      .references(() => ingredientCatalog.id, { onDelete: "cascade" }),
+    checkedByMemberId: text("checked_by_member_id").references(() => familyMembers.id, {
+      onDelete: "set null",
+    }),
+    checkedAt: text("checked_at").notNull().default(sql`(datetime('now'))`),
+  },
+  (table) => ({
+    weekCatalogUnique: uniqueIndex("shopping_list_checks_week_catalog_unique").on(
+      table.weekStart,
+      table.catalogId,
+    ),
+  }),
+);
+
 export const settings = sqliteTable("settings", {
   key: text("key").primaryKey(),
   value: text("value"),
@@ -726,6 +755,7 @@ export type Notification = typeof notifications.$inferSelect;
 export type UiPreference = typeof uiPreferences.$inferSelect;
 export type List = typeof lists.$inferSelect;
 export type ListItem = typeof listItems.$inferSelect;
+export type ShoppingListCheck = typeof shoppingListChecks.$inferSelect;
 export type ScheduledJobRow = typeof scheduledJobs.$inferSelect;
 
 export const SETTING_KEYS = {
@@ -773,6 +803,8 @@ export const SETTING_KEYS = {
   BACKUP_FREQUENCY: "backup_frequency", // 'hourly' | 'daily' | 'weekly', default 'daily'
   BACKUP_RETENTION_COUNT: "backup_retention_count", // integer string 1..90, default '7'
   BACKUP_DESTINATION_DIR: "backup_destination_dir", // optional absolute path override; empty = default backups/ or BACKUP_DIR env
+  UPDATE_CHECK_ENABLED: "update_check_enabled", // '1' | '0', default '1'
+  UPDATE_CHECK_STATE: "update_check_state", // JSON cache of the latest GitHub release check (no secrets)
 } as const;
 
 export const DEFAULT_SETTINGS: Array<{ key: string; value: string }> = [
@@ -800,4 +832,5 @@ export const DEFAULT_SETTINGS: Array<{ key: string; value: string }> = [
   { key: SETTING_KEYS.BACKUP_FREQUENCY, value: "daily" },
   { key: SETTING_KEYS.BACKUP_RETENTION_COUNT, value: "7" },
   { key: SETTING_KEYS.BACKUP_DESTINATION_DIR, value: "" },
+  { key: SETTING_KEYS.UPDATE_CHECK_ENABLED, value: "1" },
 ];

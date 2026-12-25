@@ -8,11 +8,13 @@ import { getGoogleOAuthSource } from "@/lib/auth/google-oauth-settings";
 import { isSmtpConfigured } from "@/lib/email/smtp-settings";
 import { listJobs } from "@/lib/jobs/runner";
 import { getBackupOverview } from "@/lib/backups/backup";
+import { getUpdateStatus } from "@/lib/updates/update-check";
 import { isOtelEnabled } from "@/lib/telemetry/config";
 import { PageHeader } from "@/components/page-header";
 import { SettingsForm } from "./settings-form";
 import { BackupsSection } from "./backups-section";
 import { ScheduledJobsSection } from "./scheduled-jobs-section";
+import { UpdatesSection } from "./updates-section";
 import { PageBody } from "@/components/page-body";
 
 const NEVER_SEND_TO_CLIENT: string[] = [
@@ -62,6 +64,7 @@ export default async function SettingsPage() {
     : null;
   const scheduledJobs = await listJobs();
   const backupOverview = await getBackupOverview();
+  const updateStatus = await getUpdateStatus();
   const hour12 = (settingsMap[SETTING_KEYS.TIME_FORMAT] || "12h") !== "24h";
 
   return (
@@ -84,6 +87,13 @@ export default async function SettingsPage() {
         }}
         backupsSection={<BackupsSection initialOverview={backupOverview} hour12={hour12} />}
         scheduledJobsSection={<ScheduledJobsSection initialJobs={scheduledJobs} hour12={hour12} />}
+        updatesSection={
+          <UpdatesSection
+            initialStatus={updateStatus}
+            timeZone={settingsMap[SETTING_KEYS.HOUSEHOLD_TIMEZONE] || "UTC"}
+            hour12={hour12}
+          />
+        }
       />
     </PageBody>
   );

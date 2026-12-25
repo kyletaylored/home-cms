@@ -4052,6 +4052,60 @@
           "running"
         ]
       },
+      "SetShoppingCheck": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "catalogId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "checked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "weekStart",
+          "catalogId",
+          "checked"
+        ]
+      },
+      "ShoppingCheckState": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string"
+          },
+          "catalogId": {
+            "type": "string"
+          },
+          "checked": {
+            "type": "boolean"
+          },
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkedByMemberId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "weekStart",
+          "catalogId",
+          "checked",
+          "checkedAt",
+          "checkedByMemberId"
+        ]
+      },
       "ShoppingItem": {
         "type": "object",
         "properties": {
@@ -4072,6 +4126,24 @@
             "items": {
               "type": "string"
             }
+          },
+          "catalogId": {
+            "type": "string"
+          },
+          "checked": {
+            "type": "boolean"
+          },
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkedByMemberId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -4110,6 +4182,24 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "catalogId": {
+                  "type": "string"
+                },
+                "checked": {
+                  "type": "boolean"
+                },
+                "checkedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "checkedByMemberId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -4143,6 +4233,24 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "catalogId": {
+                  "type": "string"
+                },
+                "checked": {
+                  "type": "boolean"
+                },
+                "checkedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "checkedByMemberId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -4548,6 +4656,288 @@
           }
         }
       },
+      "UpdateCheckRunResponse": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "schedule": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "interval"
+                        ]
+                      },
+                      "everyMinutes": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "everyMinutes"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "daily"
+                        ]
+                      },
+                      "hour": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "minute": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 59
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "hour",
+                      "minute"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "weekly"
+                        ]
+                      },
+                      "dayOfWeek": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 6
+                      },
+                      "hour": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                      },
+                      "minute": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 59
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "dayOfWeek",
+                      "hour",
+                      "minute"
+                    ]
+                  }
+                ]
+              },
+              "scheduleLabel": {
+                "type": "string"
+              },
+              "timeZone": {
+                "type": "string"
+              },
+              "lastStatus": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "running",
+                  "success",
+                  "failed",
+                  null
+                ]
+              },
+              "lastStartedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastFinishedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastDurationMs": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "lastSummary": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastError": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "nextRunAt": {
+                "type": "string"
+              },
+              "running": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "schedule",
+              "scheduleLabel",
+              "timeZone",
+              "lastStatus",
+              "lastStartedAt",
+              "lastFinishedAt",
+              "lastDurationMs",
+              "lastSummary",
+              "lastError",
+              "nextRunAt",
+              "running"
+            ]
+          },
+          "status": {
+            "type": "object",
+            "properties": {
+              "currentVersion": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "stable",
+                  "prerelease"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "updateAvailable": {
+                "type": "boolean"
+              },
+              "latestVersion": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latestTag": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latestIsPrerelease": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "releaseNotesUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "publishedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastCheckedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastOutcome": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "up_to_date",
+                  "update_available",
+                  "unavailable",
+                  "skipped",
+                  null
+                ]
+              },
+              "lastNote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "nextCheckAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "currentVersion",
+              "channel",
+              "enabled",
+              "updateAvailable",
+              "latestVersion",
+              "latestTag",
+              "latestIsPrerelease",
+              "releaseNotesUrl",
+              "publishedAt",
+              "lastCheckedAt",
+              "lastOutcome",
+              "lastNote",
+              "nextCheckAt"
+            ]
+          }
+        },
+        "required": [
+          "job",
+          "status"
+        ]
+      },
+      "UpdateCheckSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
       "UpdateChoreAssignment": {
         "type": "object",
         "properties": {
@@ -4829,6 +5219,103 @@
         "additionalProperties": {
           "type": "string"
         }
+      },
+      "UpdateStatus": {
+        "type": "object",
+        "properties": {
+          "currentVersion": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "stable",
+              "prerelease"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "updateAvailable": {
+            "type": "boolean"
+          },
+          "latestVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latestTag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latestIsPrerelease": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "releaseNotesUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publishedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastCheckedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastOutcome": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "up_to_date",
+              "update_available",
+              "unavailable",
+              "skipped",
+              null
+            ]
+          },
+          "lastNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nextCheckAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "currentVersion",
+          "channel",
+          "enabled",
+          "updateAvailable",
+          "latestVersion",
+          "latestTag",
+          "latestIsPrerelease",
+          "releaseNotesUrl",
+          "publishedAt",
+          "lastCheckedAt",
+          "lastOutcome",
+          "lastNote",
+          "nextCheckAt"
+        ]
       },
       "UpdateTask": {
         "type": "object",
@@ -13031,7 +13518,7 @@
           "Shopping List"
         ],
         "summary": "Get the aggregated shopping list for a given week",
-        "description": "Aggregates ingredients across that week's \"dinner\" entries only (leftovers/freeform entries contribute nothing). Quantities are summed when every source uses the same unit; otherwise they're joined as a literal \"3 cups + 2 tbsp\" string and the item is flagged ambiguous: true. Items are split into needToBuy vs. checkPantry by ingredient category (staples default to needToBuy). If no plan exists yet for week_start, returns an empty list rather than 404 — unlike GET /meal-plans, this endpoint never creates a plan as a side effect.",
+        "description": "Aggregates ingredients across that week's \"dinner\" entries only (leftovers/freeform entries contribute nothing). Quantities are summed when every source uses the same unit; otherwise they're joined as a literal \"3 cups + 2 tbsp\" string and the item is flagged ambiguous: true. Items are split into needToBuy vs. checkPantry by ingredient category (staples default to needToBuy), and merged with persisted household tick state from shopping_list_checks. If no plan exists yet for week_start, returns an empty list rather than 404 — unlike GET /meal-plans, this endpoint never creates a plan as a side effect.",
         "security": [
           {
             "bearerAuth": []
@@ -13143,6 +13630,179 @@
                         "code": {
                           "type": "string",
                           "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shopping-list/checks": {
+      "put": {
+        "tags": [
+          "Shopping List"
+        ],
+        "summary": "Set whether a shopping list item is ticked for a week",
+        "description": "Idempotently marks a catalog ingredient as picked up (checked: true, upserting a shopping_list_checks row attributed to the caller's linked family member) or unticked (checked: false, deleting the row). Ticks are shared across the household for the week and survive reloads and meal-plan edits. Never creates a meal plan as a side effect.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "description": "Request body",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetShoppingCheck"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated check state for the item and week",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShoppingCheckState"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed — see error.message for the Zod issue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ingredient not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
                         },
                         "message": {
                           "type": "string"
@@ -27133,6 +27793,492 @@
                         "code": {
                           "type": "string",
                           "example": "NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/updates": {
+      "get": {
+        "tags": [
+          "Updates"
+        ],
+        "summary": "Get current version, latest available release, and update-check setting",
+        "description": "Admin only. Returns the running app version, release channel (`stable` or `prerelease`), whether daily automatic update checks are enabled, the latest known release from GitHub (if any), a validated release-notes link, and the next scheduled check time. Never sends household data when checking GitHub and never updates automatically.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current update status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/UpdateStatus"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account's role doesn't permit this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Updates"
+        ],
+        "summary": "Enable or disable daily automatic update checks",
+        "description": "Admin only. Toggles the scheduled `update-check` job on or off. Manual checks remain available via `POST /updates/check`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "description": "Update-check preference",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCheckSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/UpdateStatus"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed — see error.message for the Zod issue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account's role doesn't permit this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/updates/check": {
+      "post": {
+        "tags": [
+          "Updates"
+        ],
+        "summary": "Check GitHub Releases for a newer version immediately",
+        "description": "Admin only. Runs the `update-check` scheduled job synchronously using the shared job lock. Sends no household data, cookies, tokens, or instance identifiers. Network, timeout, and response-format failures are handled gracefully and returned as 200 with `status.lastOutcome: \"unavailable\"`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Completed update-check job state and status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/UpdateCheckRunResponse"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account's role doesn't permit this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource exists with the given id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "CONFLICT"
                         },
                         "message": {
                           "type": "string"

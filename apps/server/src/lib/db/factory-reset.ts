@@ -15,6 +15,7 @@ import {
   familyMembers,
   memberAvoidances,
   kidsPicks,
+  shoppingListChecks,
   settings,
   scheduledJobs,
   DEFAULT_SETTINGS,
@@ -43,6 +44,7 @@ function emptyDir(dir: string): void {
 // any cascade at all.
 async function wipeHouseholdData(): Promise<void> {
   await db.delete(kidsPicks);
+  await db.delete(shoppingListChecks);
   await db.delete(mealPlanEntries);
   await db.delete(mealPlans);
   await db.delete(mealRatings);

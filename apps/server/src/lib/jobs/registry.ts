@@ -5,6 +5,12 @@ import {
   isBackupEnabled,
   runBackupJob,
 } from "@/lib/backups/backup";
+import {
+  checkForUpdates,
+  isUpdateCheckEnabled,
+  UPDATE_CHECK_JOB_ID,
+  UPDATE_CHECK_SCHEDULE,
+} from "@/lib/updates/update-check";
 import { NOTIFICATION_RETENTION_DAYS, runCleanupJob } from "./cleanup";
 import type { JobDefinition } from "./types";
 
@@ -43,6 +49,17 @@ export const JOBS: readonly JobDefinition[] = [
     isEnabled: isBackupEnabled,
     run: async (ctx) => {
       const result = await runBackupJob({ now: ctx.now, trigger: ctx.trigger });
+      return { summary: result.summary };
+    },
+  },
+  {
+    id: UPDATE_CHECK_JOB_ID,
+    name: "Update check",
+    description: "Checks GitHub Releases once a day for a newer version without sending household data",
+    schedule: UPDATE_CHECK_SCHEDULE,
+    isEnabled: isUpdateCheckEnabled,
+    run: async (ctx) => {
+      const result = await checkForUpdates({ now: ctx.now });
       return { summary: result.summary };
     },
   },

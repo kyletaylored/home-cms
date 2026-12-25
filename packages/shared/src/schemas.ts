@@ -10,6 +10,7 @@ import {
   CALENDAR_SOURCE_TYPES,
   CALENDAR_SYNC_CONFLICT_SIDES,
   SCHEDULED_JOB_STATUSES,
+  UPDATE_CHECK_OUTCOMES,
   BACKUP_FREQUENCIES,
   BACKUP_MIN_RETENTION,
   BACKUP_MAX_RETENTION,
@@ -226,17 +227,46 @@ export const UpdateEntrySchema = z.object({
 });
 
 // Shopping list
+function isRealMonday(value: string): boolean {
+  const date = new Date(`${value}T00:00:00Z`);
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().startsWith(value) &&
+    date.getUTCDay() === 1
+  );
+}
+
 export const ShoppingItemSchema = z.object({
   name: z.string(),
   quantity: z.string(),
   category: z.string(),
   ambiguous: z.boolean(), // true if quantities couldn't be summed
   sourceRecipes: z.array(z.string()),
+  // Optional for backwards compatibility with older servers/clients:
+  catalogId: z.string().optional(),
+  checked: z.boolean().optional(),
+  checkedAt: z.string().nullable().optional(),
+  checkedByMemberId: z.string().nullable().optional(),
 });
 export const ShoppingListSchema = z.object({
   weekStart: z.string(),
   needToBuy: z.array(ShoppingItemSchema),
   checkPantry: z.array(ShoppingItemSchema),
+});
+export const SetShoppingCheckSchema = z.object({
+  weekStart: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "weekStart must be YYYY-MM-DD")
+    .refine(isRealMonday, { message: "weekStart must be a Monday" }),
+  catalogId: z.string().min(1),
+  checked: z.boolean(),
+});
+export const ShoppingCheckStateSchema = z.object({
+  weekStart: z.string(),
+  catalogId: z.string(),
+  checked: z.boolean(),
+  checkedAt: z.string().nullable(),
+  checkedByMemberId: z.string().nullable(),
 });
 
 // Family members
@@ -884,6 +914,32 @@ export const BackupOverviewSchema = z.object({
 export const RunBackupResponseSchema = z.object({
   job: ScheduledJobSchema,
   overview: BackupOverviewSchema,
+});
+
+// Update checks
+export const UpdateCheckSettingsSchema = z.object({
+  enabled: z.boolean(),
+});
+
+export const UpdateStatusSchema = z.object({
+  currentVersion: z.string(),
+  channel: z.enum(["stable", "prerelease"]),
+  enabled: z.boolean(),
+  updateAvailable: z.boolean(),
+  latestVersion: z.string().nullable(),
+  latestTag: z.string().nullable(),
+  latestIsPrerelease: z.boolean().nullable(),
+  releaseNotesUrl: z.string().nullable(),
+  publishedAt: z.string().nullable(),
+  lastCheckedAt: z.string().nullable(),
+  lastOutcome: z.enum(UPDATE_CHECK_OUTCOMES).nullable(),
+  lastNote: z.string().nullable(),
+  nextCheckAt: z.string().nullable(),
+});
+
+export const UpdateCheckRunResponseSchema = z.object({
+  job: ScheduledJobSchema,
+  status: UpdateStatusSchema,
 });
 
 // Pagination

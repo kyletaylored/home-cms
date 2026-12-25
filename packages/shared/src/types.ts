@@ -20,6 +20,8 @@ import {
   UpdateEntrySchema,
   ShoppingItemSchema,
   ShoppingListSchema,
+  SetShoppingCheckSchema,
+  ShoppingCheckStateSchema,
   AvoidanceSchema,
   CreateAvoidanceSchema,
   BulkCreateAvoidancesSchema,
@@ -75,6 +77,9 @@ import {
   BackupLastRunSchema,
   BackupOverviewSchema,
   RunBackupResponseSchema,
+  UpdateCheckSettingsSchema,
+  UpdateStatusSchema,
+  UpdateCheckRunResponseSchema,
 } from "./schemas";
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
@@ -97,6 +102,8 @@ export type CreateEntry = z.infer<typeof CreateEntrySchema>;
 export type UpdateEntry = z.infer<typeof UpdateEntrySchema>;
 export type ShoppingItem = z.infer<typeof ShoppingItemSchema>;
 export type ShoppingList = z.infer<typeof ShoppingListSchema>;
+export type SetShoppingCheck = z.infer<typeof SetShoppingCheckSchema>;
+export type ShoppingCheckState = z.infer<typeof ShoppingCheckStateSchema>;
 export type Avoidance = z.infer<typeof AvoidanceSchema>;
 export type CreateAvoidance = z.infer<typeof CreateAvoidanceSchema>;
 export type BulkCreateAvoidances = z.infer<typeof BulkCreateAvoidancesSchema>;
@@ -152,3 +159,6 @@ export type BackupEntry = z.infer<typeof BackupEntrySchema>;
 export type BackupLastRun = z.infer<typeof BackupLastRunSchema>;
 export type BackupOverview = z.infer<typeof BackupOverviewSchema>;
 export type RunBackupResponse = z.infer<typeof RunBackupResponseSchema>;
+export type UpdateCheckSettings = z.infer<typeof UpdateCheckSettingsSchema>;
+export type UpdateStatus = z.infer<typeof UpdateStatusSchema>;
+export type UpdateCheckRunResponse = z.infer<typeof UpdateCheckRunResponseSchema>;
