@@ -182,7 +182,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
         headers: json,
         body: JSON.stringify({
           name: editDraft.name.trim(),
-          ...(iconValue ? { icon: iconValue } : {}),
+          icon: iconValue,
         }),
       });
       if (!res?.ok) {
