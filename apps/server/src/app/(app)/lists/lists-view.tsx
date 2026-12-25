@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, ClipboardList, X } from "lucide-react";
+import { Plus, Pencil, ClipboardList, X } from "lucide-react";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { Alert } from "@/components/ui/alert";
+import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -38,8 +40,51 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
   const failed = (title: string) => toast({ title, variant: "destructive" });
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [editingListId, setEditingListId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState(EMPTY_DRAFT);
+  const [editError, setEditError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [itemDrafts, setItemDrafts] = useState<Record<string, string>>({});
+
+  function openEdit(list: ListWithItems) {
+    setEditDraft({ name: list.name, icon: list.icon ?? "" });
+    setEditError(null);
+    setEditingListId(list.id);
+  }
+
+  async function saveEdit(e: React.FormEvent) {
+    e.preventDefault();
+    const targetId = editingListId;
+    if (!targetId || !editDraft.name.trim()) return;
+    setSaving(true);
+    setEditError(null);
+    try {
+      const iconValue = editDraft.icon.trim();
+      const res = await send(`/api/lists/${targetId}`, {
+        method: "PATCH",
+        headers: json,
+        body: JSON.stringify({
+          name: editDraft.name.trim(),
+          ...(iconValue ? { icon: iconValue } : {}),
+        }),
+      });
+      if (!res?.ok) {
+        const errBody = res ? await res.json().catch(() => null) : null;
+        setEditError(errBody?.error?.message ?? "Failed to update list");
+        return;
+      }
+      const body = (await res.json().catch(() => null)) as { data?: List } | null;
+      if (!body?.data) {
+        setEditError("Failed to update list");
+        return;
+      }
+      const updated = body.data;
+      updateList(targetId, (list) => ({ ...list, name: updated.name, icon: updated.icon }));
+      setEditingListId((current) => (current === targetId ? null : current));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   /** fetch that resolves to null on a network error instead of throwing. */
   async function send(url: string, init: RequestInit): Promise<Response | null> {
@@ -141,18 +186,29 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-xl" aria-hidden>
                   {list.icon ?? <ClipboardList className="h-5 w-5 text-muted-foreground" />}
                 </span>
-                <ConfirmDelete
-                  className="h-8 w-8"
-                  name={list.name}
-                  title={`Delete ${list.name}`}
-                  description={
-                    sortedItems.length > 0
-                      ? `This deletes the list and its ${sortedItems.length} ${sortedItems.length === 1 ? "item" : "items"}. It can't be undone.`
-                      : "This deletes the list. It can't be undone."
-                  }
-                  actionLabel="Delete list"
-                  onConfirm={() => deleteList(list.id)}
-                />
+                <div className="flex gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => openEdit(list)}
+                  >
+                    <Pencil className="h-4 w-4" aria-hidden />
+                    <span className="sr-only">Edit {list.name}</span>
+                  </Button>
+                  <ConfirmDelete
+                    className="h-8 w-8"
+                    name={list.name}
+                    title={`Delete ${list.name}`}
+                    description={
+                      sortedItems.length > 0
+                        ? `This deletes the list and its ${sortedItems.length} ${sortedItems.length === 1 ? "item" : "items"}. It can't be undone.`
+                        : "This deletes the list. It can't be undone."
+                    }
+                    actionLabel="Delete list"
+                    onConfirm={() => deleteList(list.id)}
+                  />
+                </div>
               </div>
               <p className="text-base font-medium">{list.name}</p>
               <p className="text-sm tabular-nums text-muted-foreground">
@@ -212,6 +268,50 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
           New list
         </button>
       </div>
+
+      <Dialog open={editingListId !== null} onOpenChange={(open) => !open && setEditingListId(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit list</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={saveEdit} className="space-y-4">
+            {editError && (
+              <Alert variant="error" title="Could not update list">
+                {editError}
+              </Alert>
+            )}
+            <Field label="Name" required>
+              {(control) => (
+                <Input
+                  {...control}
+                  value={editDraft.name}
+                  onChange={(e) => setEditDraft((d) => ({ ...d, name: e.target.value }))}
+                  required
+                />
+              )}
+            </Field>
+            <Field label="Icon (optional)">
+              {(control) => (
+                <Input
+                  {...control}
+                  placeholder="🧳"
+                  className="w-20"
+                  value={editDraft.icon}
+                  onChange={(e) => setEditDraft((d) => ({ ...d, icon: e.target.value }))}
+                />
+              )}
+            </Field>
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setEditingListId(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" loading={saving} disabled={!editDraft.name.trim()}>
+                Save
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent>
