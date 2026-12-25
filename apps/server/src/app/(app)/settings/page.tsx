@@ -68,7 +68,7 @@ export default async function SettingsPage() {
   const hour12 = (settingsMap[SETTING_KEYS.TIME_FORMAT] || "12h") !== "24h";
 
   return (
-    <PageBody width="form" className="space-y-8">
+    <PageBody width="reading" className="space-y-8">
       <PageHeader title="Settings" />
 
       <SettingsForm

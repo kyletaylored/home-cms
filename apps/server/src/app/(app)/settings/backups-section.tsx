@@ -257,7 +257,7 @@ export function BackupsSection({
     : "Disabled";
 
   return (
-    <div id="backups" className="scroll-mt-6">
+    <div id="backups" className="scroll-mt-20">
       <SettingsSection
         title="Backups"
         description="Automatic verified archives of your database and uploaded photos. Old backups are only pruned after the new one passes SQLite integrity check"
