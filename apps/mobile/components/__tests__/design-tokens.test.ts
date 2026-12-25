@@ -1,6 +1,35 @@
-import fs from "node:fs";
-import path from "node:path";
 import { MEMBER_COLORS, NEUTRAL_ITEM_COLOR, RADIUS, THEME } from "@home-cms/shared";
+
+interface DirEntry {
+  name: string;
+  isDirectory(): boolean;
+}
+
+interface FsModule {
+  readdirSync(dir: string, options: { withFileTypes: true }): DirEntry[];
+  readFileSync(file: string, encoding: "utf8"): string;
+}
+
+interface PathModule {
+  resolve(...segments: string[]): string;
+  join(...segments: string[]): string;
+  relative(from: string, to: string): string;
+}
+
+declare const __dirname: string;
+declare function require(id: "node:fs"): FsModule;
+declare function require(id: "node:path"): PathModule;
+declare function require(id: string): {
+  theme: {
+    extend: {
+      colors: Record<string, unknown> & { neutral: { item: string } };
+      borderRadius: Record<string, string>;
+    };
+  };
+};
+
+const fs = require("node:fs");
+const path = require("node:path");
 
 const MOBILE_ROOT = path.resolve(__dirname, "..", "..");
 
