@@ -57,13 +57,23 @@ updates:
       - dependency-name: "eslint-config-expo"
         update-types: [version-update:semver-major, version-update:semver-minor]
       - dependency-name: "react-native"
-        update-types: [version-update:semver-major, version-update:semver-minor]
+        update-types: [version-update:semver-major, version-update:semver-minor, version-update:semver-patch]
       - dependency-name: "react-native-*"
-        update-types: [version-update:semver-major, version-update:semver-minor]
+        update-types: [version-update:semver-major, version-update:semver-minor, version-update:semver-patch]
       - dependency-name: "@shopify/flash-list"
-        update-types: [version-update:semver-major, version-update:semver-minor]
+        update-types: [version-update:semver-major, version-update:semver-minor, version-update:semver-patch]
       - dependency-name: "nativewind"
         update-types: [version-update:semver-major, version-update:semver-minor]
+      # Expo SDK 51 needs Babel 7 and Jest 29.
+      - dependency-name: "@babel/*"
+        update-types: [version-update:semver-major]
+      - dependency-name: "jest"
+        update-types: [version-update:semver-major]
+      - dependency-name: "@types/jest"
+        update-types: [version-update:semver-major]
+      # eslint-plugin-react, which eslint-config-next uses, doesn't support ESLint 10 yet.
+      - dependency-name: "eslint"
+        update-types: [version-update:semver-major]
       # React stays on 19 for the server and site, and on 18.2 for mobile (see AGENTS.md).
       - dependency-name: "react"
         update-types: [version-update:semver-major, version-update:semver-minor]
