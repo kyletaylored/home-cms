@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { CreateChoreAssignmentSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
@@ -15,6 +15,8 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
   const params = await props.params;
   const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
+  const roleCheck = requireRole(authResult, "household_member");
+  if (roleCheck) return roleCheck;
 
   const assignments = sortAssignmentsByTurnOrder(
     await db.select().from(choreAssignments).where(eq(choreAssignments.choreId, params.id)),
