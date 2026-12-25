@@ -38,7 +38,7 @@ Install "Compose Manager" from Community Applications, then create a new stack w
 ```yaml
 services:
   home-cms:
-    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.3
+    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.4
     container_name: home-cms
     ports:
       - "4663:3000"
@@ -56,7 +56,7 @@ services:
 
 Docker → Add Container, then set:
 
-- Repository: `ghcr.io/kyletaylored/home-cms:0.9.0-beta.3`
+- Repository: `ghcr.io/kyletaylored/home-cms:0.9.0-beta.4`
 - Port: `4663:3000` (host port, then container port)
 - Path: `/mnt/user/appdata/home-cms/data` → `/app/data`
 - Variables: `DATABASE_PATH=/app/data/home-cms.db`, `JWT_SECRET`, `NEXTAUTH_SECRET`,

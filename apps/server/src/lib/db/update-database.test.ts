@@ -12,7 +12,7 @@ import { DatabaseUpdateError, updateDatabase } from "./update-database";
 const REAL_MIGRATIONS = path.resolve("drizzle");
 // The newest migration in the newest release. Move it on with each release, so the test below upgrades from it.
 // Until a migration is added after it, that test has nothing to run.
-const LAST_RELEASE = { version: "0.9.0-beta.3", migration: "0019_legal_yellowjacket" };
+const LAST_RELEASE = { version: "0.9.0-beta.4", migration: "0020_complete_shotgun" };
 
 interface Entry {
   idx: number;
