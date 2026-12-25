@@ -33,4 +33,54 @@ describe("GenerateForm", () => {
     );
     expect(html).not.toContain("API key configured");
   });
+
+  it("displays matched and unmatched ingredients with a picker control", () => {
+    const html = renderToStaticMarkup(
+      <GenerateForm
+        aiConfigured
+        aiProviderLabel="Gemini"
+        isAdmin
+        initialRecipe={{
+          name: "Creamy Pasta",
+          description: "Quick pasta",
+          instructions: "Boil and stir.",
+          servings: 4,
+          prepMinutes: 10,
+          cookMinutes: 15,
+          complexity: 2,
+          kidFriendly: 1,
+          cuisine: "italian",
+          foodGroups: ["dairy"],
+          tags: [],
+          ingredients: [
+            {
+              name: "eggs",
+              quantity: "2 large",
+              category: "protein",
+              optional: false,
+              catalogMatch: {
+                id: "cat-egg",
+                name: "eggs",
+                nameNormalized: "eggs",
+                category: "protein",
+                isBuiltin: 1,
+              },
+            },
+            {
+              name: "milk",
+              quantity: "1 cup",
+              category: "dairy",
+              optional: false,
+              catalogMatch: null,
+            },
+          ],
+        }}
+      />,
+    );
+    expect(html).toContain("Matched ingredients");
+    expect(html).toContain("eggs — 2 large");
+    expect(html).toContain("Review unmatched ingredients");
+    expect(html).toContain("milk — 1 cup");
+    expect(html).toContain("Pick or add");
+  });
 });
