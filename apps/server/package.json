@@ -88,7 +88,7 @@
     "@types/react-dom": "19.2.3",
     "cross-env": "^10.1.0",
     "drizzle-kit": "^0.31.10",
-    "eslint": "9.39.4",
+    "eslint": "10.15.0",
     "eslint-config-next": "16.5.3",
     "openapi-typescript": "^7.13.0",
     "postcss": "^8.5.16",
