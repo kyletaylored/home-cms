@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Stack } from "expo-router";
 import { Pressable, Text } from "react-native";
+import { THEME } from "@home-cms/shared";
 import { PinExitSheet } from "@/components/pin-exit-sheet";
+
+const t = THEME.light;
 
 export default function KidsLayout() {
   const [exitOpen, setExitOpen] = useState(false);
@@ -12,6 +15,9 @@ export default function KidsLayout() {
         screenOptions={{
           headerBackVisible: false,
           gestureEnabled: false,
+          headerStyle: { backgroundColor: t.card },
+          headerShadowVisible: false,
+          headerTintColor: t.foreground,
           headerRight: () => (
             <Pressable
               onPress={() => setExitOpen(true)}
@@ -19,7 +25,7 @@ export default function KidsLayout() {
               accessibilityLabel="Parent exit"
               style={{ minHeight: 56, minWidth: 56, justifyContent: "center", alignItems: "center" }}
             >
-              <Text style={{ fontSize: 12 }}>Parent Exit</Text>
+              <Text className="text-xs font-medium text-foreground">Parent exit</Text>
             </Pressable>
           ),
         }}

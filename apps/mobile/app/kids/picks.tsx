@@ -37,8 +37,8 @@ export default function KidsPicksScreen() {
   }
 
   return (
-    <View className="flex-1 bg-white">
-      <Text className="p-4 text-2xl font-bold">Your picks this week!</Text>
+    <View className="flex-1 bg-background">
+      <Text className="p-4 text-2xl font-semibold text-foreground">Your picks this week</Text>
 
       <View className="flex-1 px-4">
         {picks.map((pick) => (
@@ -47,33 +47,33 @@ export default function KidsPicksScreen() {
             renderRightActions={() => (
               <Pressable
                 onPress={() => removePick(pick.id)}
-                className="items-center justify-center bg-red-500 px-6"
+                className="items-center justify-center bg-destructive px-6"
                 accessibilityRole="button"
                 accessibilityLabel={`Remove ${pick.recipe?.name ?? "recipe"}`}
               >
-                <Text className="text-white">Remove</Text>
+                <Text className="font-medium text-destructive-foreground">Remove</Text>
               </Pressable>
             )}
           >
-            <View className="flex-row items-center justify-between border-b border-gray-100 py-3">
+            <View className="flex-row items-center justify-between border-b border-border bg-background py-3">
               <View>
-                <Text className="font-semibold">{pick.recipe?.name ?? "Recipe unavailable"}</Text>
-                <Text className="text-xs text-gray-500">{pick.recipe?.cuisine}</Text>
+                <Text className="font-medium text-foreground">{pick.recipe?.name ?? "Recipe unavailable"}</Text>
+                <Text className="text-xs text-muted-foreground">{pick.recipe?.cuisine}</Text>
               </View>
-              <Text>★ {pick.recipe?.avgRating?.toFixed(1) ?? "—"}</Text>
+              <Text className="text-sm text-muted-foreground">★ {pick.recipe?.avgRating?.toFixed(1) ?? "—"}</Text>
             </View>
           </Swipeable>
         ))}
-        {picks.length === 0 && <Text className="text-gray-500">No picks yet — go browse!</Text>}
+        {picks.length === 0 && <Text className="text-muted-foreground">No picks yet. Go browse</Text>}
       </View>
 
       <Pressable
         onPress={() => router.push("/(tabs)/planner")}
-        className="m-4 items-center rounded-full bg-primary py-4"
+        className="m-4 items-center justify-center rounded-md bg-primary py-4"
         style={{ minHeight: 56 }}
         accessibilityRole="button"
       >
-        <Text className="text-lg font-bold text-white">Done!</Text>
+        <Text className="text-lg font-medium text-primary-foreground">Done</Text>
       </Pressable>
     </View>
   );

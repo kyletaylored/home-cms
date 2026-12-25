@@ -96,25 +96,25 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View className="flex-1 justify-end bg-black/40">
-        <View className="gap-4 rounded-t-2xl bg-white p-6">
-          <Text className="text-center text-lg font-semibold">Enter parent PIN</Text>
+      <View className="flex-1 justify-end bg-foreground/40">
+        <View className="gap-4 rounded-t-lg border-t border-border bg-card p-6">
+          <Text className="text-center text-lg font-semibold text-foreground">Enter parent PIN</Text>
 
           <Animated.View style={shakeStyle} className="flex-row justify-center gap-3">
             {[0, 1, 2, 3].map((i) => (
               <View
                 key={i}
-                className={`h-4 w-4 rounded-full ${i < pin.length ? "bg-primary" : "bg-gray-200"}`}
+                className={`h-4 w-4 rounded-full ${i < pin.length ? "bg-primary" : "bg-secondary"}`}
               />
             ))}
           </Animated.View>
 
           {serverLockMessage ? (
-            <Text className="text-center text-red-600">{serverLockMessage}</Text>
+            <Text className="text-center text-destructive">{serverLockMessage}</Text>
           ) : lockedUntil ? (
-            <Text className="text-center text-red-600">Try again in {remainingLockSeconds}s</Text>
+            <Text className="text-center text-destructive">Try again in {remainingLockSeconds}s</Text>
           ) : (
-            attempts > 0 && <Text className="text-center text-red-600">Incorrect PIN, try again</Text>
+            attempts > 0 && <Text className="text-center text-destructive">Incorrect PIN, try again</Text>
           )}
 
           <View className="flex-row flex-wrap justify-center">
@@ -125,16 +125,16 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
                 disabled={!key || !!lockedUntil}
                 accessibilityRole="button"
                 accessibilityLabel={key === "⌫" ? "Backspace" : `Digit ${key}`}
-                className="m-1 h-16 w-16 items-center justify-center rounded-full bg-gray-100"
+                className="m-1 h-16 w-16 items-center justify-center rounded-full bg-secondary"
                 style={{ minWidth: 56, minHeight: 56 }}
               >
-                <Text className="text-xl">{key}</Text>
+                <Text className="text-xl text-foreground">{key}</Text>
               </Pressable>
             ))}
           </View>
 
           <Pressable onPress={onClose} className="items-center py-2">
-            <Text className="text-gray-500">Cancel</Text>
+            <Text className="text-muted-foreground">Cancel</Text>
           </Pressable>
         </View>
       </View>

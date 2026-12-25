@@ -13,7 +13,7 @@ Read both before adding or changing a screen.
   same values as CSS variables, and `src/lib/design-tokens.test.ts` fails if the two drift or a
   text colour drops below 4.5:1 contrast.
 - **Mobile theme:** [`apps/mobile/tailwind.config.js`](apps/mobile/tailwind.config.js). It reads the
-  same colour tokens. Radius stays on Tailwind's defaults until the mobile screens move to the system.
+  same colour and radius tokens (`THEME`, `MEMBER_COLORS`, `NEUTRAL_ITEM_COLOR`, `RADIUS`).
 - **Guards:** `apps/server/eslint.config.mjs` rejects the patterns listed under
   [What we don't do](#what-we-dont-do).
 

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { View, Text, Pressable } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import Animated, { useSharedValue, useAnimatedStyle, withSequence, withTiming } from "react-native-reanimated";
-import type { ChoreBoardItem, FamilyMember } from "@home-cms/shared";
+import { DEFAULT_MEMBER_COLOR, THEME, type ChoreBoardItem, type FamilyMember } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 
@@ -44,17 +45,17 @@ export default function KidsChoresScreen() {
 
   if (!memberId) {
     return (
-      <View className="flex-1 items-center justify-center gap-4 bg-white p-6">
-        <Text className="text-2xl font-bold">Who&apos;s doing chores?</Text>
+      <View className="flex-1 items-center justify-center gap-4 bg-background p-6">
+        <Text className="text-2xl font-semibold text-foreground">Who&apos;s doing chores?</Text>
         {kids.map((kid) => (
           <Pressable
             key={kid.id}
             onPress={() => select(kid.id, kid.name)}
-            className="w-full max-w-xs items-center rounded-xl py-4"
-            style={{ backgroundColor: kid.avatarColor ?? "#6366f1", minHeight: 56 }}
+            className="w-full max-w-xs items-center rounded-lg py-4"
+            style={{ backgroundColor: kid.avatarColor ?? DEFAULT_MEMBER_COLOR, minHeight: 56 }}
             accessibilityRole="button"
           >
-            <Text className="text-lg font-bold text-white">{kid.name}</Text>
+            <Text className="text-lg font-medium text-white">{kid.name}</Text>
           </Pressable>
         ))}
       </View>
@@ -64,8 +65,8 @@ export default function KidsChoresScreen() {
   const myItems = items.filter((i) => i.due && (i.memberId === memberId || i.memberId === null));
 
   return (
-    <View className="flex-1 bg-white">
-      <Text className="p-4 text-2xl font-bold">Hi {memberName}, here&apos;s your chores!</Text>
+    <View className="flex-1 bg-background">
+      <Text className="p-4 text-2xl font-semibold text-foreground">Hi {memberName}, here are your chores</Text>
 
       <View className="flex-1 gap-2 px-4">
         {myItems.map((item) => (
@@ -75,37 +76,51 @@ export default function KidsChoresScreen() {
             disabled={item.done}
             accessibilityRole="button"
             accessibilityLabel={`${item.chore.name}${item.done ? ", done" : ""}`}
-            className={`flex-row items-center gap-3 rounded-xl border border-gray-200 p-4 ${item.done ? "opacity-50" : ""}`}
+            className={`flex-row items-center gap-3 rounded-lg border border-border bg-card p-4 ${item.done ? "opacity-50" : ""}`}
             style={{ minHeight: 72 }}
           >
-            <Text style={{ fontSize: 28 }}>{item.done ? "✅" : (item.chore.icon ?? "🧹")}</Text>
-            <Text className="flex-1 text-lg font-semibold">{item.chore.name}</Text>
+            <View
+              className={`h-10 w-10 items-center justify-center rounded-md ${
+                item.done ? "bg-primary-light" : "bg-secondary"
+              }`}
+            >
+              {item.done ? (
+                <Ionicons name="checkmark" size={20} color={THEME.light.primaryText} />
+              ) : item.chore.icon ? (
+                <Text style={{ fontSize: 22 }}>{item.chore.icon}</Text>
+              ) : (
+                <Ionicons name="checkbox-outline" size={20} color={THEME.light.mutedForeground} />
+              )}
+            </View>
+            <Text className={`flex-1 text-lg font-medium text-foreground ${item.done ? "line-through" : ""}`}>
+              {item.chore.name}
+            </Text>
           </Pressable>
         ))}
-        {myItems.length === 0 && <Text className="text-gray-500">Nothing due today. 🎉</Text>}
+        {myItems.length === 0 && <Text className="text-muted-foreground">Nothing due today</Text>}
       </View>
 
       <Animated.View style={burstStyle} pointerEvents="none" className="absolute inset-0 items-center justify-center">
-        <Text style={{ fontSize: 80 }}>⭐</Text>
+        <Ionicons name="star" size={72} color={THEME.light.primary} />
       </Animated.View>
 
-      <View className="flex-row border-t border-gray-200">
+      <View className="flex-row border-t border-border bg-card">
         <Pressable
           onPress={() => router.push("/kids/browse")}
-          className="flex-1 items-center py-4"
+          className="flex-1 items-center justify-center py-4"
           style={{ minHeight: 56 }}
         >
-          <Text className="text-gray-500">Browse</Text>
+          <Text className="text-muted-foreground">Browse</Text>
         </Pressable>
         <Pressable
           onPress={() => router.push("/kids/picks")}
-          className="flex-1 items-center py-4"
+          className="flex-1 items-center justify-center py-4"
           style={{ minHeight: 56 }}
         >
-          <Text className="text-gray-500">My Picks</Text>
+          <Text className="text-muted-foreground">My picks</Text>
         </Pressable>
-        <Pressable className="flex-1 items-center py-4" style={{ minHeight: 56 }}>
-          <Text className="font-bold text-primary">Chores</Text>
+        <Pressable className="flex-1 items-center justify-center py-4" style={{ minHeight: 56 }}>
+          <Text className="font-medium text-primary-text">Chores</Text>
         </Pressable>
       </View>
     </View>

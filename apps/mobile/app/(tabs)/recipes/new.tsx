@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ScrollView, View, Text, TextInput, Pressable, Switch } from "react-native";
 import { useRouter } from "expo-router";
-import { CUISINES } from "@home-cms/shared";
+import { CUISINES, THEME } from "@home-cms/shared";
 import type { CatalogItem } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
 
@@ -65,16 +65,18 @@ export default function NewRecipeScreen() {
   }
 
   return (
-    <ScrollView>
+    <ScrollView className="flex-1 bg-background">
       <View className="gap-4 p-4">
         <TextInput
-          className="rounded-md border border-gray-300 px-3 py-2"
+          className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
+          placeholderTextColor={THEME.light.mutedForeground}
           placeholder="Recipe name"
           value={name}
           onChangeText={setName}
         />
         <TextInput
-          className="rounded-md border border-gray-300 px-3 py-2"
+          className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
+          placeholderTextColor={THEME.light.mutedForeground}
           placeholder="Description"
           value={description}
           onChangeText={setDescription}
@@ -82,34 +84,40 @@ export default function NewRecipeScreen() {
         />
 
         <View className="flex-row items-center gap-2">
-          <Switch value={kidFriendly} onValueChange={setKidFriendly} />
-          <Text>Kid-friendly</Text>
+          <Switch
+            value={kidFriendly}
+            onValueChange={setKidFriendly}
+            trackColor={{ false: THEME.light.secondary, true: THEME.light.primary }}
+            thumbColor={THEME.light.card}
+          />
+          <Text className="text-foreground">Kid-friendly</Text>
         </View>
 
         <View className="gap-1">
-          <Text className="font-semibold">Complexity</Text>
+          <Text className="font-medium text-foreground">Complexity</Text>
           <View className="flex-row gap-2">
             {[1, 2, 3, 4, 5].map((n) => (
               <Pressable
                 key={n}
                 onPress={() => setComplexity(n)}
-                className={`h-9 w-9 items-center justify-center rounded-full border ${
-                  complexity === n ? "border-primary bg-primary" : "border-gray-300"
+                className={`h-9 w-9 items-center justify-center rounded-md border ${
+                  complexity === n ? "border-primary bg-primary" : "border-border bg-card"
                 }`}
                 accessibilityRole="button"
                 accessibilityLabel={`Complexity ${n}`}
               >
-                <Text className={complexity === n ? "text-white" : ""}>{n}</Text>
+                <Text className={complexity === n ? "font-medium text-primary-foreground" : "text-foreground"}>{n}</Text>
               </Pressable>
             ))}
           </View>
         </View>
 
         <View className="gap-1">
-          <Text className="font-semibold">Ingredients</Text>
+          <Text className="font-medium text-foreground">Ingredients</Text>
           <TextInput
-            className="rounded-md border border-gray-300 px-3 py-2"
-            placeholder="Search ingredients..."
+            className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
+            placeholderTextColor={THEME.light.mutedForeground}
+            placeholder="Search ingredients"
             value={ingredientSearch}
             onChangeText={searchIngredients}
           />
@@ -117,16 +125,17 @@ export default function NewRecipeScreen() {
             <Pressable
               key={item.id}
               onPress={() => addIngredient(item)}
-              className="rounded-md border border-gray-300 px-3 py-1.5"
+              className="rounded-md border border-border bg-card px-3 py-1.5"
             >
-              <Text>{item.name}</Text>
+              <Text className="text-foreground">{item.name}</Text>
             </Pressable>
           ))}
           {ingredientRows.map((row, index) => (
             <View key={index} className="flex-row items-center gap-2">
-              <Text className="flex-1">{row.name}</Text>
+              <Text className="flex-1 text-foreground">{row.name}</Text>
               <TextInput
-                className="w-32 rounded-md border border-gray-300 px-3 py-2"
+                className="w-32 rounded-md border border-input bg-card px-3 py-2 text-foreground"
+                placeholderTextColor={THEME.light.mutedForeground}
                 placeholder="Quantity"
                 value={row.quantity}
                 onChangeText={(value) =>
@@ -138,7 +147,8 @@ export default function NewRecipeScreen() {
         </View>
 
         <TextInput
-          className="min-h-[120px] rounded-md border border-gray-300 px-3 py-2"
+          className="min-h-[120px] rounded-md border border-input bg-card px-3 py-2 text-foreground"
+          placeholderTextColor={THEME.light.mutedForeground}
           placeholder="Instructions (markdown)"
           value={instructions}
           onChangeText={setInstructions}
@@ -151,7 +161,7 @@ export default function NewRecipeScreen() {
           disabled={saving || !name.trim()}
           className="items-center rounded-md bg-primary py-3 disabled:opacity-50"
         >
-          <Text className="font-semibold text-white">{saving ? "Saving..." : "Save recipe"}</Text>
+          <Text className="font-medium text-primary-foreground">{saving ? "Saving" : "Save recipe"}</Text>
         </Pressable>
       </View>
     </ScrollView>

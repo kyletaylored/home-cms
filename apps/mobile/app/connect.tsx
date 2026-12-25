@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useRouter } from "expo-router";
 import { View, Text, TextInput, Pressable, Modal, StyleSheet } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import { THEME } from "@home-cms/shared";
 import { checkServerHealth, loginToServer } from "@/lib/api/client";
 
 export default function ConnectScreen() {
@@ -47,19 +48,20 @@ export default function ConnectScreen() {
   }
 
   return (
-    <View className="flex-1 items-center justify-center bg-white px-6">
-      <View className="w-full max-w-[360px] gap-3">
-        <Text className="text-center text-2xl font-bold">Home CMS</Text>
-        <Text className="text-center text-gray-500">Connect to your server</Text>
+    <View className="flex-1 items-center justify-center bg-background px-6">
+      <View className="w-full max-w-[360px] gap-3 rounded-lg border border-border bg-card p-6">
+        <Text className="text-center text-2xl font-semibold text-foreground">Home CMS</Text>
+        <Text className="text-center text-muted-foreground">Connect to your server</Text>
 
         {error && (
-          <View className="rounded-md bg-red-100 p-3">
-            <Text className="text-red-700">{error}</Text>
+          <View className="rounded-md border border-destructive bg-card p-3">
+            <Text className="text-destructive">{error}</Text>
           </View>
         )}
 
         <TextInput
-          className="rounded-md border border-gray-300 px-3 py-2"
+          className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
+          placeholderTextColor={THEME.light.mutedForeground}
           placeholder="http://192.168.1.100:4663"
           value={serverUrl}
           onChangeText={setServerUrl}
@@ -69,21 +71,23 @@ export default function ConnectScreen() {
 
         <Pressable
           onPress={openScanner}
-          className="items-center rounded-md border border-gray-300 py-2"
+          className="items-center rounded-md border border-border bg-card py-2"
           accessibilityRole="button"
         >
-          <Text>Scan QR code</Text>
+          <Text className="text-foreground">Scan QR code</Text>
         </Pressable>
 
         <TextInput
-          className="rounded-md border border-gray-300 px-3 py-2"
+          className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
+          placeholderTextColor={THEME.light.mutedForeground}
           placeholder="Username"
           value={username}
           onChangeText={setUsername}
           autoCapitalize="none"
         />
         <TextInput
-          className="rounded-md border border-gray-300 px-3 py-2"
+          className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
+          placeholderTextColor={THEME.light.mutedForeground}
           placeholder="Password"
           value={password}
           onChangeText={setPassword}
@@ -96,7 +100,7 @@ export default function ConnectScreen() {
           className="items-center rounded-md bg-primary py-3 disabled:opacity-50"
           accessibilityRole="button"
         >
-          <Text className="font-semibold text-white">{connecting ? "Connecting..." : "Connect"}</Text>
+          <Text className="font-medium text-primary-foreground">{connecting ? "Connecting" : "Connect"}</Text>
         </Pressable>
       </View>
 
@@ -115,7 +119,7 @@ export default function ConnectScreen() {
             className="rounded-md bg-primary px-6 py-3"
             accessibilityRole="button"
           >
-            <Text className="font-semibold text-white">Cancel</Text>
+            <Text className="font-medium text-primary-foreground">Cancel</Text>
           </Pressable>
         </View>
       </Modal>

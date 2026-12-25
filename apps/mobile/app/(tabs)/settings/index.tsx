@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, View, Text, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import * as SecureStore from "expo-secure-store";
-import type { FamilyMember } from "@home-cms/shared";
+import { DEFAULT_MEMBER_COLOR, type FamilyMember } from "@home-cms/shared";
 import { apiClient, SECURE_STORE_KEYS } from "@/lib/api/client";
 
 export default function SettingsScreen() {
@@ -26,26 +26,26 @@ export default function SettingsScreen() {
   }
 
   return (
-    <ScrollView>
+    <ScrollView className="flex-1 bg-background">
       <View className="gap-6 p-4">
-        <View className="gap-2">
-          <Text className="font-semibold">Connected server</Text>
-          <Text className="text-gray-500">{serverUrl}</Text>
-          <Pressable onPress={disconnect} className="items-center rounded-md border border-gray-300 py-2">
-            <Text>Disconnect</Text>
+        <View className="gap-2 rounded-lg border border-border bg-card p-4">
+          <Text className="font-medium text-foreground">Connected server</Text>
+          <Text className="text-muted-foreground">{serverUrl}</Text>
+          <Pressable onPress={disconnect} className="items-center rounded-md border border-border bg-card py-2">
+            <Text className="text-foreground">Disconnect</Text>
           </Pressable>
         </View>
 
-        <View className="gap-2">
-          <Text className="font-semibold">Family members</Text>
+        <View className="gap-2 rounded-lg border border-border bg-card p-4">
+          <Text className="font-medium text-foreground">Family members</Text>
           {members.map((member) => (
             <View key={member.id} className="flex-row items-center gap-2">
               <View
                 className="h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: member.avatarColor ?? "#6366f1" }}
+                style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
               />
-              <Text>{member.name}</Text>
-              {member.isKid === 1 && <Text className="text-xs text-gray-500">(kid)</Text>}
+              <Text className="text-foreground">{member.name}</Text>
+              {member.isKid === 1 && <Text className="text-xs text-muted-foreground">Kid</Text>}
             </View>
           ))}
         </View>
