@@ -9,14 +9,14 @@
     "check-types": "astro check"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.3.3",
+    "@astrojs/markdown-satteri": "^0.5.0",
     "@astrojs/react": "^7.1.10",
-    "@astrojs/starlight": "^0.41.3",
+    "@astrojs/starlight": "^0.43.3",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@home-cms/shared": "workspace:^",
-    "@tailwindcss/vite": "4.3.2",
+    "@tailwindcss/vite": "4.3.5",
     "astro": "^7.0.6",
-    "lucide-react": "^1.23.0",
+    "lucide-react": "^1.94.0",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "tailwindcss": "^4.3.2"
