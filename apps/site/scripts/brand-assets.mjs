@@ -1,7 +1,8 @@
-// Renders the favicon, touch icon, TrueNAS icon and social image from the SVGs in src/assets/brand and a screenshot of the app.
+// Renders the icons and the social image from the SVGs in src/assets/brand and a screenshot of the app: the site's
+// favicon, touch icon and TrueNAS icon, the web app's tab icon, and the mobile app's icons and splash image.
 // Run after changing one of those: pnpm --filter site brand
 // The text in the SVGs is outlined DM Sans, so no font has to be installed.
-import { copyFile } from "node:fs/promises";
+import { copyFile, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { THEME } from "@home-cms/shared";
@@ -11,19 +12,51 @@ const sharp = createRequire(createRequire(import.meta.url).resolve("astro/packag
 const brand = (file) => fileURLToPath(new URL(`../src/assets/brand/${file}`, import.meta.url));
 const screens = (file) => fileURLToPath(new URL(`../src/assets/screens/${file}`, import.meta.url));
 const out = (file) => fileURLToPath(new URL(`../public/${file}`, import.meta.url));
+const web = (file) => fileURLToPath(new URL(`../../server/src/app/${file}`, import.meta.url));
+const mobile = (file) => fileURLToPath(new URL(`../../mobile/assets/images/${file}`, import.meta.url));
 
 const svg = (file, width) => sharp(brand(file), { density: 600 }).resize({ width }).png().toBuffer();
 
 await copyFile(brand("mark.svg"), out("favicon.svg"));
+await copyFile(brand("mark.svg"), web("icon.svg"));
 await sharp(await svg("mark.svg", 96)).toFile(out("favicon-96x96.png"));
 // Square icons with a background, for places that crop or don't say what is behind them. TrueNAS installs link to
 // home-cms-icon.png, so keep its name.
-for (const [name, size] of [["apple-touch-icon.png", 180], ["home-cms-icon.png", 512]]) {
+for (const [file, size] of [
+  [out("apple-touch-icon.png"), 180],
+  [out("home-cms-icon.png"), 512],
+  [mobile("icon.png"), 1024],
+]) {
   await sharp({ create: { width: size, height: size, channels: 3, background: THEME.light.background } })
     .composite([{ input: await svg("mark.svg", Math.round(size * 0.7)), gravity: "centre" }])
     .png()
-    .toFile(out(name));
+    .toFile(file);
 }
+
+// The mobile app's other images are transparent: apps/mobile/app.json sets the colour behind them.
+const onClear = (input, size, name) =>
+  sharp({ create: { width: size, height: size, channels: 4, background: "#0000" } })
+    .composite([{ input, gravity: "centre" }])
+    .png()
+    .toFile(mobile(name));
+await sharp(await svg("mark.svg", 48)).toFile(mobile("favicon.png"));
+// Android crops the adaptive icon to a circle or another shape. The middle 61% always shows, corners included.
+await onClear(await svg("mark.svg", 460), 1024, "android-icon-foreground.png");
+await onClear(await svg("mark.svg", 360), 1024, "splash-icon.png");
+// Themed icons use only the opacity, so the sprout is a hole in the house.
+const markSource = await readFile(brand("mark.svg"), "utf8");
+const only = (...parts) =>
+  sharp(Buffer.from(markSource.replace(/<path class="(\w+)"[^>]*>/g, (path, part) => (parts.includes(part) ? path : ""))), {
+    density: 600,
+  })
+    .resize({ width: 460 })
+    .png()
+    .toBuffer();
+const cutOut = await sharp(await only("house"))
+  .composite([{ input: await only("stem", "sprout"), blend: "dest-out" }])
+  .png()
+  .toBuffer();
+await onClear(cutOut, 1024, "android-icon-monochrome.png");
 
 // Social image: 1200 by 630, the shape Facebook, LinkedIn, Slack and others show in full.
 const rounded = (width, height) =>

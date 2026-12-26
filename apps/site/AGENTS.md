@@ -23,8 +23,8 @@ Astro 7 + Starlight: the marketing pages and the documentation, served under `/h
 - `src/pages/[...path].md.ts` and `src/pages/llms.txt.ts`: every docs page as Markdown, and an index of them
 - `scripts/check-build.mjs`: runs at the end of `build` and fails it on a broken link, anchor or image, a missing
   title, description or social image, or two pages with the same title
-- `scripts/brand-assets.mjs` (`pnpm --filter site brand`): makes the favicons and `public/social.png` and `public/home-cms-icon.png` (TrueNAS installs link to it) from
-  `src/assets/brand/`. Run it again after changing the logo or that screenshot, and commit the results
+- `scripts/brand-assets.mjs` (`pnpm --filter site brand`): makes the favicons, `public/social.png`, `public/home-cms-icon.png` (TrueNAS installs link to it),
+  the web app's tab icon and the mobile app's icons and splash image from `src/assets/brand/`. Run it again after changing the logo or that screenshot, and commit the results
 - `astro.config.mjs`: integrations
 
 ## When a feature changes

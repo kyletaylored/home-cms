@@ -252,6 +252,7 @@ const INDEX: [string, string, string][] = [
   ["RecipeSteps", "components/recipe-steps.tsx", "Numbered recipe instructions"],
   ["RecipeIngredientGroup", "components/recipe-ingredient-group.tsx", "A collapsible ingredient list with a count"],
   ["RecipeIngredientRow", "components/recipe-ingredient-row.tsx", "One ingredient in the recipe form: name, quantity, component"],
+  ["BrandMark", "components/brand-mark.tsx", "The logo mark: the rail, the top bar and signed-out cards"],
   ["AppSidebar, AppHeader", "components/app-shell.tsx", "The signed-in frame: left rail and top bar"],
   ["SidebarNavView, BottomNavView", "components/app-nav.tsx", "The rail's link groups; the phone bar with four tabs and More"],
   ["AuthCard", "components/auth-card.tsx", "Sign in, password reset and setup"],
