@@ -22,6 +22,17 @@ export interface GoogleEventsPage {
   nextPageToken?: string;
 }
 
+/**
+ * An error naming the HTTP status and Google's own reason word, such as `rateLimitExceeded` or
+ * `insufficientPermissions`: both come as a 403, and only one is fixed by reconnecting. Nothing else from the reply is kept.
+ */
+async function googleApiError(action: string, res: Response): Promise<Error> {
+  const body = await res.json().catch(() => null);
+  const reason: unknown = body?.error?.errors?.[0]?.reason;
+  const detail = typeof reason === "string" && /^[A-Za-z]{1,40}$/.test(reason) ? ` ${reason}` : "";
+  return new Error(`CALENDAR_ERROR: Google ${action} failed (${res.status}${detail})`);
+}
+
 export class GoogleSyncTokenExpiredError extends Error {
   constructor() {
     super("Google Calendar sync token expired (410 Gone)");
@@ -53,7 +64,7 @@ export async function listEvents(
   });
 
   if (res.status === 410) throw new GoogleSyncTokenExpiredError();
-  if (!res.ok) throw new Error(`CALENDAR_ERROR: Google list events failed (${res.status})`);
+  if (!res.ok) throw await googleApiError("list events", res);
 
   const json = await res.json();
   return { items: json.items ?? [], nextSyncToken: json.nextSyncToken, nextPageToken: json.nextPageToken };
@@ -102,7 +113,7 @@ export async function insertEvent(
       ...googleTimes(event, event.timeZone),
     }),
   });
-  if (!res.ok) throw new Error(`CALENDAR_ERROR: Google insert event failed (${res.status})`);
+  if (!res.ok) throw await googleApiError("insert event", res);
   return res.json();
 }
 
@@ -130,7 +141,7 @@ export async function updateEvent(
       ...googleTimes(event, event.timeZone),
     }),
   });
-  if (!res.ok) throw new Error(`CALENDAR_ERROR: Google update event failed (${res.status})`);
+  if (!res.ok) throw await googleApiError("update event", res);
   return res.json();
 }
 

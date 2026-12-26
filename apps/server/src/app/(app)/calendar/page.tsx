@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
 import { householdToday } from "@/lib/date-household";
 import { getUnifiedRange } from "@/lib/calendar/getUnifiedRange";
+import { getSyncOwnerId } from "@/lib/calendar/syncEngine";
 import { addDays } from "@/lib/calendar/dateRange";
 import { db } from "@/lib/db/client";
 import { familyMembers } from "@/lib/db/schema";
@@ -47,9 +48,10 @@ export default async function CalendarPage(props: {
   const date = searchParams.date ?? today;
 
   const { start, end } = rangeForView(view, date);
-  const [items, members] = await Promise.all([
+  const [items, members, syncOwnerId] = await Promise.all([
     getUnifiedRange(start, end),
     db.query.familyMembers.findMany({ columns: { id: true, name: true, avatarColor: true } }),
+    getSyncOwnerId(),
   ]);
 
   return (
@@ -63,6 +65,8 @@ export default async function CalendarPage(props: {
         hasExplicitViewParam={searchParams.view !== undefined}
         today={today}
         canExport={hasRole(user, "family_manager")}
+        ownsCalendarSync={syncOwnerId === null || syncOwnerId === user.id}
+        canRetrySync={hasRole(user, "admin")}
       />
     </PageBody>
   );
