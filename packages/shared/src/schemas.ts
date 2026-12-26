@@ -1032,12 +1032,11 @@ export const DeviceSchema = z.object({
   id: z.string(),
   name: z.string(),
   addedByMemberId: z.string().nullable(),
-  addedByName: z.string().nullable().optional(),
+  addedByName: z.string().nullable(),
   lastSeenAt: z.string().nullable(),
   createdAt: z.string().nullable(),
-  revokedAt: z.string().nullable(),
   status: z.enum(DEVICE_STATUSES),
-  pendingExpiresAt: z.string().nullable().optional(),
+  pendingExpiresAt: z.string().nullable(),
 });
 
 export const CreateDeviceSchema = z.object({
@@ -1061,17 +1060,7 @@ export const PairDeviceSchema = z
   });
 
 export const PairedDeviceSchema = z.object({
-  device: z.object({
-    id: z.string(),
-    name: z.string(),
-    lastSeenAt: z.string().nullable(),
-    createdAt: z.string().nullable(),
-  }),
-});
-
-export const RevokeDeviceResponseSchema = z.object({
-  id: z.string(),
-  revokedAt: z.string(),
+  device: z.object({ id: z.string(), name: z.string() }),
 });
 
 // Pagination

@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, lt, or } from "drizzle-orm";
 import {
   DEVICE_PAIRING_CODE_LENGTH,
   DEVICE_PAIRING_TTL_MINUTES,
@@ -55,19 +55,15 @@ export interface SerializedDevice {
   addedByName: string | null;
   lastSeenAt: string | null;
   createdAt: string | null;
-  revokedAt: string | null;
   status: DeviceStatus;
   pendingExpiresAt: string | null;
 }
 
 export function deriveDeviceStatus(
-  device: Pick<Device, "tokenHash" | "revokedAt">,
+  device: Pick<Device, "tokenHash">,
   latestCode: { expiresAt: string; consumedAt: string | null } | null,
   nowMs = Date.now(),
 ): { status: DeviceStatus; pendingExpiresAt: string | null } {
-  if (device.revokedAt) {
-    return { status: "revoked", pendingExpiresAt: null };
-  }
   if (device.tokenHash) {
     return { status: "paired", pendingExpiresAt: null };
   }
@@ -103,7 +99,6 @@ export async function listDevices(): Promise<SerializedDevice[]> {
       addedByName: d.addedByMemberId ? (memberNameById.get(d.addedByMemberId) ?? null) : null,
       lastSeenAt: d.lastSeenAt,
       createdAt: d.createdAt,
-      revokedAt: d.revokedAt,
       status,
       pendingExpiresAt,
     };
@@ -124,13 +119,21 @@ export function createPendingDevice(input: {
 }): CreatedPendingDevice {
   const deviceId = randomUUID();
   const codeId = randomUUID();
-  const rawCode = generatePairingCode();
   const linkToken = generateOpaqueToken();
   const now = new Date();
   const expiresAt = new Date(now.getTime() + PAIRING_TTL_MS).toISOString();
   const createdAt = now.toISOString();
 
-  db.transaction((tx) => {
+  const rawCode = db.transaction((tx) => {
+    // Codes that can't be used any more only take up space, and a new code must not collide with one.
+    tx.delete(devicePairingCodes)
+      .where(or(isNotNull(devicePairingCodes.consumedAt), lt(devicePairingCodes.expiresAt, createdAt)))
+      .run();
+    let code = generatePairingCode();
+    while (tx.select().from(devicePairingCodes).where(eq(devicePairingCodes.codeHash, hashDeviceSecret(code))).get()) {
+      code = generatePairingCode();
+    }
+
     tx.insert(devices)
       .values({
         id: deviceId,
@@ -138,7 +141,6 @@ export function createPendingDevice(input: {
         tokenHash: null,
         addedByMemberId: input.addedByMemberId,
         lastSeenAt: null,
-        revokedAt: null,
         createdAt,
       })
       .run();
@@ -147,13 +149,14 @@ export function createPendingDevice(input: {
       .values({
         id: codeId,
         deviceId,
-        codeHash: hashDeviceSecret(rawCode),
+        codeHash: hashDeviceSecret(code),
         linkTokenHash: hashDeviceSecret(linkToken),
         expiresAt,
         consumedAt: null,
         createdAt,
       })
       .run();
+    return code;
   });
 
   return {
@@ -164,7 +167,6 @@ export function createPendingDevice(input: {
       addedByName: input.addedByName ?? null,
       lastSeenAt: null,
       createdAt,
-      revokedAt: null,
       status: "pending",
       pendingExpiresAt: expiresAt,
     },
@@ -175,20 +177,15 @@ export function createPendingDevice(input: {
 }
 
 export interface PairDeviceResult {
-  device: {
-    id: string;
-    name: string;
-    lastSeenAt: string | null;
-    createdAt: string | null;
-  };
+  device: { id: string; name: string };
   deviceToken: string;
 }
 
 /**
  * Atomically consumes a short-lived pairing code or link token and issues a
  * long-lived device cookie token. Only SHA-256 hashes are read/written in DB.
- * Returns null if the code/token is unknown, expired, already used, or the
- * target device was revoked or already paired.
+ * Returns null if the code/token is unknown, expired or already used, or the
+ * screen was removed.
  */
 export function pairDevice(input: { code?: string; token?: string }): PairDeviceResult | null {
   const now = new Date();
@@ -223,7 +220,7 @@ export function pairDevice(input: { code?: string; token?: string }): PairDevice
       .where(eq(devices.id, codeRow.deviceId))
       .get();
 
-    if (!device || device.revokedAt || device.tokenHash) return null;
+    if (!device || device.tokenHash) return null;
 
     // Conditional update guarantees single-use even under concurrent requests.
     const consumed = tx
@@ -241,7 +238,7 @@ export function pairDevice(input: { code?: string; token?: string }): PairDevice
         tokenHash: hashDeviceSecret(rawDeviceToken),
         lastSeenAt: nowIso,
       })
-      .where(and(eq(devices.id, device.id), isNull(devices.revokedAt), isNull(devices.tokenHash)))
+      .where(and(eq(devices.id, device.id), isNull(devices.tokenHash)))
       .run();
 
     if (updated.changes !== 1) {
@@ -249,12 +246,7 @@ export function pairDevice(input: { code?: string; token?: string }): PairDevice
     }
 
     return {
-      device: {
-        id: device.id,
-        name: device.name,
-        lastSeenAt: nowIso,
-        createdAt: device.createdAt,
-      },
+      device: { id: device.id, name: device.name },
       deviceToken: rawDeviceToken,
     };
   });
@@ -264,7 +256,7 @@ export async function authenticateDeviceToken(rawToken: string): Promise<Device 
   if (!rawToken) return null;
   const tokenHash = hashDeviceSecret(rawToken);
   const device = await db.query.devices.findFirst({
-    where: and(eq(devices.tokenHash, tokenHash), isNull(devices.revokedAt)),
+    where: eq(devices.tokenHash, tokenHash),
   });
   if (!device) return null;
 
@@ -281,25 +273,7 @@ export async function authenticateDeviceToken(rawToken: string): Promise<Device 
   return device;
 }
 
-export async function revokeDevice(id: string): Promise<{ id: string; revokedAt: string } | null> {
-  const existing = await db.query.devices.findFirst({
-    where: eq(devices.id, id),
-    columns: { id: true, revokedAt: true },
-  });
-  if (!existing) return null;
-
-  const revokedAt = existing.revokedAt ?? new Date().toISOString();
-
-  db.transaction((tx) => {
-    tx.update(devices)
-      .set({ revokedAt, tokenHash: null })
-      .where(eq(devices.id, id))
-      .run();
-
-    tx.delete(devicePairingCodes)
-      .where(and(eq(devicePairingCodes.deviceId, id), isNull(devicePairingCodes.consumedAt)))
-      .run();
-  });
-
-  return { id, revokedAt };
+/** Ends a screen's access at once: its cookie is looked up on every request, and unused codes go with the row. */
+export async function removeDevice(id: string): Promise<boolean> {
+  return db.delete(devices).where(eq(devices.id, id)).run().changes > 0;
 }

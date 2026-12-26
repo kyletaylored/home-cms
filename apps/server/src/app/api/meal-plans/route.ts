@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
-import { requireAuthOrDevice } from "@/lib/auth/middleware";
+import { requireAuth } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { mealPlans, mealPlanEntries, recipes } from "@/lib/db/schema";
 import { serializeRecipe } from "@/lib/recipes/serialize";
@@ -15,8 +15,9 @@ function isMonday(dateStr: string): boolean {
 }
 
 export async function GET(request: NextRequest) {
-  const authResult = await requireAuthOrDevice(request);
+  const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
+  const { user } = authResult;
 
   const url = new URL(request.url);
   const weekStart = url.searchParams.get("week_start");
@@ -32,20 +33,10 @@ export async function GET(request: NextRequest) {
   });
 
   if (!plan) {
-    if (authResult.kind === "device") {
-      return ok({
-        id: null,
-        weekStart,
-        createdBy: null,
-        notes: null,
-        createdAt: null,
-        entries: [],
-      });
-    }
     const newPlan = {
       id: randomUUID(),
       weekStart,
-      createdBy: authResult.user.id,
+      createdBy: user.id,
       notes: null,
     };
     await db.insert(mealPlans).values(newPlan);

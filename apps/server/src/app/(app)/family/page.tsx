@@ -1,5 +1,5 @@
 import { eq, desc } from "drizzle-orm";
-import { requireUserOrDevice } from "@/lib/auth/session";
+import { requireUser } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { familyMembers, choreCompletions, chores, bankTransactions, rewards } from "@/lib/db/schema";
@@ -10,9 +10,9 @@ import { PageBody } from "@/components/page-body";
 import { PageHeader } from "@/components/page-header";
 
 export default async function FamilyPage() {
-  const actor = await requireUserOrDevice();
-  const isAdmin = actor.kind === "user" && hasRole(actor.user, "admin");
-  const canManage = actor.kind === "user" && hasRole(actor.user, "family_manager");
+  const user = await requireUser();
+  const isAdmin = hasRole(user, "admin");
+  const canManage = hasRole(user, "family_manager");
 
   const [members, ingredientGroups] = await Promise.all([
     db.select().from(familyMembers),

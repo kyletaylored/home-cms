@@ -3,7 +3,7 @@ import { type NextRequest } from "next/server";
 import { and, eq, gte, lte, like, sql } from "drizzle-orm";
 import { z } from "zod";
 import { CreateRecipeSchema } from "@home-cms/shared";
-import { requireAuth, requireAuthOrDevice } from "@/lib/auth/middleware";
+import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { recipes, recipeComponents, ingredients, familyMembers } from "@/lib/db/schema";
@@ -35,7 +35,7 @@ const CreateRecipeBodySchema = CreateRecipeSchema.extend({
 });
 
 export async function GET(request: NextRequest) {
-  const authResult = await requireAuthOrDevice(request);
+  const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
 
   const url = new URL(request.url);

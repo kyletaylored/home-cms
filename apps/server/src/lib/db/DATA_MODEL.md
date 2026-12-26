@@ -50,14 +50,17 @@ a first-class design concern" section for the process to follow.
 - **`refresh_tokens`** / **`password_reset_tokens`** — session/reset-flow support for `users`.
   Reset tokens are stored hashed (SHA-256) unlike refresh tokens, since reset links sit in email
   inboxes indefinitely and a DB leak alone shouldn't be enough to replay one.
-- **`devices`** / **`device_pairing_codes`** — paired kitchen screens / wall-mounted tablets that
-  operate in kiosk mode without a user login. `devices` stores only the SHA-256 `tokenHash` (null
-  while pending or after revocation), `addedByMemberId` → `family_members.id` (`ON DELETE SET NULL`),
-  `lastSeenAt`, `revokedAt`, and `createdAt`. `device_pairing_codes` stores short-lived (10-minute),
+- **`devices`** / **`device_pairing_codes`** — kitchen screens paired with a setup link, which
+  work in kiosk mode without a user login. A screen is not a person: it has no `users` or
+  `family_members` row and is never recorded as who did something. A chore ticked on one is recorded
+  for the family member whose chore it is, or who was picked; a reward or shopping check made there
+  has no recorded person (`NULL`). `devices` stores only the SHA-256 `tokenHash` of the screen's cookie
+  (null until paired), `addedByMemberId` → `family_members.id` (`ON DELETE SET NULL`; the screen's Home
+  shows this member's widgets), `lastSeenAt` and `createdAt`. Removing a screen deletes the row. `device_pairing_codes` stores short-lived (10-minute),
   single-use pairing credentials referencing `devices.id` (`ON DELETE CASCADE`) as SHA-256 hashes of
   the normalized 6-character Crockford Base32 code (`codeHash`) and random link token (`linkTokenHash`);
-  `consumedAt` is set atomically on first use. Devices are denied by default on `requireAuth` and
-  only permitted on explicitly opted-in everyday screen routes via `requireAuthOrDevice`.
+  `consumedAt` is set atomically on first use. `requireAuth` refuses screens, so a route
+  only accepts one if it opts in with `requireAuthOrDevice`; `screen-access.test.ts` lists those routes.
   Cleared by `factoryResetFull()`.
 
 ## Recipes

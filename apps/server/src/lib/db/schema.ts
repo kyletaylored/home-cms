@@ -727,18 +727,16 @@ export const scheduledJobs = sqliteTable("scheduled_jobs", {
   updatedAt: text("updated_at").default(sql`(datetime('now'))`),
 });
 
-// Paired kitchen screens / wall-mounted tablets. Only the SHA-256 hash of
-// the long-lived device cookie token is stored; null while awaiting pairing
-// or after revocation.
+// Paired kitchen screens. A screen isn't a person, so it is neither a user nor a family member. Only the SHA-256 hash
+// of its cookie is stored, null until it is paired. Removing a screen deletes its row, which ends its access at once.
 export const devices = sqliteTable("devices", {
   id: text("id").primaryKey(), // uuid
   name: text("name").notNull(),
-  tokenHash: text("token_hash").unique(), // SHA-256 hex; nullable while pending or revoked
+  tokenHash: text("token_hash").unique(), // SHA-256 hex; null until paired
   addedByMemberId: text("added_by_member_id").references(() => familyMembers.id, {
     onDelete: "set null",
   }),
   lastSeenAt: text("last_seen_at"), // ISO datetime, UTC
-  revokedAt: text("revoked_at"), // ISO datetime, UTC
   createdAt: text("created_at").default(sql`(datetime('now'))`),
 });
 

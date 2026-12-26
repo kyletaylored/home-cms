@@ -1,7 +1,7 @@
 import { type NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { UpdateRecipeSchema } from "@home-cms/shared";
-import { requireAuth, requireAuthOrDevice } from "@/lib/auth/middleware";
+import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import {
@@ -18,7 +18,7 @@ import { ErrorCodes } from "@/lib/api/errors";
 
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const authResult = await requireAuthOrDevice(request);
+  const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
 
   const recipe = await db.query.recipes.findFirst({
