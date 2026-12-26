@@ -14,9 +14,10 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
-import type { UnifiedCalendarItem, DigitizedEvent } from "@home-cms/shared";
+import type { CalendarSyncStatus, UnifiedCalendarItem, DigitizedEvent } from "@home-cms/shared";
 import { addDays } from "@/lib/calendar/dateRange";
 import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
+import { CalendarSyncBanner } from "./calendar-sync-banner";
 import { EventDialog } from "./event-dialog";
 import { ViewSwitcher } from "./view-switcher";
 import { DayView } from "./views/day-view";
@@ -73,6 +74,8 @@ export function CalendarShell({
   hasExplicitViewParam,
   today,
   canExport,
+  initialSyncStatus = null,
+  canRetrySync = false,
 }: {
   initialView: CalendarViewKind;
   initialDate: string;
@@ -83,6 +86,8 @@ export function CalendarShell({
   hasExplicitViewParam: boolean;
   /** family_manager or above, computed server-side; the export route enforces it too. */
   canExport: boolean;
+  initialSyncStatus?: CalendarSyncStatus | null;
+  canRetrySync?: boolean;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -355,6 +360,8 @@ export function CalendarShell({
           </Button>
         </div>
       </div>
+
+      <CalendarSyncBanner initialStatus={initialSyncStatus} canRetry={canRetrySync} />
 
       <ViewSwitcher view={view} onViewChange={setView} filters={filters} onFiltersChange={setFilters} />
 

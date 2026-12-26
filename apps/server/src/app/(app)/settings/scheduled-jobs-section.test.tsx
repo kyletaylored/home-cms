@@ -54,4 +54,24 @@ describe("ScheduledJobsSection", () => {
     expect(html).toContain("pulled 2, pushed 1");
     expect(html).not.toContain("Skipped");
   });
+
+  it("renders reconnect and calendar links when calendar-sync fails due to expired auth", () => {
+    const html = renderToStaticMarkup(
+      <ScheduledJobsSection
+        initialJobs={[
+          makeJob({
+            lastStatus: "failed",
+            lastSummary: null,
+            lastError: "CALENDAR_ERROR: Failed to refresh Google access token",
+          }),
+        ]}
+      />,
+    );
+
+    expect(html).toContain("Failed");
+    expect(html).toContain('href="/profile"');
+    expect(html).toContain("Reconnect Google");
+    expect(html).toContain('href="/calendar"');
+    expect(html).toContain("View calendar");
+  });
 });

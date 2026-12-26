@@ -729,6 +729,29 @@ export const CalendarSyncConflictSchema = z.object({
   }),
 });
 
+export const CalendarSyncConflictDetailSchema = CalendarSyncConflictSchema.extend({
+  eventTitle: z.string(),
+});
+
+export const CalendarSyncErrorInfoSchema = z.object({
+  code: z.enum(["auth_expired", "not_linked", "not_configured", "rate_limited", "api_error", "unknown"]),
+  message: z.string(),
+  needsReconnect: z.boolean(),
+});
+
+export const CalendarSyncStatusSchema = z.object({
+  enabled: z.boolean(),
+  connected: z.boolean(),
+  status: z.enum(["ok", "error", "conflict", "disabled", "disconnected", "idle"]),
+  lastSyncedAt: z.string().nullable(),
+  lastAttemptAt: z.string().nullable(),
+  lastFullSyncAt: z.string().nullable(),
+  lastSummary: z.string().nullable(),
+  error: CalendarSyncErrorInfoSchema.nullable(),
+  conflictCount: z.number().int().nonnegative(),
+  conflicts: z.array(CalendarSyncConflictDetailSchema),
+});
+
 // One row per family member — which calendar view they land on and which
 // item kinds show by default (booleans, not 0/1, at the API boundary; the
 // DB stores 0/1 integers per SQLite convention, mapped in the db helper).
