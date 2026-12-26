@@ -21,8 +21,15 @@ export function isCustomCodeDisabled(env: Record<string, string | undefined> = p
   return ["1", "true"].includes(env.DISABLE_CUSTOM_CODE?.trim().toLowerCase() ?? "");
 }
 
-/** The code for this request, or null when there is none to load. */
-export async function getCustomCode(requestHeaders: Headers): Promise<string | null> {
+/**
+ * The code for this request, or null when there is none to load. Only for people who are signed in: pages such as "not
+ * found" open without a login, and a snippet can hold keys or addresses that strangers on the network shouldn't see.
+ */
+export async function getCustomCode(
+  requestHeaders: Headers,
+  isSignedIn: () => Promise<boolean>,
+): Promise<string | null> {
   if (requestHeaders.get(CUSTOM_CODE_HEADER) !== "1" || isCustomCodeDisabled()) return null;
-  return (await getSetting(SETTING_KEYS.CUSTOM_CODE)) || null;
+  const code = await getSetting(SETTING_KEYS.CUSTOM_CODE);
+  return code && (await isSignedIn()) ? code : null;
 }

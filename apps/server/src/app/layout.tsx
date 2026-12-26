@@ -5,6 +5,7 @@ import { THEME } from "@home-cms/shared";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { RumInit } from "@/components/rum-init";
+import { getCurrentUser } from "@/lib/auth/session";
 import { getSetting } from "@/lib/db/settings";
 import { SETTING_KEYS } from "@/lib/db/schema";
 import { getCustomCode } from "@/lib/custom-code";
@@ -40,7 +41,7 @@ export default async function RootLayout({
     getSetting(SETTING_KEYS.RUM_APPLICATION_ID),
     getSetting(SETTING_KEYS.RUM_CLIENT_TOKEN),
     getSetting(SETTING_KEYS.RUM_SITE),
-    headers().then(getCustomCode),
+    headers().then((h) => getCustomCode(h, async () => (await getCurrentUser()) !== null)),
   ]);
 
   return (

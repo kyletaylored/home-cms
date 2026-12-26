@@ -1,6 +1,5 @@
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import type { Page } from "@playwright/test";
+import { DEMO_PASSWORD, DEMO_USERNAME } from "../src/lib/db/demo-credentials";
 import { test, expect } from "./fixtures";
 
 /**
@@ -19,20 +18,15 @@ const ran = (page: Page) =>
 test("custom code runs on every page but Settings, and can be removed when it breaks the app", async ({ page, context, baseURL }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-desktop", "one setting for the whole server, so one browser at a time");
 
-  const scripts = createServer((_, res) => {
-    res.setHeader("content-type", "text/javascript");
-    res.end("window.e2eExternal = true;");
-  });
-  await new Promise<void>((resolve) => scripts.listen(0, "127.0.0.1", resolve));
+  // The external script is a data: address, so other specs never wait for a server that this one has already stopped.
   const code = `<!-- pasted -->
 <script>
   window.e2eInline = "before the app: " + (document.querySelector("main") === null);
   if (document.cookie.includes("e2e_break=1")) {
-    addEventListener("DOMContentLoaded", () => document.body.replaceChildren());
-    throw new Error("e2e: broken on purpose");
+    document.documentElement.style.display = "none";
   }
 </script>
-<script src="http://127.0.0.1:${(scripts.address() as AddressInfo).port}/tool.js"></script>
+<script src="data:text/javascript,window.e2eExternal=true"></script>
 <style>:root { --e2e-custom-code: on; }</style>`;
   const nothing = { inline: undefined, external: false, style: "" };
   const everything = { inline: "before the app: true", external: true, style: "on" };
@@ -57,16 +51,27 @@ test("custom code runs on every page but Settings, and can be removed when it br
     expect(await ran(page)).toEqual(nothing);
     const signedOut = await context.browser()!.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
     const visitor = await signedOut.newPage();
-    for (const path of ["/login", "/forgot-password"]) {
+    for (const path of ["/no-such-page", "/forgot-password", "/login"]) {
       await visitor.goto(path);
       expect(await ran(visitor), path).toEqual(nothing);
     }
+
+    // Starts right after signing in, and stops when signing out.
+    await visitor.getByLabel("Username or email").fill(DEMO_USERNAME);
+    await visitor.getByRole("textbox", { name: "Password" }).fill(DEMO_PASSWORD);
+    await visitor.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(visitor).toHaveURL(/\/dashboard$/);
+    await expect.poll(() => ran(visitor)).toEqual(everything);
+    await visitor.getByRole("button", { name: "Log out" }).click();
+    await expect(visitor).toHaveURL(/\/login$/);
+    await expect.poll(() => ran(visitor)).toEqual(nothing);
     await signedOut.close();
 
-    // Code that empties every page: a fresh load of Settings still works, and the code can be removed there.
+    // Code that hides every page: a fresh load of Settings still works, and the code can be removed there.
     await context.addCookies([{ name: "e2e_break", value: "1", url: baseURL! }]);
     await page.goto("/dashboard");
-    await expect(page.getByRole("heading", { name: "Home" })).toHaveCount(0);
+    await expect(page.locator("h1")).toBeHidden();
+    expect((await ran(page)).inline).toBe(everything.inline);
     await page.goto("/settings");
     await section.getByLabel("HTML for every page").fill("");
     await section.getByRole("button", { name: "Save", exact: true }).click();
@@ -76,6 +81,5 @@ test("custom code runs on every page but Settings, and can be removed when it br
     expect(await ran(page)).toEqual(nothing);
   } finally {
     await page.request.patch("/api/settings", { data: { custom_code: "" } });
-    await new Promise((resolve) => scripts.close(resolve));
   }
 });

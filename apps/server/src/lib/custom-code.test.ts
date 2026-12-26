@@ -15,10 +15,11 @@ import { CUSTOM_CODE_HEADER, getCustomCode } from "./custom-code";
 const CODE = '<script>window.answer = "</div>" + 42</script><style>body { color: red }</style>';
 
 /** The code a page gets, through the proxy as in a real request. */
-async function codeOn(path: string, headers: Record<string, string> = {}) {
+async function codeOn(path: string, headers: Record<string, string> = {}, signedIn = true) {
   const response = await proxy(new NextRequest(`http://localhost${path}`, { headers }));
   // How Next hands changed request headers to the page.
-  return getCustomCode(new Headers({ [CUSTOM_CODE_HEADER]: response.headers.get(`x-middleware-request-${CUSTOM_CODE_HEADER}`) ?? "" }));
+  const passedOn = response.headers.get(`x-middleware-request-${CUSTOM_CODE_HEADER}`) ?? "";
+  return getCustomCode(new Headers({ [CUSTOM_CODE_HEADER]: passedOn }), async () => signedIn);
 }
 
 async function tokenFor(role: string) {
@@ -49,11 +50,16 @@ describe("where custom code loads", () => {
     expect(await codeOn("/dashboard", { cookie: "kiosk_mode=1" })).toBe(CODE);
   });
 
+  it("is never sent to someone who isn't signed in", async () => {
+    expect(await codeOn("/no-such-page", {}, false)).toBeNull();
+    // The proxy doesn't run on /login, so a request can ask for the code there.
+    expect(await getCustomCode(new Headers({ [CUSTOM_CODE_HEADER]: "1" }), async () => false)).toBeNull();
+  });
+
   it.each(["/login", "/setup", "/pair", "/settings", "/settings/", "/forgot-password", "/reset-password"])(
-    "never loads on %s, not even when the request asks for it",
+    "never loads on %s",
     async (path) => {
       expect(await codeOn(path)).toBeNull();
-      expect(await codeOn(path, { [CUSTOM_CODE_HEADER]: "1" })).toBeNull();
     },
   );
 
