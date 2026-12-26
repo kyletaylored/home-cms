@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { syncWeekToCalendar } from "@/lib/calendar/sync";
-import { sanitizeCalendarSyncError } from "@/lib/calendar/syncStatus";
+import { sanitizeCalendarSyncError } from "@/lib/calendar/syncError";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 

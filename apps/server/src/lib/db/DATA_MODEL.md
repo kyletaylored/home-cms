@@ -147,7 +147,9 @@ a first-class design concern" section for the process to follow.
   household's sync owner; there's no UI to reassign this in v1.
 - **`calendar_sync_conflicts`** — audit trail of last-write-wins conflict resolutions against
   `calendar_events`, recording which side (`local`|`google`) was kept and a snapshot of the
-  discarded side, so a surprising overwrite is debuggable instead of invisible.
+  discarded side, so a surprising overwrite is debuggable instead of invisible. Rows are never deleted except with
+  their event. The calendar's sync notice shows only the last 7 days (`lib/calendar/syncStatus.ts`), and each
+  browser remembers what it dismissed.
 
 ## Lists
 

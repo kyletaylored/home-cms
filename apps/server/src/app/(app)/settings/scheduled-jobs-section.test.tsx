@@ -62,7 +62,7 @@ describe("ScheduledJobsSection", () => {
           makeJob({
             lastStatus: "failed",
             lastSummary: null,
-            lastError: "CALENDAR_ERROR: Failed to refresh Google access token",
+            lastError: "CALENDAR_ERROR: Failed to refresh Google access token (400 invalid_grant)",
           }),
         ]}
       />,
@@ -73,5 +73,17 @@ describe("ScheduledJobsSection", () => {
     expect(html).toContain("Reconnect Google");
     expect(html).toContain('href="/calendar"');
     expect(html).toContain("View calendar");
+  });
+
+  it("doesn't send another admin to reconnect their own Google account", () => {
+    const html = renderToStaticMarkup(
+      <ScheduledJobsSection
+        ownsCalendarSync={false}
+        initialJobs={[makeJob({ lastStatus: "failed", lastError: "refresh failed (400 invalid_grant)" })]}
+      />,
+    );
+
+    expect(html).not.toContain('href="/profile"');
+    expect(html).toContain("Ask the person who connected Google Calendar");
   });
 });

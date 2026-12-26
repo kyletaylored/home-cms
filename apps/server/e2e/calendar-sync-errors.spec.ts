@@ -28,6 +28,7 @@ test.describe("Google Calendar sync error states", () => {
                 "Google Calendar authorization expired or was revoked. Reconnect with Google to resume syncing.",
               needsReconnect: true,
             },
+            running: false,
             conflictCount: 0,
             conflicts: [],
           },
@@ -37,7 +38,7 @@ test.describe("Google Calendar sync error states", () => {
     });
 
     await page.goto("/calendar");
-    const alert = page.getByRole("alert");
+    const alert = page.getByRole("alert").filter({ hasText: "Google Calendar sync failed" });
     await expect(alert).toBeVisible();
     await expect(alert).toContainText("Google Calendar sync failed");
     await expect(alert).toContainText("Reconnect with Google to resume syncing.");
@@ -48,7 +49,7 @@ test.describe("Google Calendar sync error states", () => {
     );
   });
 
-  test("calendar shows a warning banner when sync conflicts were resolved", async ({ page }) => {
+  test("calendar shows settled sync conflicts until they are dismissed", async ({ page }) => {
     await page.route("**/api/calendar/sync-status", async (route) => {
       await route.fulfill({
         status: 200,
@@ -63,6 +64,7 @@ test.describe("Google Calendar sync error states", () => {
             lastFullSyncAt: null,
             lastSummary: "pulled 1, pushed 0",
             error: null,
+            running: false,
             conflictCount: 1,
             conflicts: [
               {
@@ -88,7 +90,16 @@ test.describe("Google Calendar sync error states", () => {
     const banner = page.getByRole("status").filter({ hasText: "1 sync conflict resolved" });
     await expect(banner).toBeVisible();
     await expect(banner).toContainText("Soccer practice");
-    await expect(banner).toContainText("Kept local edit");
+    await expect(banner).toContainText("Kept the Home CMS version");
+
+    await banner.getByRole("button", { name: "Dismiss" }).click();
+    await expect(banner).toBeHidden();
+    // The dismissal is remembered, so the same conflict doesn't come back on the next visit.
+    const refreshed = page.waitForResponse("**/api/calendar/sync-status");
+    await page.reload();
+    await refreshed;
+    await expect(page.getByRole("heading", { name: "Calendar" })).toBeVisible();
+    await expect(banner).toBeHidden();
   });
 
   test("planner shows an inline error alert when publishing to Google Calendar fails", async ({

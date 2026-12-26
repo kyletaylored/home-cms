@@ -1,7 +1,6 @@
-import { desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type {
   CalendarSyncConflictDetail,
-  CalendarSyncErrorInfo,
   CalendarSyncStatus,
 } from "@home-cms/shared";
 import { db } from "@/lib/db/client";
@@ -14,68 +13,20 @@ import {
   users,
 } from "@/lib/db/schema";
 import { getSetting } from "@/lib/db/settings";
+import { sanitizeCalendarSyncError } from "./syncError";
 
 const MAX_RECENT_CONFLICTS = 10;
 
-const NOT_LINKED_RE = /not linked|no google calendar connected|no linked google account/i;
-const AUTH_EXPIRED_RE =
-  /refresh google access token|invalid_grant|unauthorized|\b401\b|token.*expired|revoked|insufficient authentication/i;
-const NOT_CONFIGURED_RE = /oauth is not configured|not configured/i;
-const RATE_LIMITED_RE = /rate.?limit|quota|\b429\b/i;
-const API_ERROR_RE = /google (?:list|insert|update|delete) events failed|failed to list calendars|calendar api request failed|\b(?:403|404|500|502|503|504)\b/i;
-
 /**
- * Maps any sync error (thrown Error, upstream message, or persisted job error)
- * into a safe, user-facing summary with no OAuth tokens, secrets, URLs, or stack traces.
+ * A conflict row is a record of something already settled, and rows are kept as an audit trail. Only
+ * recent ones are worth telling people about, otherwise the notice would never go away.
  */
-export function sanitizeCalendarSyncError(error: unknown): CalendarSyncErrorInfo {
-  const raw = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+export const RECENT_CONFLICT_DAYS = 7;
 
-  if (NOT_LINKED_RE.test(raw)) {
-    return {
-      code: "not_linked",
-      message: "Google Calendar is not connected. Connect with Google to enable syncing.",
-      needsReconnect: true,
-    };
-  }
-
-  if (NOT_CONFIGURED_RE.test(raw)) {
-    return {
-      code: "not_configured",
-      message: "Google OAuth is not configured. Add OAuth credentials in Settings to sync.",
-      needsReconnect: false,
-    };
-  }
-
-  if (AUTH_EXPIRED_RE.test(raw)) {
-    return {
-      code: "auth_expired",
-      message: "Google Calendar authorization expired or was revoked. Reconnect with Google to resume syncing.",
-      needsReconnect: true,
-    };
-  }
-
-  if (RATE_LIMITED_RE.test(raw)) {
-    return {
-      code: "rate_limited",
-      message: "Google Calendar rate limit reached. Sync will retry automatically.",
-      needsReconnect: false,
-    };
-  }
-
-  if (API_ERROR_RE.test(raw)) {
-    return {
-      code: "api_error",
-      message: "Google Calendar returned an error. Try syncing again in a moment.",
-      needsReconnect: false,
-    };
-  }
-
-  return {
-    code: "unknown",
-    message: "Google Calendar sync failed. Try again in a moment.",
-    needsReconnect: false,
-  };
+/** SQLite's `datetime('now')` default is UTC without saying so, which browsers would read as local time. */
+function toIsoUtc(value: string | null): string {
+  if (!value) return "";
+  return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value) ? `${value.replace(" ", "T")}Z` : value;
 }
 
 function parseDiscardedSnapshot(raw: string): { title: string; startAt: string; endAt: string } {
@@ -95,7 +46,15 @@ function parseDiscardedSnapshot(raw: string): { title: string; startAt: string; 
  * Reads the household's current Google Calendar sync status, last error (sanitized),
  * and recent resolved conflicts from existing tables — no schema changes required.
  */
-export async function getCalendarSyncStatus(): Promise<CalendarSyncStatus> {
+export async function getCalendarSyncStatus(now: Date = new Date()): Promise<CalendarSyncStatus> {
+  const conflictCutoff = new Date(now.getTime() - RECENT_CONFLICT_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  // `datetime()` compares ISO strings and SQLite's own format correctly. A deleted event's conflict no
+  // longer matters to anyone.
+  const recentConflict = and(
+    sql`datetime(${calendarSyncConflicts.resolvedAt}) >= datetime(${conflictCutoff})`,
+    isNull(calendarEvents.deletedAt),
+  );
+
   const [enabledRaw, linkedRows, stateRows, jobRow, conflictCountRow, conflictRows] = await Promise.all([
     getSetting(SETTING_KEYS.GCAL_ENABLED),
     db
@@ -113,20 +72,26 @@ export async function getCalendarSyncStatus(): Promise<CalendarSyncStatus> {
       .limit(1),
     db.query.scheduledJobs.findFirst({ where: eq(scheduledJobs.id, "calendar-sync") }),
     db
-      .select({ count: sql<number>`count(*)` })
-      .from(calendarSyncConflicts),
+      .select({ count: sql<number>`count(distinct ${calendarSyncConflicts.calendarEventId})` })
+      .from(calendarSyncConflicts)
+      .innerJoin(calendarEvents, eq(calendarSyncConflicts.calendarEventId, calendarEvents.id))
+      .where(recentConflict),
     db
       .select({
         id: calendarSyncConflicts.id,
         calendarEventId: calendarSyncConflicts.calendarEventId,
-        resolvedAt: calendarSyncConflicts.resolvedAt,
+        resolvedAt: sql<string>`max(datetime(${calendarSyncConflicts.resolvedAt}))`,
         keptSide: calendarSyncConflicts.keptSide,
         discardedSnapshot: calendarSyncConflicts.discardedSnapshot,
         eventTitle: calendarEvents.title,
       })
       .from(calendarSyncConflicts)
       .innerJoin(calendarEvents, eq(calendarSyncConflicts.calendarEventId, calendarEvents.id))
-      .orderBy(desc(calendarSyncConflicts.resolvedAt))
+      .where(recentConflict)
+      // One per event: a sync that keeps failing records the same conflict on every run. SQLite takes the other
+      // columns from the row that has the max().
+      .groupBy(calendarSyncConflicts.calendarEventId)
+      .orderBy(desc(sql`max(datetime(${calendarSyncConflicts.resolvedAt}))`))
       .limit(MAX_RECENT_CONFLICTS),
   ]);
 
@@ -143,7 +108,7 @@ export async function getCalendarSyncStatus(): Promise<CalendarSyncStatus> {
     id: row.id,
     calendarEventId: row.calendarEventId,
     eventTitle: row.eventTitle,
-    resolvedAt: row.resolvedAt ?? "",
+    resolvedAt: toIsoUtc(row.resolvedAt),
     keptSide: row.keptSide === "google" ? "google" : "local",
     discardedSnapshot: parseDiscardedSnapshot(row.discardedSnapshot),
   }));
@@ -177,6 +142,7 @@ export async function getCalendarSyncStatus(): Promise<CalendarSyncStatus> {
     lastFullSyncAt,
     lastSummary,
     error,
+    running: jobRow?.lastStatus === "running",
     conflictCount,
     conflicts,
   };

@@ -13,6 +13,7 @@ function makeStatus(overrides: Partial<CalendarSyncStatus> = {}): CalendarSyncSt
     lastFullSyncAt: null,
     lastSummary: "pulled 1, pushed 2",
     error: null,
+    running: false,
     conflictCount: 0,
     conflicts: [],
     ...overrides,
@@ -23,11 +24,11 @@ describe("CalendarSyncBanner", () => {
   it("renders nothing when sync is disabled or healthy", () => {
     expect(
       renderToStaticMarkup(
-        <CalendarSyncBanner initialStatus={makeStatus({ enabled: false, status: "disabled" })} canRetry />,
+        <CalendarSyncBanner initialStatus={makeStatus({ enabled: false, status: "disabled" })} canRetry canReconnect />,
       ),
     ).toBe("");
     expect(
-      renderToStaticMarkup(<CalendarSyncBanner initialStatus={makeStatus()} canRetry />),
+      renderToStaticMarkup(<CalendarSyncBanner initialStatus={makeStatus()} canRetry canReconnect />),
     ).toBe("");
   });
 
@@ -43,6 +44,7 @@ describe("CalendarSyncBanner", () => {
           },
         })}
         canRetry
+        canReconnect
       />,
     );
 
@@ -52,6 +54,22 @@ describe("CalendarSyncBanner", () => {
     expect(html).toContain("Retry sync");
     expect(html).toContain('href="/profile"');
     expect(html).toContain("Reconnect Google");
+  });
+
+  it("sends anyone but the sync owner to that person instead of their own profile", () => {
+    const html = renderToStaticMarkup(
+      <CalendarSyncBanner
+        initialStatus={makeStatus({
+          status: "error",
+          error: { code: "auth_expired", message: "Authorization expired.", needsReconnect: true },
+        })}
+        canRetry
+        canReconnect={false}
+      />,
+    );
+
+    expect(html).not.toContain('href="/profile"');
+    expect(html).toContain("Ask the person who connected Google Calendar");
   });
 
   it("omits Reconnect Google for non-auth failures and hides Retry sync for non-admins", () => {
@@ -66,6 +84,7 @@ describe("CalendarSyncBanner", () => {
           },
         })}
         canRetry={false}
+        canReconnect
       />,
     );
 
@@ -88,13 +107,14 @@ describe("CalendarSyncBanner", () => {
           },
         })}
         canRetry
+        canReconnect
       />,
     );
 
     expect(html).toContain("2 conflicts also recorded");
   });
 
-  it("renders a dismissible warning alert with conflict details when only conflicts exist", () => {
+  it("renders a dismissible notice with conflict details when only conflicts exist", () => {
     const html = renderToStaticMarkup(
       <CalendarSyncBanner
         initialStatus={makeStatus({
@@ -116,13 +136,14 @@ describe("CalendarSyncBanner", () => {
           ],
         })}
         canRetry
+        canReconnect
       />,
     );
 
     expect(html).toContain('role="status"');
     expect(html).toContain("1 sync conflict resolved");
     expect(html).toContain("Dentist appointment");
-    expect(html).toContain("Kept local edit");
+    expect(html).toContain("Kept the Home CMS version");
     expect(html).toContain('aria-label="Dismiss"');
   });
 });

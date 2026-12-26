@@ -14,7 +14,8 @@ interface SyncFeedback {
   needsReconnect: boolean;
 }
 
-const RECONNECT_HINT_RE = /reconnect|not connected|not linked|authorization expired|revoked|401/i;
+// The API only sends its own fixed messages here, and both of the ones that need a new sign-in match.
+const RECONNECT_HINT_RE = /reconnect|not connected/i;
 
 export function PlannerActions({
   planId,
@@ -70,7 +71,6 @@ export function PlannerActions({
           message,
           needsReconnect: RECONNECT_HINT_RE.test(message),
         });
-        toast({ title: message, variant: "destructive" });
         return;
       }
 
@@ -87,7 +87,6 @@ export function PlannerActions({
           message,
           needsReconnect: false,
         });
-        toast({ title: message, variant: "destructive" });
         return;
       }
       if (failed > 0) {
@@ -98,7 +97,6 @@ export function PlannerActions({
           message,
           needsReconnect: false,
         });
-        toast({ title: message });
         return;
       }
 
@@ -111,7 +109,6 @@ export function PlannerActions({
         message,
         needsReconnect: false,
       });
-      toast({ title: message, variant: "destructive" });
     } finally {
       setSyncing(false);
     }

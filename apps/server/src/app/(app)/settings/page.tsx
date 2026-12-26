@@ -6,6 +6,7 @@ import { db } from "@/lib/db/client";
 import { settings as settingsTable, SETTING_KEYS, familyMembers, uiPreferences } from "@/lib/db/schema";
 import { getGoogleOAuthSource } from "@/lib/auth/google-oauth-settings";
 import { isSmtpConfigured } from "@/lib/email/smtp-settings";
+import { getSyncOwnerId } from "@/lib/calendar/syncEngine";
 import { listJobs } from "@/lib/jobs/runner";
 import { getBackupOverview } from "@/lib/backups/backup";
 import { getUpdateStatus } from "@/lib/updates/update-check";
@@ -63,6 +64,7 @@ export default async function SettingsPage() {
     ? await db.query.uiPreferences.findFirst({ where: eq(uiPreferences.memberId, member.id) })
     : null;
   const scheduledJobs = await listJobs();
+  const syncOwnerId = await getSyncOwnerId();
   const backupOverview = await getBackupOverview();
   const updateStatus = await getUpdateStatus();
   const hour12 = (settingsMap[SETTING_KEYS.TIME_FORMAT] || "12h") !== "24h";
@@ -87,7 +89,13 @@ export default async function SettingsPage() {
           serviceName: process.env.OTEL_SERVICE_NAME || DEFAULT_SERVICE_NAME,
         }}
         backupsSection={<BackupsSection initialOverview={backupOverview} hour12={hour12} />}
-        scheduledJobsSection={<ScheduledJobsSection initialJobs={scheduledJobs} hour12={hour12} />}
+        scheduledJobsSection={
+          <ScheduledJobsSection
+            initialJobs={scheduledJobs}
+            hour12={hour12}
+            ownsCalendarSync={syncOwnerId === null || syncOwnerId === user.id}
+          />
+        }
         updatesSection={
           <UpdatesSection
             initialStatus={updateStatus}

@@ -14,7 +14,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
-import type { CalendarSyncStatus, UnifiedCalendarItem, DigitizedEvent } from "@home-cms/shared";
+import type { UnifiedCalendarItem, DigitizedEvent } from "@home-cms/shared";
 import { addDays } from "@/lib/calendar/dateRange";
 import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
 import { CalendarSyncBanner } from "./calendar-sync-banner";
@@ -74,8 +74,8 @@ export function CalendarShell({
   hasExplicitViewParam,
   today,
   canExport,
-  initialSyncStatus = null,
   canRetrySync = false,
+  ownsCalendarSync = false,
 }: {
   initialView: CalendarViewKind;
   initialDate: string;
@@ -86,8 +86,9 @@ export function CalendarShell({
   hasExplicitViewParam: boolean;
   /** family_manager or above, computed server-side; the export route enforces it too. */
   canExport: boolean;
-  initialSyncStatus?: CalendarSyncStatus | null;
   canRetrySync?: boolean;
+  /** Sync runs on one person's Google account, and only they can reconnect it. */
+  ownsCalendarSync?: boolean;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -361,7 +362,7 @@ export function CalendarShell({
         </div>
       </div>
 
-      <CalendarSyncBanner initialStatus={initialSyncStatus} canRetry={canRetrySync} />
+      <CalendarSyncBanner canRetry={canRetrySync} canReconnect={ownsCalendarSync} />
 
       <ViewSwitcher view={view} onViewChange={setView} filters={filters} onFiltersChange={setFilters} />
 

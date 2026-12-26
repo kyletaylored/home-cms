@@ -748,6 +748,8 @@ export const CalendarSyncStatusSchema = z.object({
   lastFullSyncAt: z.string().nullable(),
   lastSummary: z.string().nullable(),
   error: CalendarSyncErrorInfoSchema.nullable(),
+  // The last error is cleared while a sync runs, so ask again before trusting `status`.
+  running: z.boolean(),
   conflictCount: z.number().int().nonnegative(),
   conflicts: z.array(CalendarSyncConflictDetailSchema),
 });

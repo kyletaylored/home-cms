@@ -191,8 +191,8 @@ export function registerCalendarAndTaskPaths(registry: OpenAPIRegistry) {
     tags: ["Calendar"],
     summary: "Get Google Calendar sync status, sanitized last error, and recent resolved conflicts",
     description:
-      "Reads existing scheduled job status, sync cursor state, and calendar_sync_conflicts audit rows " +
-      "to surface Google Calendar sync health in the UI. Error messages are always mapped to safe " +
+      "Reads existing scheduled job status, sync cursor state, and the last 7 days of calendar_sync_conflicts " +
+      "audit rows (deleted events left out) to surface Google Calendar sync health in the UI. Error messages are always mapped to safe " +
       "user-facing summaries with no OAuth tokens, secrets, or stack traces.",
     security: bearerAuth,
     responses: {

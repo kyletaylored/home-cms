@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
 import {
   calendarEvents,
@@ -10,7 +10,16 @@ import {
   users,
 } from "@/lib/db/schema";
 import { setSetting } from "@/lib/db/settings";
-import { getCalendarSyncStatus, sanitizeCalendarSyncError } from "./syncStatus";
+import { resetJobRunnerStateForTests, runJob } from "@/lib/jobs/runner";
+import { sanitizeCalendarSyncError } from "./syncError";
+import { getCalendarSyncStatus } from "./syncStatus";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+  resetJobRunnerStateForTests();
+});
 
 beforeEach(async () => {
   await db.delete(calendarSyncConflicts);
@@ -48,6 +57,20 @@ describe("sanitizeCalendarSyncError", () => {
     expect(result.needsReconnect).toBe(false);
   });
 
+  it("asks to reconnect only when that would help", () => {
+    const refresh = (detail: string) =>
+      sanitizeCalendarSyncError(new Error(`CALENDAR_ERROR: Failed to refresh Google access token (${detail})`)).code;
+    expect(refresh("400 invalid_grant")).toBe("auth_expired");
+    expect(refresh("401 invalid_client")).toBe("not_configured");
+    expect(refresh("503")).toBe("api_error");
+    expect(refresh("429")).toBe("rate_limited");
+
+    const list = (detail: string) => sanitizeCalendarSyncError(`Google list events failed (${detail})`).code;
+    expect(list("403 insufficientPermissions")).toBe("auth_expired");
+    expect(list("403 rateLimitExceeded")).toBe("rate_limited");
+    expect(list("403")).toBe("api_error");
+  });
+
   it("maps rate-limit errors cleanly", () => {
     const result = sanitizeCalendarSyncError(new Error("Google list events failed (429): quota exceeded"));
     expect(result.code).toBe("rate_limited");
@@ -69,7 +92,7 @@ describe("sanitizeCalendarSyncError", () => {
     const result = sanitizeCalendarSyncError(err);
     expect(result.code).toBe("unknown");
     expect(result.needsReconnect).toBe(false);
-    expect(result.message).toBe("Google Calendar sync failed. Try again in a moment.");
+    expect(result.message).toBe("Google Calendar sync failed. Try again in a few minutes.");
     expect(result.message).not.toContain("ya29.xyz");
     expect(result.message).not.toContain("/app/secret.ts");
   });
@@ -105,7 +128,7 @@ describe("getCalendarSyncStatus", () => {
       lastStatus: "failed",
       lastStartedAt: "2026-12-26T02:00:00.000Z",
       lastFinishedAt: "2026-12-26T02:00:05.000Z",
-      lastError: "CALENDAR_ERROR: Failed to refresh Google access token Bearer ya29.leak",
+      lastError: "CALENDAR_ERROR: Failed to refresh Google access token (400 invalid_grant) Bearer ya29.leak",
     });
 
     const status = await getCalendarSyncStatus();
@@ -115,6 +138,32 @@ describe("getCalendarSyncStatus", () => {
     expect(status.error?.message).not.toContain("ya29.leak");
     expect(status.error?.message).not.toContain("secret-refresh-token");
     expect(status.lastAttemptAt).toBe("2026-12-26T02:00:05.000Z");
+  });
+
+  it("shows a sync that Google really refused, and says when one is running", async () => {
+    vi.stubEnv("GOOGLE_CLIENT_ID", "client");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "secret");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ error: "invalid_grant", error_description: "leaky detail" }, { status: 400 })),
+    );
+    await db.insert(users).values({
+      id: randomUUID(),
+      name: "Admin",
+      username: `admin-${randomUUID().slice(0, 6)}`,
+      passwordHash: "x",
+      role: "admin",
+      googleRefreshToken: "refresh-tok",
+    });
+
+    await runJob("calendar-sync");
+    const status = await getCalendarSyncStatus();
+    expect(status).toMatchObject({ status: "error", running: false, error: { code: "auth_expired" } });
+    expect(JSON.stringify(status)).not.toContain("leaky detail");
+
+    await db.update(scheduledJobs).set({ lastStatus: "running", lastError: null });
+    expect((await getCalendarSyncStatus()).running).toBe(true);
   });
 
   it("reports conflict status with event titles and parsed snapshots", async () => {
@@ -145,7 +194,7 @@ describe("getCalendarSyncStatus", () => {
       resolvedAt: "2026-12-26T02:10:00.000Z",
     });
 
-    const status = await getCalendarSyncStatus();
+    const status = await getCalendarSyncStatus(new Date("2026-12-26T12:00:00.000Z"));
     expect(status.status).toBe("conflict");
     expect(status.conflictCount).toBe(1);
     expect(status.conflicts[0]).toMatchObject({
@@ -180,5 +229,40 @@ describe("getCalendarSyncStatus", () => {
     expect(status.error).toBeNull();
     expect(status.conflictCount).toBe(0);
     expect(status.lastSyncedAt).toBe("2026-12-26T02:15:00.000Z");
+  });
+
+  it("stops reporting conflicts after a week, and those of deleted events", async () => {
+    await db.insert(users).values({
+      id: randomUUID(),
+      name: "Admin",
+      username: `admin-${randomUUID().slice(0, 6)}`,
+      passwordHash: "x",
+      role: "admin",
+      googleRefreshToken: "refresh-tok",
+    });
+    const kept = randomUUID();
+    const removed = randomUUID();
+    const times = { startAt: "2026-12-27T16:00:00", endAt: "2026-12-27T17:00:00" };
+    await db.insert(calendarEvents).values([
+      { id: kept, title: "Soccer practice", ...times },
+      { id: removed, title: "Old party", ...times, deletedAt: "2026-12-25T00:00:00.000Z" },
+    ]);
+    const conflict = { keptSide: "local", discardedSnapshot: "{}" };
+    await db.insert(calendarSyncConflicts).values([
+      // SQLite's own datetime('now') format, which is what the sync engine really writes.
+      { id: "recent", calendarEventId: kept, resolvedAt: "2026-12-20 12:30:00", ...conflict },
+      { id: "same-again", calendarEventId: kept, resolvedAt: "2026-12-20 12:25:00", ...conflict },
+      { id: "old", calendarEventId: kept, resolvedAt: "2026-12-18 12:00:00", ...conflict },
+      { id: "deleted-event", calendarEventId: removed, resolvedAt: "2026-12-25 12:00:00", ...conflict },
+    ]);
+
+    const status = await getCalendarSyncStatus(new Date("2026-12-26T12:00:00.000Z"));
+    expect(status.conflictCount).toBe(1);
+    expect(status.conflicts).toHaveLength(1);
+    expect(status.conflicts[0]).toMatchObject({ id: "recent", resolvedAt: "2026-12-20T12:30:00Z" });
+
+    const later = await getCalendarSyncStatus(new Date("2026-12-28T12:00:00.000Z"));
+    expect(later.status).not.toBe("conflict");
+    expect(later.conflictCount).toBe(0);
   });
 });

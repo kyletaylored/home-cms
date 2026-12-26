@@ -19,51 +19,81 @@ function formatHumanDateTime(iso: string | null): string | null {
   }).format(parsed);
 }
 
+const REFRESH_MS = 5 * 60 * 1000;
+const RUNNING_REFRESH_MS = 15 * 1000;
+const DISMISSED_KEY = "home-cms:calendar-conflicts-dismissed";
+
+/** Null when storage is blocked; the notice then comes back on the next visit. */
+function readDismissed(): string | null {
+  try {
+    return window.localStorage.getItem(DISMISSED_KEY);
+  } catch {
+    return null;
+  }
+}
+
 function conflictSummaryTitle(count: number): string {
   return count === 1 ? "1 sync conflict resolved" : `${count} sync conflicts resolved`;
 }
 
 export function CalendarSyncBanner({
-  initialStatus,
+  initialStatus = null,
   canRetry,
+  canReconnect,
 }: {
-  initialStatus: CalendarSyncStatus | null;
+  /** Only for tests: times use the browser's time zone, so the server never renders this. */
+  initialStatus?: CalendarSyncStatus | null;
   canRetry: boolean;
+  /** True for the person whose Google account runs the sync. Reconnecting any other account wouldn't help. */
+  canReconnect: boolean;
 }) {
   const [status, setStatus] = useState<CalendarSyncStatus | null>(initialStatus);
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const [conflictsDismissed, setConflictsDismissed] = useState(false);
+  // The newest conflict this browser has dismissed, so only later ones bring the notice back.
+  const [dismissedThrough, setDismissedThrough] = useState("");
 
-  // Sync with fresh status on mount (and allow client-side route stubs in E2E).
+  /** Returns whether a sync is running now. */
+  async function refreshStatus(): Promise<boolean> {
+    try {
+      const res = await fetch("/api/calendar/sync-status");
+      if (!res.ok) return false;
+      const json = await res.json();
+      if (!json?.data) return false;
+      const fresh = json.data as CalendarSyncStatus;
+      // The server forgets the last error while a sync runs, so keep showing what we know until it ends.
+      setDismissedThrough((known) => readDismissed() ?? known);
+      setStatus((known) => (fresh.running && known ? known : fresh));
+      return fresh.running;
+    } catch {
+      // Keep showing the last known status.
+      return false;
+    }
+  }
+
+  // The calendar can stay open all day on a kitchen screen, so keep checking.
   useEffect(() => {
-    let cancelled = false;
-    fetch("/api/calendar/sync-status")
-      .then(async (res) => {
-        if (!res.ok) return null;
-        const json = await res.json().catch(() => null);
-        return (json?.data ?? null) as CalendarSyncStatus | null;
-      })
-      .then((fresh) => {
-        if (!cancelled && fresh) {
-          setStatus(fresh);
-        }
-      })
-      .catch(() => {
-        // Keep the server-rendered status if the background refresh fails.
-      });
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    async function poll() {
+      const running = await refreshStatus();
+      if (!stopped) timer = setTimeout(() => void poll(), running ? RUNNING_REFRESH_MS : REFRESH_MS);
+    }
+    void poll();
     return () => {
-      cancelled = true;
+      stopped = true;
+      clearTimeout(timer);
     };
   }, []);
 
-  async function refreshStatus() {
-    const res = await fetch("/api/calendar/sync-status");
-    if (!res.ok) return;
-    const json = await res.json().catch(() => null);
-    if (json?.data) {
-      setStatus(json.data as CalendarSyncStatus);
+  function dismissConflicts() {
+    const newest = status?.conflicts[0]?.resolvedAt ?? "";
+    setDismissedThrough(newest);
+    try {
+      window.localStorage.setItem(DISMISSED_KEY, newest);
+    } catch {
+      // Storage is blocked, see readDismissed.
     }
   }
 
@@ -79,10 +109,10 @@ export function CalendarSyncBanner({
             ? "A sync is already running"
             : json?.error?.message || "Couldn't retry Google Calendar sync",
         );
+        void refreshStatus();
         return;
       }
       await refreshStatus();
-      setConflictsDismissed(false);
     } catch {
       setRetryError("Couldn't reach the server to retry sync");
     } finally {
@@ -93,9 +123,12 @@ export function CalendarSyncBanner({
   if (!status || !status.enabled) return null;
 
   const showError = status.status === "error" && status.error !== null;
-  const showConflicts = !showError && !conflictsDismissed && status.conflictCount > 0;
+  const newConflicts = status.conflicts.filter((conflict) => conflict.resolvedAt > dismissedThrough);
+  // The list is capped. The server's total is right only if nothing was dismissed before.
+  const newCount = dismissedThrough === "" ? status.conflictCount : newConflicts.length;
+  const showConflicts = !showError && newConflicts.length > 0;
 
-  if (!showError && !showConflicts && !retryError) return null;
+  if (!showError && !showConflicts) return null;
 
   if (showError && status.error) {
     const lastAttemptLabel = formatHumanDateTime(status.lastAttemptAt);
@@ -107,7 +140,7 @@ export function CalendarSyncBanner({
             Retry sync
           </Button>
         )}
-        {status.error.needsReconnect && (
+        {status.error.needsReconnect && canReconnect && (
           <Button type="button" variant="outline" size="sm" asChild>
             <Link href="/profile">Reconnect Google</Link>
           </Button>
@@ -118,13 +151,17 @@ export function CalendarSyncBanner({
     return (
       <Alert variant="error" title="Google Calendar sync failed" action={actions}>
         <p>{status.error.message}</p>
+        {status.error.needsReconnect && !canReconnect && (
+          <p>Ask the person who connected Google Calendar to do this from their profile</p>
+        )}
+        {!canRetry && <p>Home CMS tries again every few minutes</p>}
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
           {lastAttemptLabel && <span>Last attempt: {lastAttemptLabel}</span>}
-          {status.conflictCount > 0 && (
+          {newCount > 0 && (
             <span>
-              {status.conflictCount === 1
+              {newCount === 1
                 ? "1 conflict also recorded"
-                : `${status.conflictCount} conflicts also recorded`}
+                : `${newCount} conflicts also recorded`}
             </span>
           )}
         </div>
@@ -133,39 +170,24 @@ export function CalendarSyncBanner({
     );
   }
 
-  const visibleConflicts = expanded ? status.conflicts : status.conflicts.slice(0, 2);
-  const hasMoreConflicts = status.conflicts.length > 2;
-  const conflictActions = (
-    <div className="flex flex-wrap items-center gap-2">
-      {hasMoreConflicts && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => setExpanded((prev) => !prev)}
-        >
-          {expanded ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
-          {expanded ? "Show fewer" : `Show all ${status.conflicts.length}`}
-        </Button>
-      )}
-      {canRetry && (
-        <Button type="button" variant="outline" size="sm" loading={retrying} onClick={handleRetrySync}>
-          <RefreshCw aria-hidden />
-          Retry sync
-        </Button>
-      )}
-    </div>
-  );
+  const visibleConflicts = expanded ? newConflicts : newConflicts.slice(0, 2);
+  const hasMoreConflicts = newConflicts.length > 2;
+  const conflictActions = hasMoreConflicts ? (
+    <Button type="button" variant="ghost" size="sm" onClick={() => setExpanded((prev) => !prev)}>
+      {expanded ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
+      {expanded ? "Show fewer" : `Show all ${newConflicts.length}`}
+    </Button>
+  ) : undefined;
 
   return (
     <Alert
-      variant="warning"
-      title={conflictSummaryTitle(status.conflictCount)}
+      variant="info"
+      title={conflictSummaryTitle(newCount)}
       dismissible
-      onDismiss={() => setConflictsDismissed(true)}
+      onDismiss={dismissConflicts}
       action={conflictActions}
     >
-      <p>Both Home CMS and Google Calendar edited these events between syncs.</p>
+      <p>These events changed in both Home CMS and Google Calendar. One version was kept.</p>
       {visibleConflicts.length > 0 && (
         <ul className="mt-2 space-y-1 text-xs text-foreground">
           {visibleConflicts.map((conflict) => {
@@ -174,18 +196,13 @@ export function CalendarSyncBanner({
               <li key={conflict.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                 <span className="font-medium">{conflict.eventTitle}</span>
                 <span className="text-muted-foreground">
-                  {conflict.keptSide === "local" ? "Kept local edit" : "Kept Google edit"}
+                  {conflict.keptSide === "local" ? "Kept the Home CMS version" : "Kept the Google version"}
                   {resolvedLabel ? ` · ${resolvedLabel}` : ""}
                 </span>
               </li>
             );
           })}
         </ul>
-      )}
-      {retryError && (
-        <p role="alert" className="pt-1 text-xs text-destructive">
-          {retryError}
-        </p>
       )}
     </Alert>
   );

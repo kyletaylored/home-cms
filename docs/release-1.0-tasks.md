@@ -184,7 +184,7 @@ Tracking issue: [#61](https://github.com/kyletaylored/home-cms/issues/61)
 |---|---|---|---|
 | [E1](https://github.com/kyletaylored/home-cms/issues/55) | Fix the `1.0` issues from dogfooding, each with a regression test | per issue | The `1.0` milestone is closed |
 | [E2](https://github.com/kyletaylored/home-cms/issues/56) ∥ | PWA: manifest, icons, installability (web-first mobile decision) | web | Lighthouse "installable" passes; a `visual-check` pass at phone size |
-| [E3](https://github.com/kyletaylored/home-cms/issues/57) ∥ | Show Google Calendar sync conflicts and errors in the UI (`openapi/paths/calendar-tasks.ts:33`) | api, web | An e2e test with a stubbed failing sync shows the error |
+| [E3](https://github.com/kyletaylored/home-cms/issues/57) ✅ ∥ | Show Google Calendar sync conflicts and errors in the UI (`openapi/paths/calendar-tasks.ts:33`) | api, web | An e2e test with a stubbed failing sync shows the error |
 | [E4](https://github.com/kyletaylored/home-cms/issues/58) ∥ 👤 | Licensing and monetization research: Claude writes a `docs/` decision note from the plan's research task, and Kyle decides | Kyle decides | Licence chosen; `LICENSE` updated if it changes |
 | [E5](https://github.com/kyletaylored/home-cms/issues/59) ∥ | Start the shared data layer: move the API client and data hooks into a workspace package | mobile, web | Web and mobile both import it; tests green |
 | [E6](https://github.com/kyletaylored/home-cms/issues/60) | In a session with the ShadCN Studio MCP connected, confirm its tool names and fix them in rule 8 and the `web` agent if they differ. Move the Studio `.env` to `apps/server/.env` (👤) and check that `npx shadcn@latest view @ss-components/button-01` works | web | The CLI and the MCP both reach the registries |
