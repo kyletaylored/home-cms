@@ -27,8 +27,10 @@ test("the browser says the web app can be installed", async ({ baseURL }) => {
   }
 });
 
-test("no service worker is installed, so nothing from the household is stored on the device", async ({ page }) => {
+test("the web app has no service worker and no offline copy of its pages", async ({ page }) => {
   await page.goto("/dashboard");
+  // Wait until the page has finished loading, since a service worker would be registered by its scripts.
+  await page.waitForLoadState("networkidle");
   expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
   expect(await page.evaluate(async () => (await caches.keys()).length)).toBe(0);
 });

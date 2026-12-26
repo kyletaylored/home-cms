@@ -8,23 +8,23 @@ updates with your server and nothing comes from an app store.
 
 ## What your server needs
 
-Browsers only install a web app from a secure address: one that starts with `https://`, or `localhost` on the computer that
+Chrome and Edge only install a web app from a secure address: one that starts with `https://`, or `localhost` on the computer that
 runs Home CMS.
 
 | You open Home CMS at | What you can do |
 | --- | --- |
 | `https://home.example.com` | Install it |
 | `http://localhost:4663`, on the server itself | Install it |
-| `http://192.168.1.50:4663` or `http://truenas.local:4663` | Bookmark it or add a shortcut, which opens in the browser |
+| `http://192.168.1.50:4663` or `http://truenas.local:4663` | On an iPhone or iPad, add it to the Home Screen. Elsewhere, bookmark it or add a shortcut |
 
-A plain `http://` address on your home network can't be installed. Everything else in Home CMS works there. To get an
+So on Android and computers, a plain `http://` address on your home network can't be installed. Everything else in Home CMS works there. To get an
 `https://` address, put a reverse proxy with a certificate your devices trust in front of Home CMS.
 
 ## Install it
 
 - **Android (Chrome):** open the menu, then select **Add to Home screen** and **Install**.
 - **Windows, macOS, Linux (Chrome or Edge):** select the install icon in the address bar.
-- **iPhone and iPad (Safari):** select **Share**, then **Add to Home Screen**. Safari does this for an `http://` address too.
+- **iPhone and iPad (Safari):** select **Share**, then **Add to Home Screen**. This works with an `http://` address too.
 
 The wording can differ between browser versions. On an iPhone or iPad, the app may ask you to sign in again.
 
