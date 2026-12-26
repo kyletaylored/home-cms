@@ -148,7 +148,11 @@ a first-class design concern" section for the process to follow.
   `DELETE /api/meal-plans/[planId]/entries/[id]` (covered by `materialize.test.ts`); any new
   source type added to `sourceType` must call it from that table's own delete path too.
   Before each sync `materializeCalendarEvents()` also brings the rows for meals and tasks in line with their source, so
-  edits to those in Google are undone; only standalone events sync both ways. `googleEventId` is cleared once Google has
+  edits to those in Google are undone; only standalone events sync both ways. `googleSnapshot` is the content both sides last agreed on, and a
+  side that differs from it has changed. Every event sent to Google carries its Home CMS id (`lib/calendar/eventContent.ts`),
+  so it is recognised when the link is missing. `fromGoogle` marks events made in Google. `settings.gcal_sync_time_zone`
+  is the zone the stored times were last written in: when the household's changes, the sync moves them
+  (`followTimeZone`). `googleEventId` is cleared once Google has
   been told about a deletion, so a deleted row that still has one is waiting to be sent. `startAt`/`endAt` are the
   household's wall-clock time without an offset; times from Google are converted when they arrive.
   `deletedAt` is a soft delete distinguishing a
@@ -161,9 +165,9 @@ a first-class design concern" section for the process to follow.
   cursor for bidirectional sync. Scoped to a `users` row (not household-wide) because
   `googleRefreshToken` lives on `users`. Settings > Google Calendar turns sync on and stores whose account and which
   calendar it uses (`settings.gcal_sync_user_id` and `gcal_sync_calendar_id`, apart from `gcal_calendar_id`, which the
-  planner publishes to). Choosing another calendar deletes the events that came from the old one (`googleEventId` set,
-  no source, no creator), unlinks the rest and clears this table (`lib/calendar/syncSettings.ts`). `lastPolledAt` is
-  when the last finished sync *started*: an event with a later `updatedAt` was changed here and is sent.
+  planner publishes to). Choosing another calendar deletes the events that came from the old one (`fromGoogle`),
+  unlinks the rest and clears this table (`lib/calendar/syncSettings.ts`). It is only a cursor: what has to be sent is
+  decided by each event's `googleSnapshot`, so losing a row here loses no changes.
 - **`calendar_sync_conflicts`** — audit trail of last-write-wins conflict resolutions against
   `calendar_events`, recording which side (`local`|`google`) was kept and a snapshot of the
   discarded side, so a surprising overwrite is debuggable instead of invisible. Rows are never deleted except with

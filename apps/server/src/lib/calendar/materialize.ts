@@ -4,6 +4,7 @@ import { db } from "@/lib/db/client";
 import { calendarEvents, mealPlans, mealPlanEntries, recipes, tasks, SETTING_KEYS } from "@/lib/db/schema";
 import { getSetting } from "@/lib/db/settings";
 import { addDays, dateOnly } from "@/lib/calendar/dateRange";
+import { computeEventTimes } from "@/lib/calendar/sync";
 import { toWallTime } from "@/lib/calendar/wallTime";
 
 // The other half of the calendar_events.sourceType/sourceId contract
@@ -46,16 +47,15 @@ async function mealProjections(today: string, windowEnd: string): Promise<Projec
   if (!plans.length) return [];
   const weekStarts = new Map(plans.map((plan) => [plan.id, plan.weekStart]));
   const rows = await db
-    .select({ entry: mealPlanEntries, recipeName: recipes.name })
+    .select({ entry: mealPlanEntries, recipeName: recipes.name, prepMinutes: recipes.prepMinutes, cookMinutes: recipes.cookMinutes })
     .from(mealPlanEntries)
     .leftJoin(recipes, eq(recipes.id, mealPlanEntries.recipeId))
     .where(inArray(mealPlanEntries.planId, [...weekStarts.keys()]));
   const dinnerTime = (await getSetting(SETTING_KEYS.GCAL_MEAL_TIME)) || DEFAULT_MEAL_TIMES.dinner;
 
-  return rows.flatMap(({ entry, recipeName }) => {
-    // The planner's "Publish to calendar" already made a fuller event for this one, with the shopping list.
-    if (entry.gcalEventId) return [];
-    const date = addDays(weekStarts.get(entry.planId)!, entry.dayOfWeek);
+  return rows.flatMap(({ entry, recipeName, prepMinutes, cookMinutes }) => {
+    const weekStart = weekStarts.get(entry.planId)!;
+    const date = addDays(weekStart, entry.dayOfWeek);
     if (date < today || date > windowEnd) return [];
     const title =
       entry.entryKind === "freeform"
@@ -64,8 +64,10 @@ async function mealProjections(today: string, windowEnd: string): Promise<Projec
           ? "Leftovers"
           : (recipeName ?? "Meal");
     const time = entry.mealSlot === "dinner" ? dinnerTime : (DEFAULT_MEAL_TIMES[entry.mealSlot] ?? dinnerTime);
-    const startAt = `${date}T${time}:00`;
-    return [{ sourceType: "meal_plan_entry" as const, sourceId: entry.id, title, startAt, endAt: plusMinutes(startAt, 60) }];
+    // The same length as an event that the planner publishes.
+    const minutes = entry.recipeId ? (prepMinutes ?? 0) + (cookMinutes ?? 0) : 60;
+    const { start, end } = computeEventTimes(weekStart, entry.dayOfWeek, time, minutes);
+    return [{ sourceType: "meal_plan_entry" as const, sourceId: entry.id, title, startAt: start, endAt: end }];
   });
 }
 
@@ -106,8 +108,9 @@ export async function materializeCalendarEvents(
       created++;
       continue;
     }
-    // Someone deleted this event in Google. It stays away until the meal or task moves to another time.
-    if (row.deletedAt && row.startAt === item.startAt) continue;
+    // Someone deleted this event in Google (one we removed ourselves is still linked, or has no row). It stays away until
+    // the meal or task moves to another time.
+    if (row.deletedAt && !row.googleEventId && row.startAt === item.startAt) continue;
     if (!row.deletedAt && row.title === item.title && row.startAt === item.startAt && row.endAt === item.endAt) continue;
     await db
       .update(calendarEvents)
@@ -118,7 +121,11 @@ export async function materializeCalendarEvents(
   // What is left has no meal or task in the window any more. Days that have passed are left as they were.
   for (const row of rowFor.values()) {
     if (row.deletedAt || dateOnly(row.startAt) < today) continue;
-    await db.update(calendarEvents).set({ deletedAt: now, updatedAt: now }).where(eq(calendarEvents.id, row.id));
+    if (row.googleEventId) {
+      await db.update(calendarEvents).set({ deletedAt: now, updatedAt: now }).where(eq(calendarEvents.id, row.id));
+    } else {
+      await db.delete(calendarEvents).where(eq(calendarEvents.id, row.id));
+    }
   }
 
   return { created };

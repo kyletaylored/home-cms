@@ -436,7 +436,9 @@ export const calendarEvents = sqliteTable(
       onDelete: "set null",
     }),
     googleEventId: text("google_event_id"), // null until first pushed, or set when pulled from Google
-    googleUpdatedAt: text("google_updated_at"), // Google's own "updated" timestamp as of the last pull — the conflict-check comparator
+    googleUpdatedAt: text("google_updated_at"), // Google's own "updated" timestamp of the version we last read or wrote; the same one again is no news
+    googleSnapshot: text("google_snapshot"), // JSON of the version Google and Home CMS last agreed on (lib/calendar/eventContent.ts): a side that differs from it has changed
+    fromGoogle: integer("from_google").notNull().default(0), // 1 when the event was made in Google, not here
     deletedAt: text("deleted_at"), // soft delete — distinguishes a Google-side cancellation / pending local delete from "never existed" during conflict resolution
     updatedAt: text("updated_at").default(sql`(datetime('now'))`),
     createdAt: text("created_at").default(sql`(datetime('now'))`),
@@ -808,6 +810,7 @@ export const SETTING_KEYS = {
   GCAL_ENABLED: "gcal_enabled", // '1' while two-way sync is on
   GCAL_SYNC_USER_ID: "gcal_sync_user_id", // whose Google account two-way sync uses: the admin who turned it on
   GCAL_SYNC_CALENDAR_ID: "gcal_sync_calendar_id", // the calendar two-way sync uses, in that account
+  GCAL_SYNC_TIME_ZONE: "gcal_sync_time_zone", // the household time zone the synced events were last written in
   GCAL_CALENDAR_ID: "gcal_calendar_id", // where the planner publishes dinners, in the account of whoever publishes
   GCAL_MEAL_TIME: "gcal_meal_time",
   GCAL_PREP_REMINDER_MINS: "gcal_prep_reminder_minutes",

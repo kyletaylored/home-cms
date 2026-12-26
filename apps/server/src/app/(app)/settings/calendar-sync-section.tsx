@@ -30,11 +30,14 @@ const CONNECT_URL = "/api/google-auth/signin/google-calendar?callbackUrl=/settin
 export function CalendarSyncSection({
   oauthConfigured,
   connected,
+  timeZoneIsDefault = false,
   initial,
 }: {
   oauthConfigured: boolean;
   /** The signed-in admin has connected a Google account. */
   connected: boolean;
+  /** The household is still on UTC, which is what it starts with when nobody chose a time zone. */
+  timeZoneIsDefault?: boolean;
   initial: SyncState;
 }) {
   const { toast } = useToast();
@@ -134,6 +137,15 @@ export function CalendarSyncSection({
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a route handler that goes on to Google, not a page */}
           <a href={CONNECT_URL}>Connect with Google</a>
         </Button>
+      )}
+      {canChoose && timeZoneIsDefault && (
+        <Alert variant="warning" title="Check the household's time zone first">
+          It is set to UTC. Unless that is right, choose yours under{" "}
+          <a href="#household" className="font-medium underline underline-offset-4">
+            Household
+          </a>
+          , or meals and new events land at the wrong time in Google
+        </Alert>
       )}
       {listError && (
         <Alert

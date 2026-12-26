@@ -6,27 +6,45 @@ import {
   googleCalendarSyncState,
   calendarSyncConflicts,
   mealPlanEntries,
+  settings as settingsTable,
+  tasks,
   SETTING_KEYS,
   type CalendarEvent,
 } from "@/lib/db/schema";
-import { getSetting } from "@/lib/db/settings";
+import { getSetting, setSetting } from "@/lib/db/settings";
 import { todayInZone } from "@/lib/date";
 import { isValidTimeZone } from "@/lib/timezone";
 import { getAccessTokenForUser } from "@/lib/calendar/sync";
 import { addDays, dateOnly } from "@/lib/calendar/dateRange";
 import { getCalendarSyncSettings } from "@/lib/calendar/syncSettings";
 import { materializeCalendarEvents } from "@/lib/calendar/materialize";
-import { toIsoUtc, toWallTime } from "@/lib/calendar/wallTime";
+import { toIsoUtc } from "@/lib/calendar/wallTime";
+import {
+  contentFromGoogle,
+  homeCmsId,
+  moveSnapshotToZone,
+  moveToZone,
+  snapshotOf,
+  type EventContent,
+} from "@/lib/calendar/eventContent";
 import {
   listEvents,
+  getEvent,
   insertEvent,
   updateEvent,
   deleteEvent,
-  googleTimes,
   GoogleApiError,
   GoogleSyncTokenExpiredError,
   type GoogleEvent,
 } from "@/lib/calendar/googleCalendarApi";
+
+/*
+ * How two-way sync decides what to do:
+ *  - `google_snapshot` holds the version both sides last agreed on. A side that differs from it has changed. Nothing is
+ *    decided by when the last sync ran, so a sync that stops halfway loses nothing: the next one sees the same differences.
+ *  - Every event we send carries its Home CMS id, so an event we made is recognised even if we never heard back.
+ *  - `google_event_id` on a deleted row means Google still has to be told.
+ */
 
 export const WINDOW_DAYS = 60;
 
@@ -42,12 +60,7 @@ interface SyncContext {
   timeZone: string;
   today: string;
   windowEnd: string;
-  startedAt: string;
-  /** When the last finished sync started. Null for the first one. */
-  lastPolledAt: string | null;
 }
-
-type EventFields = Pick<CalendarEvent, "title" | "description" | "location" | "startAt" | "endAt" | "allDay">;
 
 async function getOrCreateSyncState(ownerUserId: string, calendarId: string) {
   const existing = await db.query.googleCalendarSyncState.findFirst({
@@ -70,37 +83,39 @@ async function getOrCreateSyncState(ownerUserId: string, calendarId: string) {
   return created;
 }
 
-function changedHere(event: CalendarEvent, lastPolledAt: string | null): boolean {
-  return lastPolledAt !== null && toIsoUtc(event.updatedAt) > lastPolledAt;
+/**
+ * Times are kept as the household's wall-clock time. When its time zone changes, events made in Google are the same
+ * moment on another clock. Events made here keep the time someone typed, and are sent to Google again.
+ */
+async function followTimeZone(timeZone: string): Promise<void> {
+  const last = await getSetting(SETTING_KEYS.GCAL_SYNC_TIME_ZONE);
+  if (last === timeZone) return;
+  if (last && isValidTimeZone(last)) {
+    const rows = await db.select().from(calendarEvents).where(isNotNull(calendarEvents.googleSnapshot));
+    db.transaction((tx) => {
+      for (const row of rows) {
+        const moved =
+          row.fromGoogle && !row.allDay
+            ? { startAt: moveToZone(row.startAt, last, timeZone), endAt: moveToZone(row.endAt, last, timeZone) }
+            : {};
+        tx.update(calendarEvents)
+          .set({ ...moved, googleSnapshot: moveSnapshotToZone(row.googleSnapshot!, last, timeZone) })
+          .where(eq(calendarEvents.id, row.id))
+          .run();
+      }
+      // In the same transaction: moving the events twice would be wrong.
+      tx.update(settingsTable).set({ value: timeZone }).where(eq(settingsTable.key, SETTING_KEYS.GCAL_SYNC_TIME_ZONE)).run();
+    });
+    return;
+  }
+  await setSetting(SETTING_KEYS.GCAL_SYNC_TIME_ZONE, timeZone);
 }
 
-function fieldsFromGoogle(event: GoogleEvent, timeZone: string): EventFields | null {
-  const start = event.start?.dateTime ?? event.start?.date;
-  const end = event.end?.dateTime ?? event.end?.date;
-  if (!start || !end) return null;
-  return {
-    title: event.summary?.trim() || "(untitled)",
-    description: event.description ?? null,
-    location: event.location ?? null,
-    startAt: toWallTime(start, timeZone),
-    endAt: toWallTime(end, timeZone),
-    allDay: event.start?.date ? 1 : 0,
-  };
+function changedHere(event: CalendarEvent, timeZone: string): boolean {
+  return snapshotOf(event, timeZone) !== event.googleSnapshot;
 }
 
-/** Compared the way Google sees them: the two sides write the end of an all-day event differently. */
-function isSameEvent(a: EventFields, b: EventFields, timeZone: string): boolean {
-  const key = (e: EventFields) =>
-    JSON.stringify([
-      e.title.trim() || "(untitled)",
-      e.description?.trim() || null,
-      e.location?.trim() || null,
-      googleTimes({ ...e, startAt: toWallTime(e.startAt, timeZone), endAt: toWallTime(e.endAt, timeZone) }, timeZone),
-    ]);
-  return key(a) === key(b);
-}
-
-async function recordConflict(calendarEventId: string, keptSide: "local" | "google", losing: EventFields) {
+async function recordConflict(calendarEventId: string, keptSide: "local" | "google", losing: EventContent) {
   await db.insert(calendarSyncConflicts).values({
     id: randomUUID(),
     calendarEventId,
@@ -109,108 +124,147 @@ async function recordConflict(calendarEventId: string, keptSide: "local" | "goog
   });
 }
 
+async function updateRow(id: string, fields: Partial<CalendarEvent>) {
+  await db.update(calendarEvents).set(fields).where(eq(calendarEvents.id, id));
+}
+
+const UNLINKED = { googleEventId: null, googleUpdatedAt: null, googleSnapshot: null };
+
 /** Removed here, with nothing left to tell Google. */
 async function removeWithoutTellingGoogle(id: string) {
   const now = new Date().toISOString();
-  await db
-    .update(calendarEvents)
-    .set({ deletedAt: now, updatedAt: now, googleEventId: null, googleUpdatedAt: null })
-    .where(eq(calendarEvents.id, id));
+  await updateRow(id, { ...UNLINKED, deletedAt: now, updatedAt: now });
 }
 
-/**
- * Applies one change from Google. Returns the id of an event that must be sent again although nobody changed it here:
- * a meal or task that was edited in Google. Those are only ever changed in Home CMS.
- */
-async function applyGoogleEvent(gEvent: GoogleEvent, ctx: SyncContext): Promise<{ applied: boolean; resend?: string }> {
+type HomeCmsMatch =
+  | { kind: "none" }
+  /** The meal or task this event stood for is gone. */
+  | { kind: "stale" }
+  | { kind: "row"; row: CalendarEvent; replaces?: string }
+  | { kind: "meal"; entryId: string };
+
+/** Which of our own events, meals or tasks a Google event is that no row is linked to. */
+async function findOwn(gEvent: GoogleEvent): Promise<HomeCmsMatch> {
+  const published = await db.query.mealPlanEntries.findFirst({ where: eq(mealPlanEntries.gcalEventId, gEvent.id) });
+  const ownId = published
+    ? homeCmsId({ sourceType: "meal_plan_entry", sourceId: published.id })
+    : gEvent.extendedProperties?.private?.homeCmsId;
+  if (!ownId) return { kind: "none" };
+
+  const [sourceType, sourceId] = ownId.split(":");
+  if (!sourceId) {
+    const row = await db.query.calendarEvents.findFirst({ where: eq(calendarEvents.id, ownId) });
+    // Linked to another one already: this is a copy somebody made in Google.
+    return row && !row.googleEventId ? { kind: "row", row } : { kind: "none" };
+  }
+
+  const source =
+    sourceType === "task"
+      ? await db.query.tasks.findFirst({ where: eq(tasks.id, sourceId) })
+      : await db.query.mealPlanEntries.findFirst({ where: eq(mealPlanEntries.id, sourceId) });
+  if (!source) return { kind: "stale" };
+  const row = await db.query.calendarEvents.findFirst({
+    where: and(eq(calendarEvents.sourceType, sourceType!), eq(calendarEvents.sourceId, sourceId)),
+  });
+  if (row && !row.googleEventId) return { kind: "row", row };
+  // The planner's published event has the shopping list, so it takes the place of the plain one.
+  if (row) return published ? { kind: "row", row, replaces: row.googleEventId! } : { kind: "stale" };
+  return published ? { kind: "meal", entryId: published.id } : { kind: "stale" };
+}
+
+/** Applies one event as Google has it now. Returns whether something changed here. */
+async function applyGoogleEvent(gEvent: GoogleEvent, ctx: SyncContext): Promise<boolean> {
+  const { timeZone } = ctx;
   const existing = await db.query.calendarEvents.findFirst({ where: eq(calendarEvents.googleEventId, gEvent.id) });
 
   if (gEvent.status === "cancelled") {
-    if (!existing) return { applied: false };
-    if (!existing.deletedAt && !existing.sourceType && changedHere(existing, ctx.lastPolledAt)) {
+    if (!existing) return false;
+    if (!existing.deletedAt && !existing.sourceType && changedHere(existing, timeZone)) {
       // Edited here and deleted there: the edit is kept, and goes back to Google as a new event.
       await recordConflict(existing.id, "local", existing);
-      await db
-        .update(calendarEvents)
-        .set({ googleEventId: null, googleUpdatedAt: null })
-        .where(eq(calendarEvents.id, existing.id));
+      await updateRow(existing.id, UNLINKED);
     } else {
       await removeWithoutTellingGoogle(existing.id);
     }
-    return { applied: true };
+    return true;
   }
 
-  const remote = fieldsFromGoogle(gEvent, ctx.timeZone);
-  if (!remote) return { applied: false };
+  const remote = contentFromGoogle(gEvent, timeZone);
+  if (!remote) return false;
+  const link = {
+    googleEventId: gEvent.id,
+    googleUpdatedAt: gEvent.updated ?? null,
+    googleSnapshot: snapshotOf(remote, timeZone),
+  };
+  // Notes and place of a meal or task are Google's to keep: the planner writes the shopping list there.
+  const notes = { description: remote.description, location: remote.location };
   const isPrivate = gEvent.visibility === "private" || gEvent.visibility === "confidential";
 
   if (!existing) {
-    // Google also reports changes outside the window, for years ahead when an event repeats.
-    if (isPrivate || dateOnly(remote.endAt) < ctx.today || dateOnly(remote.startAt) > ctx.windowEnd) {
-      return { applied: false };
+    const own = await findOwn(gEvent);
+    if (own.kind === "stale") return false;
+    if (own.kind === "row") {
+      if (own.replaces) await deleteEvent(ctx.accessToken, ctx.calendarId, own.replaces);
+      const { row } = own;
+      if (row.sourceType) await updateRow(row.id, { ...link, ...notes, deletedAt: null });
+      // Back from Google's bin.
+      else if (row.deletedAt) await updateRow(row.id, { ...link, ...remote, deletedAt: null, updatedAt: gEvent.updated });
+      // What Home CMS has now wins, if it differs: the push compares it with the snapshot.
+      else await updateRow(row.id, link);
+      return true;
     }
-    // A dinner the planner published to this same calendar is already on the calendar as a meal.
-    const published = await db.query.mealPlanEntries.findFirst({ where: eq(mealPlanEntries.gcalEventId, gEvent.id) });
-    if (published) return { applied: false };
+    // Google also reports changes outside the window, for years ahead when an event repeats.
+    if (dateOnly(remote.endAt) < ctx.today || dateOnly(remote.startAt) > ctx.windowEnd) return false;
+    if (own.kind === "none" && isPrivate) return false;
     await db.insert(calendarEvents).values({
       id: randomUUID(),
       ...remote,
-      googleEventId: gEvent.id,
-      googleUpdatedAt: gEvent.updated ?? null,
-      updatedAt: ctx.lastPolledAt ?? ctx.startedAt, // see below
+      ...link,
+      ...(own.kind === "meal"
+        ? { sourceType: "meal_plan_entry" as const, sourceId: own.entryId }
+        : { fromGoogle: 1 }),
+      updatedAt: gEvent.updated ?? new Date().toISOString(),
     });
-    return { applied: true };
+    return true;
   }
 
-  if (existing.deletedAt) return { applied: false }; // deleted here, and the push tells Google
-  // Nothing new since we last sent or read it: Google also reports our own changes back to us.
-  if (existing.googleUpdatedAt && (gEvent.updated ?? "") <= existing.googleUpdatedAt) return { applied: false };
-  if (existing.sourceType) {
-    if (isSameEvent(existing, remote, ctx.timeZone)) return { applied: false };
-    return { applied: false, resend: existing.id };
-  }
+  if (existing.deletedAt) return false; // deleted here, and the push tells Google
+  // Google also reports our own changes back to us.
+  if (existing.googleUpdatedAt && (gEvent.updated ?? "") <= existing.googleUpdatedAt) return false;
   // Made private in Google after it arrived here.
-  if (isPrivate && existing.createdByMemberId === null) {
+  if (isPrivate && existing.fromGoogle) {
     await removeWithoutTellingGoogle(existing.id);
-    return { applied: true };
+    return true;
+  }
+  if (link.googleSnapshot === existing.googleSnapshot) {
+    await updateRow(existing.id, link);
+    return false;
+  }
+  if (existing.sourceType) {
+    // The title and time come from the planner or the task list. If Google's differ, the push puts them back.
+    await updateRow(existing.id, { ...link, ...notes });
+    return false;
   }
 
-  if (isSameEvent(existing, remote, ctx.timeZone)) {
-    await db
-      .update(calendarEvents)
-      .set({ googleUpdatedAt: gEvent.updated ?? null })
-      .where(eq(calendarEvents.id, existing.id));
-    return { applied: false };
-  }
-
-  if (changedHere(existing, ctx.lastPolledAt)) {
+  if (changedHere(existing, timeZone) && snapshotOf(existing, timeZone) !== link.googleSnapshot) {
     // Both sides changed: the last edit wins.
     if (!gEvent.updated || toIsoUtc(existing.updatedAt) > gEvent.updated) {
       await recordConflict(existing.id, "local", remote);
-      return { applied: false }; // still counts as changed here, so the push sends it
+      await updateRow(existing.id, link); // ours now differs from the snapshot, so the push sends it
+      return false;
     }
     await recordConflict(existing.id, "google", existing);
   }
-  await db
-    .update(calendarEvents)
-    .set({
-      ...remote,
-      googleUpdatedAt: gEvent.updated ?? null,
-      // Not "now": that would look like an edit made here, and be sent straight back.
-      updatedAt: ctx.lastPolledAt ?? existing.updatedAt,
-    })
-    .where(eq(calendarEvents.id, existing.id));
-  return { applied: true };
+  await updateRow(existing.id, { ...remote, ...link, updatedAt: gEvent.updated ?? new Date().toISOString() });
+  return true;
 }
 
-async function pullFromGoogle(
-  ctx: SyncContext,
-  syncToken: string | null,
-): Promise<{ nextSyncToken: string | null; pulled: number; resend: Set<string> }> {
+/** Reads what changed since `syncToken`, or everything in the window without one. */
+async function pullFromGoogle(ctx: SyncContext, syncToken: string | null) {
   let nextSyncToken: string | null = null;
   let pageToken: string | undefined;
   let pulled = 0;
-  const resend = new Set<string>();
+  const seen = new Set<string>();
   do {
     const page = await listEvents(ctx.accessToken, ctx.calendarId, {
       syncToken: syncToken ?? undefined,
@@ -219,17 +273,40 @@ async function pullFromGoogle(
       pageToken,
     });
     for (const gEvent of page.items) {
-      const result = await applyGoogleEvent(gEvent, ctx);
-      if (result.applied) pulled++;
-      if (result.resend) resend.add(result.resend);
+      seen.add(gEvent.id);
+      if (await applyGoogleEvent(gEvent, ctx)) pulled++;
     }
     pageToken = page.nextPageToken;
     nextSyncToken = page.nextSyncToken ?? nextSyncToken;
   } while (pageToken);
-  return { nextSyncToken, pulled, resend };
+  return { nextSyncToken, pulled, seen };
+}
+
+/** An event moved out of the window, or deleted long ago, is missing from a full read. Asks for each of those by id. */
+async function checkMissing(ctx: SyncContext, seen: Set<string>): Promise<number> {
+  const linked = await db
+    .select()
+    .from(calendarEvents)
+    .where(and(isNotNull(calendarEvents.googleEventId), isNull(calendarEvents.deletedAt)));
+  let pulled = 0;
+  for (const event of linked) {
+    const id = event.googleEventId!;
+    if (seen.has(id) || dateOnly(event.endAt) < ctx.today || dateOnly(event.startAt) > ctx.windowEnd) continue;
+    const gEvent = (await getEvent(ctx.accessToken, ctx.calendarId, id)) ?? { id, status: "cancelled" as const };
+    if (await applyGoogleEvent(gEvent, ctx)) pulled++;
+  }
+  return pulled;
 }
 
 async function pushOne(event: CalendarEvent, ctx: SyncContext): Promise<void> {
+  if (event.deletedAt) {
+    await deleteEvent(ctx.accessToken, ctx.calendarId, event.googleEventId!);
+    // A meal or task that comes back later starts afresh. Only one deleted in Google keeps its row, to stay away.
+    if (event.sourceType) await db.delete(calendarEvents).where(eq(calendarEvents.id, event.id));
+    else await updateRow(event.id, UNLINKED);
+    return;
+  }
+
   const body = {
     summary: event.title,
     description: event.description,
@@ -239,29 +316,20 @@ async function pushOne(event: CalendarEvent, ctx: SyncContext): Promise<void> {
     allDay: event.allDay,
     timeZone: ctx.timeZone,
   };
-
-  if (event.deletedAt) {
-    await deleteEvent(ctx.accessToken, ctx.calendarId, event.googleEventId!);
-    await db
-      .update(calendarEvents)
-      .set({ googleEventId: null, googleUpdatedAt: null })
-      .where(eq(calendarEvents.id, event.id));
-    return;
-  }
-
   let saved: GoogleEvent | null = null;
   if (event.googleEventId) {
     saved = await updateEvent(ctx.accessToken, ctx.calendarId, event.googleEventId, body);
   }
   // New, or no longer in Google.
-  saved ??= await insertEvent(ctx.accessToken, ctx.calendarId, body);
-  await db
-    .update(calendarEvents)
-    .set({ googleEventId: saved.id, googleUpdatedAt: saved.updated ?? null })
-    .where(eq(calendarEvents.id, event.id));
+  saved ??= await insertEvent(ctx.accessToken, ctx.calendarId, { ...body, homeCmsId: homeCmsId(event) });
+  await updateRow(event.id, {
+    googleEventId: saved.id,
+    googleUpdatedAt: saved.updated ?? null,
+    googleSnapshot: snapshotOf(event, ctx.timeZone), // what was sent: an edit made meanwhile still differs from it
+  });
 }
 
-async function pushToGoogle(ctx: SyncContext, resend: Set<string>): Promise<{ pushed: number; failed: number }> {
+async function pushToGoogle(ctx: SyncContext): Promise<{ pushed: number; failed: number }> {
   const rows = await db
     .select()
     .from(calendarEvents)
@@ -270,7 +338,7 @@ async function pushToGoogle(ctx: SyncContext, resend: Set<string>): Promise<{ pu
     if (event.deletedAt) return true;
     // Events that were over before sync was turned on stay out of Google.
     if (!event.googleEventId) return dateOnly(event.endAt) >= ctx.today;
-    return changedHere(event, ctx.lastPolledAt) || resend.has(event.id);
+    return changedHere(event, ctx.timeZone);
   });
 
   let pushed = 0;
@@ -296,10 +364,6 @@ export async function runSyncCycle(now: Date = new Date()): Promise<{ ran: boole
   const householdZone = await getSetting(SETTING_KEYS.HOUSEHOLD_TIMEZONE);
   const timeZone = householdZone && isValidTimeZone(householdZone) ? householdZone : "UTC";
   const today = todayInZone(now, timeZone);
-
-  await materializeCalendarEvents(WINDOW_DAYS, today, timeZone);
-
-  // Taken before anything is read, so an edit made while this runs is sent next time.
   const startedAt = new Date().toISOString();
   const state = await getOrCreateSyncState(settings.ownerId, settings.calendarId);
   const ctx: SyncContext = {
@@ -308,34 +372,44 @@ export async function runSyncCycle(now: Date = new Date()): Promise<{ ran: boole
     timeZone,
     today,
     windowEnd: addDays(today, WINDOW_DAYS),
-    startedAt,
-    lastPolledAt: state.lastPolledAt,
   };
+  await followTimeZone(timeZone);
 
-  let full =
-    !state.syncToken ||
+  let pulled = 0;
+  let nextSyncToken = state.syncToken;
+  if (state.syncToken) {
+    try {
+      const changes = await pullFromGoogle(ctx, state.syncToken);
+      pulled += changes.pulled;
+      nextSyncToken = changes.nextSyncToken;
+    } catch (e) {
+      if (!(e instanceof GoogleSyncTokenExpiredError)) throw e;
+      nextSyncToken = null;
+    }
+  }
+  const full =
+    !nextSyncToken ||
     !state.lastFullSyncAt ||
     Date.parse(startedAt) - Date.parse(state.lastFullSyncAt) >= FULL_SYNC_EVERY_MS;
-  let pull: Awaited<ReturnType<typeof pullFromGoogle>>;
-  try {
-    pull = await pullFromGoogle(ctx, full ? null : state.syncToken);
-  } catch (e) {
-    if (!(e instanceof GoogleSyncTokenExpiredError)) throw e;
-    full = true;
-    pull = await pullFromGoogle(ctx, null);
+  if (full) {
+    const everything = await pullFromGoogle(ctx, null);
+    pulled += everything.pulled + (await checkMissing(ctx, everything.seen));
+    nextSyncToken = everything.nextSyncToken;
   }
 
-  const { pushed, failed } = await pushToGoogle(ctx, pull.resend);
+  // After the pull, so a dinner published from the planner is found before a second event is made for it.
+  await materializeCalendarEvents(WINDOW_DAYS, today, timeZone);
+  const { pushed, failed } = await pushToGoogle(ctx);
 
   await db
     .update(googleCalendarSyncState)
     .set({
-      syncToken: pull.nextSyncToken,
+      syncToken: nextSyncToken,
       lastPolledAt: startedAt,
       lastFullSyncAt: full ? startedAt : state.lastFullSyncAt,
     })
     .where(eq(googleCalendarSyncState.id, state.id));
 
   const notSent = failed ? `, ${failed} not accepted by Google` : "";
-  return { ran: true, reason: `pulled ${pull.pulled}, pushed ${pushed}${notSent}` };
+  return { ran: true, reason: `pulled ${pulled}, pushed ${pushed}${notSent}` };
 }

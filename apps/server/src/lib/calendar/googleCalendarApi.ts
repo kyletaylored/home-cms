@@ -14,6 +14,8 @@ export interface GoogleEvent {
   start?: { dateTime?: string; date?: string };
   end?: { dateTime?: string; date?: string };
   updated?: string; // RFC3339
+  /** Ours: which event, meal or task in Home CMS this is (see homeCmsId). Google keeps it out of sight. */
+  extendedProperties?: { private?: Record<string, string> };
   visibility?: "default" | "public" | "private" | "confidential";
 }
 
@@ -38,7 +40,7 @@ export class GoogleApiError extends Error {
       status === 400 ||
       status === 409 ||
       status === 412 ||
-      (status === 403 && !/limit|quota|insufficient|accessNotConfigured/i.test(reason));
+      (status === 403 && !/limit|quota|insufficient|requiredAccessLevel|accessNotConfigured/i.test(reason));
   }
 }
 
@@ -88,6 +90,16 @@ export async function listEvents(
   return { items: json.items ?? [], nextSyncToken: json.nextSyncToken, nextPageToken: json.nextPageToken };
 }
 
+/** Null when the calendar doesn't have it (any more). */
+export async function getEvent(accessToken: string, calendarId: string, googleEventId: string): Promise<GoogleEvent | null> {
+  const res = await fetch(`${baseUrl(calendarId)}/${encodeURIComponent(googleEventId)}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (isGone(res)) return null;
+  if (!res.ok) throw await googleApiError("read event", res);
+  return res.json();
+}
+
 type GoogleTime = { date: string } | { dateTime: string; timeZone: string };
 
 /**
@@ -127,6 +139,7 @@ export async function insertEvent(
     endAt: string;
     allDay?: boolean | number | null;
     timeZone: string;
+    homeCmsId: string;
   },
 ): Promise<GoogleEvent> {
   const res = await fetch(baseUrl(calendarId), {
@@ -137,6 +150,7 @@ export async function insertEvent(
       description: event.description ?? undefined,
       location: event.location ?? undefined,
       ...googleTimes(event, event.timeZone),
+      extendedProperties: { private: { homeCmsId: event.homeCmsId } },
     }),
   });
   if (!res.ok) throw await googleApiError("insert event", res);
@@ -174,7 +188,9 @@ export async function updateEvent(
   });
   if (isGone(res)) return null;
   if (!res.ok) throw await googleApiError("update event", res);
-  return res.json();
+  // Google can answer 200 for a deleted event, which then stays deleted.
+  const saved: GoogleEvent = await res.json();
+  return saved.status === "cancelled" ? null : saved;
 }
 
 export async function deleteEvent(accessToken: string, calendarId: string, googleEventId: string): Promise<void> {

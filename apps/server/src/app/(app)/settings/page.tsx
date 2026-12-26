@@ -102,6 +102,7 @@ export default async function SettingsPage() {
           <CalendarSyncSection
             oauthConfigured={googleOAuthSource !== "none"}
             connected={Boolean(user.googleRefreshToken)}
+            timeZoneIsDefault={timeZone === "UTC"}
             initial={{
               enabled: calendarSync.enabled,
               calendarId: calendarSync.calendarId,

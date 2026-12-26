@@ -32,7 +32,8 @@ other within about five minutes.
    and `GOOGLE_CLIENT_SECRET` on the server. You make one in the [Google Cloud console](https://console.cloud.google.com/)
    with the Calendar API turned on.
 2. In **Settings**, under **Google Calendar**, the admin selects **Connect with Google**.
-3. Choose a calendar, and select **Turn on sync**.
+3. Check that the household's time zone is right, under **Household**.
+4. Choose a calendar, and select **Turn on sync**.
 
 :::caution[Everyone sees this calendar]
 Everyone in the household, and every kitchen screen, sees the calendar you choose. People can change and delete its
@@ -51,7 +52,7 @@ events, in Google too. A separate family calendar in Google works best. Events m
 - **When both sides change the same event** between two syncs, the last change wins. A notice on the calendar says which
   version was kept.
 - **Events Google won't let you change**, such as someone else's invitation, keep Google's version there.
-  **Scheduled jobs** in Settings says how many weren't accepted.
+  Home CMS keeps trying, and **Scheduled jobs** in Settings says how many weren't accepted.
 - **Colours:** Google doesn't know who an event is for, so new events from Google belong to **Anyone / family**. You can
   choose a person in Home CMS.
 
@@ -61,7 +62,7 @@ events, in Google too. A separate family calendar in Google works best. Events m
 duplicates.
 
 If you choose another calendar, the events that came from the old one leave Home CMS and stay in Google. Events made in
-Home CMS are added to the new calendar, and also stay in the old one.
+Home CMS are added to the new calendar, and also stay in the old one. Going back to the old calendar picks them up again.
 
 ## Publish dinners to Google Calendar
 

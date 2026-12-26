@@ -19,3 +19,15 @@ export function toIsoUtc(value: string | null): string {
   if (!value) return "";
   return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value) ? `${value.replace(" ", "T")}Z` : value;
 }
+
+/** The other way round: a wall-clock time in a time zone as a UTC instant. */
+export function toInstant(value: string, timeZone: string): string {
+  if (OFFSET_RE.test(value.slice(10))) return new Date(value).toISOString();
+  const wanted = Date.parse(`${value}Z`);
+  let instant = wanted;
+  // The second pass settles times close to a change of the clocks.
+  for (let pass = 0; pass < 2; pass++) {
+    instant += wanted - Date.parse(`${toWallTime(new Date(instant).toISOString(), timeZone)}Z`);
+  }
+  return new Date(instant).toISOString();
+}

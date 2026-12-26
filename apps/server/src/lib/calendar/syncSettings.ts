@@ -1,4 +1,4 @@
-import { eq, and, isNull, isNotNull, ne } from "drizzle-orm";
+import { eq, and, isNotNull, ne } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { calendarEvents, googleCalendarSyncState, scheduledJobs, users, SETTING_KEYS } from "@/lib/db/schema";
 import { getSetting, setSetting } from "@/lib/db/settings";
@@ -66,18 +66,10 @@ export async function turnOnCalendarSync(ownerId: string, calendarId: string): P
 
 /**
  * Events that came from the last calendar leave Home CMS (they are still in Google). Events made here stay, and are
- * sent to the new calendar as new ones.
+ * sent to the new calendar as new ones. Going back to the last calendar finds its copies by their Home CMS id.
  */
 async function forgetLastCalendar(): Promise<void> {
-  await db
-    .delete(calendarEvents)
-    .where(
-      and(
-        isNotNull(calendarEvents.googleEventId),
-        isNull(calendarEvents.sourceType),
-        isNull(calendarEvents.createdByMemberId),
-      ),
-    );
-  await db.update(calendarEvents).set({ googleEventId: null, googleUpdatedAt: null });
+  await db.delete(calendarEvents).where(eq(calendarEvents.fromGoogle, 1));
+  await db.update(calendarEvents).set({ googleEventId: null, googleUpdatedAt: null, googleSnapshot: null });
   await db.delete(googleCalendarSyncState);
 }

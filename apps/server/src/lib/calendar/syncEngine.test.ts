@@ -110,6 +110,7 @@ describe("runSyncCycle — pull", () => {
       startAt: "2026-07-15T16:00:00",
       endAt: "2026-07-15T17:00:00",
       googleEventId: "g-cancelled",
+      googleSnapshot: JSON.stringify(["Old event", null, null, "2026-07-15T16:00:00", "2026-07-15T17:00:00"]),
       googleUpdatedAt: "2026-07-01T00:00:00.000Z",
       updatedAt: "2026-07-01T00:00:00.000Z",
     });

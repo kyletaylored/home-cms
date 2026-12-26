@@ -9,6 +9,7 @@ import {
   googleCalendarSyncState,
   mealPlanEntries,
   mealPlans,
+  recipes,
   SETTING_KEYS,
   tasks,
   users,
@@ -74,6 +75,8 @@ beforeEach(async () => {
   await setSetting(SETTING_KEYS.HOUSEHOLD_TIMEZONE, ZONE);
   await setSetting(SETTING_KEYS.GCAL_SYNC_CALENDAR_ID, "");
   await setSetting(SETTING_KEYS.GCAL_SYNC_USER_ID, "");
+  await setSetting(SETTING_KEYS.GCAL_SYNC_TIME_ZONE, "");
+  await setSetting(SETTING_KEYS.GCAL_CALENDAR_ID, "primary");
   google = new FakeGoogleCalendar();
   google.install();
   ownerId = await linkedUser();
@@ -108,6 +111,65 @@ describe("two-way sync", () => {
     expect(await sync()).toEqual({ ran: true, reason: "pulled 0, pushed 0" });
     expect(await sync()).toEqual({ ran: true, reason: "pulled 0, pushed 0" });
     expect(google.events()).toHaveLength(4);
+  });
+
+  it("makes no second event when Google's answer got lost", async () => {
+    await addHere("Piano");
+    google.loseNextReply = true;
+    await expect(sync()).rejects.toThrow("fetch failed");
+    await sync();
+    await sync();
+    expect(google.events()).toHaveLength(1);
+    expect(await shownHere()).toHaveLength(1);
+  });
+
+  it("sends an edit made after a first sync that stopped halfway", async () => {
+    const id = await addHere("Piano");
+    await addHere("Swimming");
+    const insert = google.edit.bind(google);
+    vi.spyOn(google, "edit").mockImplementationOnce((...args) => {
+      google.refusals.set("POST", { status: 429, reason: "rateLimitExceeded" });
+      return insert(...args);
+    });
+    await expect(sync()).rejects.toThrow("429");
+    google.refusals.clear();
+    expect(google.events()).toHaveLength(1);
+    await editHere(id, { title: "Piano exam" });
+    await sync();
+    expect(google.events().map((event) => event.summary).sort()).toEqual(["Piano exam", "Swimming"]);
+  });
+
+  it("notices an event that moved far away or was removed just before a full read", async () => {
+    google.edit("g-dentist", { summary: "Dentist", ...timed(day(2)) });
+    google.edit("g-gone", { summary: "Gone", ...timed(day(3)) });
+    await sync();
+    google.edit("g-dentist", timed(day(120)));
+    google.calendars.get("family")!.delete("g-gone");
+    // Google no longer takes the sync token, so all there is to go on is a full read.
+    await db.update(googleCalendarSyncState).set({ syncToken: null });
+    await sync();
+    expect(await shownHere()).toMatchObject([{ title: "Dentist", startAt: expect.stringContaining(day(120)) }]);
+  });
+
+  it("follows a change of the household's time zone without moving events in Google", async () => {
+    await setSetting(SETTING_KEYS.HOUSEHOLD_TIMEZONE, "UTC");
+    google.edit("g-soccer", { summary: "Soccer", ...timed(day(2), "21:00", "22:00") });
+    google.edit("g-camp", { summary: "Camp", start: { date: day(3) }, end: { date: day(4) } });
+    const mine = await addHere("Piano"); // someone typed 16:00
+    await sync();
+    const soccer = (await shownHere()).find((event) => event.title === "Soccer")!;
+    expect(soccer.startAt).toBe(`${day(2)}T21:00:00`);
+
+    await setSetting(SETTING_KEYS.HOUSEHOLD_TIMEZONE, "America/Phoenix"); // always seven hours behind UTC
+    await sync();
+    expect((await here(soccer.id))!.startAt).toBe(`${day(2)}T14:00:00`);
+    await editHere(soccer.id, { title: "Soccer final" });
+    await sync();
+    expect(google.find("Soccer final")!.start!.dateTime).toBe(`${day(2)}T21:00:00.000Z`);
+    expect((await here(mine))!.startAt).toBe(`${day(2)}T16:00:00`);
+    expect(google.find("Piano")!.start!.dateTime).toBe(`${day(2)}T23:00:00.000Z`);
+    expect(google.find("Camp")!.start).toEqual({ date: day(3) });
+    expect((await sync()).reason).toBe("pulled 0, pushed 0");
   });
 
   it("sends an event made after the first sync, also with SQLite's own timestamp", async () => {
@@ -235,6 +297,18 @@ describe("two-way sync", () => {
     google.refusals.clear();
     await sync();
     expect(google.find("Later")).toBeDefined();
+    expect(google.find("Changed")).toBeDefined(); // tried again each time, so nothing is lost
+  });
+
+  it("stops when the calendar became read-only, and sends the edits once it isn't", async () => {
+    const id = await addHere("Piano");
+    await sync();
+    await editHere(id, { title: "Piano exam" });
+    google.refusals.set("PATCH", { status: 403, reason: "requiredAccessLevel" });
+    await expect(sync()).rejects.toThrow("requiredAccessLevel");
+    google.refusals.clear();
+    await sync();
+    expect(google.find("Piano exam")).toBeDefined();
   });
 
   it("leaves events that were over before sync was turned on out of Google", async () => {
@@ -297,6 +371,51 @@ describe("meals and tasks", () => {
     expect(google.events()).toHaveLength(0);
   });
 
+  it("sends a task again that lost its date and got the same one back", async () => {
+    const dueAt = `${day(2)}T09:00:00`;
+    await db.insert(tasks).values({ id: "t-2", title: "Return books", dueAt });
+    await sync();
+    await db.update(tasks).set({ dueAt: null });
+    await sync();
+    expect(google.events()).toHaveLength(0);
+    await db.update(tasks).set({ dueAt });
+    await sync();
+    expect(google.events().map((event) => event.summary)).toEqual(["Return books"]);
+  });
+
+  it("keeps dinners in the synced calendar when they are published to another one", async () => {
+    const recipeId = await createRecipe({ name: "Lasagna" });
+    await planDinner("", { entryKind: "recipe", recipeId, freeformLabel: null });
+    await sync();
+    const plan = (await db.select().from(mealPlans))[0]!;
+    await syncWeekToCalendar(plan.weekStart, ownerId);
+    await sync();
+    await sync();
+    expect(google.events("primary")).toHaveLength(1);
+    expect(google.events("family").map((event) => event.summary)).toEqual(["Lasagna"]);
+  });
+
+  it("removes a published dinner that is taken off the plan, and doesn't take it for a new event", async () => {
+    const recipeId = await createRecipe({ name: "Lasagna" });
+    await planDinner("", { entryKind: "recipe", recipeId, freeformLabel: null });
+    await setSetting(SETTING_KEYS.GCAL_CALENDAR_ID, "family");
+    const plan = (await db.select().from(mealPlans))[0]!;
+    await syncWeekToCalendar(plan.weekStart, ownerId);
+    await db.delete(mealPlanEntries); // before any sync has seen it
+    await sync();
+    expect(await shownHere()).toHaveLength(0);
+
+    await planDinner("", { entryKind: "recipe", recipeId, freeformLabel: null });
+    const plans = await db.select().from(mealPlans);
+    google.calendars.get("family")!.clear();
+    for (const { weekStart } of plans) await syncWeekToCalendar(weekStart, ownerId);
+    await sync();
+    expect(google.events()).toHaveLength(1);
+    await db.delete(mealPlanEntries);
+    await sync();
+    expect(google.events()).toHaveLength(0);
+  });
+
   it("shows a dinner once when it is also published from the planner", async () => {
     const recipeId = await createRecipe({ name: "Lasagna" });
     await planDinner("", { entryKind: "recipe", recipeId, freeformLabel: null });
@@ -313,7 +432,12 @@ describe("meals and tasks", () => {
     expect(events[0]!.description).toContain("Ingredients to buy");
     // #222: 18:30 in the household's time zone, not in UTC.
     expect(new Date(events[0]!.start!.dateTime!).toLocaleString("sv-SE", { timeZone: ZONE })).toBe(`${day(1)} 18:30:00`);
-    expect(await shownHere()).toHaveLength(0);
+    expect(await shownHere()).toMatchObject([{ sourceType: "meal_plan_entry", title: "Lasagna" }]);
+
+    // It follows the planner from now on, and keeps its shopping list.
+    await db.update(recipes).set({ name: "Veggie lasagna" }).where(eq(recipes.id, recipeId));
+    await sync();
+    expect(google.events()).toMatchObject([{ summary: "Veggie lasagna", description: expect.stringContaining("Ingredients") }]);
   });
 });
 
@@ -341,6 +465,30 @@ describe("turning sync on and off", () => {
     expect((await shownHere()).map((event) => event.title).sort()).toEqual(["Meeting", "Piano"]);
     expect(google.events("work").map((event) => event.summary).sort()).toEqual(["Meeting", "Piano"]);
     expect(google.events("family").map((event) => event.summary).sort()).toEqual(["Lunch", "Piano"]);
+  });
+
+  it("finds its own events again when the first calendar is chosen once more", async () => {
+    await addHere("Piano");
+    await db.insert(tasks).values({ id: "t-3", title: "Return books", dueAt: `${day(2)}T09:00:00` });
+    google.edit("g-lunch", { summary: "Lunch", ...timed(day(2)) });
+    await sync();
+    for (const calendar of ["work", "family"]) {
+      await turnOnCalendarSync(ownerId, calendar);
+      await sync();
+      await sync();
+    }
+    expect((await shownHere()).map((event) => event.title).sort()).toEqual(["Lunch", "Piano", "Return books"]);
+    expect(google.events("family").map((event) => event.summary).sort()).toEqual(["Lunch", "Piano", "Return books"]);
+  });
+
+  it("keeps events of a removed family member when the calendar changes", async () => {
+    await addHere("Piano");
+    await sync();
+    await db.delete(familyMembers);
+    await turnOnCalendarSync(ownerId, "work");
+    await sync();
+    expect(google.find("Piano", "work")).toBeDefined();
+    expect(await shownHere()).toHaveLength(1);
   });
 
   it("lets another admin take over the same calendar without losing a waiting edit", async () => {

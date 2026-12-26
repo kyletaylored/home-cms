@@ -1,16 +1,9 @@
 import { vi } from "vitest";
 import type { GoogleEvent } from "@/lib/calendar/googleCalendarApi";
+import { toInstant } from "@/lib/calendar/wallTime";
 
 type Stored = GoogleEvent & { id: string; updated: string; seq: number };
 type Time = { date?: string | null; dateTime?: string | null; timeZone?: string };
-
-/** "2042-07-15T16:00:00" in a time zone as a UTC instant, which is a form Google may answer with. */
-function toInstant(value: string, timeZone: string): string {
-  if (/(Z|[+-]\d{2}:\d{2})$/.test(value)) return new Date(value).toISOString();
-  const guess = Date.parse(`${value}Z`);
-  const shown = new Intl.DateTimeFormat("sv-SE", { timeZone, dateStyle: "short", timeStyle: "medium" }).format(guess);
-  return new Date(guess - (Date.parse(`${shown.replace(" ", "T")}Z`) - guess)).toISOString();
-}
 
 /**
  * Google Calendar's REST API in memory, for whole-sync tests: sync tokens, a window for full reads, PATCH that keeps what
@@ -20,14 +13,15 @@ export class FakeGoogleCalendar {
   readonly calendars = new Map<string, Map<string, Stored>>();
   /** Status and reason to answer with, by "METHOD id" ("PATCH g-1") or "METHOD" alone. */
   readonly refusals = new Map<string, { status: number; reason: string }>();
-  readonly requests: string[] = [];
+  /** The next event is made, but the answer never arrives. */
+  loseNextReply = false;
   private seq = 0;
   private clock = 0;
 
   install() {
     vi.stubEnv("GOOGLE_CLIENT_ID", "client");
     vi.stubEnv("GOOGLE_CLIENT_SECRET", "secret");
-    vi.stubGlobal("fetch", (url: string, init?: RequestInit) => Promise.resolve(this.answer(new URL(url), init)));
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => this.answer(new URL(url), init));
   }
 
   events(calendarId = "family"): Stored[] {
@@ -68,21 +62,28 @@ export class FakeGoogleCalendar {
         items: [...this.calendars.keys()].map((id) => ({ id, summary: id, accessRole: id === "holidays" ? "reader" : "owner" })),
       });
     }
-    const [, calendarId, eventId] = /\/calendars\/([^/]+)\/events(?:\/(.+))?$/.exec(url.pathname)!.map(decodeURIComponent);
-    this.requests.push(eventId ? `${method} ${eventId}` : method);
+    const [, calendarId, eventId] = /\/calendars\/([^/]+)\/events(?:\/(.+))?$/.exec(url.pathname)!.map((part) =>
+      part ? decodeURIComponent(part) : "",
+    );
     const refusal = this.refusals.get(`${method} ${eventId}`) ?? this.refusals.get(method);
     if (refusal) {
       return Response.json({ error: { errors: [{ reason: refusal.reason }] } }, { status: refusal.status });
     }
 
     const calendar = this.calendar(calendarId);
-    if (method === "GET") return this.list(calendar, url.searchParams);
+    if (method === "GET" && !eventId) return this.list(calendar, url.searchParams);
     if (method === "POST") {
       const id = `g-${this.seq + 1}`;
-      return this.save(calendarId, id, JSON.parse(String(init!.body)));
+      const reply = this.save(calendarId, id, JSON.parse(String(init!.body)));
+      if (!this.loseNextReply) return reply;
+      this.loseNextReply = false;
+      throw new TypeError("fetch failed");
     }
     const event = calendar.get(eventId);
-    if (!event || event.status === "cancelled") return new Response(null, { status: method === "DELETE" ? 410 : 404 });
+    if (!event) return new Response(null, { status: 404 });
+    if (method === "GET") return Response.json(event);
+    // Google keeps deleted events: deleting again is refused, and an edit is accepted but doesn't bring one back.
+    if (event.status === "cancelled" && method === "DELETE") return new Response(null, { status: 410 });
     if (method === "DELETE") {
       this.remove(eventId, calendarId);
       return new Response(null, { status: 204 });
