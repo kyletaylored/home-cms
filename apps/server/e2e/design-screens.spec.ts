@@ -141,4 +141,22 @@ test.describe("design screens", () => {
       }
     });
   }
+
+  // One part of a page rather than a whole screen: Settings > Screens while a tablet is being set up.
+  test("design screens screens-setup", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium-desktop", "captured once, in chromium-desktop");
+    // Show an address like the one at home. At localhost, Settings warns that a tablet can't open it.
+    await page.route("**/api/devices", async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      if (json.data?.setupUrl) json.data.setupUrl = json.data.setupUrl.replace(/^http:\/\/[^/]+/, "http://192.168.1.50:4663");
+      await route.fulfill({ response, json });
+    });
+    await page.goto("/settings");
+    const section = page.locator("#screens");
+    await section.getByLabel("Screen name").fill("Kitchen tablet");
+    await section.getByRole("button", { name: "Add screen" }).click();
+    await expect(section.getByTestId("screen-setup")).toBeVisible();
+    await section.screenshot({ path: join(OUT_DIR, "screens-setup-1280.jpg"), type: "jpeg", quality: 85 });
+  });
 });

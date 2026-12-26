@@ -65,14 +65,13 @@ async function wipeHouseholdData(): Promise<void> {
 }
 
 // Wipes recipes, meal plans, family members, and their uploaded images —
-// keeps logins and settings (API keys, Google/OTel/RUM config) intact, so
+// keeps logins, paired kitchen screens and settings (API keys, Google/OTel/RUM config) intact, so
 // the household starts over without redoing setup or re-entering integrations.
 export async function factoryResetDataOnly(): Promise<void> {
   await wipeHouseholdData();
   await backfillAdminFamilyMembers();
 }
 
-// Paired kitchen screens stay paired, like logins, so they show the emptied household.
 // Everything data-only does, plus wipes every login and setting — genuinely
 // back to a first-boot install. The next page load lands on /setup.
 export async function factoryResetFull(): Promise<void> {

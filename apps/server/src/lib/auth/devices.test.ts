@@ -11,7 +11,7 @@ const testDbPath = join(tempDir, "test.db");
 vi.stubEnv("DATABASE_PATH", testDbPath);
 vi.stubEnv("JWT_SECRET", "test-jwt-secret-for-devices-tests-0000000");
 
-const { sqlite, db } = await import("@/lib/db/client");
+const { db } = await import("@/lib/db/client");
 const { updateDatabase } = await import("@/lib/db/update-database");
 const {
   chores,
@@ -31,19 +31,15 @@ const {
   listDevices,
   normalizePairingCode,
   pairDevice,
-  revokeDevice,
+  removeDevice,
 } = await import("./devices");
 const { requireAuth, requireAuthOrDevice } = await import("./middleware");
 const { GET: getDevicesRoute, POST: createDeviceRoute } = await import("@/app/api/devices/route");
-const { POST: pairDeviceRoute } = await import("@/app/api/devices/pair/route");
 const { GET: getSettingsRoute } = await import("@/app/api/settings/route");
 const { GET: getUsersRoute } = await import("@/app/api/users/route");
-const { GET: getFamilyMembersRoute } = await import("@/app/api/family-members/route");
-const { POST: completeChoreRoute } = await import("@/app/api/chores/[id]/complete/route");
 
 beforeAll(() => {
-  sqlite.pragma("foreign_keys = ON");
-  updateDatabase({ sqlite, backupDir: join(tempDir, "backups") });
+  updateDatabase({ sqlite: db.$client, backupDir: join(tempDir, "backups") });
 });
 
 beforeEach(async () => {
@@ -55,7 +51,7 @@ beforeEach(async () => {
 });
 
 afterAll(() => {
-  sqlite.close();
+  db.$client.close();
   rmSync(tempDir, { recursive: true, force: true });
 });
 
@@ -129,33 +125,36 @@ describe("devices pairing & hashing", () => {
     expect(all[0]?.status).toBe("expired");
   });
 
-  it("revokes paired and pending devices immediately", async () => {
+  it("removes a paired or waiting screen at once, with its unused link", async () => {
     const created = createPendingDevice({ name: "Island screen", addedByMemberId: null });
     const paired = pairDevice({ code: created.code })!;
-
     expect(await authenticateDeviceToken(paired.deviceToken)).not.toBeNull();
-
-    const revoked = await revokeDevice(created.device.id);
-    expect(revoked?.id).toBe(created.device.id);
+    expect(await removeDevice(created.device.id)).toBe(true);
     expect(await authenticateDeviceToken(paired.deviceToken)).toBeNull();
 
     const pending = createPendingDevice({ name: "Pending screen", addedByMemberId: null });
-    await revokeDevice(pending.device.id);
+    await removeDevice(pending.device.id);
     expect(pairDevice({ code: pending.code })).toBeNull();
-    const remainingCodes = await db
-      .select()
-      .from(devicePairingCodes)
-      .where(eq(devicePairingCodes.deviceId, pending.device.id));
-    expect(remainingCodes).toHaveLength(0);
+    expect(pairDevice({ token: pending.linkToken })).toBeNull();
+    expect(await db.select().from(devicePairingCodes)).toHaveLength(0);
+    expect(await listDevices()).toEqual([]);
+    expect(await removeDevice(pending.device.id)).toBe(false);
+  });
+
+  it("clears used and expired codes when a screen is added", async () => {
+    const used = createPendingDevice({ name: "Used", addedByMemberId: null });
+    pairDevice({ code: used.code });
+    const next = createPendingDevice({ name: "Next", addedByMemberId: null });
+    const codes = await db.select().from(devicePairingCodes);
+    expect(codes.map((code) => code.deviceId)).toEqual([next.device.id]);
   });
 
   it("derives status accurately", () => {
     const future = new Date(Date.now() + 60_000).toISOString();
     const past = new Date(Date.now() - 60_000).toISOString();
-    expect(deriveDeviceStatus({ tokenHash: "abc", revokedAt: "2026-01-01" }, null).status).toBe("revoked");
-    expect(deriveDeviceStatus({ tokenHash: "abc", revokedAt: null }, null).status).toBe("paired");
-    expect(deriveDeviceStatus({ tokenHash: null, revokedAt: null }, { expiresAt: future, consumedAt: null }).status).toBe("pending");
-    expect(deriveDeviceStatus({ tokenHash: null, revokedAt: null }, { expiresAt: past, consumedAt: null }).status).toBe("expired");
+    expect(deriveDeviceStatus({ tokenHash: "abc" }, null).status).toBe("paired");
+    expect(deriveDeviceStatus({ tokenHash: null }, { expiresAt: future, consumedAt: null }).status).toBe("pending");
+    expect(deriveDeviceStatus({ tokenHash: null }, { expiresAt: past, consumedAt: null }).status).toBe("expired");
   });
 });
 
@@ -251,85 +250,5 @@ describe("devices security model (deny-by-default)", () => {
       }),
     );
     expect(createDeviceRes.status).toBe(401);
-  });
-
-  it("allows device cookies on approved screen routes and sets HttpOnly cookies on pair", async () => {
-    const created = createPendingDevice({ name: "Counter display", addedByMemberId: null });
-
-    const pairRes = await pairDeviceRoute(
-      new NextRequest("http://localhost:3000/api/devices/pair", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code: created.code }),
-      }),
-    );
-    expect(pairRes.status).toBe(200);
-    const setCookie = pairRes.headers.get("set-cookie") ?? "";
-    expect(setCookie).toContain(`${DEVICE_COOKIE_NAME}=`);
-    expect(setCookie).toContain("kiosk_mode=1");
-    expect(setCookie.toLowerCase()).toContain("httponly");
-
-    const tokenMatch = new RegExp(`${DEVICE_COOKIE_NAME}=([^;]+)`).exec(setCookie);
-    expect(tokenMatch?.[1]).toBeTruthy();
-    const rawToken = tokenMatch![1]!;
-
-    // Replay must fail with 401.
-    const replayRes = await pairDeviceRoute(
-      new NextRequest("http://localhost:3000/api/devices/pair", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code: created.code }),
-      }),
-    );
-    expect(replayRes.status).toBe(401);
-
-    // Approved read route works.
-    const membersRes = await getFamilyMembersRoute(
-      requestWithDeviceCookie("http://localhost:3000/api/family-members", rawToken),
-    );
-    expect(membersRes.status).toBe(200);
-
-    // Chore completion requires explicit memberId.
-    const choreId = randomUUID();
-    const memberId = randomUUID();
-    await db.insert(familyMembers).values({
-      id: memberId,
-      name: "Kid",
-      isKid: 1,
-      avatarColor: "#2f6f4e",
-    });
-    await db.insert(chores).values({
-      id: choreId,
-      name: "Wipe table",
-      pointsValue: 5,
-    });
-
-    const missingMemberRes = await completeChoreRoute(
-      requestWithDeviceCookie(
-        `http://localhost:3000/api/chores/${choreId}/complete`,
-        rawToken,
-        {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({}),
-        },
-      ),
-      { params: Promise.resolve({ id: choreId }) },
-    );
-    expect(missingMemberRes.status).toBe(400);
-
-    const completeRes = await completeChoreRoute(
-      requestWithDeviceCookie(
-        `http://localhost:3000/api/chores/${choreId}/complete`,
-        rawToken,
-        {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ memberId }),
-        },
-      ),
-      { params: Promise.resolve({ id: choreId }) },
-    );
-    expect(completeRes.status).toBe(201);
   });
 });

@@ -232,6 +232,7 @@ Seed of `docs/qa/browser-checklist.md` (task A7). Check every route at desktop 1
 | `/family` | Members with icons and colours | |
 | `/profile` | Avatar (Gravatar or initials), name, email | |
 | `/settings` (every section) | AI providers, notifications, units, kiosk, integrations | Secrets never shown in plain text |
+| `/pair` | The page a setup link from Settings opens on a new kitchen screen | Works signed out |
 | `/users` | The user list with roles | Hidden from `household_member` |
 | `/kiosk` | Not a page: sets the kiosk cookie and redirects to `/dashboard` with the trimmed nav; `/kiosk/exit` clears it | Tap targets at least 56px; readable from across a room at tablet size |
 

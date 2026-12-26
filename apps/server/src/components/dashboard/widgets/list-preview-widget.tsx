@@ -65,7 +65,7 @@ export function ListPreviewWidget({
         </CardHeader>
         <CardContent className="min-h-0 flex-1 space-y-2 overflow-y-auto">
           {isScreen ? (
-            <p className="text-sm text-muted-foreground">Sign in on another device to choose a list for this widget</p>
+            <p className="text-sm text-muted-foreground">Choose a list for this widget on another device</p>
           ) : lists.length === 0 ? (
             <p className="text-sm text-muted-foreground">No lists yet. Create one on the Lists page</p>
           ) : (
