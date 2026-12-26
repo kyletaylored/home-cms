@@ -1,0 +1,16 @@
+---
+import Default from "@astrojs/starlight/components/EditLink.astro";
+import { markdownPath } from "../../lib/markdown";
+import { href } from "../../lib/site";
+
+const { id } = Astro.locals.starlightRoute;
+---
+
+<Default />
+{id !== "404" && <a href={href(markdownPath(id))}>View as Markdown</a>}
+
+<style>
+  a {
+    color: inherit;
+  }
+</style>

@@ -198,7 +198,7 @@ Tracking issue: [#66](https://github.com/kyletaylored/home-cms/issues/66)
 | # | Task | Owner | Done when |
 |---|---|---|---|
 | [F1](https://github.com/kyletaylored/home-cms/issues/62) ∥ | Clean up the PRD: mark shipped phases, remove the dead checkboxes, move what's planned into a roadmap page, mark the chores spec as implemented | docs | The site builds |
-| [F2](https://github.com/kyletaylored/home-cms/issues/63) ∥ | Docs site: new hero copy (family-hub positioning) and real screenshots. Capture them with a Playwright script against the demo data, so they can be regenerated | docs, test | No placeholder left in `Hero.astro` |
+| [F2](https://github.com/kyletaylored/home-cms/issues/63) ∥ ✅ | Docs site: new hero copy (family-hub positioning) and real screenshots. Capture them with a Playwright script against the demo data, so they can be regenerated | docs, test | No placeholder left in `Hero.astro` |
 | [F3](https://github.com/kyletaylored/home-cms/issues/64) | Set versions to `1.0.0` and set up generated release notes or a CHANGELOG | api | |
 | [F4](https://github.com/kyletaylored/home-cms/issues/65) 👤 | Tag `v1.0.0`, and point TrueNAS at the `:1` tag | Kyle | The family install runs 1.0 |
 

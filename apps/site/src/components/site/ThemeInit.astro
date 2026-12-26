@@ -1,0 +1,11 @@
+{/* Sets the theme before the first paint. The key is Starlight's, so a choice made here holds in the docs too. */}
+<script is:inline>
+  (() => {
+    let stored = "";
+    try {
+      stored = localStorage.getItem("starlight-theme") || "";
+    } catch {}
+    document.documentElement.dataset.theme =
+      stored || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  })();
+</script>

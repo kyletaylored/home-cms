@@ -1,49 +1,36 @@
 ---
-title: Recipe Library
-description: Storing, searching, and organizing your family's recipes.
+title: Recipes
+description: Add recipes by hand, from a web page or with AI, find them again, and give them photos.
 ---
 
-The recipe library is the foundation everything else builds on — the planner, shopping list, and
-kids mode all pull from it.
+Your recipes feed the [planner](/features/meal-planner/), the [shopping list](/features/shopping-list/) and
+[Kids Mode](/features/kids-mode/). A few easy ones are there from the start. Adding and changing recipes needs the Family
+manager role.
 
-## Adding a recipe
+## Add a recipe
 
-Create recipes manually with name, description, servings, prep/cook time, a complexity rating from
-1 (open and heat) to 5 (advanced technique), cuisine, and food groups. Ingredients are added via a
-debounced autocomplete backed by a built-in catalog of common ingredients — pick an existing one or
-add a new catalog entry inline.
+Select **New recipe** and either fill in the form or start from something that exists:
 
-## Components
+- **Import from URL** reads a recipe from a public web page into the form, for you to check and save. If the page has no
+  recipe data that Home CMS can read, **Read this page with AI** sends the page's text to your AI provider instead.
+- **Generate with AI**, on the Recipes page, writes one from a description. See [AI recipes](/features/ai-generation/).
 
-Recipes can be broken into components — for example a "Honey garlic chicken" protein component,
-a "Steamed rice" grain-base component, and an "Extra glaze" sauce component. This keeps
-ingredient lists organized for recipes with multiple parts.
+Complexity runs from 1 (open and heat) to 5 (advanced). Pick ingredients from the built-in list, or add your own.
 
-## Search and filters
+A recipe can have parts, such as the chicken, the rice and the glaze, each with its own ingredients.
 
-The recipe list supports search by name, and filters by cuisine, complexity range, and
-kid-friendliness. Results are paginated.
+## Find a recipe
 
-## Avoidance flags
+Search by name, or filter by cuisine and by kid-friendly. Each recipe shows a flag for anyone who avoids or dislikes
+something in it, based on the foods noted on the [Family](/features/family/) page.
 
-Every recipe shown in the library is checked against each family member's avoidances (see
-[Meal Planner](/features/meal-planner/)) and flagged inline — a red flag for hard "avoid" and an
-amber flag for "dislike."
+## Photos
 
-## Cover photos
+Open a recipe and select **Change photo** to upload one (JPEG, PNG or WebP, up to 5 MB) or search stock photos. The search
+needs a free [Pexels API key](https://www.pexels.com/api/), which an admin saves in Settings.
 
-Open a recipe and use **Change photo** to give it a cover image, either by searching stock photos
-(configure a free [Pexels](https://www.pexels.com/api/) API key under Settings → Recipe photos) or
-uploading your own JPEG, PNG, or WebP (up to 5MB). Recipes without a photo show a leaf placeholder
-instead — a photo is never required.
+With a key saved, **Fetch missing images** on the Recipes page finds a photo for up to 50 recipes at a time.
 
-## Who added it
+## Ratings
 
-Recipes and ratings show who they're attributed to — an "Added by" line on the recipe detail page,
-and a "Rated by" selector when logging a rating — using the household roster managed on the
-[Family](/features/family/) page.
-
-## What's next?
-
-- [Meal Planner](/features/meal-planner/)
-- [AI Generation](/features/ai-generation/)
+Rate a recipe after you cook it, and say who rated it and when. The planner uses the date to avoid repeats.

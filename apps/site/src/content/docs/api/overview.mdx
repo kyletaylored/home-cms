@@ -1,64 +1,95 @@
 ---
-title: API Overview
-description: Conventions shared by every Home CMS REST API endpoint.
+title: API overview
+description: How to sign in to the Home CMS REST API, and the roles, response format and error codes all endpoints share.
+sidebar:
+  label: Overview
 ---
 
-Home CMS's REST API is what both the web UI and mobile app use — there's no separate "internal"
-API, so anything the apps can do, you can do directly.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Base path
+The web and mobile apps use this same REST API, so anything they can do, your own scripts can do too. Every path starts
+with `/api/` on your server, for example `http://192.168.1.50:4663/api/recipes`.
 
-All routes are under `/api/`.
+[Endpoints](/api/endpoints/) lists them all. A running server also describes itself at `/api/openapi.json`, in OpenAPI 3.1.
 
-## Authentication
+## Sign in
 
-Every route requires `Authorization: Bearer {accessToken}` **except** `/api/auth/*`, `/api/health`,
-`/api/google-auth/*` (OAuth redirect flows, which run before an app token exists), and
-`/api/uploads/*` (publicly readable recipe photos). See [Authentication](/api/authentication/) for
-how to obtain a token.
+Send a username (or email address) and password, and use the access token you get back in the `Authorization` header:
+
+<Tabs syncKey="os">
+<TabItem label="Linux, macOS or NAS">
+
+```bash
+curl -s http://localhost:4663/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "alex", "password": "your-password"}'
+
+curl -s http://localhost:4663/api/recipes -H "Authorization: Bearer <accessToken>"
+```
+
+</TabItem>
+<TabItem label="Windows (PowerShell)">
+
+```powershell
+$body = @{ username = "alex"; password = "your-password" } | ConvertTo-Json
+$login = Invoke-RestMethod http://localhost:4663/api/auth/login -Method Post -ContentType "application/json" -Body $body
+
+Invoke-RestMethod http://localhost:4663/api/recipes -Headers @{ Authorization = "Bearer $($login.data.accessToken)" }
+```
+
+</TabItem>
+</Tabs>
+
+The sign-in response is:
+
+```json
+{ "data": { "accessToken": "...", "refreshToken": "..." }, "error": null }
+```
+
+An access token lasts 1 hour by default. Before it runs out, send the refresh token to `POST /api/auth/refresh` as
+`{ "refreshToken": "..." }`. You get a new pair, and the old refresh token stops working.
+
+These need no token: signing in, refreshing, signing out, password resets, the Google sign-in redirects, `/api/health`,
+`/api/openapi.json` and uploaded photos under `/api/uploads/`.
 
 ## Roles
 
-Every login has one role: `admin` (full access, including settings and user management),
-`family_manager` (can create/edit/delete recipes, family members, and catalog items, and trigger
-autofill/calendar sync), or `household_member` (everything else — viewing, rating, day-to-day
-meal-plan changes, kids-picks, profile self-edit). A request from a role below what an endpoint
-requires gets `FORBIDDEN`. See [User management](/api/authentication/#user-management-admin-only)
-to create logins and assign roles.
+| Role | Can do |
+| --- | --- |
+| `household_member` | View everything, change the meal plan, tick off chores and lists, rate recipes, edit their own profile |
+| `family_manager` | Also manage recipes, family members, chores and rewards, fill the week, and publish to Google Calendar |
+| `admin` | Also change settings, manage logins, and run backups |
 
-## Response envelope
+A request that needs a higher role gets `FORBIDDEN`.
 
-Every response — success or failure — uses the same shape:
+## Response format
+
+JSON responses all have the same shape, and one of the two fields is always `null`. Only downloads, photos and
+`/api/openapi.json` come as they are.
 
 ```json
-{ "data": <payload or null>, "error": { "code": "ERROR_CODE", "message": "Human message" } | null }
+{ "data": null, "error": { "code": "NOT_FOUND", "message": "Recipe not found" } }
+```
+
+Lists that come in pages put the page inside `data`. Ask for one with `page` and `limit` (at most 100):
+
+```json
+{ "data": { "items": [], "total": 42, "page": 1, "limit": 20 }, "error": null }
 ```
 
 ## Error codes
 
-| Code                | Meaning                                              |
-| ------------------- | ----------------------------------------------------- |
-| `UNAUTHORIZED`       | Missing, invalid, or expired token                    |
-| `FORBIDDEN`          | Authenticated but not allowed to perform this action  |
-| `NOT_FOUND`          | The requested resource doesn't exist                  |
-| `VALIDATION_ERROR`   | Request body failed schema validation                 |
-| `CONFLICT`           | The request conflicts with existing state             |
-| `INTERNAL`           | An unexpected server error                            |
-| `AI_NOT_CONFIGURED`  | No Gemini API key is set                              |
-| `AI_PARSE_FAILED`    | The AI response couldn't be parsed or validated       |
-| `IMAGES_NOT_CONFIGURED` | No Pexels API key is set, or the search failed     |
-| `CALENDAR_ERROR`     | Google Calendar isn't linked, or the API call failed  |
-| `SETUP_REQUIRED`     | The server hasn't completed initial setup             |
-
-## Pagination
-
-Paginated endpoints return:
-
-```json
-{ "items": [...], "total": 42, "page": 1, "limit": 20 }
-```
-
-## What's next?
-
-- [Authentication](/api/authentication/)
-- [Recipes](/api/recipes/)
+| Code | Meaning |
+| --- | --- |
+| `UNAUTHORIZED` | The token is missing, invalid or expired |
+| `FORBIDDEN` | Your role can't do this |
+| `NOT_FOUND` | It doesn't exist |
+| `VALIDATION_ERROR` | Something in the request is missing or wrong |
+| `CONFLICT` | It clashes with something that exists, such as a username that is taken |
+| `INTERNAL` | An unexpected server error |
+| `AI_NOT_CONFIGURED` | No key is saved for the active AI provider, or the provider refused the request |
+| `AI_PARSE_FAILED` | The AI's answer couldn't be read |
+| `RECIPE_IMPORT_FAILED` | No recipe could be read from that web address |
+| `IMAGES_NOT_CONFIGURED` | No Pexels key is saved, or the search failed |
+| `CALENDAR_ERROR` | Google Calendar isn't connected, or Google refused the request |
+| `PIN_LOCKED` | Too many wrong PINs. The `Retry-After` header says how many seconds to wait |

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Leaf } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BrandMark } from "@/components/brand-mark";
 import { UserAvatar } from "@/components/user-avatar";
 
-/** The desktop and tablet rail: the leaf mark, then the navigation. The app layout decides when it shows. */
+/** The desktop and tablet rail: the logo mark, then the navigation. The app layout decides when it shows. */
 export function AppSidebar({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
     // sticky + h-screen pins the rail to the viewport height, independent of how tall the scrollable
@@ -14,12 +14,7 @@ export function AppSidebar({ className, children }: { className?: string; childr
         className,
       )}
     >
-      <div
-        className="mb-6 flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground"
-        aria-hidden
-      >
-        <Leaf className="h-5 w-5" strokeWidth={1.75} />
-      </div>
+      <BrandMark className="mb-6 h-10 w-10 shrink-0" />
       {children}
     </aside>
   );
@@ -48,7 +43,7 @@ export function AppHeader({
     <>
       <header className="flex h-14 items-center justify-between border-b bg-card px-4 md:hidden">
         <p className="flex min-w-0 items-center gap-2 truncate font-medium">
-          <Leaf className="h-4 w-4 text-primary" aria-hidden /> {householdName}
+          <BrandMark className="h-5 w-5 shrink-0" /> {householdName}
         </p>
         <div className="flex items-center gap-1">
           <Link
@@ -65,7 +60,7 @@ export function AppHeader({
           until search exists. */}
       <header className="hidden h-14 items-center justify-between gap-3 border-b bg-card px-6 md:flex">
         <p className="flex items-center gap-2 text-base font-medium">
-          <Leaf className="h-4 w-4 text-primary" aria-hidden /> {householdName}
+          <BrandMark className="h-5 w-5 shrink-0" /> {householdName}
         </p>
         <div className="flex items-center gap-2">
           {notifications}

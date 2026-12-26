@@ -1,44 +1,50 @@
 ---
 title: Unraid
-description: Running Home CMS on Unraid via the Docker tab.
+description: Install Home CMS on Unraid, with Compose Manager or as a container on the Docker tab.
 ---
 
 import GenerateKey from '../../../components/docs/GenerateKey.astro';
 
-## Prerequisites
+## Before you start
 
 - Unraid 6.9 or later with the Docker service enabled (Settings → Docker)
-- SSH or terminal access via the Unraid web UI (Tools → Terminal) for the command-line path below
+- The Unraid terminal, which opens from the web page
 
 ## Find your server's local IP
 
-Your Unraid IP is shown on the Main tab, next to your server name (e.g. `192.168.1.60`).
+The Unraid web page shows your server's IP address next to its name, for example `192.168.1.60`.
 
-## Create the app data directory
+## Create the data folder
 
-Unraid convention keeps persistent container data under `/mnt/user/appdata`:
+Unraid keeps container data under `/mnt/user/appdata`:
 
 ```bash
 mkdir -p /mnt/user/appdata/home-cms/data
 ```
 
-## Generate your secrets
+The container runs as user `1001`, so that user must own the data folder:
 
-Run this once each for `JWT_SECRET`, `NEXTAUTH_SECRET` and `ENCRYPTION_KEY`, in the Unraid terminal or on your
-own computer, and keep the results:
+```bash
+chown -R 1001:1001 /mnt/user/appdata/home-cms/data
+```
+
+## Make your random keys
+
+Run this once each for `JWT_SECRET`, `NEXTAUTH_SECRET` and `ENCRYPTION_KEY`, in the Unraid terminal or on your own
+computer. Save `ENCRYPTION_KEY` in a password manager too.
 
 <GenerateKey />
 
 ## Add the container
 
-**Option A — Docker Compose (via the Compose Manager plugin):**
+### With Compose Manager
 
-Install "Compose Manager" from Community Applications, then create a new stack with:
+Install **Compose Manager** from Community Applications, then create a stack with:
 
 ```yaml
 services:
   home-cms:
-    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.4
+    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.5
     container_name: home-cms
     ports:
       - "4663:3000"
@@ -49,34 +55,35 @@ services:
       JWT_SECRET: your-generated-secret-here
       NEXTAUTH_SECRET: your-generated-secret-here
       ENCRYPTION_KEY: your-generated-hex-key-here
+      NEXTAUTH_URL: http://192.168.1.60:4663 # the address your family will type
     restart: unless-stopped
 ```
 
-**Option B — Docker tab, manual container:**
+### On the Docker tab
 
-Docker → Add Container, then set:
+Select **Add Container**, then set:
 
-- Repository: `ghcr.io/kyletaylored/home-cms:0.9.0-beta.4`
+- Repository: `ghcr.io/kyletaylored/home-cms:0.9.0-beta.5`
 - Port: `4663:3000` (host port, then container port)
 - Path: `/mnt/user/appdata/home-cms/data` → `/app/data`
 - Variables: `DATABASE_PATH=/app/data/home-cms.db`, `JWT_SECRET`, `NEXTAUTH_SECRET`,
-  `ENCRYPTION_KEY` (the three values you generated)
+  `ENCRYPTION_KEY` (the three values you generated), and `NEXTAUTH_URL` (the address your family will type, such as
+  `http://192.168.1.60:4663`)
 
 If another app already uses 4663, change the left number of the port (for example `"8080:3000"`) and use that number
 in the address. The right number stays 3000.
 
-## Access the web UI
+## Open it
 
-Visit `http://192.168.1.60:4663` from any device on your network (substitute your Unraid server's
-actual IP).
+Go to `http://192.168.1.60:4663`, with your server's own address, and follow the setup wizard.
 
 ## Updates
 
-Update the image tag to the new version (while on beta, see
-[Which image tag to use](/self-hosting/docker-compose/#which-image-tag-to-use)), then pull the new image and recreate
-the container from the Docker tab or your Compose stack. Home CMS updates its database when it starts, and saves a copy in `backups` in the data folder first. See
-[Updates](/self-hosting/docker-compose/#updates) for what to do if that fails or you want to go back.
+Change the image tag to the new version, then pull it and recreate the container, from the Docker tab
+or your Compose stack.
+[Updates](/self-hosting/docker-compose/#updates) explains what happens to your database, and what to do if it fails.
 
 ## What's next?
 
-- [Connecting the mobile app](/mobile-app/connecting/)
+- [Set up backups](/self-hosting/backups/)
+- [Put it on a kitchen screen](/features/kitchen-screen/)

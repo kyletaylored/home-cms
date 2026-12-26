@@ -1,33 +1,35 @@
 ---
-title: Connecting
-description: Connect the Home CMS mobile app to your self-hosted server.
+title: Mobile app
+description: What the Home CMS mobile app does, how to run it, and how to connect it to your server.
 ---
 
-The mobile app doesn't talk to any Home CMS-operated cloud service — it connects directly to
-the server you're running on your own network.
+The mobile app connects straight to your own server. It has the planner, recipes, shopping list, chores, rewards and
+[Kids Mode](/features/kids-mode/), for iPhone, iPad and Android.
 
-## Before you start
+:::note[Not in the app stores yet]
+For now you run it from the source code, as below. The web app works well on a phone and needs no install: open your
+server's address in the phone's browser.
+:::
 
-Make sure your server is running and reachable — visiting `http://<server-ip>:4663` in a phone
-browser on the same Wi-Fi network should show the login or setup page.
+## Run it from source
 
-## Connect from the app
+You need the [development setup](/contributing/getting-started/) on a computer. Then:
 
-1. Open the Home CMS app and tap **Connect to your server**
-2. Enter your server's address, e.g. `http://192.168.1.50:4663`
-3. Alternatively, tap **Scan QR code** and scan the QR code shown on the server's web settings page
-4. Enter your username and password
-5. Tap **Connect**
+```bash
+pnpm --filter mobile start
+```
 
-If the app reports "Server not reachable," double-check that your phone is on the same network as
-the server and that the port (default `4663`) isn't blocked by a firewall.
+The terminal shows how to open the app on a phone or in a simulator.
 
-## Switching servers
+## Connect to your server
 
-Open **Settings → Disconnect** in the app to clear the saved server and sign back in with a
-different one.
+Check first that `http://<your-server-ip>:4663` opens in the phone's browser on the same Wi-Fi network. Then, in the app:
 
-## What's next?
+1. Enter your server's address, such as `http://192.168.1.50:4663`.
+2. Enter your username and password.
+3. Select **Connect**.
 
-- [iOS](/mobile-app/ios/)
-- [Android](/mobile-app/android/)
+If it says **Server not reachable**, check that the phone is on the same network, that the port is right, and that a
+firewall isn't blocking it.
+
+To use another server, select **Disconnect** in the app's Settings.

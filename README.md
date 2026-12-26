@@ -38,8 +38,7 @@ This is a pnpm + Turborepo monorepo:
 
 [`AGENTS.md`](AGENTS.md) holds the rules for AI coding tools, and each app has its own `AGENTS.md` describing its
 conventions. `.claude/agents/*.md` define the specialist subagents this project was built with. See
-[`apps/site/src/content/docs/reference/prd.md`](apps/site/src/content/docs/reference/prd.md) (also
-published on the [docs site](https://kyletaylored.github.io/home-cms/reference/prd/)) for the
+[`docs/history/prd.md`](docs/history/prd.md) for the
 full engineering spec this project was built from, including every place the shipped build
 deviates from the original plan.
 

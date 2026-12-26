@@ -1,42 +1,84 @@
 ---
+import { href } from "../../lib/site";
+import Screen from "../site/Screen.astro";
+
 const features = [
   {
-    title: "Meal Planner",
-    description: "Drag recipes onto a weekly grid, auto-fill with one tap, and keep complexity in check on busy weeknights.",
+    title: "See the whole week",
+    text: "Events, meals, tasks and chores share one calendar. Everyone has a colour, so a glance tells you who is doing what.",
+    points: [
+      "Day, week, month and agenda views",
+      "Turn a photo of a flyer into an event, with your own AI key",
+      "Publish dinners to Google Calendar",
+    ],
+    doc: { label: "Calendar", path: "features/calendar/" },
+    screen: "calendar",
+    alt: "The shared calendar in week view, with meals, a soccer practice and a library task, each marked with a person's colour",
   },
   {
-    title: "Kids Mode",
-    description: "A locked-down, PIN-protected view where kids browse kid-friendly recipes and vote on what's for dinner.",
+    title: "Plan dinner once",
+    text: "Drop recipes on the week, or let Home CMS fill it. The shopping list adds itself up.",
+    points: [
+      "Skips food someone can't eat, and meals you logged as cooked in the last two weeks",
+      "Imports recipes from a web address",
+      "Everyone sees what has already been picked up",
+    ],
+    doc: { label: "Meal planner", path: "features/meal-planner/" },
+    screen: "recipes",
+    alt: "The recipe library, with photos of quesadillas, tuna mac and chicken bowls",
   },
   {
-    title: "Shopping List",
-    description: "Ingredients from your whole week's plan, aggregated and sorted into 'need to buy' and 'check pantry'.",
-  },
-  {
-    title: "Self-Hosted",
-    description: "Runs in a single Docker container on any home PC or NAS. Your data never leaves your network.",
-  },
-  {
-    title: "AI Generation",
-    description: "Describe a meal in plain English and get a full recipe — respecting every family member's avoidances.",
-  },
-  {
-    title: "Google Calendar",
-    description: "Publish your week's dinners to Google Calendar, complete with prep reminders and shopping notes.",
+    title: "Chores that get done",
+    text: "Children see today's chores as big cards and tap them off. Points or pocket money add up to rewards you choose.",
+    points: [
+      "Daily, weekly or one-off, for one person or taking turns",
+      "Cashing out needs the household PIN",
+      "Starter packs, so you don't begin with an empty page",
+    ],
+    doc: { label: "Chores and rewards", path: "features/chores-and-rewards/" },
+    screen: "rewards",
+    alt: "Rewards: each family member's balance, and rewards such as extra screen time and an ice cream trip",
   },
 ];
 ---
 
-<section id="features" class="mx-auto max-w-5xl scroll-mt-20 px-6 py-16">
-  <h2 class="text-center text-3xl font-bold text-gray-900">Everything a family meal plan needs</h2>
-  <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-    {
-      features.map((feature) => (
-        <div class="rounded-lg border border-gray-200 p-6">
-          <h3 class="font-semibold text-gray-900">{feature.title}</h3>
-          <p class="mt-2 text-sm text-gray-600">{feature.description}</p>
+<section id="features" class="shell scroll-mt-16 space-y-20 pt-24 sm:space-y-28 sm:pt-32">
+  <h2 class="sr-only">Features</h2>
+  {
+    features.map(({ title, text, points, doc, screen, alt }, i) => (
+      <div class="grid items-center gap-8 md:grid-cols-5 md:gap-12">
+        <div class:list={["md:col-span-2", { "md:order-last": i % 2 === 1 }]}>
+          <h3 class="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h3>
+          <p class="mt-3 text-muted-foreground">{text}</p>
+          <ul class="mt-5 space-y-2.5">
+            {points.map((point) => (
+              <li class="flex gap-3">
+                <svg viewBox="0 0 24 24" class="mt-1 size-4 flex-none text-primary-text" aria-hidden="true">
+                  <path
+                    d="M20 6 9 17l-5-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+          {doc && (
+            <p class="mt-5">
+              <a href={href(doc.path)} class="link">
+                {doc.label}
+              </a>
+            </p>
+          )}
         </div>
-      ))
-    }
-  </div>
+        <div class="md:col-span-3">
+          <Screen slug={screen} width={1280} alt={alt} sizes="(min-width: 1200px) 690px, (min-width: 768px) 56vw, 92vw" crop="2 / 1" phone />
+        </div>
+      </div>
+    ))
+  }
 </section>
