@@ -1,0 +1,34 @@
+---
+// The mark and the name. Every page's header and footer uses this one, so a new logo is one change here.
+import { SITE_NAME, href } from "../../lib/site";
+---
+
+<a class="logo" href={href()} aria-label={`${SITE_NAME} home`}>
+  <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+    <rect width="32" height="32" rx="8" fill="var(--primary)"></rect>
+    <path
+      d="M16 6c6 0 10 4 10 10 0 6-4 10-10 10-1 0-2-.1-2-.1S6 22 6 16c0-6 4-10 10-10Z"
+      fill="var(--primary-light)"></path>
+    <path d="M16 8c0 8 0 14-6.5 16.5" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round"
+    ></path>
+  </svg>
+  <span>{SITE_NAME}</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    color: var(--foreground);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  svg {
+    flex: none;
+  }
+</style>

@@ -1,41 +1,17 @@
 ---
-// @astrojs/tailwind is configured with applyBaseStyles: false (so Tailwind's
-// reset doesn't fight Starlight's own component styles on the docs pages) —
-// which also means nothing anywhere else in the project imports a stylesheet
-// containing the @tailwind directives, so nothing ever got compiled. This
-// page is the only place that uses Tailwind utility classes, so it imports
-// its own entry point directly.
-import "../styles/tailwind.css";
-import SiteHeader from "../components/landing/SiteHeader.astro";
-import Hero from "../components/landing/Hero.astro";
 import Features from "../components/landing/Features.astro";
-import HowItWorks from "../components/landing/HowItWorks.astro";
-import SelfHostingCTA from "../components/landing/SelfHostingCTA.astro";
-import MobileSection from "../components/landing/MobileSection.astro";
-import SiteFooter from "../components/landing/SiteFooter.astro";
-
-const base = import.meta.env.BASE_URL;
+import Hero from "../components/landing/Hero.astro";
+import KitchenScreen from "../components/landing/KitchenScreen.astro";
+import SelfHosting from "../components/landing/SelfHosting.astro";
+import Page from "../layouts/Page.astro";
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-    <title>Home CMS — Meal planning for real families</title>
-    <meta
-      name="description"
-      content="Self-hosted family meal planning: weekly planner, kids mode, shopping lists, AI recipe generation, and Google Calendar sync."
-    />
-  </head>
-  <body class="font-sans text-gray-900">
-    <SiteHeader />
-    <Hero />
-    <Features />
-    <HowItWorks />
-    <SelfHostingCTA />
-    <MobileSection />
-    <SiteFooter />
-  </body>
-</html>
+<Page
+  title="Home CMS: a self-hosted family calendar, meal planner and chore board"
+  description="A free, open-source family hub you run at home: shared calendar, meal planner, shopping list, chores, rewards and a kitchen screen, with no subscription."
+>
+  <Hero />
+  <Features />
+  <KitchenScreen />
+  <SelfHosting />
+</Page>

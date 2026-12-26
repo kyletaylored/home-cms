@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@astrojs/react";
 import { satteri } from "@astrojs/markdown-satteri";
 import { fileURLToPath } from "node:url";
+import { designTokens } from "./integrations/design-tokens.mjs";
 
 // The design system page (src/pages/design.astro) renders the web app's real components, so "@/" points
 // into apps/server/src the way it does there, and next/link becomes a plain anchor.
@@ -40,13 +41,32 @@ export default defineConfig({
   integrations: [
     react(),
     starlight({
-      title: "🏡 Home CMS",
-      description: "Self-hosted family hub — planning, calendar, and more",
+      title: "Home CMS",
+      description: "A self-hosted family hub: calendar, meals, chores, rewards and lists.",
       favicon: "/favicon.svg",
-      social: [
-        { icon: 'github', label: 'GitHub', href: "https://github.com/kyletaylored/home-cms" }
-      ],
-      customCss: ["./src/styles/custom.css"],
+      customCss: ["./src/styles/tokens.css", "./src/styles/base.css", "./src/styles/docs.css"],
+      components: {
+        Header: "./src/components/starlight/Header.astro",
+        Footer: "./src/components/starlight/Footer.astro",
+        MobileMenuFooter: "./src/components/starlight/MobileMenuFooter.astro",
+      },
+      expressiveCode: {
+        themes: ["github-dark-default", "github-light-default"],
+        styleOverrides: {
+          borderRadius: "var(--radius-control)",
+          borderColor: "var(--border)",
+          codeBackground: "var(--card)",
+          frames: {
+            frameBoxShadowCssValue: "none",
+            terminalBackground: "var(--card)",
+            terminalTitlebarBackground: "var(--secondary)",
+            terminalTitlebarBorderBottomColor: "var(--border)",
+            editorBackground: "var(--card)",
+            editorActiveTabBackground: "var(--card)",
+            editorTabBarBackground: "var(--secondary)",
+          },
+        },
+      },
       sidebar: [
         {
           label: "Getting Started",
@@ -92,7 +112,7 @@ export default defineConfig({
     }),
   ],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [designTokens(), tailwindcss()],
     resolve: {
       alias: [
         { find: /^@\//, replacement: `${serverSrc}/` },

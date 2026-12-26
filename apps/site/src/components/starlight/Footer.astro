@@ -1,0 +1,16 @@
+---
+import Default from "@astrojs/starlight/components/Footer.astro";
+import SiteFooter from "../site/SiteFooter.astro";
+---
+
+<Default />
+<div class="wrap"><SiteFooter /></div>
+
+<style>
+  .wrap {
+    margin-top: 3rem;
+  }
+  .wrap :global(.inner) {
+    padding-inline: 0;
+  }
+</style>

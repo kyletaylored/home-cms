@@ -1,0 +1,152 @@
+/* Starlight on the marketing site's look: its variables point at the shared tokens, which already switch between
+ * light and dark. Starlight's own styles sit in cascade layers, so anything here wins without !important. */
+:root,
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  --sl-font: var(--font-sans);
+
+  /* Starlight's names describe dark mode: "white" is the strongest text colour and "black" the page. */
+  --sl-color-white: var(--foreground);
+  --sl-color-gray-1: var(--foreground);
+  --sl-color-gray-2: var(--foreground);
+  --sl-color-gray-3: var(--muted-foreground);
+  --sl-color-gray-4: var(--muted-foreground);
+  --sl-color-gray-5: var(--input);
+  --sl-color-gray-6: var(--secondary);
+  --sl-color-gray-7: var(--card);
+  --sl-color-black: var(--background);
+
+  --sl-color-accent-low: var(--primary-light);
+  --sl-color-accent: var(--primary);
+  --sl-color-accent-high: var(--primary-text);
+  --sl-color-text: var(--foreground);
+  --sl-color-text-accent: var(--primary-text);
+  --sl-color-text-invert: var(--primary-foreground);
+  --sl-color-bg: var(--background);
+  --sl-color-bg-nav: var(--card);
+  --sl-color-bg-sidebar: var(--background);
+  --sl-color-bg-inline-code: var(--secondary);
+  --sl-color-bg-accent: var(--primary);
+  --sl-color-hairline-light: var(--border);
+  --sl-color-hairline: var(--border);
+  --sl-color-hairline-shade: var(--border);
+
+  /* Asides: notes and cautions are neutral with an icon, tips use the accent, danger uses destructive text. */
+  --sl-color-blue-low: var(--card);
+  --sl-color-blue: var(--muted-foreground);
+  --sl-color-blue-high: var(--foreground);
+  --sl-color-orange-low: var(--card);
+  --sl-color-orange: var(--foreground);
+  --sl-color-orange-high: var(--foreground);
+  --sl-color-purple-low: var(--card);
+  --sl-color-purple: var(--primary);
+  --sl-color-purple-high: var(--primary-text);
+  --sl-color-red-low: var(--card);
+  --sl-color-red: var(--destructive);
+  --sl-color-red-high: var(--destructive);
+
+  --sl-text-h1: 2.25rem;
+  --sl-text-h2: 1.5rem;
+  --sl-text-h3: 1.1875rem;
+  --sl-text-h4: 1rem;
+  --sl-line-height: 1.7;
+  --sl-line-height-headings: 1.25;
+  --sl-sidebar-width: 17.5rem;
+  --sl-nav-height: 4rem;
+  --sl-shadow-sm: none;
+  --sl-shadow-md: none;
+}
+
+:root {
+  scroll-padding-top: calc(var(--sl-nav-height) + 1.5rem);
+}
+
+h1,
+.sl-markdown-content :is(h1, h2, h3, h4) {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.sl-markdown-content :is(h3, h4) {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.sl-markdown-content :is(strong, b) {
+  font-weight: 600;
+}
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)) {
+  margin-top: 2.25rem;
+}
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6) + :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 1.25rem;
+}
+
+/* One page, not a stack of ruled panels. */
+.content-panel + .content-panel {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* Sidebar and table of contents */
+.sidebar-content .large {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+}
+.sidebar-content a {
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+}
+.sidebar-content a:hover {
+  color: var(--foreground);
+  background: var(--secondary);
+}
+.sidebar-content :is([aria-current="page"], [aria-current="page"]:hover) {
+  background: var(--primary-light);
+  color: var(--primary-text);
+  font-weight: 500;
+}
+.right-sidebar h2 {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+}
+
+/* Asides as quiet cards with a hairline, not coloured edge bars. */
+.starlight-aside {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.25rem;
+}
+.starlight-aside--danger {
+  border-color: color-mix(in oklab, var(--destructive) 45%, transparent);
+}
+.starlight-aside__title {
+  font-size: var(--sl-text-base);
+  font-weight: 600;
+}
+
+.sl-markdown-content :is(code):not(:where(pre *, .not-content *)) {
+  border-radius: var(--radius-tag);
+}
+.sl-markdown-content img:not(:where(.not-content *)) {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.sl-markdown-content table:not(:where(.not-content *)) {
+  font-size: var(--sl-text-sm);
+}
+
+.pagination-links a {
+  border-radius: var(--radius-card);
+  border-color: var(--border);
+  background: var(--card);
+}
+.pagination-links .link-title {
+  font-size: var(--sl-text-lg);
+  font-weight: 500;
+}
+.pagination-links a:hover {
+  background: var(--secondary);
+}
+
+site-search button[data-open-modal] {
+  border-radius: var(--radius-control);
+}
