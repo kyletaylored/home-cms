@@ -76,6 +76,19 @@ describe("PUT /api/settings/calendar-sync", () => {
     expect((await put(token, { enabled: true, calendarId: "family" })).status).toBe(409);
   });
 
+  it("holds off a new time zone while a sync is running, but not other settings", async () => {
+    const { token } = await admin();
+    const patch = (body: Record<string, string>) =>
+      settingsRoute.PATCH(request("/api/settings", "PATCH", token, body));
+    await setSetting(SETTING_KEYS.HOUSEHOLD_TIMEZONE, "UTC");
+    await db.insert(scheduledJobs).values({ id: "calendar-sync", lastStatus: "running" });
+    expect((await patch({ household_timezone: "America/Chicago" })).status).toBe(409);
+    expect((await patch({ household_timezone: "UTC" })).status).toBe(200);
+    await db.delete(scheduledJobs);
+    expect((await patch({ household_timezone: "America/Chicago" })).status).toBe(200);
+    await setSetting(SETTING_KEYS.HOUSEHOLD_TIMEZONE, "UTC");
+  });
+
   it("is the only way to set the account and the calendar", async () => {
     const { token } = await admin();
     for (const key of [SETTING_KEYS.GCAL_SYNC_USER_ID, SETTING_KEYS.GCAL_SYNC_CALENDAR_ID]) {

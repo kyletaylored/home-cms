@@ -18,6 +18,7 @@ import { setSetting } from "@/lib/db/settings";
 import { FakeGoogleCalendar } from "@/test/fake-google-calendar";
 import { addDays } from "./dateRange";
 import { syncWeekToCalendar } from "./sync";
+import { followTimeZone } from "./followTimeZone";
 import { runSyncCycle } from "./syncEngine";
 import { turnOffCalendarSync, turnOnCalendarSync } from "./syncSettings";
 import { createRecipe } from "@/test/fixtures";
@@ -111,6 +112,54 @@ describe("two-way sync", () => {
     expect(await sync()).toEqual({ ran: true, reason: "pulled 0, pushed 0" });
     expect(await sync()).toEqual({ ran: true, reason: "pulled 0, pushed 0" });
     expect(google.events()).toHaveLength(4);
+  });
+
+  it("never changes or deletes a whole series that someone made from our event in Google", async () => {
+    const id = await addHere("Piano");
+    const other = await addHere("Swimming");
+    await sync();
+    const piano = google.find("Piano")!.id;
+    google.edit(piano, { recurrence: ["RRULE:FREQ=WEEKLY"] });
+    await sync();
+    expect((await shownHere()).filter((event) => event.title === "Piano")).toHaveLength(4);
+    expect((await here(id))!.googleEventId).toBe(`${piano}_0`);
+    await editHere(id, { deletedAt: new Date().toISOString() });
+    await sync();
+    expect(google.events().filter((event) => event.summary === "Piano")).toHaveLength(3);
+
+    // It became a series on another day, and the change here is made before a sync has seen that.
+    const swimming = google.find("Swimming")!.id;
+    await editHere(other, { deletedAt: new Date().toISOString() });
+    google.edit(swimming, { recurrence: ["RRULE:FREQ=WEEKLY"], ...timed(day(5)) });
+    await sync();
+    expect(google.events().find((event) => event.id === swimming)).toBeDefined();
+  });
+
+  it("makes no second event far ahead when Google's answer got lost", async () => {
+    await addHere("Birthday", day(150));
+    google.loseNextReply = true;
+    await expect(sync()).rejects.toThrow("fetch failed");
+    await sync();
+    expect(google.events()).toHaveLength(1);
+    expect((await shownHere())[0]!.googleEventId).toBe(google.events()[0]!.id);
+  });
+
+  it("goes on past an event with a date that can't be read", async () => {
+    await addHere("Odd", "2099-99-99", { startAt: "2099-99-99", endAt: "2099-99-99", allDay: 1 });
+    await addHere("Piano");
+    expect((await sync()).reason).toBe("pulled 0, pushed 1, 1 not accepted by Google");
+  });
+
+  it("moves synced events as soon as the time zone is saved, and leaves past ones alone in Google", async () => {
+    google.edit("g-soccer", { summary: "Soccer", ...timed(day(2)) });
+    const past = await addHere("Piano");
+    await sync();
+    await db.update(calendarEvents).set({ startAt: `${day(-9)}T16:00:00`, endAt: `${day(-9)}T17:00:00` }).where(eq(calendarEvents.id, past));
+    await sync();
+    await followTimeZone("UTC");
+    await setSetting(SETTING_KEYS.HOUSEHOLD_TIMEZONE, "UTC");
+    expect((await shownHere()).find((event) => event.title === "Soccer")!.startAt).toBe(`${day(2)}T21:00:00`);
+    expect((await sync()).reason).toBe("pulled 0, pushed 0");
   });
 
   it("makes no second event when Google's answer got lost", async () => {
@@ -479,6 +528,25 @@ describe("turning sync on and off", () => {
     }
     expect((await shownHere()).map((event) => event.title).sort()).toEqual(["Lunch", "Piano", "Return books"]);
     expect(google.events("family").map((event) => event.summary).sort()).toEqual(["Lunch", "Piano", "Return books"]);
+  });
+
+  it("takes over what happened while another calendar was in use", async () => {
+    await addHere("Birthday", day(100));
+    const moved = await addHere("Piano");
+    const deleted = await addHere("Swimming");
+    await sync();
+    await turnOnCalendarSync(ownerId, "work");
+    await sync();
+    google.edit(google.find("Piano")!.id, timed(day(4)));
+    await editHere(deleted, { deletedAt: new Date().toISOString() });
+    await sync();
+    await turnOnCalendarSync(ownerId, "family");
+    await sync();
+    await sync();
+    expect(google.events("family").map((event) => event.summary).sort()).toEqual(["Birthday", "Piano"]);
+    expect((await shownHere()).map((event) => event.title).sort()).toEqual(["Birthday", "Piano"]);
+    expect((await here(moved))!.startAt).toContain(day(4));
+    expect(await db.select().from(calendarSyncConflicts)).toMatchObject([{ keptSide: "google" }]);
   });
 
   it("keeps events of a removed family member when the calendar changes", async () => {

@@ -79,6 +79,12 @@ export class FakeGoogleCalendar {
       this.loseNextReply = false;
       throw new TypeError("fetch failed");
     }
+    // Changing or deleting one event of a series makes it an exception. The fake keeps the others as events of their own.
+    const series = calendar.get(eventId.split("_")[0]!);
+    if (!calendar.has(eventId) && series?.recurrence) {
+      for (const one of this.expand(series)) calendar.set(one.id, one);
+      calendar.delete(series.id);
+    }
     const event = calendar.get(eventId);
     if (!event) return new Response(null, { status: 404 });
     if (method === "GET") return Response.json(event);
@@ -102,9 +108,33 @@ export class FakeGoogleCalendar {
     return Response.json(this.edit(id, fields, calendarId));
   }
 
+  /** A repeating event is listed as its events, here four weekly ones, and not as itself. */
+  private expand({ recurrence, ...event }: Stored): Stored[] {
+    if (!recurrence) return [event];
+    const move = (time: Time, weeks: number) => {
+      const at = new Date(time.dateTime ?? time.date!);
+      at.setUTCDate(at.getUTCDate() + 7 * weeks);
+      return time.date ? { date: at.toISOString().slice(0, 10) } : { dateTime: at.toISOString() };
+    };
+    return [0, 1, 2, 3].map((week) => ({
+      ...event,
+      id: `${event.id}_${week}`,
+      recurringEventId: event.id,
+      start: move(event.start as Time, week),
+      end: move(event.end as Time, week),
+    }));
+  }
+
   private list(calendar: Map<string, Stored>, params: URLSearchParams): Response {
+    const property = params.get("privateExtendedProperty");
+    if (property) {
+      const found = [...calendar.values()].filter(
+        (event) => event.status !== "cancelled" && `homeCmsId=${event.extendedProperties?.private?.homeCmsId}` === property,
+      );
+      return Response.json({ items: found });
+    }
     const token = params.get("syncToken");
-    const items = [...calendar.values()].filter((event) => {
+    const items = [...calendar.values()].flatMap((event) => this.expand(event)).filter((event) => {
       if (token) return event.seq > Number(token);
       const start = event.start?.dateTime ?? event.start?.date ?? "";
       const end = event.end?.dateTime ?? event.end?.date ?? "";

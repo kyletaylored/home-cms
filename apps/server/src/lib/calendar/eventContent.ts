@@ -45,6 +45,10 @@ export function snapshotOf(event: EventContent, timeZone: string): string {
   ]);
 }
 
+export function contentOfSnapshot(snapshot: string): { startAt: string } {
+  return { startAt: (JSON.parse(snapshot) as string[])[3]! };
+}
+
 /** The same moment on the clock of another time zone. All-day dates don't move. */
 export function moveToZone(value: string, from: string, to: string): string {
   return value.length === 10 ? value : toWallTime(toInstant(value, from), to);

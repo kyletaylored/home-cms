@@ -483,7 +483,8 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
       "endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, " +
       "pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a " +
       "valid IANA time zone name, or when `custom_code` is longer than 50,000 characters. `custom_code` is HTML, scripts " +
-      "included, that the web app adds to its pages for everyone in the household.",
+      "included, that the web app adds to its pages for everyone in the household. A new `household_timezone` also moves synced " +
+      "calendar events to that clock, so it is refused with 409 while a calendar sync runs.",
     security: bearerAuth,
     request: { body: jsonBody(Schemas.UpdateSettings) },
     responses: {
@@ -491,6 +492,7 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
       400: commonErrors[400],
       401: commonErrors[401],
       403: commonErrors[403],
+      409: errorResponse("CONFLICT: the time zone can't change while the calendar syncs"),
     },
   });
 

@@ -16,6 +16,10 @@ export interface GoogleEvent {
   updated?: string; // RFC3339
   /** Ours: which event, meal or task in Home CMS this is (see homeCmsId). Google keeps it out of sight. */
   extendedProperties?: { private?: Record<string, string> };
+  /** Only on a repeating series itself, which the sync never links to: `listEvents` gives its events one by one. */
+  recurrence?: string[];
+  /** On one event of a repeating series: the id of the series. */
+  recurringEventId?: string;
   visibility?: "default" | "public" | "private" | "confidential";
 }
 
@@ -88,6 +92,16 @@ export async function listEvents(
 
   const json = await res.json();
   return { items: json.items ?? [], nextSyncToken: json.nextSyncToken, nextPageToken: json.nextPageToken };
+}
+
+/** The events we sent for one Home CMS id, however far ahead they are, and copies someone made of them. */
+export async function findEventsByHomeCmsId(accessToken: string, calendarId: string, id: string): Promise<GoogleEvent[]> {
+  const params = new URLSearchParams({ privateExtendedProperty: `homeCmsId=${id}` });
+  const res = await fetch(`${baseUrl(calendarId)}?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) throw await googleApiError("find event", res);
+  return (await res.json()).items ?? [];
 }
 
 /** Null when the calendar doesn't have it (any more). */

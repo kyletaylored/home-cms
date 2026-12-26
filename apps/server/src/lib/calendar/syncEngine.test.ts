@@ -21,6 +21,8 @@ vi.mock("@/lib/calendar/googleCalendarApi", async (importOriginal) => {
     ...actual,
     listEvents: (...args: unknown[]) => listEventsMock(...args),
     insertEvent: (...args: unknown[]) => insertEventMock(...args),
+    getEvent: async (_token: string, _calendar: string, id: string) => ({ id, status: "confirmed" }),
+    findEventsByHomeCmsId: async () => [],
     updateEvent: (...args: unknown[]) => updateEventMock(...args),
     deleteEvent: (...args: unknown[]) => deleteEventMock(...args),
   };

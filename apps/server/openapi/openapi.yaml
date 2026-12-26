@@ -17118,7 +17118,8 @@ paths:
         `household_timezone` is not a valid IANA time zone name, or when
         `custom_code` is longer than 50,000 characters. `custom_code` is HTML,
         scripts included, that the web app adds to its pages for everyone in the
-        household.
+        household. A new `household_timezone` also moves synced calendar events
+        to that clock, so it is refused with 409 while a calendar sync runs.
       security:
         - bearerAuth: []
       requestBody:
@@ -17217,6 +17218,29 @@ paths:
                       code:
                         type: string
                         example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "409":
+          description: "CONFLICT: the time zone can't change while the calendar syncs"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
                       message:
                         type: string
                     required:

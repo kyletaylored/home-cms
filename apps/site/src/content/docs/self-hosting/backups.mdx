@@ -77,6 +77,9 @@ This works on the same machine or a new one. **It replaces everything now in Hom
    docker compose up -d
    ```
 
+**Two copies of Home CMS:** if the old one still runs, turn off [Google Calendar sync](/features/calendar/#sync-with-google-calendar)
+in one of them. A backup holds the sync settings too, and two copies would keep undoing each other's changes in Google.
+
 **Without Docker:** stop the server, delete `home-cms.db-wal` and `home-cms.db-shm` from the data folder, extract
 `home-cms.db` and `uploads/` from the backup into it, and start the server again.
 
