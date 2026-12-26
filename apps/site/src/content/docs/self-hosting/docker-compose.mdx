@@ -1,19 +1,19 @@
 ---
 title: Docker Compose
-description: The full docker-compose reference for self-hosting Home CMS.
+description: "Reference for running Home CMS with Docker Compose: the full file, image tags, environment variables, updates and errors."
 ---
 
 import GenerateKey from '../../../components/docs/GenerateKey.astro';
 
-Docker Compose is the recommended way to run Home CMS on any Linux, macOS, or Windows machine
-with Docker installed.
+This is the reference for running Home CMS with Docker on Linux, macOS or Windows. To install it for the first time, follow
+the [Quick start](/getting-started/quick-start/).
 
-## Full compose file
+## Full Compose file
 
 ```yaml
 services:
   home-cms:
-    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.4
+    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.5
     container_name: home-cms
     ports:
       - "${PORT:-4663}:3000"
@@ -43,168 +43,56 @@ volumes:
 
 ### Which image tag to use
 
-The published image is `ghcr.io/kyletaylored/home-cms`.
-
-- **Now (beta):** prereleases don't move `:latest`, so use a pinned tag such as `0.9.0-beta.4` (image tags drop the
-  `v` that release names have). The
-  [package page on GitHub](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms) lists every published
-  tag.
-- **After 1.0:** switch to `:1`, which follows the 1.x releases without surprise major upgrades.
+- **During the beta:** name a version, such as `0.9.0-beta.5`. There is no `:latest` yet. The
+  [package page](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms) lists every tag, without the `v` that
+  release names have.
+- **After 1.0:** use `:1`, which follows the 1.x releases and never installs a new major version by itself.
 
 ## Environment variables
 
-| Variable                | Required | Description                                                        |
-| ------------------------ | -------- | -------------------------------------------------------------------- |
-| `JWT_SECRET`             | Yes      | Minimum 32 random characters — signs access tokens                  |
-| `NEXTAUTH_SECRET`        | Yes      | Minimum 32 random characters — used for Google Calendar OAuth        |
-| `ENCRYPTION_KEY`         | Yes      | 32 random bytes, hex-encoded — encrypts the Gemini API key at rest   |
-| `JWT_ACCESS_EXPIRY`      | No       | Access token lifetime (default `1h`) — kept fresh silently by middleware while a refresh token is valid |
-| `JWT_REFRESH_EXPIRY`     | No       | Refresh token lifetime when "Remember me" is unchecked (default `7d`) |
-| `JWT_REMEMBER_EXPIRY`    | No       | Refresh token lifetime when "Remember me" is checked, and for mobile logins (default `90d`) |
-| `PORT`                   | No       | The port on the host (default `4663`). The container itself always listens on 3000 |
-| `NEXTAUTH_URL`           | No       | The full URL the server is reachable at, with the port (default `http://localhost:4663`) |
-| `COOKIE_SECURE`          | No       | `true`/`false` forces the Secure flag on login cookies. Unset auto-detects from the request (`http://` LAN installs work; `https` or `X-Forwarded-Proto: https` gets Secure) |
-| `GOOGLE_CLIENT_ID`       | No       | Only needed for Google Calendar sync                                 |
-| `GOOGLE_CLIENT_SECRET`   | No       | Only needed for Google Calendar sync                                 |
-| `BACKUP_DIR`             | No       | Optional default folder for automatic backups (for example, a second mounted disk at `/backups`) |
-| `OTEL_ENABLED`           | No       | Set to `1` to export telemetry — see [Observability](/self-hosting/observability/) |
+Put values in a `.env` file next to `docker-compose.yml`. Compose only passes on the variables that the file names, so to
+use one that isn't in it, add a line for it under `environment`.
 
-Generate all three secrets the same way. Run this once for each, and put the results in a `.env` file next to
-`docker-compose.yml`:
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `JWT_SECRET` | Required | Signs access tokens. Use a random key |
+| `NEXTAUTH_SECRET` | Required | Protects Google sign-in and calendar linking. Use a random key |
+| `ENCRYPTION_KEY` | Required | Encrypts saved API keys and passwords. Must be exactly 64 hex characters |
+| `NEXTAUTH_URL` | `http://localhost:4663` | The address people type, with the port. Password-reset links and Google sign-in use it |
+| `PORT` | `4663` | The port on your machine. Inside the container it's always 3000 |
+| `JWT_ACCESS_EXPIRY` | `1h` | How long an access token lasts. The web app renews it by itself |
+| `JWT_REFRESH_EXPIRY` | `7d` | How long you stay signed in without **Remember me** |
+| `JWT_REMEMBER_EXPIRY` | `90d` | How long you stay signed in with **Remember me**, and in the mobile app |
+| `COOKIE_SECURE` | Automatic | `true` marks sign-in cookies as HTTPS only, and `false` never does. Set `true` behind an HTTPS proxy |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | None | For Google sign-in and Calendar. You can enter them in Settings instead |
+| `BACKUP_DIR` | In the data folder | Where [backups](/self-hosting/backups/#use-another-disk) go |
+| `OTEL_ENABLED` | Off | `1` sends traces and metrics. See [Observability](/self-hosting/observability/) |
+
+Make the three random keys by running this once for each:
 
 <GenerateKey />
 
-`ENCRYPTION_KEY` specifically must decode to exactly 32 bytes — it's an AES-256-GCM key, not an arbitrary
-secret string like the JWT and NextAuth secrets.
-
 ## Change the port
 
-The default is 4663. To use another one, set `PORT` in `.env`, update the port in `NEXTAUTH_URL` if you set that too,
-and run `docker compose up -d` again:
+Set `PORT` in `.env`, and the port in `NEXTAUTH_URL` if you set that too. Then run `docker compose up -d`:
 
 ```ini
 PORT=8080
 NEXTAUTH_URL=http://192.168.1.50:8080
 ```
 
-## Common operations
-
-These work as they are in Linux and macOS shells and in Windows PowerShell.
-
-```bash
-# View logs
-docker compose logs -f home-cms
-
-# Stop the container
-docker compose down
-
-# Update to a new version (change the image tag in docker-compose.yml first while on beta)
-docker compose pull
-docker compose up -d
-
-# Back up your data manually (the database and uploads) to home-cms-backup.tar.gz in the current folder.
-# Keep a copy of .env too: ENCRYPTION_KEY is not in the backup.
-docker compose stop
-docker run --rm --volumes-from home-cms -v "${PWD}:/backup" alpine tar czf /backup/home-cms-backup.tar.gz -C /app/data .
-docker compose start
-```
-
-## Automatic backups and restore
-
-Home CMS includes built-in automatic backups, **enabled by default** once per day at 2:00 AM in your
-household time zone.
-
-Each backup is a standard `.tar.gz` archive named `home-cms-backup-YYYY-MM-DDTHH-mm-ss-SSSZ.tar.gz`
-containing:
-
-- `home-cms.db` — created online using SQLite `VACUUM INTO` (no downtime) and checked with
-  `PRAGMA integrity_check` before the archive is saved or older backups are pruned
-- `uploads/` — recipe photos and profile avatars
-- `backup-manifest.json` — timestamp, app version, upload count, and the database SHA-256 checksum
-
-Manage backups in **Settings → Backups** (admins only):
-
-- Turn automatic backups on or off, choose **Hourly**, **Daily**, or **Weekly**, and set how many
-  backups to keep (default **7**, range **1–90**).
-- Optionally mount a second disk or share and set `BACKUP_DIR` (or enter a custom folder in
-  Settings). Settings warns you when backups are on the same disk as `/app/data`.
-- Click **Back up now** at any time, or download any stored archive straight from Settings.
-
-If a scheduled or manual backup fails, Home CMS leaves your existing verified backups intact and
-sends an in-app notification to all admins.
-
-:::caution[Keep `ENCRYPTION_KEY` separately]
-`ENCRYPTION_KEY` and `.env` are **never** included in backups. Store your `ENCRYPTION_KEY` in a
-password manager or separate safe place. If you restore onto a new machine without the same
-`ENCRYPTION_KEY`, your data and photos come back, but saved API keys (AI providers, Pexels, Google
-OAuth, SMTP) cannot be decrypted and will need to be entered again.
-:::
-
-### Restore from a backup
-
-These steps work both when recovering in place and when moving to a **new machine**:
-
-1. **Inspect the archive** (optional) to verify its contents and checksum metadata:
-
-   ```bash
-   tar -tzf home-cms-backup-DATE.tar.gz
-   ```
-
-2. **Prepare the environment file.** On a new machine, copy your saved `.env` (especially
-   `ENCRYPTION_KEY`, `JWT_SECRET`, and `NEXTAUTH_SECRET`) next to `docker-compose.yml`.
-
-3. **Stop Home CMS** so SQLite is not open while replacing the database:
-
-   ```bash
-   docker compose stop
-   ```
-
-   If this is a fresh machine with a new named volume, create the volume first:
-
-   ```bash
-   docker compose create
-   ```
-
-4. **Extract the backup into the data folder**, verifying the archive first before removing the
-   current database, clearing any stale `-wal` or `-shm` files, and ensuring user `1001:1001` owns
-   the restored files (on TrueNAS installs using `docker/truenas/compose.yaml`, the container runs as
-   `568:568` instead of `1001:1001`):
-
-   ```bash
-   docker run --rm --volumes-from home-cms -v "${PWD}:/restore:ro" alpine sh -c '
-     set -eu
-     tar -tzf /restore/home-cms-backup-DATE.tar.gz >/dev/null
-     rm -f /app/data/home-cms.db /app/data/home-cms.db-wal /app/data/home-cms.db-shm
-     rm -rf /app/data/uploads
-     tar -xzf /restore/home-cms-backup-DATE.tar.gz -C /app/data
-     rm -f /app/data/backup-manifest.json
-     chown -R 1001:1001 /app/data
-   '
-   ```
-
-5. **Start Home CMS and verify health:**
-
-   ```bash
-   docker compose up -d
-   curl -fsS http://127.0.0.1:4663/api/health
-   ```
-
-6. **Sign in and spot-check** your family members, recipes, photos, and (if you restored your
-   original `ENCRYPTION_KEY`) saved integrations in Settings.
-
-> If you are restoring a backup **from a manual install (without Docker)**, stop the server, delete
-> `home-cms.db-wal` and `home-cms.db-shm`, extract `home-cms.db` and `uploads/` into the folder
-> containing `DATABASE_PATH`, restore `.env` with the original `ENCRYPTION_KEY`, and start the
-> server again.
-
 ## Updates
 
-A new version updates its database when it first starts. If there is anything to change, it saves a copy of the
-database first, in `backups` in the data folder, then makes all the changes or none of them. The three newest copies
-are kept.
+Change the image tag in `docker-compose.yml`, then:
 
-These copies protect you from an update that goes wrong. They are on the same disk as your data and don't include
-your photos, so they don't replace a backup.
+```bash
+docker compose pull
+docker compose up -d
+```
+
+Home CMS updates its database when it starts. It saves a copy first, in `backups` in the data folder, then makes all the
+changes or none of them. If you don't like the new version, you can
+[go back](/self-hosting/backups/#go-back-to-an-earlier-version).
 
 ### Update errors
 
@@ -217,39 +105,7 @@ If the database can't be updated, Home CMS stops and logs why. Your data is left
 - **"something else is using it":** two copies of Home CMS share this data folder. Stop the other one and start this one
   again.
 - **"last used by a newer version":** older versions can't open a database that a newer one has updated. Run the newer
-  version again, or restore an older copy as described below.
-
-### Go back to an earlier version
-
-**First, change only the version.** Set the version number in the image tag, or run `git checkout` with the release's
-tag for a manual install, and start it with your current database. Many updates don't change the database, and then
-you are done with nothing lost.
-
-Restore an older copy only if the old version stops with **"last used by a newer version"**. Version 0.9.0-beta.1 can't
-tell, so look in the `backups` folder before you start that one: if there is a copy made since you updated from it,
-restore that copy.
-
-**Restoring loses everything entered after the copy was made.** Copies are named after the date and time of the update
-(in UTC), so check that before you start. If there are several, pick the oldest one made on or after the day you updated
-from the version you are going back to. If that one is no longer there, use a backup of your own.
-
-1. Stop Home CMS, so the database isn't open.
-2. In the data folder, move `home-cms.db` into a new, empty folder, along with `home-cms.db-wal` and `home-cms.db-shm`
-   if they are there. Don't leave those two behind: they belong to the newer database and can damage the old one.
-3. Copy the file you chose from `backups` into the data folder and name it `home-cms.db`. The user that runs Home CMS
-   must own it.
-4. Start the old version and check that your data is there.
-
-With the Docker volume from this guide, steps 1 to 3 are the following. Use `stop`, not `down`, because the other
-commands need the container to exist. In the last one, put the name you chose from the list in place of
-`home-cms-before-update-DATE.db`. It leaves your database alone if it can't find that file, or if there
-is already a folder called `replaced` from an earlier time. In that case, use another folder name in both places.
-
-```bash
-docker compose stop
-docker run --rm --volumes-from home-cms alpine ls -l /app/data/backups
-docker run --rm --volumes-from home-cms -w /app/data alpine sh -c "cp -p backups/home-cms-before-update-DATE.db restored.db && mkdir replaced && mv home-cms.db* replaced/ && mv restored.db home-cms.db"
-```
+  version again, or [go back to an older copy](/self-hosting/backups/#go-back-to-an-earlier-version).
 
 ## Data folder errors
 
@@ -266,7 +122,8 @@ It is running as user id 1001, group id 1001, and that user must own the folder.
 - **`ENOSPC` or `EDQUOT`:** the disk or its quota is full.
 - **`EROFS`:** the folder is mounted read-only.
 
-## What's next?
+## Logs
 
-- [Manual Install](/self-hosting/manual/) — running without Docker
-- [Connecting the mobile app](/mobile-app/connecting/)
+```bash
+docker compose logs -f home-cms
+```

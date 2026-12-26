@@ -1,37 +1,40 @@
 ---
-title: Meal Planner
-description: The weekly planning grid, auto-fill, and family avoidances.
+title: Meal planner
+description: Plan the week's meals, fill empty dinners automatically, and keep foods people avoid off the table.
 ---
 
-The planner shows a seven-day grid (Monday through Sunday). Each day can hold a dinner — tap an
-empty slot to pick a recipe, or drag an existing meal card to a different day.
+The planner shows one week, Monday to Sunday. Each day holds breakfast, lunch, dinner and snacks.
 
-## Auto-fill
+![A week in the planner, with a dinner on each day](../../../assets/screens/planner-1280.jpg)
 
-**Fill my week** assigns a recipe to every empty day using a scoring algorithm that:
+## Add a meal
 
-- Respects a configurable complexity budget (lower on weekdays, higher on weekends)
-- Skips anything cooked in the last 14 days, so you don't repeat meals too often
-- Never picks a recipe with a hard "avoid" flag for any family member
-- Prefers recipes that cover food groups you're under-target on for the week
-- Slightly boosts kid-friendly recipes and penalizes recipes with a "dislike" flag
+Select **+** on a day, pick breakfast, lunch, dinner or a snack, and choose:
 
-It picks randomly from the top five highest-scoring candidates each day, so your week doesn't look
-identical every time you fill it.
+- **Recipe:** from your [recipes](/features/recipe-library/). A flag warns you if someone avoids something in it
+- **Leftovers:** from a meal earlier in the week
+- **Other:** anything else, such as "Eating out"
 
-## Family avoidances
+Drag a meal to another day, or use its **⋯** menu to move or remove it.
 
-On the [Family](/features/family/) page, add each person and their avoidances — an ingredient
-substring plus a severity of "avoid" (hard exclude) or "dislike" (soft penalty). A kid who "avoids"
-shrimp will never be auto-assigned a recipe containing shrimp, and any recipe containing it shows a
-warning flag if you add it manually.
+## Fill my week
 
-## Publishing to Google Calendar
+**Fill my week** adds a recipe to every empty dinner. It needs the Family manager role. It:
 
-If you've linked a Google account, **Publish to calendar** creates or updates one event per planned
-dinner, with a reminder set ahead of cook time. See [Calendar Sync](/features/calendar-sync/).
+- never picks a recipe with a food someone avoids, and is less likely to pick one they dislike
+- keeps weekdays simple: by default up to complexity 2 of 5, and 4 at weekends. Change both in
+  [Settings](/features/settings/)
+- skips recipes you rated as cooked in the last 14 days
+- prefers food groups the week is short of, and recipes that suit kids
 
-## What's next?
+It picks at random from the best five for each day, so weeks don't all look alike.
 
-- [Shopping List](/features/shopping-list/)
-- [Kids Mode](/features/kids-mode/)
+## Nutrition coverage
+
+The panel above the week compares the food groups in your plan with weekly goals.
+
+## From plan to shop
+
+Planned dinners feed the [shopping list](/features/shopping-list/). You can also
+[publish them to Google Calendar](/features/calendar/#publish-dinners-to-google-calendar) or download the week with
+**Export .ics**.

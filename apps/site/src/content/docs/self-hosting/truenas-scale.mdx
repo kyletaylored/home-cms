@@ -9,9 +9,9 @@ import compose from '../../../../../../docker/truenas/compose.yaml?raw';
 
 This guide installs Home CMS on TrueNAS SCALE 24.10 (Electric Eel) or newer using **Custom App via YAML**, TrueNAS's
 way of running a Docker Compose file as an app. Your family's data lives in a dataset on your own pool, and ZFS
-snapshots give you backups.
+snapshots let you go back quickly.
 
-## Prerequisites
+## Before you start
 
 - TrueNAS SCALE 24.10 or newer, with a pool selected for apps (Apps, then Settings, then Choose Pool).
 - Access to the TrueNAS web UI, including the shell (System Settings, then Shell).
@@ -60,7 +60,7 @@ one it was built with, which works because it only writes to the data folder. If
 Option A, switch to Option B.
 </Aside>
 
-## 3. Generate your secrets
+## 3. Make your random keys
 
 Run this three times, in the TrueNAS shell or on your own computer, once each for the first three values in the
 table below. Keep the results. `NEXTAUTH_URL` is not generated: it is the address of your server.
@@ -113,15 +113,6 @@ both follow `x-port:`.
 After the first save, TrueNAS writes the number out in each place. To change it later, edit the number after
 `published:` and the one in `NEXTAUTH_URL`.
 
-### Which image tag to use
-
-The image is published at `ghcr.io/kyletaylored/home-cms`.
-
-- **Now (beta):** use a pinned tag such as `0.9.0-beta.4` (image tags drop the `v` that release names have).
-  The package page on GitHub (the repository's **Packages**, then **home-cms**) lists every published tag.
-- **After 1.0:** switch to `:1`, which follows the 1.x releases without surprise major upgrades.
-- Avoid `:latest` for a family install, since it moves whenever a new release is published.
-
 <Aside>
 Optional: `COOKIE_SECURE`. Home CMS marks its login cookies secure when the request came in over HTTPS, and
 trusts the `x-forwarded-proto` header from a reverse proxy. If you serve Home CMS over HTTPS through a reverse proxy, set
@@ -164,39 +155,12 @@ Open your `NEXTAUTH_URL` in a browser, for example `http://192.168.1.70:4663`. T
 through creating the first admin account. After that you can add family members and sign in on any device on
 your network.
 
-## Set up the kitchen screen
+To put it on a kitchen tablet, see [Kitchen screen](/features/kitchen-screen/).
 
-If you keep a tablet mounted in the kitchen or hallway, sign in once on it and open `/kiosk` on your server
-address, for example `http://192.168.1.70:4663/kiosk`. That turns on kiosk mode for that browser for a year and
-sends you to `/dashboard`: it enlarges touch targets, trims the navigation, hides the logout button and admin
-onboarding card, and blocks `/settings` and `/users` while the rest of the app stays interactive. Bookmark the
-`/kiosk` address or add it to the tablet's Home Screen so it is easy to reopen. (To turn kiosk mode off on that
-device later, visit `/kiosk/exit` on your server address.)
+## Snapshots
 
-### Keep the screen on
-
-Home CMS does not keep the screen awake on its own—and on a plain `http://` LAN address, browsers would block the
-Screen Wake Lock API anyway, since it requires a secure context (such as HTTPS). Set the tablet (or a kiosk
-browser) to stay awake instead:
-
-- **iPad (iPadOS):** Go to **Settings**, then **Display & Brightness**, then **Auto-Lock**, and choose **Never**.
-  If you want to keep the tablet locked inside the browser, turn on **Guided Access** under **Settings**, then
-  **Accessibility**.
-- **Android tablet:** Go to **Settings**, then **Display**, then **Screen timeout**, and pick the longest option.
-  If your tablet has no "Never" option, turn on **Stay awake** while charging in **Developer options**, or use a
-  kiosk browser such as [Fully Kiosk Browser](https://www.fully-kiosk.com/) with its keep-screen-on setting turned
-  on.
-- **Amazon Fire tablet:** Go to **Settings**, then **Display**, then **Display Sleep** (or **Screen Timeout**), and
-  pick the longest option. Because Fire tablets cap the built-in timeout, use a kiosk browser such as Fully Kiosk
-  Browser (or **Stay awake** while charging in **Developer options**) to keep the screen on.
-
-On Android and Fire OS, Developer options is hidden by default: unlock it by tapping **Build number** (Android) or
-**Serial number** (Fire OS) 7 times in **Settings**, under **About tablet** / **Device Options**.
-
-Keep the tablet plugged in and consider dimming or scheduling sleep overnight (for example in Fully Kiosk Browser)
-to reduce battery wear.
-
-## Backups
+Home CMS also [backs itself up](/self-hosting/backups/) every day. Snapshots add a copy that is quick to go back to, but they
+are on the same pool. For a copy that survives a broken pool, replicate the dataset or send the backups to another disk.
 
 Everything worth keeping is in the `home-cms` dataset: the database, its `-wal` and `-shm` files (SQLite's
 write-ahead log, which live right next to the database), and your uploads.
@@ -228,77 +192,12 @@ The app updates its database when it starts, so there is nothing else to do. It 
 in `backups` in the dataset. If the update fails, the app stops and logs why, and your data is left as it was: see
 [Update errors](/self-hosting/docker-compose/#update-errors).
 
-### Fetching the latest image from GHCR
+During the beta each version has its own tag, such as `0.9.0-beta.5`. The
+[package page](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms) lists them. After 1.0 you can use `:1`,
+which follows the 1.x releases. TrueNAS may then keep using the image it already has, so add `pull_policy: always` under
+`services.home-cms` to fetch the newest one each time you save the app.
 
-Home CMS images are published to GitHub Container Registry at
-[`ghcr.io/kyletaylored/home-cms`](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms). How you pick up a
-newer image depends on which tag you use:
-
-- **Now (prerelease betas):** tags are pinned, like `0.9.0-beta.4` (drop the `v` from GitHub release names).
-  Prereleases **do not** move `:latest` or `:1`. Check the
-  [package page on GitHub](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms) for new tags, edit the app
-  in TrueNAS, update the tag, and click **Save**.
-- **After 1.0 (stable moving tags):** `:1` tracks the latest `1.x` release without surprise major upgrades, and
-  `:latest` tracks the latest stable release. Once you are on a moving tag, TrueNAS may reuse a cached image unless you
-  force a pull. Use either option below:
-  - **Add `pull_policy: always` in Compose YAML:** add this line under `services.home-cms` so editing the app and
-    clicking **Save** (or redeploying) always pulls the newest digest for your tag:
-
-    ```yaml
-    services:
-      home-cms:
-        image: ghcr.io/kyletaylored/home-cms:1
-        pull_policy: always
-        # ...keep your existing settings
-    ```
-
-  - **Pull from the TrueNAS shell:** run this command with your tag, then restart the app in the Apps UI:
-
-    ```bash
-    sudo docker pull ghcr.io/kyletaylored/home-cms:<tag>
-    ```
-
-### Automatic updates (optional)
-
-TrueNAS Custom Apps do **not** check for or install image updates on their own.
-
-**Recommended default:** upgrade manually after taking a ZFS snapshot, paired with a daily periodic snapshot task
-(see [Backups](#backups)). Before applying schema changes, Home CMS also saves a pre-migration copy of the database in
-`backups/` inside the dataset (it keeps only the **3 newest database copies** and does **not** include `uploads/`), so
-ZFS snapshots remain your full rollback point.
-
-If you still want unattended updates after 1.0 ships, you can run [Watchtower](https://containrrr.dev/watchtower/)
-in opt-in label mode alongside `:1` so only explicitly labeled containers update. Add the label to `home-cms` and
-deploy Watchtower in the same YAML (or as a separate Custom App):
-
-```yaml
-services:
-  home-cms:
-    image: ghcr.io/kyletaylored/home-cms:1
-    labels:
-      com.centurylinklabs.watchtower.enable: "true"
-    # ...keep your existing user, restart, ports, volumes, environment, and healthcheck
-
-  watchtower:
-    image: containrrr/watchtower:latest
-    restart: unless-stopped
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    # Runs in UTC unless you set TZ (for example TZ: America/Chicago)
-    environment:
-      TZ: UTC
-    command: --label-enable --cleanup --schedule "0 0 4 * * *"
-```
-
-Even mounted read-only (`:ro`), access to `/var/run/docker.sock` gives Watchtower root-equivalent control over the
-Docker host, and `--schedule` is evaluated in UTC unless `TZ` is set.
-
-<Aside type="caution" title="Unattended updates and database migrations">
-Home CMS applies database migrations automatically on startup. If Watchtower pulls an update overnight and a migration
-fails, the app stops to protect your data until you check the logs and roll back or fix it. Only enable Watchtower if
-you have daily ZFS periodic snapshots configured, keep `ENCRYPTION_KEY` stored safely, and pin to `:1` (not `:latest`)
-so major versions never install unattended.
-</Aside>
+TrueNAS doesn't update custom apps by itself. Update by hand, after a snapshot.
 
 ### Rolling back
 
@@ -345,9 +244,9 @@ action failed; the reason is then in `/var/log/app_lifecycle.log`.
 not used by another app, and that you are using the IP or hostname from the Network page.
 
 **The image will not download.** Check the tag exists on the project's package page on GitHub (without the
-leading `v`) and that your TrueNAS server has internet access. A "denied" or "unauthorized" error means the
-image isn't public yet: pulls need no login once the project publishes it.
+leading `v`) and that your TrueNAS server has internet access. No login is needed.
 
 ## What's next?
 
-- [Connecting the mobile app](/mobile-app/connecting/)
+- [Give your family logins](/features/family/#logins-and-roles)
+- [Put it on a kitchen screen](/features/kitchen-screen/)

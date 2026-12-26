@@ -8,6 +8,8 @@ on:
       - "packages/shared/**"
       # The TrueNAS guide shows this file.
       - "docker/truenas/compose.yaml"
+      # The API pages list the endpoints in this file.
+      - "apps/server/openapi/openapi.json"
       # The design system page renders the web app's components and theme.
       - "apps/server/src/components/**"
       - "apps/server/src/lib/utils.ts"

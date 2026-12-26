@@ -1,7 +1,7 @@
 /**
- * Captures the real app screens for the design system page (apps/site/src/components/styleguide/screen-shots.tsx).
+ * Captures the real app screens for the marketing page, the demo tour and the design system page.
  *
- * Writes apps/site/public/design/screens/<slug>-<width>.jpg at 1280, 768 and 375 px (viewport screenshots, JPEG
+ * Writes apps/site/src/assets/screens/<slug>-<width>.jpg at 1280, 768 and 375 px (viewport screenshots, JPEG
  * quality 80). Skipped unless DESIGN_SCREENS=1, so the normal e2e run never writes images. Run with:
  *   pnpm --filter server e2e:screens
  *
@@ -16,7 +16,7 @@ import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 
 const ENABLED = process.env.DESIGN_SCREENS === "1";
-const OUT_DIR = fileURLToPath(new URL("../../site/public/design/screens/", import.meta.url));
+const OUT_DIR = fileURLToPath(new URL("../../site/src/assets/screens/", import.meta.url));
 const AUTH_FILE = fileURLToPath(new URL("./.auth/admin.json", import.meta.url));
 const EMPTY_STORAGE = { cookies: [], origins: [] };
 const EMPTY_BASE_URL = "http://localhost:3101";
@@ -35,7 +35,29 @@ type Screen = {
   /** Signed in with the demo admin (true) or signed out (false). */
   signedIn: boolean;
   server: Server;
+  /** Open /kiosk first, so the screen is captured the way a shared kitchen tablet shows it. */
+  kiosk?: boolean;
+  /** Add demo content through the API first, for a screen the demo seed leaves empty. */
+  prepare?: (page: Page) => Promise<void>;
 };
+
+const DEMO_LISTS = [
+  { name: "Camping trip", icon: "⛺", items: ["Tent and pegs", "Sleeping bags", "Head torches", "Marshmallows"] },
+  { name: "Packing for Grandma's", icon: "🧳", items: ["Chargers", "Swimming things", "Board game"] },
+];
+
+async function addDemoLists(page: Page) {
+  const existing = await (await page.request.get("/api/lists")).json();
+  if (existing.data.length > 0) return;
+  for (const { items, ...list } of DEMO_LISTS) {
+    const created = await page.request.post("/api/lists", { data: list });
+    expect(created.status(), `create list ${list.name}`).toBe(201);
+    const { id } = (await created.json()).data;
+    for (const label of items) {
+      expect((await page.request.post(`/api/lists/${id}/items`, { data: { label } })).status()).toBe(201);
+    }
+  }
+}
 
 const SCREENS: Screen[] = [
   { slug: "dashboard", path: "/dashboard", signedIn: true, server: "demo" },
@@ -47,6 +69,8 @@ const SCREENS: Screen[] = [
   { slug: "planner", path: "/planner", signedIn: true, server: "demo" },
   { slug: "chores", path: "/chores", signedIn: true, server: "demo" },
   { slug: "chores-manage", path: "/chores/manage", signedIn: true, server: "demo" },
+  { slug: "lists", path: "/lists", signedIn: true, server: "demo", prepare: addDemoLists },
+  { slug: "kiosk", path: "/dashboard", signedIn: true, server: "demo", kiosk: true },
   { slug: "rewards", path: "/rewards", signedIn: true, server: "demo" },
   { slug: "family", path: "/family", signedIn: true, server: "demo" },
   { slug: "settings", path: "/settings", signedIn: true, server: "demo" },
@@ -84,6 +108,14 @@ test.describe("design screens", () => {
       try {
         const page = await context.newPage();
         mkdirSync(OUT_DIR, { recursive: true });
+
+        // The same time of day in every capture, so a new one only differs where the app does. The date
+        // stays today's: the demo data is dated around it.
+        const evening = new Date();
+        evening.setHours(17, 30, 0, 0);
+        await page.clock.setFixedTime(evening);
+        if (screen.kiosk) await page.goto("/kiosk");
+        await screen.prepare?.(page);
 
         let path = screen.path;
         if (path === "first-recipe") path = await firstRecipePath(page);

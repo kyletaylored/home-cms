@@ -1,53 +1,31 @@
 ---
-title: Profile & Sign-in
-description: Manage your account and profile photo, sign in with Google, and connect Google Calendar.
+title: Profile and sign-in
+description: Change your details and password, sign in with Google, stay signed in, and get back in when you forget.
 ---
 
-Your account details live on the Profile page, reached by clicking your name (and avatar) in the
-sidebar or top bar.
+Select your name or photo to open your Profile. You can change your name, email address, password and photo there.
 
-## Profile photo
+## Your photo
 
-Click the camera icon on your avatar to upload a photo (JPEG, PNG, or WebP, up to 5MB). If you
-haven't uploaded one, your account uses your [Gravatar](https://gravatar.com) — the picture
-associated with your email address on that service, if any — falling back to your initials if
-neither is set. Uploading your own photo always takes priority over Gravatar; use **Remove photo**
-to go back to it.
+Upload a JPEG, PNG or WebP of up to 5 MB. Without one, Home CMS looks up your email address on
+[Gravatar](https://gravatar.com), and shows your initials if there is no picture.
 
-## Editing your profile
+## Stay signed in
 
-Update your name, add or change your email address, and change your password (your current
-password is required to set a new one). Email isn't required, but adding one is what lets
-"Sign in with Google" recognize your account (see below) and is what Gravatar looks up your photo by.
+With **Remember me** ticked, you stay signed in for 90 days, and otherwise for 7. The mobile app always uses 90 days. An
+admin can [change both](/self-hosting/docker-compose/#environment-variables).
 
 ## Sign in with Google
 
-If the server has `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` configured (see
-[Docker Compose](/self-hosting/docker-compose/)), a **Sign in with Google** button appears on the
-login page. It only works if the Google account's email matches the email on your Home CMS
-profile — it's a login shortcut for an existing account, not a way to create a new one. Add your
-email to your profile first if you want to use it.
+The button appears on the sign-in page once an admin has added
+[Google OAuth credentials](/features/settings/#connected-services). It works when the email address on your profile matches
+your Google account. It never creates a new login.
 
-This is a separate step from connecting your calendar (below) — the two use different Google
-permission scopes, so linking one doesn't affect the other.
+This doesn't give Home CMS access to your Google Calendar. You
+[connect that separately](/features/calendar/#publish-dinners-to-google-calendar).
 
-## Staying signed in
+## Forgot your password
 
-The login page has a **Remember me** checkbox, checked by default. Checked, your session lasts 90
-days; unchecked, 7 days. Either way, the app also silently refreshes your session in the background
-while you're active, so you won't get bounced to the login page mid-session just because a
-short-lived token expired — only a fully expired session (or explicit sign-out) requires logging in
-again.
-
-## Connecting your calendar
-
-On the Profile page, under **Calendar sync**, click **Connect with Google** to authorize
-Home CMS to create events on your calendar — calendar access is just an extra permission
-granted on your Google account, not a separate product, which is why the button says "Connect
-with Google" rather than something calendar-specific. See
-[Calendar Sync](/features/calendar-sync/) for what gets published.
-
-## What's next?
-
-- [Family](/features/family/)
-- [Calendar Sync](/features/calendar-sync/)
+**Forgot password?** emails you a link that works for an hour. It needs an email address on your profile, and
+[email set up](/features/settings/#connected-services) on the server. Otherwise an admin can set a new password for you
+under **Settings → Manage users**.

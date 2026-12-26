@@ -1,32 +1,36 @@
 ---
 title: Introduction
-description: What Home CMS is and who it's for.
+description: What Home CMS does, what you need to run it, and where your family's data lives.
 ---
 
-Home CMS is a self-hosted family meal planning platform. A single Docker image runs on any home
-PC or NAS and serves both a web UI and a REST API. A companion mobile app connects to that server
-by URL and credentials, so the whole family can plan meals from their phones.
+Home CMS is a family hub you run at home: one shared place for the calendar, meals, shopping, chores and lists. It is
+free, open source and in beta. You install it on a computer or NAS that stays on, and everyone opens it in a browser. A
+tablet on the kitchen wall can show it all day.
 
-## Why self-hosted?
+## What it does
 
-Your recipes, your family's food preferences, and your weekly plans stay on hardware you control.
-There's no subscription, no third-party server holding your data, and no internet connection
-required once it's running on your local network.
+- **[Calendar](/features/calendar/):** events, planned meals and chores in one view, coloured by person
+- **[Meal planner](/features/meal-planner/):** plan the week yourself, or let it fill the empty dinners
+- **[Recipes](/features/recipe-library/):** type them in, import them from a web page, or [write them with AI](/features/ai-generation/)
+- **[Shopping and lists](/features/shopping-list/):** a shopping list made from the week's dinners, and any other list you need
+- **[Chores and rewards](/features/chores-and-rewards/):** who does what and when, for points or pocket money
+- **[Family](/features/family/):** who lives with you, and the foods each person avoids
+- **[Kitchen screen](/features/kitchen-screen/):** a simpler view for a shared tablet
+- **[Kids Mode](/features/kids-mode/):** children pick dinners and tick off chores in the mobile app
 
-## What's included
+## Where your data lives
 
-- **Recipe library** — store recipes with ingredients, step-by-step instructions, and complexity ratings
-- **Weekly meal planner** — a drag-and-drop grid with one-tap auto-fill
-- **Kids Mode** — a locked-down view where kids browse kid-friendly recipes and vote on dinner
-- **Shopping list** — automatically aggregated from your week's planned dinners
-- **AI recipe generation** — describe a meal in plain English, get a full recipe back
-- **Recipe photos** — search stock photos or upload your own cover image for any recipe
-- **Family management** — a dedicated page for household members, icons, and food avoidances
-- **Google Calendar sync** — publish your week's dinners with prep reminders
-- **Sign in with Google** — an optional login shortcut for an existing account
-- **Observability** — optional OpenTelemetry export to Datadog, a local Collector, or Prometheus
+Everything is in one folder on your own machine: a SQLite database and your photos. There is no Home CMS account and no
+subscription, and it works on your home network without an internet connection.
 
-## What's next?
+Some features do contact another service, and only once you set them up: AI recipes, recipe photo search, Google sign-in
+and calendar, email, and the weather on the Home screen. Two things happen without setup:
 
-- [Requirements](/getting-started/requirements/) — what you need before installing
-- [Quick Start](/getting-started/quick-start/) — get running in five steps
+- **Update check:** Home CMS asks GitHub once a day whether there is a newer version. It sends nothing about your
+  household, and you can [turn it off](/features/settings/#updates).
+- **Profile pictures:** if someone adds an email address but no photo, browsers ask [Gravatar](https://gravatar.com) for
+  their picture, using a scrambled form of the address. Upload a photo to avoid it.
+
+## Get started
+
+See it first in the [tour](/demo/). [Quick start](/getting-started/quick-start/) then takes a few minutes if you have Docker.
