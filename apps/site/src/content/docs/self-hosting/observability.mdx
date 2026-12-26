@@ -78,6 +78,8 @@ If the Agent or Collector is in another project without host networking, it must
 | `OTEL_RESOURCE_ATTRIBUTES`                          | No       | Comma-separated `key=value` details to add to all data, such as `deployment.environment.name=homelab` |
 | `OTEL_SERVICE_NAME`                                 | No       | Service name reported to your backend (default `home-cms`). Wins over `service.name` in `OTEL_RESOURCE_ATTRIBUTES` |
 | `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | No       | `cumulative` (default) or `delta`. Datadog works best with `delta`          |
+| `CUSTOM_RUM_SCRIPT_URL`                             | No       | Optional `https://` URL of a custom browser RUM script, injected with `async` in the root layout. Env-var-only (never editable in the web UI) for security |
+| `CUSTOM_RUM_SCRIPT_INTEGRITY`                       | No       | Optional Subresource Integrity hash (`sha256-...`, `sha384-...`, or `sha512-...`) for `CUSTOM_RUM_SCRIPT_URL`; adds `crossorigin="anonymous"` when valid |
 
 In `OTEL_RESOURCE_ATTRIBUTES`, write a `,` or `=` inside a value as `%2C` or `%3D`. One mistake makes OpenTelemetry
 ignore the whole list, without an error.

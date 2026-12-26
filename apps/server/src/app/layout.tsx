@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { RumInit } from "@/components/rum-init";
 import { getSetting } from "@/lib/db/settings";
 import { SETTING_KEYS } from "@/lib/db/schema";
+import { getCustomRumScriptConfig } from "@/lib/telemetry/rum";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -29,6 +30,8 @@ export default async function RootLayout({
     getSetting(SETTING_KEYS.RUM_SITE),
   ]);
 
+  const customRum = getCustomRumScriptConfig();
+
   return (
     <html lang="en" className={dmSans.variable}>
       <body>
@@ -40,6 +43,15 @@ export default async function RootLayout({
           clientToken={clientToken ?? ""}
           site={site || "datadoghq.com"}
         />
+        {customRum && (
+          <script
+            src={customRum.url}
+            async
+            {...(customRum.integrity
+              ? { integrity: customRum.integrity, crossOrigin: "anonymous" }
+              : {})}
+          />
+        )}
       </body>
     </html>
   );

@@ -10,6 +10,7 @@ import { listJobs } from "@/lib/jobs/runner";
 import { getBackupOverview } from "@/lib/backups/backup";
 import { getUpdateStatus } from "@/lib/updates/update-check";
 import { DEFAULT_SERVICE_NAME, isOtelEnabled } from "@/lib/telemetry/config";
+import { getCustomRumStatus } from "@/lib/telemetry/rum";
 import { PageHeader } from "@/components/page-header";
 import { SettingsForm } from "./settings-form";
 import { BackupsSection } from "./backups-section";
@@ -86,6 +87,7 @@ export default async function SettingsPage() {
           endpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT || null,
           serviceName: process.env.OTEL_SERVICE_NAME || DEFAULT_SERVICE_NAME,
         }}
+        customRumStatus={getCustomRumStatus()}
         backupsSection={<BackupsSection initialOverview={backupOverview} hour12={hour12} />}
         scheduledJobsSection={<ScheduledJobsSection initialJobs={scheduledJobs} hour12={hour12} />}
         updatesSection={

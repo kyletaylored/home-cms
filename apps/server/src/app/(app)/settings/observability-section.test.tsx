@@ -31,13 +31,48 @@ describe("ObservabilityStatusTable", () => {
     expect(html).toContain("Service name");
     expect(html).toContain("Datadog RUM");
     expect(html).toContain("RUM site");
+    expect(html).toContain("Custom script (Browser RUM)");
     expect(html).toContain("true");
     expect(html).toContain("https://otel.example.com:4318");
     expect(html).toContain("home-cms-prod");
     expect(html).toContain("us5.datadoghq.com");
     expect(html).toContain("bg-primary-light");
     expect(html).toContain("text-primary-text");
+    expect(html).toContain("container environment variables");
     expect(html).toContain("restart the container");
+  });
+
+  it("renders custom browser RUM script enabled with hostname only", () => {
+    const html = renderToStaticMarkup(
+      <ObservabilityStatusTable
+        otelStatus={{ enabled: false, endpoint: null }}
+        rumEnabled={false}
+        rumSite=""
+        customRumStatus={{ configured: true, hostname: "cdn.example.com" }}
+      />,
+    );
+
+    expect(html).toContain("Custom script (Browser RUM)");
+    expect(html).toContain("cdn.example.com");
+    expect(html).toContain("bg-primary-light");
+    expect(html).toContain("text-primary-text");
+    expect(html).toContain("Disabled");
+  });
+
+  it("renders both Datadog RUM and custom browser RUM when both are enabled", () => {
+    const html = renderToStaticMarkup(
+      <ObservabilityStatusTable
+        otelStatus={{ enabled: true, endpoint: null }}
+        rumEnabled={true}
+        rumSite="eu1.datadoghq.com"
+        customRumStatus={{ configured: true, hostname: "rum.example.org" }}
+      />,
+    );
+
+    expect(html).toContain("Datadog RUM");
+    expect(html).toContain("eu1.datadoghq.com");
+    expect(html).toContain("Custom script (Browser RUM)");
+    expect(html).toContain("rum.example.org");
   });
 
   it("renders default OTLP endpoint and default RUM site when enabled without overrides", () => {

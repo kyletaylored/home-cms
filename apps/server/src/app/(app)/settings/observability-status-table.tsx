@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import type { CustomRumStatus } from "@/lib/telemetry/rum";
 
 export interface OtelStatus {
   enabled: boolean;
@@ -53,10 +54,12 @@ export function ObservabilityStatusTable({
   otelStatus,
   rumEnabled,
   rumSite,
+  customRumStatus,
 }: {
   otelStatus: OtelStatus;
   rumEnabled: boolean;
   rumSite: string;
+  customRumStatus?: CustomRumStatus;
 }) {
   const serviceName = otelStatus.serviceName?.trim() || FALLBACK_SERVICE_NAME;
   const endpointStatus: StatusVariant = !otelStatus.enabled
@@ -68,6 +71,7 @@ export function ObservabilityStatusTable({
     ? "—"
     : otelStatus.endpoint || "Default";
   const resolvedRumSite = rumEnabled ? rumSite.trim() || DEFAULT_RUM_SITE : "—";
+  const customRumActive = Boolean(customRumStatus?.configured && customRumStatus.hostname);
 
   const rows: Array<{
     key: string;
@@ -110,6 +114,13 @@ export function ObservabilityStatusTable({
       value: resolvedRumSite,
       mono: rumEnabled,
     },
+    {
+      key: "custom-rum-script",
+      label: "Custom script (Browser RUM)",
+      status: customRumActive ? "enabled" : "disabled",
+      value: customRumActive ? customRumStatus!.hostname! : "Disabled",
+      mono: customRumActive,
+    },
   ];
 
   return (
@@ -145,7 +156,7 @@ export function ObservabilityStatusTable({
         </TableBody>
       </Table>
       <p className="text-xs text-muted-foreground">
-        <code className="font-mono">OTEL_ENABLED</code> is controlled by environment variables and started once at boot — change it in your environment and restart the container to apply
+        Telemetry and custom browser RUM are configured via container environment variables (not in the web UI) for security — change them in your environment and restart the container to apply
       </p>
     </div>
   );
