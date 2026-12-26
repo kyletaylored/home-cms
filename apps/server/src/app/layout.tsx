@@ -51,6 +51,8 @@ export default async function RootLayout({
             then own everything in there, and drop the app's own styles if it ever had to draw the page again. As part of
             the page's HTML its scripts run on every full load, but not when React adds it later. */}
         {customCode !== null && (
+          // Unfiltered on purpose: running what an admin pastes is the feature, and only admins can save it (#159).
+          // no-dd-sa:datadog/typescript-xss
           <div hidden data-custom-code suppressHydrationWarning dangerouslySetInnerHTML={{ __html: customCode }} />
         )}
         {children}
