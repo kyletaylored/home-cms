@@ -1,4 +1,4 @@
-// Renders the favicon, touch icon and social image from the SVGs in src/assets/brand and a screenshot of the app.
+// Renders the favicon, touch icon, TrueNAS icon and social image from the SVGs in src/assets/brand and a screenshot of the app.
 // Run after changing one of those: pnpm --filter site brand
 // The text in the SVGs is outlined DM Sans, so no font has to be installed.
 import { copyFile } from "node:fs/promises";
@@ -16,10 +16,14 @@ const svg = (file, width) => sharp(brand(file), { density: 600 }).resize({ width
 
 await copyFile(brand("mark.svg"), out("favicon.svg"));
 await sharp(await svg("mark.svg", 96)).toFile(out("favicon-96x96.png"));
-await sharp({ create: { width: 180, height: 180, channels: 3, background: THEME.light.background } })
-  .composite([{ input: await svg("mark.svg", 132), gravity: "centre" }])
-  .png()
-  .toFile(out("apple-touch-icon.png"));
+// Square icons with a background, for places that crop or don't say what is behind them. TrueNAS installs link to
+// home-cms-icon.png, so keep its name.
+for (const [name, size] of [["apple-touch-icon.png", 180], ["home-cms-icon.png", 512]]) {
+  await sharp({ create: { width: size, height: size, channels: 3, background: THEME.light.background } })
+    .composite([{ input: await svg("mark.svg", Math.round(size * 0.7)), gravity: "centre" }])
+    .png()
+    .toFile(out(name));
+}
 
 // Social image: 1200 by 630, the shape Facebook, LinkedIn, Slack and others show in full.
 const rounded = (width, height) =>
