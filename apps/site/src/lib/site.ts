@@ -10,5 +10,6 @@ export const href = (path = "") => `${import.meta.env.BASE_URL.replace(/\/$/, ""
 export const NAV_LINKS = [
   { label: "Features", path: "#features" },
   { label: "Self-hosting", path: "#self-hosting" },
+  { label: "Tour", path: "demo/" },
   { label: "Docs", path: "getting-started/introduction/" },
 ] as const;

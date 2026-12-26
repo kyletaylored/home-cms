@@ -115,7 +115,11 @@ let schema design fall out of the UI as an afterthought:
     removed slop patterns (wide-tracked uppercase labels, coloured edge bars, Tailwind palette
     colours, bold weights, `transition-all`). A pattern used on two or more screens becomes a
     component and gets a specimen in `apps/site/src/components/styleguide/` in the same change.
-11. **Cross-OS compatibility:** Home CMS runs as one Node.js / Next.js / SQLite codebase across Linux,
+11. **A visible feature isn't done until the site shows it.** If a change in `apps/server` or `apps/mobile` adds, alters or
+    removes something people can see, the same pull request updates its docs page, the demo tour
+    (`apps/site/src/data/demo-tour.ts`) and their screenshots. The steps are in `apps/site/AGENTS.md`, under "When a
+    feature changes".
+12. **Cross-OS compatibility:** Home CMS runs as one Node.js / Next.js / SQLite codebase across Linux,
     macOS, and Windows with no OS-specific feature builds. Avoid OS shell-outs, use `node:path` and
     graceful fallbacks for POSIX-only APIs (directory `fsync`, `process.getuid`), close SQLite/file
     handles before delete or rename, and keep tests passing on both Windows and Linux. See

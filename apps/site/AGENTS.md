@@ -5,6 +5,7 @@ Astro 7 + Starlight: the marketing pages and the documentation, served under `/h
 ## Structure
 
 - `src/pages/index.astro` and `src/components/landing/**`: the landing page. Marketing pages use `src/layouts/Page.astro`
+- `src/pages/demo.astro` and `src/data/demo-tour.ts`: the tour at `/demo/`. Its steps are all in the data file
 - `src/content/docs/**`: the documentation (Starlight, MDX)
 - `src/components/site/**`: the logo, header, footer, navigation and theme switch. Every page uses these, docs included
 - `src/components/starlight/**`: puts those components into Starlight's header, footer and phone menu
@@ -25,6 +26,22 @@ Astro 7 + Starlight: the marketing pages and the documentation, served under `/h
 - `scripts/brand-assets.mjs` (`pnpm --filter site brand`): makes the favicons and `public/social.png` from
   `src/assets/brand/`. Run it again after changing the logo or that screenshot, and commit the results
 - `astro.config.mjs`: integrations
+
+## When a feature changes
+
+A pull request that adds, changes or removes something people can see in the app updates these in the same pull request:
+
+1. **Docs:** its page in `src/content/docs/features/` (or `self-hosting/`). A new page goes in
+   `src/lib/docs-sections.mjs`, and a removed or merged one in `REDIRECTS` there
+2. **Screenshots:** if the screen looks different, run `pnpm --filter server e2e:screens` from Bash and commit the changed
+   files in `src/assets/screens/`. Add new screens, and any demo data they need, in
+   `apps/server/e2e/design-screens.spec.ts`
+3. **Tour:** `src/data/demo-tour.ts`. Add a step only for a main feature, and keep the tour under about ten steps. Check
+   that `text`, `look` and `alt` still match the screenshot
+4. **Landing page:** `src/components/landing/`, only if the feature is one of its selling points or a claim there changed
+
+Only describe what is on `main`. Then run `pnpm --filter site build`, which checks every link and screenshot.
+If nothing here needs to change, say so in the pull request.
 
 ## Rules
 
