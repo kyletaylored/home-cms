@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
+import { connection } from "next/server";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { RumInit } from "@/components/rum-init";
@@ -30,6 +31,9 @@ export default async function RootLayout({
     getSetting(SETTING_KEYS.RUM_SITE),
   ]);
 
+  // Without this, pages that are built once (forgot-password, not-found) would miss the script: the variable is only
+  // known when the server runs.
+  await connection();
   const customRum = getCustomRumScript();
 
   return (
