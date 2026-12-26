@@ -36,7 +36,12 @@ export default async function ChoresPage() {
       />
       <ChoresView
         items={items}
-        members={allMembers}
+        members={allMembers.map((m) => ({
+          id: m.id,
+          name: m.name,
+          avatarColor: m.avatarColor,
+          hasLogin: m.userId !== null,
+        }))}
         currentMemberId={currentMemberId}
         canManage={canManage}
       />

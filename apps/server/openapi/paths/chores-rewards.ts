@@ -11,7 +11,7 @@ import {
   RedeemRewardRequestSchema,
 } from "@home-cms/shared";
 import {
-  bearerAuth,
+  bearerAuth, bearerOrScreen,
   commonErrors,
   errorResponse,
   jsonBody,
@@ -201,8 +201,9 @@ export function registerChoreAndRewardPaths(registry: OpenAPIRegistry) {
       "resulting reward (redeem/payout) is PIN-gated. The chore must be active. The reward earned " +
       "(rewardType/rewardAmount) is computed server-side via resolveReward(chore, member) and recorded " +
       "on the completion row — it is NOT a bank_transactions entry; earned rewards accrue as a computed " +
-      "balance (see GET /family-members/{id}/balance) rather than being posted as a transaction.",
-    security: bearerAuth,
+      "balance (see GET /family-members/{id}/balance) rather than being posted as a transaction." +
+      " A completion from a paired kitchen screen is recorded for `memberId`, like any other.",
+    security: bearerOrScreen,
     request: {
       params: z.object({ id: z.string() }),
       body: jsonBody(CreateChoreCompletionSchema),
@@ -227,8 +228,9 @@ export function registerChoreAndRewardPaths(registry: OpenAPIRegistry) {
       "reverses either points or currency earned. family_manager and admin can undo any completion; " +
       "a household_member can undo their own completion or one belonging to a non-login family " +
       "member (shared kiosk profile), but gets 403 for another login-linked member's completion or " +
-      "an orphaned completion.",
-    security: bearerAuth,
+      "an orphaned completion." +
+      " A paired kitchen screen can undo only for members without a login.",
+    security: bearerOrScreen,
     request: {
       params: z.object({ id: z.string(), completionId: z.string() }),
     },
@@ -387,8 +389,9 @@ export function registerChoreAndRewardPaths(registry: OpenAPIRegistry) {
       "bank_transactions row (transactionType: \"redemption\", linked to this reward and the recording " +
       "user's family_members id) — this is the side effect that actually debits the member's balance, " +
       "since balances are always a computed aggregate over bank_transactions + chore_completions, never " +
-      "stored directly.",
-    security: bearerAuth,
+      "stored directly." +
+      " On a paired kitchen screen, `recordedByMemberId` is null.",
+    security: bearerOrScreen,
     request: {
       params: z.object({ id: z.string() }),
       body: jsonBody(RedeemRewardRequestSchema),

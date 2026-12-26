@@ -24,13 +24,14 @@ export function AgendaView({
   items: UnifiedCalendarItem[];
   members: CalendarMember[];
   today: string;
-  onAddEvent: (date: string) => void;
+  onAddEvent?: (date: string) => void;
   onSelectEvent?: (eventId: string) => void;
 }) {
   const membersById = Object.fromEntries(members.map((m) => [m.id, m]));
 
   return (
     <div className="space-y-3">
+      {onAddEvent && (
       <div className="flex justify-end">
         <button
           type="button"
@@ -41,6 +42,7 @@ export function AgendaView({
           Add event
         </button>
       </div>
+      )}
       {days.map((date) => {
         const dayItems = items.filter((item) => item.date === date);
         if (!dayItems.length) return null;
@@ -88,7 +90,7 @@ export function AgendaView({
         );
       })}
       {days.every((date) => !items.some((item) => item.date === date)) && (
-        <EmptyState title="No events in this range" description="Add an event to see it here" />
+        <EmptyState title="No events in this range" description={onAddEvent ? "Add an event to see it here" : undefined} />
       )}
     </div>
   );

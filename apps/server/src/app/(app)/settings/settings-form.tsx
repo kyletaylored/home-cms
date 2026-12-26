@@ -11,6 +11,7 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { SettingsSection } from "@/components/settings-section";
 import { SETTINGS_SECTIONS, SettingsSectionNav } from "./settings-section-nav";
 import { ObservabilityStatusTable, type OtelStatus } from "./observability-status-table";
+import type { CustomRumStatus } from "@/lib/telemetry/rum";
 import {
   Dialog,
   DialogContent,
@@ -77,6 +78,7 @@ export function SettingsForm({
   initialNavOrientation,
   otelStatus,
   screensSection,
+  customRumStatus,
   backupsSection,
   scheduledJobsSection,
   updatesSection,
@@ -88,6 +90,7 @@ export function SettingsForm({
   initialNavOrientation: "auto" | "vertical" | "horizontal";
   otelStatus: OtelStatus;
   screensSection?: React.ReactNode;
+  customRumStatus: CustomRumStatus;
   backupsSection?: React.ReactNode;
   scheduledJobsSection?: React.ReactNode;
   updatesSection?: React.ReactNode;
@@ -836,6 +839,7 @@ export function SettingsForm({
           otelStatus={otelStatus}
           rumEnabled={rumEnabled}
           rumSite={rumSite}
+          customRumStatus={customRumStatus}
         />
 
         <div className="space-y-4 border-t pt-4">

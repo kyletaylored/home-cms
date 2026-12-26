@@ -9,7 +9,7 @@ import { verifyAccessToken, rotateRefreshTokenOnce, accessTokenExpiry, durationT
 // APIs; the old middleware.ts had to opt into "nodejs" explicitly because
 // Edge was the default back then.
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|login|setup).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|manifest.webmanifest|icons/|login|setup).*)"],
 };
 
 // Silently refreshes an expired-or-missing access token from a still-valid

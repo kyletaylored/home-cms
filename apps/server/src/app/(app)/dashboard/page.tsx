@@ -15,7 +15,9 @@ export default async function DashboardPage() {
   // Not on a shared kitchen screen, where anyone could hide it for the whole household.
   const isKiosk = isDevice || (await cookies()).get("kiosk_mode")?.value === "1";
   const [data, onboarding] = await Promise.all([
-    getDashboardData(actor.kind === "user" ? actor.user.id : null),
+    getDashboardData(
+      actor.kind === "user" ? { userId: actor.user.id } : { screenOfMemberId: actor.device.addedByMemberId },
+    ),
     isAdmin && !isKiosk ? getOnboardingSteps() : null,
   ]);
 

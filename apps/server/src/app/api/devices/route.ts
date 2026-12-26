@@ -54,7 +54,8 @@ export async function POST(request: NextRequest) {
   });
 
   const origin = resolveRequestOrigin(request);
-  const setupUrl = `${origin}/pair?token=${encodeURIComponent(created.linkToken)}`;
+  // After "#", so the browser never sends the token to a server or proxy that would write it to a log.
+  const setupUrl = `${origin}/pair#token=${created.linkToken}`;
 
   return ok(
     {

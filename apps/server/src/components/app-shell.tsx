@@ -29,12 +29,15 @@ export function AppHeader({
   householdName,
   userName,
   avatarSrc,
+  showProfile = true,
   logout,
   notifications,
 }: {
   householdName: string;
   userName: string;
   avatarSrc?: string | null;
+  /** Off on a paired kitchen screen, which belongs to nobody. */
+  showProfile?: boolean;
   /** Left out in kiosk mode, where one stray tap would sign the shared screen out. */
   logout?: React.ReactNode;
   notifications?: React.ReactNode;
@@ -46,13 +49,15 @@ export function AppHeader({
           <BrandMark className="h-5 w-5 shrink-0" /> {householdName}
         </p>
         <div className="flex items-center gap-1">
-          <Link
-            href="/profile"
-            className="flex h-11 w-11 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label="View profile"
-          >
-            <UserAvatar name={userName} src={avatarSrc} size="sm" />
-          </Link>
+          {showProfile && (
+            <Link
+              href="/profile"
+              className="flex h-11 w-11 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label="View profile"
+            >
+              <UserAvatar name={userName} src={avatarSrc} size="sm" />
+            </Link>
+          )}
           {logout}
         </div>
       </header>
@@ -64,13 +69,15 @@ export function AppHeader({
         </p>
         <div className="flex items-center gap-2">
           {notifications}
-          <Link
-            href="/profile"
-            className="flex h-10 w-10 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label="View profile"
-          >
-            <UserAvatar name={userName} src={avatarSrc} size="sm" />
-          </Link>
+          {showProfile && (
+            <Link
+              href="/profile"
+              className="flex h-10 w-10 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label="View profile"
+            >
+              <UserAvatar name={userName} src={avatarSrc} size="sm" />
+            </Link>
+          )}
           {logout}
         </div>
       </header>

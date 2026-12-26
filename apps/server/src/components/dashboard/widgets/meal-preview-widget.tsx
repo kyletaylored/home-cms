@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
+import { useIsPairedScreen } from "@/components/screen-mode";
 import { WidgetLink } from "../widget-link";
 
 const SLOT_ORDER = ["breakfast", "lunch", "dinner", "snack"];
@@ -10,6 +11,7 @@ const SLOT_ORDER = ["breakfast", "lunch", "dinner", "snack"];
 // this just narrows to today's meal-kind items, ordered breakfast through
 // snack rather than however getUnifiedRange happened to sort them.
 export function MealPreviewWidget({ items, today }: { items: UnifiedCalendarItem[]; today: string }) {
+  const isScreen = useIsPairedScreen();
   const meals = items
     .filter((item): item is Extract<UnifiedCalendarItem, { kind: "meal" }> => item.kind === "meal" && item.date === today)
     .sort((a, b) => SLOT_ORDER.indexOf(a.mealSlot) - SLOT_ORDER.indexOf(b.mealSlot));
@@ -32,9 +34,7 @@ export function MealPreviewWidget({ items, today }: { items: UnifiedCalendarItem
             ))}
           </ul>
         )}
-        <WidgetLink href="/planner">
-          Open planner
-        </WidgetLink>
+        {!isScreen && <WidgetLink href="/planner">Open planner</WidgetLink>}
       </CardContent>
     </Card>
   );

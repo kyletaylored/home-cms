@@ -17,6 +17,18 @@ registry.registerComponent("securitySchemes", "bearerAuth", {
 
 export const bearerAuth = [{ bearerAuth: [] }];
 
+registry.registerComponent("securitySchemes", "screenCookie", {
+  type: "apiKey",
+  in: "cookie",
+  name: "deviceToken",
+  description:
+    "Set by POST /api/devices/pair on a kitchen screen that works without a login. Only the operations that list it " +
+    "accept it; every other one answers 401.",
+});
+
+/** For routes that use requireAuthOrDevice. */
+export const bearerOrScreen = [{ bearerAuth: [] }, { screenCookie: [] }];
+
 // `exampleCode` only sets the example shown in the docs; the schema still
 // accepts any ErrorCodes value from lib/api/errors.ts.
 function errorSchema(exampleCode = "VALIDATION_ERROR") {

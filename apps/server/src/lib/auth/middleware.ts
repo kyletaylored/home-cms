@@ -12,9 +12,7 @@ export async function requireAuth(
   // The web app stores tokens in httpOnly cookies (inaccessible to client JS),
   // so same-origin browser fetches rely on the cookie instead of the header.
   // The mobile app always sends an explicit Authorization: Bearer header.
-  // Paired kitchen screen device cookies are intentionally NOT accepted here
-  // (deny-by-default): only routes that explicitly call requireAuthOrDevice
-  // allow device sessions.
+  // A paired kitchen screen's cookie is refused here. Routes that accept one use requireAuthOrDevice.
   const token = authHeader?.replace("Bearer ", "") || request.cookies.get("accessToken")?.value;
   // proxy.ts renews an expired access token on page loads, but not on API calls, so a page left open past the token's
   // hour (a kitchen screen) would have every save refused. For a browser session, a refresh token that is still
@@ -55,10 +53,8 @@ export type AuthOrDeviceResult =
   | { kind: "device"; device: Device };
 
 /**
- * Explicit opt-in guard for everyday kitchen screen routes. Accepts a normal
- * authenticated user session OR a valid, non-revoked paired device cookie.
- * If an Authorization header is sent and fails verification, it never falls
- * back to the device cookie.
+ * For the few routes a paired kitchen screen may call: a signed-in user, or a screen's own cookie. Everything else uses
+ * requireAuth, which refuses screens. A request with an Authorization header is never treated as a screen.
  */
 export async function requireAuthOrDevice(
   request: NextRequest,

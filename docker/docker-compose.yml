@@ -35,6 +35,9 @@ services:
       OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: ${OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE:-}
       OTEL_RESOURCE_ATTRIBUTES: ${OTEL_RESOURCE_ATTRIBUTES:-}
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-}
+      # Optional browser monitoring script, loaded on every page — see docs/self-hosting/observability.
+      CUSTOM_RUM_SCRIPT_URL: ${CUSTOM_RUM_SCRIPT_URL:-}
+      CUSTOM_RUM_SCRIPT_INTEGRITY: ${CUSTOM_RUM_SCRIPT_INTEGRITY:-}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]

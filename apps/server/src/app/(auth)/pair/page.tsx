@@ -1,19 +1,17 @@
+import type { Metadata } from "next";
 import { AuthCard } from "@/components/auth-card";
 import { PairForm } from "./pair-form";
 
-export default async function PairPage(props: {
-  searchParams: Promise<{ code?: string; token?: string }>;
-}) {
-  const searchParams = await props.searchParams;
-  const initialCode = typeof searchParams.code === "string" ? searchParams.code : "";
-  const initialToken = typeof searchParams.token === "string" ? searchParams.token : "";
+export const metadata: Metadata = { title: "Set up a kitchen screen" };
 
+/** Where a setup link from Settings opens on the new tablet. Public: nobody signs in on it. */
+export default function PairPage() {
   return (
     <AuthCard
-      title="Connect this screen"
-      description="Enter the setup code from Settings, or confirm the link you opened."
+      title="Set up this screen"
+      description="This tablet becomes a shared kitchen screen. Nobody signs in on it, and you can remove it in Settings."
     >
-      <PairForm initialCode={initialCode} initialToken={initialToken} />
+      <PairForm />
     </AuthCard>
   );
 }

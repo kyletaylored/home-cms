@@ -70,7 +70,7 @@ describe("getDashboardData overdue tasks", () => {
       },
     ]);
 
-    const data = await getDashboardData(userId);
+    const data = await getDashboardData({ userId });
 
     const overdue = data.overdueTasks.find((t) => t.id === overdueTaskId);
     expect(overdue).toEqual({

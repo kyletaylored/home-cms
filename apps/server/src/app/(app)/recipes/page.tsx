@@ -92,12 +92,16 @@ export default async function RecipesPage(
               missingCount={missingImageCount}
               canManage={canManage}
             />
-            <Button asChild variant="outline">
-              <Link href="/recipes/generate">Generate with AI</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/recipes/new">New recipe</Link>
-            </Button>
+            {actor.kind === "user" && (
+              <>
+                <Button asChild variant="outline">
+                  <Link href="/recipes/generate">Generate with AI</Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/recipes/new">New recipe</Link>
+                </Button>
+              </>
+            )}
           </>
         }
       />

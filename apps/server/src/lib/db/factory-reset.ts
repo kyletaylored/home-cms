@@ -72,6 +72,7 @@ export async function factoryResetDataOnly(): Promise<void> {
   await backfillAdminFamilyMembers();
 }
 
+// Paired kitchen screens stay paired, like logins, so they show the emptied household.
 // Everything data-only does, plus wipes every login and setting — genuinely
 // back to a first-boot install. The next page load lands on /setup.
 export async function factoryResetFull(): Promise<void> {

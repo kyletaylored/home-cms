@@ -1,116 +1,86 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useRouter } from "next/navigation";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
-export function PairForm({
-  initialCode,
-  initialToken,
-}: {
-  initialCode: string;
-  initialToken: string;
-}) {
-  const router = useRouter();
-  const [code, setCode] = useState(initialCode);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const hasToken = Boolean(initialToken.trim());
+function subscribeToHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
 
-  async function submitPair(payload: { code?: string; token?: string }) {
+/** The token of a setup link, which comes after "#" so that it is never sent with the page request. */
+function useLinkToken(): string {
+  const hash = useSyncExternalStore(
+    subscribeToHash,
+    () => window.location.hash,
+    () => "",
+  );
+  return new URLSearchParams(hash.slice(1)).get("token") ?? "";
+}
+
+export function PairForm() {
+  const router = useRouter();
+  const token = useLinkToken();
+  const [linkFailed, setLinkFailed] = useState(false);
+  const [code, setCode] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const usesLink = Boolean(token) && !linkFailed;
+
+  async function pair(event: React.FormEvent) {
+    event.preventDefault();
+    setSaving(true);
     setError(null);
-    setSubmitting(true);
     try {
       const res = await fetch("/api/devices/pair", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(usesLink ? { token } : { code }),
       });
-      const json = await res.json().catch(() => null);
-      if (!res.ok) {
-        setError(
-          json?.error?.message ??
-            "Setup code is invalid or expired. Ask a parent for a new link.",
-        );
-        return;
+      if (res.ok) {
+        router.replace("/dashboard");
+        return; // stay busy until Home opens
       }
-      router.push("/dashboard");
-      router.refresh();
+      const json = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+      setError(json?.error?.message ?? "Something went wrong. Try again");
+      // A used or expired link never works again, so ask for a code instead.
+      if (usesLink && res.status === 401) setLinkFailed(true);
     } catch {
-      setError("Could not reach the server. Check your connection and try again.");
-    } finally {
-      setSubmitting(false);
+      setError("Couldn't reach the server. Try again");
     }
-  }
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (hasToken && !code.trim()) {
-      void submitPair({ token: initialToken.trim() });
-      return;
-    }
-    const trimmed = code.trim();
-    if (!trimmed) {
-      setError("Enter the 6-character setup code from Settings.");
-      return;
-    }
-    void submitPair({ code: trimmed });
+    setSaving(false);
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {error && (
-        <Alert variant="error">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-
-      {hasToken ? (
-        <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            This screen will open in kiosk mode without needing a password. You can remove it any
-            time from Settings.
-          </p>
-          <Button type="submit" loading={submitting} className="w-full">
-            Connect this screen
-          </Button>
-        </div>
-      ) : (
-        <>
-          <Field
-            label="Setup code"
-            htmlFor="pairing-code"
-            helper="Six characters from Settings, such as ABC-123"
-          >
+    <form onSubmit={pair} className="space-y-4">
+      {error && <Alert variant="error" title="Couldn't set up this screen">{error}</Alert>}
+      {!usesLink && (
+        <Field label="Setup code" helper="From Settings, under Screens">
+          {(control) => (
             <Input
-              id="pairing-code"
-              autoComplete="one-time-code"
+              {...control}
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              placeholder="ABC-123"
+              autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
-              placeholder="ABC-123"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value.toUpperCase());
-                if (error) setError(null);
-              }}
-              className="text-center text-lg tracking-wider tabular-nums"
+              className="min-h-(--touch-target) uppercase placeholder:normal-case"
             />
-          </Field>
-
-          <Button type="submit" loading={submitting} disabled={!code.trim()} className="w-full">
-            Connect this screen
-          </Button>
-        </>
+          )}
+        </Field>
       )}
-
-      <p className="text-center text-xs text-muted-foreground">
-        Need to sign in with an account instead?{" "}
-        <Link href="/login" className="text-primary-text underline-offset-4 hover:underline">
-          Sign in
+      <Button type="submit" className="min-h-(--touch-target) w-full" loading={saving} disabled={!usesLink && !code.trim()}>
+        Set up this screen
+      </Button>
+      <p className="text-center text-sm text-muted-foreground">
+        <Link href="/login" className="text-primary-text underline">
+          Sign in instead
         </Link>
       </p>
     </form>

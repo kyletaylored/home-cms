@@ -53,8 +53,8 @@ a first-class design concern" section for the process to follow.
 - **`devices`** / **`device_pairing_codes`** — kitchen screens paired with a setup link, which
   work in kiosk mode without a user login. A screen is not a person: it has no `users` or
   `family_members` row and is never recorded as who did something. A chore ticked on one is recorded
-  for the family member whose chore it is, or who was picked; a reward or shopping check made there
-  has no recorded person (`NULL`). `devices` stores only the SHA-256 `tokenHash` of the screen's cookie
+  for the family member whose chore it is, or who was picked; a reward redeemed there
+  records no approver (`recordedByMemberId` is `NULL`). `devices` stores only the SHA-256 `tokenHash` of the screen's cookie
   (null until paired), `addedByMemberId` → `family_members.id` (`ON DELETE SET NULL`; the screen's Home
   shows this member's widgets), `lastSeenAt` and `createdAt`. Removing a screen deletes the row. `device_pairing_codes` stores short-lived (10-minute),
   single-use pairing credentials referencing `devices.id` (`ON DELETE CASCADE`) as SHA-256 hashes of
@@ -159,7 +159,9 @@ a first-class design concern" section for the process to follow.
   household's sync owner; there's no UI to reassign this in v1.
 - **`calendar_sync_conflicts`** — audit trail of last-write-wins conflict resolutions against
   `calendar_events`, recording which side (`local`|`google`) was kept and a snapshot of the
-  discarded side, so a surprising overwrite is debuggable instead of invisible.
+  discarded side, so a surprising overwrite is debuggable instead of invisible. Rows are never deleted except with
+  their event. The calendar's sync notice shows only the last 7 days (`lib/calendar/syncStatus.ts`), and each
+  browser remembers what it dismissed.
 
 ## Lists
 

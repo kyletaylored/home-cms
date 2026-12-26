@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/empty-state";
 import { StarterPacksDialog } from "@/components/starter-packs-dialog";
+import { useIsPairedScreen } from "@/components/screen-mode";
 import { useToast } from "@/components/ui/use-toast";
 import type { List, ListItem } from "@/lib/db/schema";
 
@@ -141,6 +142,8 @@ export function ListFormDialog({
 
 export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
   const { toast } = useToast();
+  // A kitchen screen can tick items, not change the lists.
+  const isScreen = useIsPairedScreen();
   // A local copy updated from each mutation's API response, so the page repaints without router.refresh()
   // (which under load sometimes fetched the new payload but didn't re-render: QA finding 20). Not calling
   // refresh also avoids a stale in-flight payload overwriting a newer local change. A new server payload
@@ -300,6 +303,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
 
   return (
     <div className="space-y-4">
+      {!isScreen && (
       <div className="flex justify-end gap-2">
         <StarterPacksDialog kind="lists" existingNames={lists.map((l) => l.name)} onAdded={reloadLists} />
         <Button onClick={openCreate}>
@@ -307,12 +311,17 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
           New list
         </Button>
       </div>
+      )}
 
       {lists.length === 0 ? (
         <EmptyState
           variant="first-use"
           title="No lists yet"
-          description="Add a pack to start with a ready-made set, or create a list"
+          description={
+            isScreen
+              ? "Lists made on another device show up here"
+              : "Add a pack to start with a ready-made set, or create a list"
+          }
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -326,6 +335,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-xl" aria-hidden>
                     {list.icon ?? <ClipboardList className="h-5 w-5 text-muted-foreground" />}
                   </span>
+                  {!isScreen && (
                   <div className="flex gap-1">
                     <Button
                       variant="ghost"
@@ -349,6 +359,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                       onConfirm={() => deleteList(list.id)}
                     />
                   </div>
+                  )}
                 </div>
                 <p className="text-base font-medium">{list.name}</p>
                 <p className="text-sm tabular-nums text-muted-foreground">
@@ -369,6 +380,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                       <span className={`flex-1 text-sm ${item.checked ? "text-muted-foreground line-through" : ""}`}>
                         {item.label}
                       </span>
+                      {!isScreen && (
                       <button
                         type="button"
                         onClick={() => removeItem(list.id, item.id)}
@@ -377,10 +389,12 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                       >
                         <X className="h-4 w-4" />
                       </button>
+                      )}
                     </li>
                   ))}
                   {sortedItems.length === 0 && <li className="text-xs text-muted-foreground">No items yet</li>}
                 </ul>
+                {!isScreen && (
                 <div className="flex gap-2">
                   <Input
                     placeholder="Add item"
@@ -395,10 +409,12 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                     Add
                   </Button>
                 </div>
+                )}
               </div>
             );
           })}
 
+          {!isScreen && (
           <button
             type="button"
             onClick={openCreate}
@@ -407,6 +423,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
             <Plus className="h-5 w-5" />
             New list
           </button>
+          )}
         </div>
       )}
 

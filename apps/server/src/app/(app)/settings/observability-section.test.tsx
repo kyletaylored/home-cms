@@ -10,6 +10,7 @@ vi.mock("@/components/ui/use-toast", () => ({
 }));
 
 import { ObservabilityStatusTable } from "./observability-status-table";
+import type { CustomRumStatus } from "@/lib/telemetry/rum";
 import { SettingsForm } from "./settings-form";
 
 describe("ObservabilityStatusTable", () => {
@@ -23,6 +24,7 @@ describe("ObservabilityStatusTable", () => {
         }}
         rumEnabled={true}
         rumSite="us5.datadoghq.com"
+        customRumStatus={{ state: "off" }}
       />,
     );
 
@@ -31,13 +33,43 @@ describe("ObservabilityStatusTable", () => {
     expect(html).toContain("Service name");
     expect(html).toContain("Datadog RUM");
     expect(html).toContain("RUM site");
+    expect(html).toContain("Custom browser script");
     expect(html).toContain("true");
     expect(html).toContain("https://otel.example.com:4318");
     expect(html).toContain("home-cms-prod");
     expect(html).toContain("us5.datadoghq.com");
     expect(html).toContain("bg-primary-light");
     expect(html).toContain("text-primary-text");
+    expect(html).toContain("environment variables on the server");
     expect(html).toContain("restart the container");
+  });
+
+  const customScriptRow = (customRumStatus: CustomRumStatus) => {
+    const html = renderToStaticMarkup(
+      <ObservabilityStatusTable
+        otelStatus={{ enabled: false, endpoint: null }}
+        rumEnabled={false}
+        rumSite=""
+        customRumStatus={customRumStatus}
+      />,
+    );
+    return html.split("<tr").find((row) => row.includes("Custom browser script"))!;
+  };
+
+  it("shows the custom browser script's host name when it's loaded", () => {
+    const row = customScriptRow({ state: "on", hostname: "cdn.example.com" });
+    expect(row).toContain("Enabled");
+    expect(row).toContain("cdn.example.com");
+  });
+
+  it("names the variable to check when the custom browser script isn't loaded", () => {
+    const row = customScriptRow({ state: "invalid", variable: "CUSTOM_RUM_SCRIPT_INTEGRITY" });
+    expect(row).toContain("Not loaded");
+    expect(row).toContain("Check CUSTOM_RUM_SCRIPT_INTEGRITY");
+  });
+
+  it("shows the custom browser script as disabled when none is set", () => {
+    expect(customScriptRow({ state: "off" })).toContain("Disabled");
   });
 
   it("renders default OTLP endpoint and default RUM site when enabled without overrides", () => {
@@ -46,6 +78,7 @@ describe("ObservabilityStatusTable", () => {
         otelStatus={{ enabled: true, endpoint: null }}
         rumEnabled={true}
         rumSite=""
+        customRumStatus={{ state: "off" }}
       />,
     );
 
@@ -60,6 +93,7 @@ describe("ObservabilityStatusTable", () => {
         otelStatus={{ enabled: false, endpoint: "https://ignored.example.com:4318" }}
         rumEnabled={false}
         rumSite="us5.datadoghq.com"
+        customRumStatus={{ state: "off" }}
       />,
     );
 
@@ -87,6 +121,7 @@ describe("ObservabilityStatusTable", () => {
         aiKeysConfigured={{ gemini: false, openai: false, anthropic: false }}
         initialNavOrientation="auto"
         otelStatus={{ enabled: true, endpoint: null, serviceName: "home-cms" }}
+        customRumStatus={{ state: "off" }}
       />,
     );
 

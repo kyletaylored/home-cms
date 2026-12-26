@@ -7258,6 +7258,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/calendar/sync-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Google Calendar sync status, sanitized last error, and recent resolved conflicts
+         * @description Reads existing scheduled job status, sync cursor state, and the last 7 days of calendar_sync_conflicts audit rows (deleted events left out) to surface Google Calendar sync health in the UI. Error messages are always mapped to safe user-facing summaries with no OAuth tokens, secrets, or stack traces.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current Google Calendar sync status and recent conflicts */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["CalendarSyncStatus"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/calendar/sync": {
         parameters: {
             query?: never;
@@ -7269,7 +7331,7 @@ export interface paths {
         put?: never;
         /**
          * Push one week's meal plan to the linked Google Calendar (family_manager or admin only)
-         * @description Triggers syncWeekToCalendar(weekStart, userId): pushes the given week's meal-plan entries to the user's linked Google Calendar as events. The response is only a { synced, failed } counter pair — per-entry failures inside the sync loop are caught and counted into `failed`, not returned as structured detail. Despite CalendarSyncConflictSchema existing as a shared schema (a read-only audit-log shape for resolved edit conflicts), this endpoint does not produce or return CalendarSyncConflict objects in its current implementation — there is no conflicts array in the response. If no meal plan exists for weekStart, resolves to { synced: 0, failed: 0 } rather than erroring.
+         * @description Triggers syncWeekToCalendar(weekStart, userId): pushes the given week's meal-plan entries to the user's linked Google Calendar as events. The response is only a { synced, failed } counter pair — per-entry failures inside the sync loop are caught and counted into `failed`, not returned as structured detail. Error responses return safe user-facing messages with no tokens or upstream exception text. For background sync status and recorded edit conflicts, call GET /calendar/sync-status. If no meal plan exists for weekStart, resolves to { synced: 0, failed: 0 } rather than erroring.
          */
         post: {
             parameters: {
@@ -7310,7 +7372,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description VALIDATION_ERROR (missing/invalid weekStart) or CALENDAR_ERROR (Google account not linked, token expired/revoked, or the Google API call failed) */
+                /** @description VALIDATION_ERROR (missing/invalid weekStart) or CALENDAR_ERROR (sanitized message for unlinked account, expired/revoked token, missing OAuth config, rate limit, or Google API failure) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -12988,6 +13050,19 @@ export interface components {
             createdAt: string;
             updatedAt: string;
         };
+        CalendarSyncConflictDetail: {
+            id: string;
+            calendarEventId: string;
+            resolvedAt: string;
+            /** @enum {string} */
+            keptSide: "local" | "google";
+            discardedSnapshot: {
+                title: string;
+                startAt: string;
+                endAt: string;
+            };
+            eventTitle: string;
+        };
         CalendarSyncConflict: {
             id: string;
             calendarEventId: string;
@@ -12999,6 +13074,43 @@ export interface components {
                 startAt: string;
                 endAt: string;
             };
+        };
+        CalendarSyncErrorInfo: {
+            /** @enum {string} */
+            code: "auth_expired" | "not_linked" | "not_configured" | "rate_limited" | "api_error" | "unknown";
+            message: string;
+            needsReconnect: boolean;
+        };
+        CalendarSyncStatus: {
+            enabled: boolean;
+            connected: boolean;
+            /** @enum {string} */
+            status: "ok" | "error" | "conflict" | "disabled" | "disconnected" | "idle";
+            lastSyncedAt: string | null;
+            lastAttemptAt: string | null;
+            lastFullSyncAt: string | null;
+            lastSummary: string | null;
+            error: {
+                /** @enum {string} */
+                code: "auth_expired" | "not_linked" | "not_configured" | "rate_limited" | "api_error" | "unknown";
+                message: string;
+                needsReconnect: boolean;
+            } | null;
+            running: boolean;
+            conflictCount: number;
+            conflicts: {
+                id: string;
+                calendarEventId: string;
+                resolvedAt: string;
+                /** @enum {string} */
+                keptSide: "local" | "google";
+                discardedSnapshot: {
+                    title: string;
+                    startAt: string;
+                    endAt: string;
+                };
+                eventTitle: string;
+            }[];
         };
         CalendarViewPreference: {
             id: string;

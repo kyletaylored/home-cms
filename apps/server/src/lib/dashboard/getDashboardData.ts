@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, isNull, lt } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lt } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { familyMembers, dashboardLayouts, dashboardLayoutWidgets, dashboardWidgetDefinitions, tasks } from "@/lib/db/schema";
 import { getUnifiedRange } from "@/lib/calendar/getUnifiedRange";
@@ -27,11 +27,26 @@ export interface DashboardData {
   birthdays: ReturnType<typeof computeUpcomingBirthdays>;
 }
 
+async function screenLayoutMember(memberId: string | null): Promise<{ id: string } | undefined> {
+  const layouts = await db
+    .select({ id: dashboardLayouts.memberId })
+    .from(dashboardLayouts)
+    .orderBy(asc(dashboardLayouts.createdAt), asc(dashboardLayouts.id));
+  return layouts.find((layout) => layout.id === memberId) ?? layouts[0];
+}
+
 // Shared by /dashboard and any page rendered for a signed-in member with
 // kiosk mode on (kiosk mode reuses the same route, just with a trimmed nav
 // — see app/(app)/layout.tsx — rather than a separate dashboard-only page).
-export async function getDashboardData(userId: string): Promise<DashboardData> {
-  const member = await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, userId) });
+// A paired kitchen screen shows the widgets of the member who added it. If that member is gone, it shows the
+// household's oldest layout.
+export async function getDashboardData(
+  viewer: { userId: string } | { screenOfMemberId: string | null },
+): Promise<DashboardData> {
+  const member =
+    "userId" in viewer
+      ? await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, viewer.userId) })
+      : await screenLayoutMember(viewer.screenOfMemberId);
 
   const widgets = member
     ? await (async () => {

@@ -17,21 +17,22 @@ export async function getCurrentUser(): Promise<User | null> {
   return user ?? null;
 }
 
+/**
+ * For every page a person has to be signed in for. A paired kitchen screen goes back to its Home instead of to the
+ * login page: pages only open on a screen if they use requireUserOrDevice.
+ */
 export async function requireUser(): Promise<User> {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
-  return user;
+  const actor = await getCurrentUserOrDevice();
+  if (!actor) redirect("/login");
+  if (actor.kind === "device") redirect("/dashboard");
+  return actor.user;
 }
 
 export type SessionActor =
   | { kind: "user"; user: User }
   | { kind: "device"; device: Device };
 
-/**
- * Resolves either a signed-in user or a paired, non-revoked kitchen screen
- * device from cookies. Only used by Server Components for approved everyday
- * screen routes and AppLayout.
- */
+/** The signed-in user or, if nobody is signed in, the paired kitchen screen this browser is. */
 export async function getCurrentUserOrDevice(): Promise<SessionActor | null> {
   const user = await getCurrentUser();
   if (user) return { kind: "user", user };
@@ -43,6 +44,7 @@ export async function getCurrentUserOrDevice(): Promise<SessionActor | null> {
   return device ? { kind: "device", device } : null;
 }
 
+/** Opens a page on a paired kitchen screen too. Then show nothing there that isn't for everyone in the kitchen. */
 export async function requireUserOrDevice(): Promise<SessionActor> {
   const actor = await getCurrentUserOrDevice();
   if (!actor) redirect("/login");

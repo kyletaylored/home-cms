@@ -128,6 +128,45 @@ It's spread out here to be readable; the real output is one line per log. With t
 so do the few lines written before telemetry starts and OpenTelemetry's own `OTEL_LOG_LEVEL` messages. Startup and
 scheduled jobs have no request, so their lines usually have no trace id.
 
+## Monitor the browser
+
+Everything above is about the server. Browser monitoring, also called real user monitoring or RUM, records how pages load
+and which errors people see in their own browser. There are two ways to turn it on:
+
+- **Datadog:** fill in the Datadog RUM fields in **Settings > Observability**.
+- **Any other tool,** such as PostHog, Sentry or OpenTelemetry Browser: give Home CMS the address of the tool's script.
+
+The script's address is an environment variable, which means you set it where you installed Home CMS, not on a page in the
+app. That is on purpose. A script can read and change everything on the page, so a signed-in admin, or someone who got
+into an admin's account, can't add one.
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `CUSTOM_RUM_SCRIPT_URL` | Yes | The script's address. It must start with `https://` |
+| `CUSTOM_RUM_SCRIPT_INTEGRITY` | No | The script's hash, such as `sha384-…`, if the tool gives you one. The browser then refuses a script that has changed |
+
+On TrueNAS SCALE, open **Apps**, select Home CMS, then **Edit**. Add the line next to the variables that are already there
+and save, which restarts the app. With Docker Compose, add the same line to `docker-compose.yml` and run
+`docker compose up -d`.
+
+```yaml
+services:
+  home-cms:
+    environment:
+      CUSTOM_RUM_SCRIPT_URL: "https://monitoring.example.com/script.js"
+```
+
+**Settings > Observability** then shows the script's host name next to **Custom browser script**. If it says **Not loaded**,
+the address or the hash isn't valid. To turn the script off, remove the line.
+
+Home CMS adds a plain `<script>` tag, so this works with tools that need nothing but their script's address. If a tool also
+wants a snippet of code with a key in it, put both in one file on a web server of yours and use that file's address.
+
+:::caution
+The script runs on every page and for everyone, sign-in and setup included, and it can see what people type. Only use one
+from a tool you trust with that.
+:::
+
 ## Recipe: Datadog Agent
 
 Point Home CMS at a [Datadog Agent](https://docs.datadoghq.com/opentelemetry/setup/otlp_ingest_in_the_agent/), using the

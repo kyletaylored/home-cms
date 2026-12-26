@@ -9,6 +9,7 @@ import { resolveAvatarSrc } from "@/lib/avatar";
 import { AppHeader, AppSidebar } from "@/components/app-shell";
 import { getUnitsPreferences } from "@/lib/units/getUnitsPreferences";
 import { UnitsProvider } from "@/lib/units/units-context";
+import { ScreenModeProvider } from "@/components/screen-mode";
 import { KeepFresh } from "@/components/keep-fresh";
 import { LogoutButton } from "./logout-button";
 import { SidebarNav, BottomNavBar } from "./nav-links";
@@ -53,6 +54,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     navOrientation === "vertical" ? "hidden" : navOrientation === "horizontal" ? "flex" : "flex landscape:hidden";
 
   return (
+    <ScreenModeProvider value={isDevice}>
     <UnitsProvider value={units}>
       {/* data-kiosk-mode switches on the 56px targets (--touch-target) and the kiosk: variant in globals.css. */}
       <div data-kiosk-mode={isKiosk ? "" : undefined} className={`flex min-h-screen ${containerClass}`}>
@@ -65,6 +67,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             householdName={householdName}
             userName={userName}
             avatarSrc={avatarSrc}
+            showProfile={!isDevice}
             logout={isKiosk ? undefined : <LogoutButton />}
             notifications={isDevice ? undefined : <NotificationBell />}
           />
@@ -73,5 +76,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </div>
     </UnitsProvider>
+    </ScreenModeProvider>
   );
 }

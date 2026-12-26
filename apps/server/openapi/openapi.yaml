@@ -594,6 +594,42 @@ components:
         - deletedAt
         - createdAt
         - updatedAt
+    CalendarSyncConflictDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        calendarEventId:
+          type: string
+        resolvedAt:
+          type: string
+        keptSide:
+          type: string
+          enum:
+            - local
+            - google
+        discardedSnapshot:
+          type: object
+          properties:
+            title:
+              type: string
+            startAt:
+              type: string
+            endAt:
+              type: string
+          required:
+            - title
+            - startAt
+            - endAt
+        eventTitle:
+          type: string
+      required:
+        - id
+        - calendarEventId
+        - resolvedAt
+        - keptSide
+        - discardedSnapshot
+        - eventTitle
     CalendarSyncConflict:
       type: object
       properties:
@@ -627,6 +663,135 @@ components:
         - resolvedAt
         - keptSide
         - discardedSnapshot
+    CalendarSyncErrorInfo:
+      type: object
+      properties:
+        code:
+          type: string
+          enum:
+            - auth_expired
+            - not_linked
+            - not_configured
+            - rate_limited
+            - api_error
+            - unknown
+        message:
+          type: string
+        needsReconnect:
+          type: boolean
+      required:
+        - code
+        - message
+        - needsReconnect
+    CalendarSyncStatus:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        connected:
+          type: boolean
+        status:
+          type: string
+          enum:
+            - ok
+            - error
+            - conflict
+            - disabled
+            - disconnected
+            - idle
+        lastSyncedAt:
+          type:
+            - string
+            - "null"
+        lastAttemptAt:
+          type:
+            - string
+            - "null"
+        lastFullSyncAt:
+          type:
+            - string
+            - "null"
+        lastSummary:
+          type:
+            - string
+            - "null"
+        error:
+          type:
+            - object
+            - "null"
+          properties:
+            code:
+              type: string
+              enum:
+                - auth_expired
+                - not_linked
+                - not_configured
+                - rate_limited
+                - api_error
+                - unknown
+            message:
+              type: string
+            needsReconnect:
+              type: boolean
+          required:
+            - code
+            - message
+            - needsReconnect
+        running:
+          type: boolean
+        conflictCount:
+          type: integer
+          minimum: 0
+        conflicts:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              calendarEventId:
+                type: string
+              resolvedAt:
+                type: string
+              keptSide:
+                type: string
+                enum:
+                  - local
+                  - google
+              discardedSnapshot:
+                type: object
+                properties:
+                  title:
+                    type: string
+                  startAt:
+                    type: string
+                  endAt:
+                    type: string
+                required:
+                  - title
+                  - startAt
+                  - endAt
+              eventTitle:
+                type: string
+            required:
+              - id
+              - calendarEventId
+              - resolvedAt
+              - keptSide
+              - discardedSnapshot
+              - eventTitle
+      required:
+        - enabled
+        - connected
+        - status
+        - lastSyncedAt
+        - lastAttemptAt
+        - lastFullSyncAt
+        - lastSummary
+        - error
+        - running
+        - conflictCount
+        - conflicts
     CalendarViewPreference:
       type: object
       properties:
@@ -14147,6 +14312,68 @@ paths:
                 required:
                   - data
                   - error
+  /calendar/sync-status:
+    get:
+      tags:
+        - Calendar
+      summary: Get Google Calendar sync status, sanitized last error, and recent
+        resolved conflicts
+      description: Reads existing scheduled job status, sync cursor state, and the
+        last 7 days of calendar_sync_conflicts audit rows (deleted events left
+        out) to surface Google Calendar sync health in the UI. Error messages
+        are always mapped to safe user-facing summaries with no OAuth tokens,
+        secrets, or stack traces.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current Google Calendar sync status and recent conflicts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/CalendarSyncStatus"
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
   /calendar/sync:
     post:
       tags:
@@ -14157,12 +14384,11 @@ paths:
         week's meal-plan entries to the user's linked Google Calendar as events.
         The response is only a { synced, failed } counter pair — per-entry
         failures inside the sync loop are caught and counted into `failed`, not
-        returned as structured detail. Despite CalendarSyncConflictSchema
-        existing as a shared schema (a read-only audit-log shape for resolved
-        edit conflicts), this endpoint does not produce or return
-        CalendarSyncConflict objects in its current implementation — there is no
-        conflicts array in the response. If no meal plan exists for weekStart,
-        resolves to { synced: 0, failed: 0 } rather than erroring."
+        returned as structured detail. Error responses return safe user-facing
+        messages with no tokens or upstream exception text. For background sync
+        status and recorded edit conflicts, call GET /calendar/sync-status. If
+        no meal plan exists for weekStart, resolves to { synced: 0, failed: 0 }
+        rather than erroring."
       security:
         - bearerAuth: []
       requestBody:
@@ -14215,8 +14441,8 @@ paths:
                   - error
         "400":
           description: VALIDATION_ERROR (missing/invalid weekStart) or CALENDAR_ERROR
-            (Google account not linked, token expired/revoked, or the Google API
-            call failed)
+            (sanitized message for unlinked account, expired/revoked token,
+            missing OAuth config, rate limit, or Google API failure)
           content:
             application/json:
               schema:

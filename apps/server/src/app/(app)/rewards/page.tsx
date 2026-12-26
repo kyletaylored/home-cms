@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Settings } from "lucide-react";
 import { eq } from "drizzle-orm";
 import { Button } from "@/components/ui/button";
-import { requireUser } from "@/lib/auth/session";
+import { requireUserOrDevice } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { rewards, familyMembers } from "@/lib/db/schema";
@@ -12,12 +12,12 @@ import { PageBody } from "@/components/page-body";
 import { PageHeader } from "@/components/page-header";
 
 export default async function RewardsPage() {
-  const user = await requireUser();
-  const canManage = hasRole(user, "family_manager");
+  const actor = await requireUserOrDevice();
+  const canManage = actor.kind === "user" && hasRole(actor.user, "family_manager");
 
   const [activeRewards, members] = await Promise.all([
     db.select().from(rewards).where(eq(rewards.active, 1)),
-    db.select().from(familyMembers),
+    db.query.familyMembers.findMany({ columns: { id: true, name: true, avatarColor: true, isKid: true } }),
   ]);
   const balances = await Promise.all(members.map((m) => getBalance(m.id)));
 

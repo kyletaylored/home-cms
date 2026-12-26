@@ -94,9 +94,11 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
 
       <div className="relative overflow-hidden rounded-lg border">
         <RecipePhoto src={serialized.imageUrl} alt={serialized.name} variant="hero" />
-        <div className="absolute right-3 top-3">
-          <ImagePicker recipeId={recipe.id} recipeName={serialized.name} />
-        </div>
+        {actor.kind === "user" && (
+          <div className="absolute right-3 top-3">
+            <ImagePicker recipeId={recipe.id} recipeName={serialized.name} />
+          </div>
+        )}
       </div>
 
       <PageHeader
@@ -153,7 +155,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
         {ratings.length === 0 ? (
           <EmptyState
             title="No ratings yet"
-            description="Cook this recipe and add the first rating below"
+            description={actor.kind === "user" ? "Cook this recipe and add the first rating below" : undefined}
             className="mb-4"
           />
         ) : (
@@ -167,10 +169,12 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
             ))}
           </ul>
         )}
-        <RatingForm
-          recipeId={recipe.id}
-          members={members.map((m) => ({ id: m.id, name: m.name }))}
-        />
+        {actor.kind === "user" && (
+          <RatingForm
+            recipeId={recipe.id}
+            members={members.map((m) => ({ id: m.id, name: m.name }))}
+          />
+        )}
       </section>
     </PageBody>
   );

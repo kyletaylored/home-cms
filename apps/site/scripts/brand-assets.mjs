@@ -1,5 +1,5 @@
 // Renders the icons and the social image from the SVGs in src/assets/brand and a screenshot of the app: the site's
-// favicon, touch icon and TrueNAS icon, the web app's tab icon, and the mobile app's icons and splash image.
+// favicon, touch icon and TrueNAS icon, the web app's tab and install icons, and the mobile app's icons and splash image.
 // Run after changing one of those: pnpm --filter site brand
 // The text in the SVGs is outlined DM Sans, so no font has to be installed.
 import { copyFile, readFile } from "node:fs/promises";
@@ -13,6 +13,7 @@ const brand = (file) => fileURLToPath(new URL(`../src/assets/brand/${file}`, imp
 const screens = (file) => fileURLToPath(new URL(`../src/assets/screens/${file}`, import.meta.url));
 const out = (file) => fileURLToPath(new URL(`../public/${file}`, import.meta.url));
 const web = (file) => fileURLToPath(new URL(`../../server/src/app/${file}`, import.meta.url));
+const webPublic = (file) => fileURLToPath(new URL(`../../server/public/${file}`, import.meta.url));
 const mobile = (file) => fileURLToPath(new URL(`../../mobile/assets/images/${file}`, import.meta.url));
 
 const svg = (file, width) => sharp(brand(file), { density: 600 }).resize({ width }).png().toBuffer();
@@ -22,13 +23,18 @@ await copyFile(brand("mark.svg"), web("icon.svg"));
 await sharp(await svg("mark.svg", 96)).toFile(out("favicon-96x96.png"));
 // Square icons with a background, for places that crop or don't say what is behind them. TrueNAS installs link to
 // home-cms-icon.png, so keep its name.
-for (const [file, size] of [
+// The maskable icon's mark is smaller: only the middle 80% circle is sure to show, whatever shape Android cuts out.
+for (const [file, size, scale = 0.7] of [
   [out("apple-touch-icon.png"), 180],
+  [web("apple-icon.png"), 180],
+  [webPublic("icons/icon-192.png"), 192],
+  [webPublic("icons/icon-512.png"), 512],
+  [webPublic("icons/icon-maskable-512.png"), 512, 0.54],
   [out("home-cms-icon.png"), 512],
   [mobile("icon.png"), 1024],
 ]) {
   await sharp({ create: { width: size, height: size, channels: 3, background: THEME.light.background } })
-    .composite([{ input: await svg("mark.svg", Math.round(size * 0.7)), gravity: "centre" }])
+    .composite([{ input: await svg("mark.svg", Math.round(size * scale)), gravity: "centre" }])
     .png()
     .toFile(file);
 }
