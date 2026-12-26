@@ -1,18 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 
-const tempDir = mkdtempSync(join(tmpdir(), "home-cms-devices-test-"));
-const testDbPath = join(tempDir, "test.db");
-vi.stubEnv("DATABASE_PATH", testDbPath);
-vi.stubEnv("JWT_SECRET", "test-jwt-secret-for-devices-tests-0000000");
-
 const { db } = await import("@/lib/db/client");
-const { updateDatabase } = await import("@/lib/db/update-database");
 const {
   chores,
   devices,
@@ -38,21 +29,12 @@ const { GET: getDevicesRoute, POST: createDeviceRoute } = await import("@/app/ap
 const { GET: getSettingsRoute } = await import("@/app/api/settings/route");
 const { GET: getUsersRoute } = await import("@/app/api/users/route");
 
-beforeAll(() => {
-  updateDatabase({ sqlite: db.$client, backupDir: join(tempDir, "backups") });
-});
-
 beforeEach(async () => {
   await db.delete(devicePairingCodes);
   await db.delete(devices);
   await db.delete(chores);
   await db.delete(familyMembers);
   await db.delete(users);
-});
-
-afterAll(() => {
-  db.$client.close();
-  rmSync(tempDir, { recursive: true, force: true });
 });
 
 function requestWithDeviceCookie(url: string, rawToken: string, init?: RequestInit): NextRequest {

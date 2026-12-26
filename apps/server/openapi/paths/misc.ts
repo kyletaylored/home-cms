@@ -1,7 +1,8 @@
 import type { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
 import {
-  bearerAuth, bearerOrScreen,
+  bearerAuth,
+  bearerOrScreen,
   commonErrors,
   jsonBody,
   jsonResponse,

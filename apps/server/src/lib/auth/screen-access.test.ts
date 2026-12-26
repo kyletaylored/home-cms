@@ -1,19 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 
 // What a paired kitchen screen may open and do, checked against the real routes and a real database.
 
-const tempDir = mkdtempSync(join(tmpdir(), "home-cms-screen-test-"));
-vi.stubEnv("DATABASE_PATH", join(tempDir, "test.db"));
-vi.stubEnv("JWT_SECRET", "test-jwt-secret-for-screen-tests-0000000000");
-
 const { db } = await import("@/lib/db/client");
-const { updateDatabase } = await import("@/lib/db/update-database");
 const schema = await import("@/lib/db/schema");
 const { createPendingDevice, pairDevice, removeDevice } = await import("./devices");
 const { generateRefreshToken, signAccessToken, storeRefreshToken } = await import("./jwt");
@@ -62,10 +56,6 @@ const listId = randomUUID();
 const itemId = randomUUID();
 const taskId = randomUUID();
 
-beforeAll(() => {
-  updateDatabase({ sqlite: db.$client, backupDir: join(tempDir, "backups") });
-});
-
 beforeEach(async () => {
   resetPairLimiter();
   await factoryResetFull();
@@ -92,11 +82,6 @@ beforeEach(async () => {
   const created = createPendingDevice({ name: "Kitchen", addedByMemberId: parentId });
   screenId = created.device.id;
   screen = `deviceToken=${pairDevice({ code: created.code })!.deviceToken}`;
-});
-
-afterAll(() => {
-  db.$client.close();
-  rmSync(tempDir, { recursive: true, force: true });
 });
 
 describe("what opens on a kitchen screen", () => {
@@ -230,13 +215,16 @@ describe("what a kitchen screen can do", () => {
       await db.insert(schema.dashboardLayouts).values({ id, memberId, createdAt });
       await db.insert(schema.dashboardLayoutWidgets).values({ id: randomUUID(), layoutId: id, widgetDefinitionId: widget, sortOrder: 0 });
     };
-    const [first, second] = await db.select().from(schema.dashboardWidgetDefinitions);
-    await layout(kidId, "2026-01-01 00:00:00", first!.id);
-    await layout(parentId, "2026-02-01 00:00:00", second!.id);
+    const [first, second] = ["test_first", "test_second"];
+    for (const id of [first, second]) {
+      await db.insert(schema.dashboardWidgetDefinitions).values({ id, label: id });
+    }
+    await layout(kidId, "2026-01-01 00:00:00", first);
+    await layout(parentId, "2026-02-01 00:00:00", second);
     const shown = async (memberId: string | null) =>
       (await getDashboardData({ screenOfMemberId: memberId })).widgets.map((widget) => widget.widgetDefinitionId);
-    expect(await shown(parentId)).toEqual([second!.id]);
-    expect(await shown(null)).toEqual([first!.id]);
+    expect(await shown(parentId)).toEqual([second]);
+    expect(await shown(null)).toEqual([first]);
   });
 });
 

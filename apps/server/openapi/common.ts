@@ -27,7 +27,7 @@ registry.registerComponent("securitySchemes", "screenCookie", {
 });
 
 /** For routes that use requireAuthOrDevice. */
-export const bearerOrScreen = [{ bearerAuth: [] }, { screenCookie: [] }];
+export const bearerOrScreen: Record<string, string[]>[] = [{ bearerAuth: [] }, { screenCookie: [] }];
 
 // `exampleCode` only sets the example shown in the docs; the schema still
 // accepts any ErrorCodes value from lib/api/errors.ts.

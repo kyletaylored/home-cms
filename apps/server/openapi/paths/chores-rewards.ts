@@ -11,7 +11,8 @@ import {
   RedeemRewardRequestSchema,
 } from "@home-cms/shared";
 import {
-  bearerAuth, bearerOrScreen,
+  bearerAuth,
+  bearerOrScreen,
   commonErrors,
   errorResponse,
   jsonBody,
