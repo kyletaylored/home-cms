@@ -7,8 +7,10 @@ Only admins see Settings. Each person's own details are on their [Profile](/feat
 
 ## Your household
 
-- **Name, location and time zone.** The time zone decides what "today" is for chores and when backups run. It's set from
-  your browser during setup. The location is for the weather widget.
+- **Name and time zone.** The time zone decides what "today" is in the calendar, planner and shopping list, and when
+  backups run. It's set from your browser during setup. Chores change day at midnight UTC instead, which is
+  [a known bug](https://github.com/kyletaylored/home-cms/issues/225)
+- **ZIP code**, for the weather widget. It only works in the United States
 - **Temperature, currency and time format**
 - **Weekday and weekend complexity**, which limit what [Fill my week](/features/meal-planner/#fill-my-week) picks
 - **Navigation layout:** a side bar or a bottom bar, or automatic. This one is yours alone
@@ -23,11 +25,13 @@ All of these are optional. Home CMS encrypts the keys and passwords you save, an
 | Pexels API key | Searching stock [photos for recipes](/features/recipe-library/#photos) |
 | Google OAuth credentials | [Sign in with Google](/features/profile-and-login/#sign-in-with-google) and [publishing dinners](/features/calendar/#publish-dinners-to-google-calendar). Replaces the values in `.env` |
 | SMTP | Sending password-reset emails. Use any mail server you have, and try it with **Send test email** |
-| Observability | Shows whether [traces and metrics](/self-hosting/observability/) are being sent |
+| Observability | Shows whether [traces and metrics](/self-hosting/observability/) are being sent, and turns on Datadog browser monitoring. That sends page and interaction data from everyone's browser to your Datadog account |
 
 ## Kids mode PIN
 
-A PIN of 4 to 6 digits. It's needed to leave [Kids Mode](/features/kids-mode/), and to
+Choose a PIN of **exactly 4 digits**. Settings accepts up to 6, but the mobile app [can't use a longer one yet](https://github.com/kyletaylored/home-cms/issues/224).
+
+The PIN is needed to leave [Kids Mode](/features/kids-mode/), and to
 [spend points or money](/features/chores-and-rewards/#spend-it).
 
 ## Updates
@@ -50,5 +54,5 @@ Under **Danger zone**:
 Neither can be undone, so [back up](/self-hosting/backups/) first.
 
 Chores, rewards, lists and calendar events are currently left behind by both. This is
-[a known bug](https://github.com/kyletaylored/home-cms/issues/223). For a truly fresh start, stop Home CMS and empty its
-data folder.
+[a known bug](https://github.com/kyletaylored/home-cms/issues/223). For a truly fresh start, download the backups
+you want to keep, because they are in the data folder too. Then stop Home CMS and empty that folder.

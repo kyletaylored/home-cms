@@ -36,9 +36,10 @@ Next, generate three random keys by running this once for each:
 <GenerateKey />
 
 Open `.env` and fill in `JWT_SECRET`, `NEXTAUTH_SECRET` and `ENCRYPTION_KEY` with them. Set `NEXTAUTH_URL` to
-the address people will type, such as `http://192.168.1.50:4663`. Then build and start:
+the address people will type, such as `http://192.168.1.50:4663`. Then create the database, build and start:
 
 ```bash
+pnpm db:migrate
 pnpm build
 pnpm start --port 4663
 ```
@@ -49,7 +50,7 @@ To use another port, change the number after `--port`, and the one in `NEXTAUTH_
 ## Keep it running
 
 On Linux, a `systemd` service starts it again after a restart. Save this as `/etc/systemd/system/home-cms.service`, with
-your own paths:
+your own paths and user. Don't run it as root, and make sure that user owns the `home-cms` folder:
 
 ```ini
 [Unit]
@@ -57,6 +58,7 @@ Description=Home CMS
 After=network.target
 
 [Service]
+User=homecms
 WorkingDirectory=/opt/home-cms/apps/server
 ExecStart=/usr/bin/pnpm start --port 4663
 Restart=always

@@ -64,7 +64,8 @@ A request that needs a higher role gets `FORBIDDEN`.
 
 ## Response format
 
-Every response has the same shape. One of the two fields is always `null`:
+JSON responses all have the same shape, and one of the two fields is always `null`. Only downloads, photos and
+`/api/openapi.json` come as they are.
 
 ```json
 { "data": null, "error": { "code": "NOT_FOUND", "message": "Recipe not found" } }
@@ -92,4 +93,3 @@ Lists that come in pages put the page inside `data`. Ask for one with `page` and
 | `IMAGES_NOT_CONFIGURED` | No Pexels key is saved, or the search failed |
 | `CALENDAR_ERROR` | Google Calendar isn't connected, or Google refused the request |
 | `PIN_LOCKED` | Too many wrong PINs. The `Retry-After` header says how many seconds to wait |
-| `SETUP_REQUIRED` | The setup wizard hasn't been completed |
