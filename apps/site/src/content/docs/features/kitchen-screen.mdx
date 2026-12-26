@@ -1,0 +1,45 @@
+---
+title: Kitchen screen
+description: Put Home CMS on a tablet in the kitchen, choose what the Home screen shows, and keep it awake.
+---
+
+Any tablet or touchscreen with a browser can be the family's shared screen. Kitchen screen mode, `/kiosk`, makes buttons
+larger, hides what you don't need there, and blocks Settings and logins.
+
+![The Home screen on a tablet, with the day's plans, meals and chores](../../../assets/screens/kiosk-768.jpg)
+
+## Turn it on
+
+1. Sign in on the tablet, with **Remember me** ticked. A Household member login is a good choice for a shared screen.
+2. Open `/kiosk` on your server's address, such as `http://192.168.1.50:4663/kiosk`.
+3. Add the page to the tablet's Home Screen, or bookmark it.
+
+That browser stays in this mode for a year, or until you open `/kiosk/exit`. Anyone can open that address, so what protects
+your settings is the role of the login on the tablet.
+
+The screen shows Home, Calendar, Chores, Rewards and Recipes. Family members can tick off chores without a PIN. Spending
+points or money still needs [the parent PIN](/features/chores-and-rewards/#spend-it).
+
+## Choose what Home shows
+
+Arrange Home before you turn the mode on, because editing is hidden in it. Signed in as the same person, select **Edit
+widgets** to add, move, resize or remove them:
+
+- **The day:** Today & Upcoming, Today by Person, Month Calendar, Clock, Weather
+- **Meals and jobs:** Today's Meals, Chores Due Today, Tasks, List
+- **Family:** Family Balances, Rewards Leaderboard, Upcoming Birthdays
+
+Weather needs a ZIP code, which an admin sets in **Settings**. It only works in the United States.
+
+## Keep the screen on
+
+Home CMS can't stop a tablet from going to sleep. Change that on the tablet:
+
+- **iPad:** set **Settings → Display & Brightness → Auto-Lock** to **Never**. **Guided Access**, under Accessibility, keeps
+  it in the browser.
+- **Android:** set **Settings → Display → Screen timeout** as long as it goes. For always on, turn on **Stay awake** in
+  Developer options, or use a kiosk browser such as [Fully Kiosk Browser](https://www.fully-kiosk.com/).
+- **Amazon Fire:** set **Settings → Display → Display Sleep** as long as it goes, or use a kiosk browser.
+
+To show Developer options, tap **Build number** (Android) or **Serial number** (Fire) seven times in the tablet's About
+page. Keep the tablet plugged in.

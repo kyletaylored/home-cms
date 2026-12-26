@@ -1,29 +1,33 @@
 ---
 title: Synology NAS
-description: Running Home CMS on Synology DSM via Container Manager.
+description: Install Home CMS on a Synology NAS with Container Manager, on DSM 7.2 or later.
 ---
 
 import GenerateKey from '../../../components/docs/GenerateKey.astro';
 
-## Prerequisites
+## Before you start
 
 - DSM 7.2 or later with **Container Manager** installed (Package Center → Container Manager)
-- SSH enabled (Control Panel → Terminal & SNMP → Enable SSH service), if you prefer the command line
-  over the Container Manager UI
+- SSH turned on (Control Panel → Terminal & SNMP → Enable SSH service). You need it once, to set who owns the data folder
 
 ## Find your NAS's local IP
 
-Control Panel → Network → Network Interface shows your NAS's IP address (e.g. `192.168.1.50`).
-You'll use this to reach the web UI and to connect the mobile app.
+Control Panel → Network → Network Interface shows your NAS's IP address, such as `192.168.1.50`.
 
-## Create the project directory
+## Create the folders
 
-SSH into your NAS (Windows 10 and 11 include `ssh` in PowerShell) and create a folder under your chosen shared folder (commonly `docker`):
+Connect with SSH, which Windows 10 and 11 include in PowerShell, and create a folder in a shared folder such as `docker`:
 
 ```bash
 ssh admin@192.168.1.50
-mkdir -p /volume1/docker/home-cms
+mkdir -p /volume1/docker/home-cms/data
 cd /volume1/docker/home-cms
+```
+
+The container runs as user `1001`, so that user must own the data folder:
+
+```bash
+sudo chown -R 1001:1001 /volume1/docker/home-cms/data
 ```
 
 ## Create docker-compose.yml
@@ -33,7 +37,7 @@ Paste the following into `/volume1/docker/home-cms/docker-compose.yml`:
 ```yaml
 services:
   home-cms:
-    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.4
+    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.5
     container_name: home-cms
     ports:
       - "4663:3000"
@@ -44,42 +48,45 @@ services:
       JWT_SECRET: your-generated-secret-here
       NEXTAUTH_SECRET: your-generated-secret-here
       ENCRYPTION_KEY: your-generated-hex-key-here
+      NEXTAUTH_URL: http://192.168.1.50:4663 # the address your family will type
     restart: unless-stopped
 ```
 
-Generate all three secrets on any machine by running this once for each:
+Make the three random keys by running this once for each, on any computer:
 
 <GenerateKey />
 
-Then paste the values in directly — DSM's Container Manager doesn't read `.env` files from a compose project the same way
-plain Docker Compose does.
+Paste them into the file, and save `ENCRYPTION_KEY` in a password manager too.
 
 If another app already uses 4663, change the left number of the port (for example `"8080:3000"`) and use that number
 in the address. The right number stays 3000.
 
 ## Start the container
 
-Either run from SSH:
+Open **Container Manager → Project → Create** and choose the same folder. Or run this over SSH:
 
 ```bash
 cd /volume1/docker/home-cms
-docker compose up -d
+sudo docker compose up -d
 ```
 
-Or open **Container Manager → Project → Create**, point it at the same folder, and let the UI build
-and start it.
+## Open it
 
-## Access the web UI
-
-Visit `http://192.168.1.50:4663` from any device on your network (substitute your NAS's actual IP).
+Go to `http://192.168.1.50:4663`, with your NAS's own address, and follow the setup wizard.
 
 ## Updates
 
-From the project folder, update the image tag in `docker-compose.yml` to the new version (while on beta, see
-[Which image tag to use](/self-hosting/docker-compose/#which-image-tag-to-use)), then run `docker compose pull` and
-`docker compose up -d`. Home CMS updates its database when it starts, and saves a copy in `backups` in the data folder first. See
-[Updates](/self-hosting/docker-compose/#updates) for what to do if that fails or you want to go back.
+Change the image tag to the new version, then pull it and recreate the container:
+
+```bash
+cd /volume1/docker/home-cms
+sudo docker compose pull
+sudo docker compose up -d
+```
+
+[Updates](/self-hosting/docker-compose/#updates) explains what happens to your database, and what to do if it fails.
 
 ## What's next?
 
-- [Connecting the mobile app](/mobile-app/connecting/)
+- [Set up backups](/self-hosting/backups/)
+- [Put it on a kitchen screen](/features/kitchen-screen/)

@@ -1,21 +1,30 @@
 ---
-title: Quick Start
-description: Get Home CMS running in five steps.
+title: Quick start
+description: Install Home CMS with Docker Compose and set up your household, in five steps.
 ---
 
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
-This is the fastest path from zero to a running Home CMS server. It assumes Docker and Docker
-Compose are already installed — see [Requirements](/getting-started/requirements/) if not.
+This runs Home CMS with Docker Compose. There are separate guides for [TrueNAS SCALE](/self-hosting/truenas-scale/),
+[Synology](/self-hosting/synology/) and [Unraid](/self-hosting/unraid/).
 
-## 1. Copy docker-compose.yml
+## Before you start
 
-Create a new directory for Home CMS and save this as `docker-compose.yml`:
+- A computer or NAS that stays on, with [Docker](https://docs.docker.com/get-docker/) and Docker Compose v2
+- About 512 MB of free memory and 200 MB of disk space, plus room for your photos
+- A fixed address for that machine on your network, if your router lets you reserve one, so bookmarks and phones keep
+  working
+
+Home CMS is for your home network. To use it away from home, set up your own VPN or an HTTPS reverse proxy.
+
+## 1. Save the Compose file
+
+Make a new folder and save this in it as `docker-compose.yml`:
 
 ```yaml
 services:
   home-cms:
-    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.4
+    image: ghcr.io/kyletaylored/home-cms:0.9.0-beta.5
     container_name: home-cms
     ports:
       - "${PORT:-4663}:3000"
@@ -32,15 +41,14 @@ volumes:
   home_cms_data:
 ```
 
-<Aside type="note" title="Pinned beta tag">
-Prereleases don't publish a `:latest` tag yet, so this file pins `0.9.0-beta.4`. Check the
-[package page on GitHub](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms) for newer tags (image tags
-drop the leading `v` from release names). Once 1.0 ships, you can switch to `:1`.
+<Aside type="note" title="Why the version number?">
+There is no `:latest` tag during the beta, so the file names a version. See
+[Which image tag to use](/self-hosting/docker-compose/#which-image-tag-to-use).
 </Aside>
 
 ## 2. Create a .env file
 
-In the same directory, run this once. It creates a `.env` file with three random secrets:
+In the same folder, run this once. It creates a `.env` file with three random secrets:
 
 <Tabs syncKey="os">
 <TabItem label="Linux, macOS or NAS">
@@ -92,28 +100,25 @@ PORT=8080
 docker compose up -d
 ```
 
-## 4. Open the web UI
+## 4. Open it
 
-Visit `http://localhost:4663` (or `http://<your-server-ip>:4663` from another device on your
-network).
+Go to `http://localhost:4663`, or `http://<your-server-ip>:4663` from another device on your network.
 
-## 5. Complete the setup wizard
+## 5. Set up your household
 
-The first visit redirects to a setup wizard:
+The first visit opens a setup wizard:
 
 1. Name your household.
-2. Create your own admin login.
-3. Add the other people who live with you. They don't need a login.
-4. Pick starter packs of chores, rewards and lists. The common ones are already ticked, and you can add more later
-   from each page with **Add a pack**.
+2. Create your own admin login. Add an email address if you want to be able to reset your password.
+3. Add the people who live with you, and any foods they avoid. They don't need a login.
+4. Pick starter packs of chores, rewards and lists. The common ones are already ticked, and you can add more later from
+   each page with **Add a pack**.
 
-You're then signed in on Home, where a **Finish setting up** list shows what's left: foods people avoid, who does
-which chore, and your first meals. It disappears when everything is done, or when you hide it.
-
-The time zone comes from the browser you set up with. Change it under **Settings** if the server's household is
-somewhere else.
+You land on Home, where **Finish setting up** lists what's left. It goes away when everything is done, or when you hide
+it.
 
 ## What's next?
 
-- [Docker Compose](/self-hosting/docker-compose/) — the full self-hosting reference
-- [Connecting the mobile app](/mobile-app/connecting/)
+- [Set up backups](/self-hosting/backups/): they run daily, but only on the same disk until you change that
+- [Put it on a kitchen screen](/features/kitchen-screen/)
+- [Give other people a login](/features/family/#logins-and-roles)

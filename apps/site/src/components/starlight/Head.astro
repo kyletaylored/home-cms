@@ -1,0 +1,34 @@
+---
+import Default from "@astrojs/starlight/components/Head.astro";
+import { markdownPath } from "../../lib/markdown";
+import { SITE_NAME, href } from "../../lib/site";
+import JsonLd from "../site/JsonLd.astro";
+import SharedMeta from "../site/SharedMeta.astro";
+
+const { entry, id } = Astro.locals.starlightRoute;
+const isPage = id !== "404";
+const absolute = (path = "") => new URL(href(path), Astro.site).href;
+
+const crumbs = [
+  { name: SITE_NAME, item: absolute() },
+  { name: "Docs", item: absolute("getting-started/introduction/") },
+  { name: entry.data.title, item: absolute(`${id}/`) },
+];
+---
+
+<Default />
+<SharedMeta />
+{
+  isPage && (
+    <>
+      <link rel="alternate" type="text/markdown" href={href(markdownPath(id))} title="This page as Markdown" />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: crumbs.map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })),
+        }}
+      />
+    </>
+  )
+}

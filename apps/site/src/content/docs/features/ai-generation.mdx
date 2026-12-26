@@ -1,34 +1,32 @@
 ---
-title: AI Generation
-description: Generate recipes from a plain-English description using Google Gemini.
+title: AI recipes
+description: Write a recipe from a short description with Gemini, OpenAI or Anthropic, using your own API key.
 ---
 
-Describe the meal you want, and Home CMS returns a complete recipe — name, ingredients with
-quantities, step-by-step instructions, and metadata like complexity and food groups.
+Describe the meal you want, and get a complete recipe with quantities and steps. AI is optional: nothing is sent anywhere
+until an admin saves a key.
 
-## Setting up
+## Set it up
 
-AI generation requires a Google Gemini API key. Get one at
-[aistudio.google.com/apikey](https://aistudio.google.com/apikey), then add it under
-**Settings → AI Generation**. The key is encrypted at rest (AES-256-GCM) and never returned by the
-API once saved.
+1. Get an API key from [Google Gemini](https://aistudio.google.com/apikey), [OpenAI](https://platform.openai.com/api-keys)
+   or [Anthropic](https://platform.claude.com/settings/keys). The provider may charge you for use.
+2. In **Settings → AI providers**, save the key. Home CMS checks that it works, then stores it encrypted.
+3. If you saved more than one, choose which to use under **Active AI provider**.
 
-## Generating a recipe
+## Write a recipe
 
-From **Recipes → Generate with AI**, describe what you want (e.g. "a quick weeknight chicken
-dinner the kids will eat"), optionally add constraints like "gluten-free" or "under 30 minutes",
-and pick a cuisine. Home CMS automatically excludes every family member's "avoid" ingredients
-from the prompt, so generated recipes won't suggest something a kid can't eat.
+1. On the Recipes page, select **Generate with AI**.
+2. Describe the meal, such as "a quick chicken dinner the kids will eat". Add constraints or a cuisine if you like.
+3. Check the result. If an ingredient isn't in your list, match it to one that is, so that food warnings and the shopping
+   list work.
+4. Select **Save recipe**.
 
-## If generation fails
+The foods your family avoids go along with the request, so the recipe should leave them out. AI makes mistakes: **always
+check the ingredients yourself if someone has an allergy.**
 
-If the model returns something that isn't valid JSON, or doesn't match the expected recipe shape,
-you'll see the raw model output along with a **Try again** button — nothing is silently discarded.
+If the answer can't be read as a recipe, you see what came back and can select **Try again**.
 
-## Saving
+## Where else AI is used
 
-Review the generated recipe, then **Save recipe** to add it to your library like any other recipe.
-
-## What's next?
-
-- [Recipe Library](/features/recipe-library/)
+- [Reading a recipe page](/features/recipe-library/#add-a-recipe) that has no recipe data
+- [Making an event from a flyer or an email](/features/calendar/#from-a-flyer-or-an-email)

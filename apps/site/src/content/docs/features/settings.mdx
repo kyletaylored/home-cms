@@ -1,0 +1,58 @@
+---
+title: Settings
+description: Household details, API keys, email, backups, updates and resets. For admins only.
+---
+
+Only admins see Settings. Each person's own details are on their [Profile](/features/profile-and-login/).
+
+## Your household
+
+- **Name and time zone.** The time zone decides what "today" is in the calendar, planner and shopping list, and when
+  backups run. It's set from your browser during setup. Chores change day at midnight UTC instead, which is
+  [a known bug](https://github.com/kyletaylored/home-cms/issues/225)
+- **ZIP code**, for the weather widget. It only works in the United States
+- **Temperature, currency and time format**
+- **Weekday and weekend complexity**, which limit what [Fill my week](/features/meal-planner/#fill-my-week) picks
+- **Navigation layout:** a side bar or a bottom bar, or automatic. This one is yours alone
+
+## Connected services
+
+All of these are optional. Home CMS encrypts the keys and passwords you save, and never shows them again.
+
+| Setting | What it's for |
+| --- | --- |
+| AI providers | [AI recipes](/features/ai-generation/), with a key from Gemini, OpenAI or Anthropic |
+| Pexels API key | Searching stock [photos for recipes](/features/recipe-library/#photos) |
+| Google OAuth credentials | [Sign in with Google](/features/profile-and-login/#sign-in-with-google) and [publishing dinners](/features/calendar/#publish-dinners-to-google-calendar). Replaces the values in `.env` |
+| SMTP | Sending password-reset emails. Use any mail server you have, and try it with **Send test email** |
+| Observability | Shows whether [traces and metrics](/self-hosting/observability/) are being sent, and turns on Datadog browser monitoring. That sends page and interaction data from everyone's browser to your Datadog account |
+
+## Kids mode PIN
+
+Choose a PIN of **exactly 4 digits**. Settings accepts up to 6, but the mobile app [can't use a longer one yet](https://github.com/kyletaylored/home-cms/issues/224).
+
+The PIN is needed to leave [Kids Mode](/features/kids-mode/), and to
+[spend points or money](/features/chores-and-rewards/#spend-it).
+
+## Updates
+
+Home CMS asks GitHub once a day whether there is a newer version, and tells admins. It never updates itself, and sends
+nothing about your household. Turn it off with **Check for updates daily**.
+
+## Backups and scheduled jobs
+
+See [Backups](/self-hosting/backups/). **Scheduled jobs** shows when each background task last ran, and lets you run it
+now.
+
+## Start over
+
+Under **Danger zone**:
+
+- **Reset data** deletes recipes, meal plans, family members and photos. It keeps logins and connected services.
+- **Factory reset** also deletes every login and setting, and opens the setup wizard again.
+
+Neither can be undone, so [back up](/self-hosting/backups/) first.
+
+Chores, rewards, lists and calendar events are currently left behind by both. This is
+[a known bug](https://github.com/kyletaylored/home-cms/issues/223). For a truly fresh start, download the backups
+you want to keep, because they are in the data folder too. Then stop Home CMS and empty that folder.

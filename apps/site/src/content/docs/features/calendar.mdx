@@ -1,0 +1,43 @@
+---
+title: Calendar
+description: See events, meals and chores together, add events from a flyer, and publish dinners to Google Calendar.
+---
+
+The calendar shows your events, the week's planned meals and everyone's chores in one place. Each person has their own
+colour. Switch between Day, Week, Month and Agenda at the top, and tick what to show. Chores are off until you tick them.
+
+![The week view, with a column for each day holding its events and meals](../../../assets/screens/calendar-1280.jpg)
+
+## Add an event
+
+Select **+** on a day, and give the event a title, a date and a person. Choose **Anyone / family** if it's for
+everybody. Open the event later to add an end time, a place or notes, or to delete it.
+
+### From a flyer or an email
+
+**Digitize a flyer/email** reads a photo or pasted text and fills in the event for you. Check the result before you save
+it. This uses your [AI provider](/features/ai-generation/), and sends the photo or text to it.
+
+## Export
+
+**Export .ics** downloads all your events as a file that other calendar apps can open. It needs the Family manager role.
+Meals aren't in it: export those from the [planner](/features/meal-planner/).
+
+## Publish dinners to Google Calendar
+
+This sends the week's dinners one way, from Home CMS to Google. It doesn't bring your Google events into Home CMS.
+
+1. An admin adds a Google OAuth client, either in **Settings**, under **Google OAuth**, or with `GOOGLE_CLIENT_ID`
+   and `GOOGLE_CLIENT_SECRET` on the server. You make one in the [Google Cloud console](https://console.cloud.google.com/)
+   with the Calendar API turned on.
+2. On your **Profile** page, under **Calendar sync**, select **Connect with Google**.
+3. In the planner, select **Publish to calendar**. This needs the Family manager role.
+
+Each dinner with a recipe becomes an event with its cooking times, the week's shopping list and a reminder 30 minutes
+before. Publishing again updates the same events. Taking a dinner off the plan also removes its event when Google can be
+reached.
+
+:::caution[Times are in UTC]
+Dinners are published at 18:30 UTC, so they show at the wrong time in most time zones. This is
+[a known bug](https://github.com/kyletaylored/home-cms/issues/222).
+:::

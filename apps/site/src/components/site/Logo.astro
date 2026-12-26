@@ -1,0 +1,31 @@
+---
+// The mark and the name. Every page's header and footer uses this one. The mark is the web app's own component, drawn
+// at build time.
+import { BrandMark } from "@/components/brand-mark";
+import { SITE_NAME, href } from "../../lib/site";
+---
+
+<a class="logo" href={href()} aria-label={`${SITE_NAME} home`}>
+  <BrandMark />
+  <span>{SITE_NAME}</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    color: var(--foreground);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .logo :global(svg) {
+    flex: none;
+    width: 30px;
+    height: 30px;
+  }
+</style>

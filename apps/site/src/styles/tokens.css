@@ -1,0 +1,3 @@
+/* Filled in at build time from packages/shared/src/design.ts by integrations/design-tokens.mjs.
+ * It defines the app's colour roles (--background, --primary, ...), radius, motion and focus ring, light and dark. */
+@import "@fontsource-variable/dm-sans";
