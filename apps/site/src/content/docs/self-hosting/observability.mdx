@@ -146,8 +146,7 @@ into an admin's account, can't add one.
 | `CUSTOM_RUM_SCRIPT_INTEGRITY` | No | The script's hash, such as `sha384-…`, if the tool gives you one. The browser then refuses a script that has changed |
 
 On TrueNAS SCALE, open **Apps**, select Home CMS, then **Edit**. Add the line next to the variables that are already there
-and save, which restarts the app. With Docker Compose, add the same line to `docker-compose.yml` and run
-`docker compose up -d`.
+and save, which restarts the app:
 
 ```yaml
 services:
@@ -156,8 +155,18 @@ services:
       CUSTOM_RUM_SCRIPT_URL: "https://monitoring.example.com/script.js"
 ```
 
+With Docker Compose and the file from the repository, add this line to the `.env` file next to it instead, and run
+`docker compose up -d`:
+
+```bash
+CUSTOM_RUM_SCRIPT_URL=https://monitoring.example.com/script.js
+```
+
 **Settings > Observability** then shows the script's host name next to **Custom browser script**. If it says **Not loaded**,
 the address or the hash isn't valid. To turn the script off, remove the line.
+
+Settings can't see whether each browser really ran the script. If nothing arrives in your tool, look in the browser's
+console. With a hash, the script's server must also send an `Access-Control-Allow-Origin` header, or browsers block it.
 
 Home CMS adds a plain `<script>` tag, so this works with tools that need nothing but their script's address. If a tool also
 wants a snippet of code with a key in it, put both in one file on a web server of yours and use that file's address.
