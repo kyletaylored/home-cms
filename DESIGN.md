@@ -108,6 +108,16 @@ the colour.
 - **User-chosen emoji are data:** the icons a family picks for chores, rewards, lists and members.
   Render them plainly at text size inside a neutral `bg-secondary` box, never on a coloured tile.
 
+### Logo
+
+- The mark is a house with a sprout in it. `BrandMark` (`components/brand-mark.tsx`) draws it in `primary` and
+  `primary-foreground`, so it follows the theme. Don't recolour it, put it on a coloured tile or use it as an icon for
+  anything else.
+- **Sizes:** 40px in the rail and on signed-out cards, 20px beside the household name, 30px in the
+  site's header and footer. Never below 16px.
+- The tab icon, the mobile app's icons and the site's icons come from `apps/site/src/assets/brand/mark.svg`. Run
+  `pnpm --filter site brand` after changing it.
+
 ## Copy
 
 - **Headings:** the title names the context ("Calendar", "December 2026"). No greetings.
@@ -452,7 +462,7 @@ There is no notification centre. Pick by how long the message matters:
 
 ### Onboarding and sign-in
 
-- Signed-out screens are one centred `AuthCard` on the quiet background: the leaf mark, a sentence-case
+- Signed-out screens are one centred `AuthCard` on the quiet background: the logo mark, a sentence-case
   title, an optional line, then the form.
 - Labels sit above fields. The main action is a full-width button, disabled until the form can be sent,
   with a spinner while it sends.

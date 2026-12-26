@@ -1,34 +1,33 @@
 ---
 title: Kids Mode
-description: A locked-down view for kids to browse recipes and vote on dinner.
+description: Let children pick dinners and tick off chores in the mobile app, with a parent PIN to leave.
 ---
 
-Kids Mode is a fully isolated section of the mobile app — once a kid taps into it, there's no path
-back to the main app, settings, or anyone else's account without a parent PIN.
+Kids Mode is part of the [mobile app](/mobile-app/connecting/). Children can browse recipes, pick the ones they'd like for
+dinner, and tick off their chores.
 
-## Entering Kids Mode
+## Before you start
 
-From the planner tab, tap the Kids Mode icon in the header. The first screen asks which child is
-browsing (so picks are attributed correctly).
+An admin sets a PIN in **Settings → Kids mode PIN**, in the web app. You need it to leave Kids Mode. Use exactly 4 digits:
+the app [can't use a longer PIN yet](https://github.com/kyletaylored/home-cms/issues/224).
 
-## Browsing and picking
+## What children can do
 
-Kids see a search bar, cuisine filter chips, and a scrollable list of kid-friendly recipes —
-already filtered to exclude anything containing a "hard avoid" ingredient for any kid. Tapping
-**I want this!** on a recipe adds it to that child's picks for the week, with a little animation and
-confirmation toast.
+Open it from the icon at the top of the planner, and choose which child is using it.
 
-## My Picks
+- **Browse:** kid-friendly recipes only. Anything with a food that someone in the family avoids is left out. **I want this**
+  adds a recipe to their picks for the week.
+- **My picks:** this week's picks. Swipe one away to remove it.
+- **Chores:** what's due today, to tick off.
 
-A second screen lists everything picked so far this week, with a swipe-to-remove gesture. A parent
-sees a "The kids voted!" banner on the main planner showing everyone's picks, with a one-tap
-**Add to plan** button per pick.
+In the planner, parents see **The kids voted**, and can add any pick to the week.
 
-## Exiting Kids Mode
+## Leave Kids Mode
 
-The only way out is the **Parent Exit** button, which asks for a 4–6 digit PIN (set under
-**Settings → Kids Mode PIN**). Three wrong attempts locks the PIN entry for 30 seconds.
+Select **Parent exit** and enter the PIN. Three wrong tries lock the keypad for 30 seconds. After more wrong tries the
+server locks it too, for at least 5 minutes.
 
-## What's next?
-
-- [Meal Planner](/features/meal-planner/)
+:::caution[It isn't locked down yet]
+**Done** on the My picks screen currently returns to the main app without asking for the PIN. This is
+[a known bug](https://github.com/kyletaylored/home-cms/issues/221).
+:::

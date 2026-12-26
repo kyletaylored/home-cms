@@ -1,0 +1,217 @@
+---
+// A tour of the app in screenshots. The steps are in src/data/demo-tour.ts.
+// Without JavaScript every step shows, one under the other. The script shows one at a time, and the address
+// (/demo/#shopping) says which, so the browser's Back button and shared links work.
+import Screen from "../components/site/Screen.astro";
+import { TOUR } from "../data/demo-tour";
+import Page from "../layouts/Page.astro";
+import { href } from "../lib/site";
+---
+
+<Page
+  title="Tour: a week with Home CMS"
+  description="Click through Home CMS on a made-up family's week: the calendar, meal plan, shopping list, chores, rewards and kitchen screen."
+>
+  <section class="shell pt-10 sm:pt-14">
+    <h1 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">A week with Home CMS</h1>
+    <p class="mt-3 max-w-2xl text-pretty text-muted-foreground">
+      Real screens from the app, with a made-up family's data. There is nothing to sign up for.
+    </p>
+
+    <div id="tour" class="mt-8 grid scroll-mt-20 gap-x-12 lg:grid-cols-[11rem_minmax(0,1fr)]">
+      <nav aria-label="Tour steps" class="hidden lg:block">
+        <ol class="sticky top-24">
+          {
+            TOUR.map(({ id, label }) => (
+              <li>
+                <a href={`#${id}`} class="step-link">
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div>
+        <div class="controls" hidden>
+          <p role="status" class="text-sm text-muted-foreground tabular-nums"></p>
+          <div class="flex gap-2">
+            <button type="button" data-move="-1" class="btn btn-quiet">Back</button>
+            <button type="button" data-move="1" class="btn btn-primary">Next</button>
+          </div>
+        </div>
+        {
+          TOUR.map(({ id, title, text, look, screen, width = 1280, alt, doc }, i) => (
+            <section id={id} class="step" aria-labelledby={`${id}-title`}>
+              <h2 id={`${id}-title`} class="text-2xl font-semibold tracking-tight">
+                {title}
+              </h2>
+              <div class="mt-2 grid gap-x-10 gap-y-4 md:grid-cols-2">
+                <p class="text-pretty">
+                  {text}{" "}
+                  <a href={href(doc)} class="link">
+                    How it works<span class="sr-only">: {title}</span>
+                  </a>
+                </p>
+                {/* Phones show a cropped screenshot, where some of these would be out of view. */}
+                <div class="hidden text-muted-foreground sm:block">
+                  <p class="sr-only">In the picture:</p>
+                  <ul class="list-disc space-y-1 pl-5">
+                    {look.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div class:list={["mt-6", { "mx-auto max-w-xl": width === 768 }]}>
+                <Screen
+                  slug={screen}
+                  width={width}
+                  alt={alt}
+                  sizes={width === 768 ? "(min-width: 640px) 576px, 92vw" : "(min-width: 1200px) 930px, 92vw"}
+                  eager={i === 0}
+                  phone
+                />
+              </div>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="shell py-20 sm:py-28">
+    <div class="rounded-lg border bg-card p-6 sm:p-10">
+      <h2 class="text-2xl font-semibold tracking-tight">Try it with your own family</h2>
+      <p class="mt-3 max-w-2xl text-muted-foreground">
+        It takes a few minutes on a computer or NAS that has Docker, and it stays on your network.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={href("getting-started/quick-start/")} class="btn btn-primary">Install with Docker</a>
+        <a href={href("getting-started/introduction/")} class="btn btn-quiet">Read the docs</a>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .step + .step {
+    margin-top: 5rem;
+  }
+  .step {
+    scroll-margin-top: 10rem;
+  }
+  .stepping .step {
+    margin-top: 0;
+    animation: appear var(--duration-enter) var(--ease);
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  .step-link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-control);
+    color: var(--muted-foreground);
+  }
+  .step-link:hover {
+    background: var(--secondary);
+    color: var(--foreground);
+  }
+  .step-link[aria-current] {
+    background: var(--primary-light);
+    color: var(--primary-text);
+    font-weight: 500;
+  }
+  .controls:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+  }
+  /* On a phone the buttons stay in reach under the thumb, wherever the picture ends. */
+  @media (max-width: 39.99rem) {
+    .controls:not([hidden]) {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 5;
+      margin: 0;
+      padding: 0.75rem 1.5rem calc(0.75rem + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--card);
+    }
+    .controls.past {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const tour = document.getElementById("tour")!;
+  const steps = [...tour.querySelectorAll<HTMLElement>(".step")];
+  const links = [...tour.querySelectorAll<HTMLAnchorElement>(".step-link")];
+  const controls = tour.querySelector<HTMLElement>(".controls")!;
+  const status = controls.querySelector("p")!;
+  const buttons = [...controls.querySelectorAll<HTMLButtonElement>("[data-move]")];
+  let current = 0;
+
+  function show() {
+    const found = steps.findIndex((step) => `#${step.id}` === location.hash);
+    // A link to somewhere else on the page, such as "Skip to content". On the first load, start at step 1.
+    if (found === -1 && location.hash && !status.textContent) current = 0;
+    else if (found === -1 && location.hash) return;
+    current = Math.max(found, 0);
+    steps.forEach((step, i) => (step.hidden = i !== current));
+    links.forEach((link, i) => (i === current ? link.setAttribute("aria-current", "step") : link.removeAttribute("aria-current")));
+    // The button keeps the keyboard focus, and this is read out.
+    const title = document.createElement("span");
+    title.className = "sr-only";
+    title.textContent = `: ${steps[current].querySelector("h2")!.textContent!.trim()}`;
+    status.replaceChildren(`Step ${current + 1} of ${steps.length}`, title);
+    for (const button of buttons) {
+      button.setAttribute("aria-disabled", String(!steps[current + Number(button.dataset.move)]));
+    }
+    steps[current + 1]?.querySelector("img")?.setAttribute("loading", "eager");
+    if (tour.getBoundingClientRect().top < 0) tour.scrollIntoView();
+  }
+
+  // Not location.hash: the browser would then take the keyboard focus off the button.
+  function go(step: HTMLElement | undefined) {
+    if (!step) return;
+    history.pushState(null, "", `#${step.id}`);
+    show();
+  }
+  const move = (by: number) => go(steps[current + by]);
+
+  tour.classList.add("stepping");
+  controls.hidden = false;
+  buttons.forEach((button) => button.addEventListener("click", () => move(Number(button.dataset.move))));
+  links.forEach((link, i) =>
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return; // open in a new tab
+      event.preventDefault();
+      go(steps[i]);
+    }),
+  );
+  addEventListener("popstate", show);
+  addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === "ArrowRight") move(1);
+    if (event.key === "ArrowLeft") move(-1);
+  });
+  // Phones: hide the bar once the tour has scrolled up out of the lower part of the screen.
+  new IntersectionObserver(([entry]) => controls.classList.toggle("past", !entry.isIntersecting), {
+    rootMargin: "-40% 0px 0px 0px",
+  }).observe(tour);
+  show();
+</script>

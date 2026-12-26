@@ -1,6 +1,6 @@
 // Screenshots of a real screen at the three review widths. They are captured from the demo data by
 // apps/server/e2e/design-screens.spec.ts (`pnpm --filter server e2e:screens`) into
-// apps/site/public/design/screens/<screen>-<width>.jpg, so a product pattern on this page always has the
+// apps/site/src/assets/screens/<screen>-<width>.jpg, so a product pattern on this page always has the
 // shipped screen beside its specimens rather than a second copy of it.
 
 export const SCREEN_WIDTHS = [
@@ -20,6 +20,8 @@ export type ScreenSlug =
   | "planner"
   | "chores"
   | "chores-manage"
+  | "lists"
+  | "kiosk"
   | "rewards"
   | "family"
   | "settings"
@@ -27,9 +29,10 @@ export type ScreenSlug =
   | "login"
   | "not-found";
 
+const SCREEN_URLS = import.meta.glob<string>("../../assets/screens/*.jpg", { eager: true, query: "?url", import: "default" });
+
 export function screenShotSrc(screen: ScreenSlug, width: number): string {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-  return `${base}/design/screens/${screen}-${width}.jpg`;
+  return SCREEN_URLS[`../../assets/screens/${screen}-${width}.jpg`];
 }
 
 /** The real screen at 1280, 768 and 375, each linking to the full-size image. */

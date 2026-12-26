@@ -1,34 +1,26 @@
 ---
-title: Shopping List
-description: How Home CMS builds your weekly shopping list from planned dinners.
+title: Shopping and lists
+description: How the week's dinners become a shopping list, and how to keep your own lists beside it.
 ---
 
-The shopping list is generated from your current week's planned dinners — there's nothing to
-maintain by hand.
+**Shopping** is made for you from the week's planned dinners. **Lists** are ones you write yourself.
 
-## How aggregation works
+## The shopping list
 
-For every planned dinner, Home CMS collects each ingredient's quantity and combines duplicates
-across recipes:
+Ingredients are split in two:
 
-- If two recipes both call for the same ingredient in the **same unit**, the quantities are summed
-  (`2 cups` + `1 cup` → `3 cups`)
-- If the units don't match or can't be parsed, both quantities are kept side by side and the item is
-  flagged **ambiguous** so you know to double-check it yourself
-- No ingredient is ever silently dropped, even with a blank quantity
+- **Need to buy:** fresh food, meat, dairy and other things you probably don't have
+- **Check pantry:** oils, spices, grains and tins. Look before you buy
 
-## Need to buy vs. check pantry
+The same ingredient in two recipes is added up when the units are written the same way: `200 g` and `100 g` become `300 g`.
+Otherwise, as with `2 cups` and `1 cup`, all the amounts are shown and the item is marked **check amount**. So are amounts
+without a unit, and fractions. Nothing is left out.
 
-Ingredients are split into two sections based on their catalog category:
+Tick items as you shop. Everyone in the household sees the same ticks, and each week starts fresh.
 
-- **Need to buy** — fresh, protein, grain, dairy, and other perishables
-- **Check pantry** — staples, spices, and pantry items you likely already have
+## Your own lists
 
-## Checking items off
+On the **Lists** page, select **New list** for anything else: packing, weekend jobs, birthday ideas. Give it a name and an
+emoji, then add items and tick them off. Anyone who can sign in can change them.
 
-Tap an item to check it off while you shop. Checked state is local to your device and resets each
-new week — it isn't synced across family members' devices.
-
-## What's next?
-
-- [Meal Planner](/features/meal-planner/)
+**Add a pack** starts you off with ready-made lists.

@@ -1,37 +1,48 @@
 ---
 title: Family
-description: Manage who's in your household, their icons and avoidances.
+description: Add the people you live with, note the foods they avoid, and give them a login and a role.
 ---
 
-The Family page is where you manage your household roster — separate from Settings, since it's
-about people rather than app configuration. Each member appears as a card in a grid, showing their
-icon or color, name, and status badges at a glance.
+The Family page lists everyone in your household. The rest of Home CMS uses it: chores belong to people, meals avoid what
+they can't eat, and each person's colour marks their things on the calendar.
 
-## Adding and editing members
+## Add people
 
-Click the dashed **Add family member** card to add someone with a name and whether they're a kid.
-Click the pencil icon on any existing member's card — including the default "Parent," "Kid 1," and
-"Kid 2" seeded on first run — to open an edit dialog where you can change their name, give them an
-emoji icon, pick an avatar color, or toggle the kid flag.
+Select **Add family member** and enter a name. You can also add:
 
-## Avoidances
+- a photo, an emoji or a colour. Without a photo or emoji, their initials show
+- whether they're a child
+- a birthday, for the birthdays widget on the Home screen
 
-Each member can have ingredient avoidances with a severity of "avoid" (hard exclude — never
-auto-planned or suggested) or "dislike" (soft penalty — see [Meal Planner](/features/meal-planner/)
-and [AI Generation](/features/ai-generation/)).
+Changing the family needs the Family manager role.
 
-## Linked logins
+## Foods they avoid
 
-A family member with a Home CMS login (currently just the admin created during setup) shows a
-"Has login" badge. This is the foundation for letting other household members — including kids —
-sign in with their own credentials in the future; today, only the admin account can log in.
+Select **Pick foods** on someone's card. Choose whole groups, such as dairy or peanuts, or single ingredients, and set each
+to:
 
-## Attribution
+- **Avoid:** never planned automatically, and hidden in Kids Mode
+- **Dislike:** planned less often
 
-Recipes and ratings can be attributed to a family member — see
-[Recipe Library](/features/recipe-library/#who-added-it).
+Foods marked **Needs review** were typed as free text in an older version. Use **Link** to match them to the list.
 
-## What's next?
+Home CMS compares these with a recipe's ingredient list. It can't know about traces or hidden ingredients, so don't rely
+on it alone for a serious allergy.
 
-- [Profile & Sign-in](/features/profile-and-login/)
-- [Meal Planner](/features/meal-planner/)
+## Logins and roles
+
+People don't need a login to have chores or be planned for. An admin can add one with the key button on their
+card, and change it later under **Settings → Manage users**.
+
+| Role | Can do |
+| --- | --- |
+| Household member | See everything, plan meals, tick off chores and lists, rate recipes |
+| Family manager | Also manage recipes, people, chores and rewards, fill the week, and publish to Google |
+| Admin | Also change Settings and manage logins |
+
+There are no invitation emails: you choose the username and password, and pass them on.
+
+## Points and pocket money
+
+Each person's balance and history are in the **Balances & History** tab. See
+[Chores and rewards](/features/chores-and-rewards/).
