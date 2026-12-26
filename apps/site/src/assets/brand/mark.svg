@@ -2,12 +2,12 @@
   <!-- "Growing at home". The same shapes are in src/components/site/Logo.astro. Browser tabs can be dark, hence the style. -->
   <style>
     .house { fill: #095c34; stroke: #095c34; }
-    .sprout { fill: #fefdfa; }
-    .stem { stroke: #fefdfa; }
+    .sprout { fill: #fdfaf4; }
+    .stem { stroke: #fdfaf4; }
     @media (prefers-color-scheme: dark) {
       .house { fill: #61b380; stroke: #61b380; }
-      .sprout { fill: #141311; }
-      .stem { stroke: #141311; }
+      .sprout { fill: #0a140e; }
+      .stem { stroke: #0a140e; }
     }
   </style>
   <path class="house" d="M32 9.5 55 28.5V55H9V28.5Z" stroke-width="7" stroke-linejoin="round"/>
