@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { UpdateSettingsSchema } from "@home-cms/shared";
+import { CustomCodeSchema, UpdateSettingsSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
@@ -62,6 +62,11 @@ export async function PATCH(request: NextRequest) {
         400,
       );
     }
+  }
+
+  const customCode = CustomCodeSchema.optional().safeParse(parsed.data[SETTING_KEYS.CUSTOM_CODE]);
+  if (!customCode.success) {
+    return err(ErrorCodes.VALIDATION_ERROR, customCode.error.issues[0]!.message, 400);
   }
 
   const timezone = parsed.data[SETTING_KEYS.HOUSEHOLD_TIMEZONE];

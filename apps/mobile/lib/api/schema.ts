@@ -9454,7 +9454,7 @@ export interface paths {
         head?: never;
         /**
          * Update non-sensitive settings (admin only)
-         * @description Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key (ending in `_encrypted`, `_iv` or `_hash`) through this generic endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a valid IANA time zone name.
+         * @description Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key (ending in `_encrypted`, `_iv` or `_hash`) through this generic endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a valid IANA time zone name, or when `custom_code` is longer than 50,000 characters. `custom_code` is HTML, scripts included, that the web app adds to its pages for everyone in the household.
          */
         patch: {
             parameters: {
@@ -13779,6 +13779,7 @@ export interface components {
             email?: string | null;
             familyMemberId?: string;
         };
+        CustomCode: string;
         DashboardWidgetLayoutEntry: {
             id: string;
             x: number;

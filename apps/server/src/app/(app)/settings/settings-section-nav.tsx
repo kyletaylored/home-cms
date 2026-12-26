@@ -20,6 +20,7 @@ export const SETTINGS_SECTIONS: readonly SettingsNavItem[] = [
   { id: "google-oauth", label: "Google OAuth" },
   { id: "email", label: "Email" },
   { id: "observability", label: "Observability" },
+  { id: "custom-code", label: "Custom code" },
   { id: "kids-pin", label: "Kids mode PIN" },
   { id: "backups", label: "Backups" },
   { id: "scheduled-jobs", label: "Scheduled jobs" },

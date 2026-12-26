@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+  CUSTOM_CODE_MAX_LENGTH,
   INGREDIENT_CATEGORIES,
   MEAL_SLOTS,
   MEAL_ENTRY_KINDS,
@@ -886,6 +887,10 @@ export const GeneratedRecipeSchema = z.object({
 
 // Settings
 export const UpdateSettingsSchema = z.record(z.string(), z.string());
+/** HTML an admin adds to every page of the web app. Stored as it is typed: it's meant to hold scripts. */
+export const CustomCodeSchema = z
+  .string()
+  .max(CUSTOM_CODE_MAX_LENGTH, `Custom code can be at most ${CUSTOM_CODE_MAX_LENGTH} characters`);
 export const GeminiKeyRequestSchema = z.object({
   apiKey: z.string().min(1),
 });

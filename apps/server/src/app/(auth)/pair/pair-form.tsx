@@ -2,11 +2,11 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { openWithFullLoad } from "@/lib/open-page";
 
 function subscribeToHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -24,7 +24,6 @@ function useLinkToken(): string {
 }
 
 export function PairForm() {
-  const router = useRouter();
   const token = useLinkToken();
   const [failedToken, setFailedToken] = useState("");
   const [code, setCode] = useState("");
@@ -43,7 +42,7 @@ export function PairForm() {
         body: JSON.stringify(usesLink ? { token } : { code }),
       });
       if (res.ok) {
-        router.replace("/dashboard");
+        openWithFullLoad("/dashboard");
         return; // stay busy until Home opens
       }
       const json = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;

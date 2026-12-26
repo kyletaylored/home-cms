@@ -228,6 +228,8 @@ a first-class design concern" section for the process to follow.
   client credentials, SMTP password) are stored as `{KEY}_ENC`/`{KEY}_IV` pairs, encrypted via
   `lib/crypto.ts`'s AES-256-GCM `encryptSecret`/`decryptSecret` helpers. Any new provider-style
   secret should follow this exact ENC/IV pairing rather than inventing a new storage shape.
+  `custom_code` holds HTML, scripts included, that the web app adds to its pages. It is stored and shown as typed, so only the
+  admin-only `PATCH /api/settings` may write it. A data-only reset keeps it, a full reset removes it, and backups include it.
 
 ## Scheduled jobs
 

@@ -163,3 +163,5 @@ export type DeviceStatus = (typeof DEVICE_STATUSES)[number];
 export const DEVICE_PAIRING_CODE_LENGTH = 6;
 export const DEVICE_PAIRING_TTL_MINUTES = 10;
 
+/** Settings > Custom code. Room for several tools' snippets and a long stylesheet, but it is sent with every page. */
+export const CUSTOM_CODE_MAX_LENGTH = 50_000;

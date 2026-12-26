@@ -22,7 +22,6 @@ function renderSettingsForm(props?: Partial<React.ComponentProps<typeof Settings
       aiKeysConfigured={{ gemini: false, openai: false, anthropic: false }}
       initialNavOrientation="auto"
       otelStatus={{ enabled: false, endpoint: null }}
-      customRumStatus={{ state: "off" }}
       {...props}
     />,
   );
