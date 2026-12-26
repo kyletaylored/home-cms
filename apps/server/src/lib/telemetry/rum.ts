@@ -1,100 +1,77 @@
-/** Valid Subresource Integrity hash format (sha256, sha384, or sha512 with base64 digest). */
-export const SRI_INTEGRITY_PATTERN = /^sha(256|384|512)-[A-Za-z0-9+/=]+$/;
+// An optional script for browser monitoring (RUM) from any vendor, loaded on every page. It can only be set with
+// environment variables on the server, never in Settings: a script that an admin could paste into the web UI would let
+// one stolen admin session run code on every household device.
 
-/** Matches any whitespace or ASCII control character. */
+/** One hash of the right length for its algorithm, as `integrity` expects it. */
+const INTEGRITY_PATTERN = /^(sha256-[A-Za-z0-9+/]{43}=|sha384-[A-Za-z0-9+/]{64}|sha512-[A-Za-z0-9+/]{86}==)$/;
+
+// eslint-disable-next-line no-control-regex
 const UNSAFE_CHARS_PATTERN = /[\s\x00-\x1f\x7f]/;
 
-export interface CustomRumScriptConfig {
+export interface CustomRumScript {
   url: string;
   hostname: string;
   integrity?: string;
 }
 
-export interface CustomRumStatus {
-  configured: boolean;
-  hostname: string | null;
-}
+/** What Settings shows. Only the host name: a path or query string can hold a token. */
+export type CustomRumStatus =
+  | { state: "off" }
+  | { state: "on"; hostname: string }
+  | { state: "invalid"; variable: "CUSTOM_RUM_SCRIPT_URL" | "CUSTOM_RUM_SCRIPT_INTEGRITY" };
 
-/**
- * Strictly validates CUSTOM_RUM_SCRIPT_URL:
- * - Must be a valid https:// URL
- * - Rejects http:, javascript:, data:, relative paths, whitespace/control chars,
- *   embedded credentials, and malformed URLs
- */
-export function validateCustomRumScriptUrl(raw: string | undefined | null): string | null {
-  if (!raw || UNSAFE_CHARS_PATTERN.test(raw)) return null;
+type Env = Record<string, string | undefined>;
 
-  let parsed: URL;
+function parseScriptUrl(raw: string): URL | null {
+  if (UNSAFE_CHARS_PATTERN.test(raw)) return null;
+  let url: URL;
   try {
-    parsed = new URL(raw);
+    url = new URL(raw);
   } catch {
     return null;
   }
-
-  if (parsed.protocol !== "https:") return null;
-  if (!parsed.hostname) return null;
-  if (parsed.username || parsed.password) return null;
-
-  return parsed.href;
+  return url.protocol === "https:" && !url.username && !url.password ? url : null;
 }
 
-/**
- * Validates an optional Subresource Integrity hash for CUSTOM_RUM_SCRIPT_INTEGRITY.
- */
-export function validateCustomRumScriptIntegrity(raw: string | undefined | null): string | null {
-  if (!raw || !SRI_INTEGRITY_PATTERN.test(raw)) return null;
-  return raw;
-}
-
-export interface CustomRumEnv {
-  CUSTOM_RUM_SCRIPT_URL?: string;
-  CUSTOM_RUM_SCRIPT_INTEGRITY?: string;
-}
-
-/**
- * Reads and validates the env-var-only custom browser RUM script configuration.
- * Logs a safe warning (never echoing the raw URL or token) if a value is invalid.
- */
-export function getCustomRumScriptConfig(
-  env: CustomRumEnv & Record<string, string | undefined> = process.env,
-): CustomRumScriptConfig | null {
+function readConfig(env: Env): { script: CustomRumScript | null; status: CustomRumStatus } {
   const rawUrl = env.CUSTOM_RUM_SCRIPT_URL;
-  if (!rawUrl) return null;
+  if (!rawUrl) return { script: null, status: { state: "off" } };
 
-  const url = validateCustomRumScriptUrl(rawUrl);
-  if (!url) {
-    console.warn(
-      "[telemetry] Ignoring invalid CUSTOM_RUM_SCRIPT_URL: must be a valid https:// URL without whitespace, control characters, or embedded credentials",
-    );
-    return null;
+  const url = parseScriptUrl(rawUrl);
+  if (!url) return { script: null, status: { state: "invalid", variable: "CUSTOM_RUM_SCRIPT_URL" } };
+
+  const integrity = env.CUSTOM_RUM_SCRIPT_INTEGRITY;
+  // Someone who sets a hash wants the script checked, so a hash with a typo must not mean "load it unchecked".
+  if (integrity && !INTEGRITY_PATTERN.test(integrity)) {
+    return { script: null, status: { state: "invalid", variable: "CUSTOM_RUM_SCRIPT_INTEGRITY" } };
   }
-
-  const hostname = new URL(url).hostname;
-  const rawIntegrity = env.CUSTOM_RUM_SCRIPT_INTEGRITY;
-  let integrity: string | undefined;
-
-  if (rawIntegrity) {
-    const validIntegrity = validateCustomRumScriptIntegrity(rawIntegrity);
-    if (validIntegrity) {
-      integrity = validIntegrity;
-    } else {
-      console.warn(
-        "[telemetry] Ignoring invalid CUSTOM_RUM_SCRIPT_INTEGRITY: expected sha256-, sha384-, or sha512- base64 SRI hash",
-      );
-    }
-  }
-
-  return integrity ? { url, hostname, integrity } : { url, hostname };
+  return {
+    script: { url: url.href, hostname: url.hostname, ...(integrity ? { integrity } : {}) },
+    status: { state: "on", hostname: url.hostname },
+  };
 }
 
-/**
- * Safe summary for the Settings UI — exposes only whether a valid custom script
- * is configured and its hostname (never query strings, paths, tokens, or integrity hashes).
- */
-export function getCustomRumStatus(
-  env: CustomRumEnv & Record<string, string | undefined> = process.env,
-): CustomRumStatus {
-  const config = getCustomRumScriptConfig(env);
-  if (!config) return { configured: false, hostname: null };
-  return { configured: true, hostname: config.hostname };
+const WARNINGS = {
+  CUSTOM_RUM_SCRIPT_URL:
+    "[telemetry] The custom browser script is not loaded: CUSTOM_RUM_SCRIPT_URL must be an https:// address without spaces or a username and password",
+  CUSTOM_RUM_SCRIPT_INTEGRITY:
+    "[telemetry] The custom browser script is not loaded: CUSTOM_RUM_SCRIPT_INTEGRITY must be one complete sha256-, sha384- or sha512- hash",
+} as const;
+
+// The root layout asks on every request, so each problem is logged once per server start. The value itself is never
+// logged, because it can hold a token.
+const warned = new Set<string>();
+
+/** The script to load on every page, or null when there is none or its settings are wrong. */
+export function getCustomRumScript(env: Env = process.env): CustomRumScript | null {
+  const { script, status } = readConfig(env);
+  if (status.state === "invalid" && !warned.has(status.variable)) {
+    warned.add(status.variable);
+    console.warn(WARNINGS[status.variable]);
+  }
+  return script;
+}
+
+export function getCustomRumStatus(env: Env = process.env): CustomRumStatus {
+  return readConfig(env).status;
 }

@@ -19,17 +19,18 @@ export interface OtelStatus {
 const FALLBACK_SERVICE_NAME = "home-cms";
 const DEFAULT_RUM_SITE = "datadoghq.com";
 
-type StatusVariant = "enabled" | "configured" | "default" | "disabled" | "inactive";
+type StatusVariant = "enabled" | "configured" | "default" | "disabled" | "inactive" | "invalid";
 
 const STATUS_META: Record<
   StatusVariant,
-  { label: string; badgeVariant: "default" | "secondary" | "outline"; active: boolean }
+  { label: string; badgeVariant: "default" | "secondary" | "outline" | "destructive"; active: boolean }
 > = {
   enabled: { label: "Enabled", badgeVariant: "default", active: true },
   configured: { label: "Configured", badgeVariant: "default", active: true },
   default: { label: "Default", badgeVariant: "outline", active: false },
   disabled: { label: "Disabled", badgeVariant: "secondary", active: false },
   inactive: { label: "Inactive", badgeVariant: "secondary", active: false },
+  invalid: { label: "Not loaded", badgeVariant: "destructive", active: false },
 };
 
 function StatusBadge({ status }: { status: StatusVariant }) {
@@ -46,6 +47,12 @@ function StatusBadge({ status }: { status: StatusVariant }) {
   );
 }
 
+function customScriptRow(custom: CustomRumStatus): { status: StatusVariant; value: string; mono?: boolean } {
+  if (custom.state === "on") return { status: "enabled", value: custom.hostname, mono: true };
+  if (custom.state === "invalid") return { status: "invalid", value: `Check ${custom.variable}` };
+  return { status: "disabled", value: "—" };
+}
+
 /**
  * Read-only summary of server telemetry and browser RUM state.
  * Deliberately accepts no secrets or client tokens so they can never be rendered here.
@@ -59,7 +66,7 @@ export function ObservabilityStatusTable({
   otelStatus: OtelStatus;
   rumEnabled: boolean;
   rumSite: string;
-  customRumStatus?: CustomRumStatus;
+  customRumStatus: CustomRumStatus;
 }) {
   const serviceName = otelStatus.serviceName?.trim() || FALLBACK_SERVICE_NAME;
   const endpointStatus: StatusVariant = !otelStatus.enabled
@@ -71,7 +78,6 @@ export function ObservabilityStatusTable({
     ? "—"
     : otelStatus.endpoint || "Default";
   const resolvedRumSite = rumEnabled ? rumSite.trim() || DEFAULT_RUM_SITE : "—";
-  const customRumActive = Boolean(customRumStatus?.configured && customRumStatus.hostname);
 
   const rows: Array<{
     key: string;
@@ -116,10 +122,8 @@ export function ObservabilityStatusTable({
     },
     {
       key: "custom-rum-script",
-      label: "Custom script (Browser RUM)",
-      status: customRumActive ? "enabled" : "disabled",
-      value: customRumActive ? customRumStatus!.hostname! : "Disabled",
-      mono: customRumActive,
+      label: "Custom browser script",
+      ...customScriptRow(customRumStatus),
     },
   ];
 
@@ -156,7 +160,7 @@ export function ObservabilityStatusTable({
         </TableBody>
       </Table>
       <p className="text-xs text-muted-foreground">
-        Telemetry and custom browser RUM are configured via container environment variables (not in the web UI) for security — change them in your environment and restart the container to apply
+        OpenTelemetry and the custom browser script are set with environment variables on the server. Change them there, then restart the container
       </p>
     </div>
   );

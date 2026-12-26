@@ -88,7 +88,7 @@ export function SettingsForm({
   aiKeysConfigured: Record<AiProvider, boolean>;
   initialNavOrientation: "auto" | "vertical" | "horizontal";
   otelStatus: OtelStatus;
-  customRumStatus?: CustomRumStatus;
+  customRumStatus: CustomRumStatus;
   backupsSection?: React.ReactNode;
   scheduledJobsSection?: React.ReactNode;
   updatesSection?: React.ReactNode;

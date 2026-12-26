@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { RumInit } from "@/components/rum-init";
 import { getSetting } from "@/lib/db/settings";
 import { SETTING_KEYS } from "@/lib/db/schema";
-import { getCustomRumScriptConfig } from "@/lib/telemetry/rum";
+import { getCustomRumScript } from "@/lib/telemetry/rum";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -30,7 +30,7 @@ export default async function RootLayout({
     getSetting(SETTING_KEYS.RUM_SITE),
   ]);
 
-  const customRum = getCustomRumScriptConfig();
+  const customRum = getCustomRumScript();
 
   return (
     <html lang="en" className={dmSans.variable}>
@@ -47,9 +47,8 @@ export default async function RootLayout({
           <script
             src={customRum.url}
             async
-            {...(customRum.integrity
-              ? { integrity: customRum.integrity, crossOrigin: "anonymous" }
-              : {})}
+            // Browsers can only check the hash of a script from another site when it's fetched this way.
+            {...(customRum.integrity ? { integrity: customRum.integrity, crossOrigin: "anonymous" as const } : {})}
           />
         )}
       </body>
