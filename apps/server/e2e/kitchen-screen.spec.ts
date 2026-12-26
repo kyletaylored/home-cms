@@ -55,6 +55,9 @@ test("a tablet is set up with a link, shows the everyday pages, and stops when i
     await other.getByRole("button", { name: "Set up this screen" }).click();
     await expect(other.getByRole("alert").filter({ hasText: "already used" })).toBeVisible();
     await expect(other.getByLabel("Setup code")).toBeVisible();
+    // A newer link opened in the same tab only changes the part after "#", and is tried again.
+    await other.evaluate(() => (window.location.hash = "#token=newer"));
+    await expect(other.getByLabel("Setup code")).toHaveCount(0);
     await again.close();
 
     await section.getByRole("button", { name: `Remove ${name}` }).click();

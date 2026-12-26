@@ -142,11 +142,17 @@ export default async function RecipesPage(
         <EmptyState
           variant="first-use"
           title="No recipes yet"
-          description="Add a family favourite, or generate one from what's in the pantry."
+          description={
+            actor.kind === "user"
+              ? "Add a family favourite, or generate one from what's in the pantry."
+              : "Recipes added on another device show up here."
+          }
           action={
-            <Button asChild>
-              <Link href="/recipes/new">Add a recipe</Link>
-            </Button>
+            actor.kind === "user" && (
+              <Button asChild>
+                <Link href="/recipes/new">Add a recipe</Link>
+              </Button>
+            )
           }
         />
       ) : (

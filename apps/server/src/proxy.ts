@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookieOptions } from "@/lib/auth/cookie-secure";
+import { DEVICE_COOKIE_MAX_AGE_SECONDS, DEVICE_COOKIE_NAME, authenticateDeviceToken } from "@/lib/auth/devices";
 import { verifyAccessToken, rotateRefreshTokenOnce, accessTokenExpiry, durationToSeconds } from "@/lib/auth/jwt";
 
 // Proxy (the renamed "middleware" file convention, Next.js 16+) always runs
@@ -20,6 +21,22 @@ export const config = {
 // their own 401s via requireAuth so refresh-on-behalf-of-the-client doesn't
 // apply there.
 export async function proxy(request: NextRequest) {
+  const response = await handleSession(request);
+  await renewScreenCookies(request, response);
+  return response;
+}
+
+// A paired kitchen screen has no login to renew, so its cookies get another year each time it opens a page. A removed
+// screen is no longer in the database, so nothing is renewed for it.
+async function renewScreenCookies(request: NextRequest, response: NextResponse) {
+  const deviceToken = request.cookies.get(DEVICE_COOKIE_NAME)?.value;
+  if (!deviceToken || !(await authenticateDeviceToken(deviceToken))) return;
+  const attrs = cookieOptions(DEVICE_COOKIE_MAX_AGE_SECONDS, request);
+  response.cookies.set(DEVICE_COOKIE_NAME, deviceToken, attrs);
+  if (request.cookies.get("kiosk_mode")?.value === "1") response.cookies.set("kiosk_mode", "1", attrs);
+}
+
+async function handleSession(request: NextRequest): Promise<NextResponse> {
   // Kiosk mode (see app/kiosk/route.ts) stays fully interactive everywhere
   // except here — /settings and /users are blocked outright, redirecting
   // back to /dashboard, regardless of what the signed-in account's role

@@ -26,10 +26,12 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
   }
 
-  // A kitchen screen counts wrong PINs under its own id, and nobody is recorded as having approved.
+  // A kitchen screen counts wrong PINs under its id alone: the address in the headers can be forged, and changing it
+  // would lock the PIN for the whole household. Nobody is recorded as having approved.
   const user = authResult.kind === "user" ? authResult.user : null;
-  const attemptsBy = authResult.kind === "user" ? authResult.user.id : `screen:${authResult.device.id}`;
-  const pinCheck = await checkKidsModePin(parsed.data.pin, pinAttemptKey(attemptsBy, request.headers));
+  const attemptKey =
+    authResult.kind === "user" ? pinAttemptKey(authResult.user.id, request.headers) : `screen:${authResult.device.id}`;
+  const pinCheck = await checkKidsModePin(parsed.data.pin, attemptKey);
   if (pinCheck.status === "locked") return pinLockedResponse(pinCheck.retryAfterSeconds);
   if (pinCheck.status !== "ok") return err(ErrorCodes.FORBIDDEN, "Incorrect PIN", 403);
 

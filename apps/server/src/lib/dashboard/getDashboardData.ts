@@ -104,7 +104,9 @@ export async function getDashboardData(
   }));
   const monthItems = monthRangeItems ? monthRangeItems.filter((item) => item.kind !== "chore") : null;
 
-  const birthdays = computeUpcomingBirthdays(allMembers, today);
+  // Everything here reaches the browser, so a kitchen screen only gets birthdays if its Home shows them.
+  const showsBirthdays = "userId" in viewer || widgets.some((w) => w.widgetDefinitionId === "birthdays");
+  const birthdays = showsBirthdays ? computeUpcomingBirthdays(allMembers, today) : [];
 
   return {
     widgets,

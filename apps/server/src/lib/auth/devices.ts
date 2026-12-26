@@ -261,6 +261,8 @@ export async function authenticateDeviceToken(rawToken: string): Promise<Device 
   if (!device) return null;
 
   const lastSeenMs = device.lastSeenAt ? new Date(device.lastSeenAt).getTime() : 0;
+  // The cookie lasts a year after the last use. Hold a copied cookie value to the same limit.
+  if (Date.now() - lastSeenMs > DEVICE_COOKIE_MAX_AGE_SECONDS * 1000) return null;
   if (!Number.isFinite(lastSeenMs) || Date.now() - lastSeenMs > LAST_SEEN_THROTTLE_MS) {
     const nowIso = new Date().toISOString();
     await db

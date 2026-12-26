@@ -26,11 +26,11 @@ function useLinkToken(): string {
 export function PairForm() {
   const router = useRouter();
   const token = useLinkToken();
-  const [linkFailed, setLinkFailed] = useState(false);
+  const [failedToken, setFailedToken] = useState("");
   const [code, setCode] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const usesLink = Boolean(token) && !linkFailed;
+  const usesLink = token !== "" && token !== failedToken;
 
   async function pair(event: React.FormEvent) {
     event.preventDefault();
@@ -49,7 +49,7 @@ export function PairForm() {
       const json = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
       setError(json?.error?.message ?? "Something went wrong. Try again");
       // A used or expired link never works again, so ask for a code instead.
-      if (usesLink && res.status === 401) setLinkFailed(true);
+      if (usesLink && res.status === 401) setFailedToken(token);
     } catch {
       setError("Couldn't reach the server. Try again");
     }

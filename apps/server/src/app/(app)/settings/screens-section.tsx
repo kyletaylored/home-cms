@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Copy } from "lucide-react";
 import { DEVICE_PAIRING_TTL_MINUTES, type CreateDeviceResponse, type Device } from "@home-cms/shared";
 import { ConfirmDelete } from "@/components/confirm-delete";
@@ -47,6 +47,9 @@ export function ScreensSection({
   const [error, setError] = useState<string | null>(null);
   const [setup, setSetup] = useState<CreateDeviceResponse | null>(null);
 
+  // Counts changes made here, so a list that was requested before one can't undo it.
+  const changes = useRef(0);
+
   const setupId = setup?.device.id ?? null;
   const setupStatus = devices.find((device) => device.id === setupId)?.status;
   const waiting = setupStatus === "pending";
@@ -56,10 +59,11 @@ export function ScreensSection({
     if (!waiting) return;
     let stopped = false;
     const timer = setInterval(async () => {
+      const changesBefore = changes.current;
       const res = await fetch("/api/devices").catch(() => null);
       if (!res?.ok) return;
       const json = (await res.json().catch(() => null)) as { data?: Device[] } | null;
-      if (!stopped && json?.data) setDevices(json.data);
+      if (!stopped && changes.current === changesBefore && json?.data) setDevices(json.data);
     }, POLL_MS);
     return () => {
       stopped = true;
@@ -84,6 +88,7 @@ export function ScreensSection({
     setCreating(false);
     const created = json?.data;
     if (!created) return setError(json?.error?.message ?? "Couldn't reach the server. Try again");
+    changes.current += 1;
     setSetup(created);
     setDevices((current) => [created.device, ...current]);
     setName("");
@@ -96,6 +101,7 @@ export function ScreensSection({
       toast({ title: `Couldn't remove ${device.name}`, variant: "destructive" });
       return;
     }
+    changes.current += 1;
     setDevices((current) => current.filter((other) => other.id !== device.id));
     if (setupId === device.id) setSetup(null);
   }

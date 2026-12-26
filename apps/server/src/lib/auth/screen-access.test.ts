@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import bcrypt from "bcryptjs";
 import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 
@@ -9,7 +10,10 @@ import { eq } from "drizzle-orm";
 
 const { db } = await import("@/lib/db/client");
 const schema = await import("@/lib/db/schema");
-const { createPendingDevice, pairDevice, removeDevice } = await import("./devices");
+const { setSetting } = await import("@/lib/db/settings");
+const { proxy } = await import("@/proxy");
+const { householdToday } = await import("@/lib/date-household");
+const { authenticateDeviceToken, createPendingDevice, pairDevice, removeDevice } = await import("./devices");
 const { generateRefreshToken, signAccessToken, storeRefreshToken } = await import("./jwt");
 const { PAIR_LIMITS, resetPairLimiter } = await import("./pair-limit");
 const { factoryResetFull } = await import("@/lib/db/factory-reset");
@@ -200,6 +204,50 @@ describe("what a kitchen screen can do", () => {
       props({ id: choreId }),
     );
     expect(res.status).toBe(401);
+  });
+
+  it("gets another year each time it opens a page, until it is removed", async () => {
+    const open = (cookie: string) => proxy(new NextRequest("http://localhost:3000/dashboard", { headers: { cookie } }));
+    const renewed = await open(`${screen}; kiosk_mode=1`);
+    expect(renewed.cookies.get("deviceToken")).toMatchObject({
+      value: screen.split("=")[1],
+      maxAge: 60 * 60 * 24 * 365,
+      httpOnly: true,
+    });
+    expect(renewed.cookies.get("kiosk_mode")?.value).toBe("1");
+    // Leaving kiosk mode isn't undone.
+    expect((await open(screen)).cookies.get("kiosk_mode")).toBeUndefined();
+
+    await removeDevice(screenId);
+    expect((await open(screen)).cookies.get("deviceToken")).toBeUndefined();
+  });
+
+  it("has to be set up again after a year without use", async () => {
+    const ago = new Date(Date.now() - 366 * 86_400_000).toISOString();
+    await db.update(schema.devices).set({ lastSeenAt: ago }).where(eq(schema.devices.id, screenId));
+    expect(await authenticateDeviceToken(screen.split("=")[1]!)).toBeNull();
+  });
+
+  it("can't lock the parent PIN for the household by changing its address", async () => {
+    await setSetting(schema.SETTING_KEYS.KIDS_MODE_PIN_HASH, await bcrypt.hash("4321", 4));
+    const guess = (pin: string, address: string) =>
+      redeem(call("/rewards/any/redeem", "POST", { cookie: screen, address, body: { memberId: kidId, pin } }), props({ id: "any" }));
+    const statuses: number[] = [];
+    for (let i = 0; i < 30; i++) statuses.push((await guess("0000", `10.1.0.${i}`)).status);
+    expect(statuses.at(-1)).toBe(429);
+    // A parent's own device still gets an answer about the PIN: 404 is for the reward that doesn't exist.
+    const cookie = `accessToken=${await signAccessToken(userId)}`;
+    const parent = await redeem(
+      call("/rewards/any/redeem", "POST", { cookie, address: "10.2.0.1", body: { memberId: kidId, pin: "4321" } }),
+      props({ id: "any" }),
+    );
+    expect(parent.status).toBe(404);
+  });
+
+  it("gets no birthdays unless its Home shows them", async () => {
+    await db.update(schema.familyMembers).set({ birthday: (await householdToday()).slice(5) }).where(eq(schema.familyMembers.id, kidId));
+    expect((await getDashboardData({ screenOfMemberId: null })).birthdays).toEqual([]);
+    expect((await getDashboardData({ userId })).birthdays).toHaveLength(1);
   });
 
   it("is forgotten by a full factory reset", async () => {
