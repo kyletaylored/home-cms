@@ -3,6 +3,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { DOCS_SECTIONS } from "../lib/docs-sections.mjs";
+import { API_TAGS } from "../lib/api-endpoints";
 import { markdownPath } from "../lib/markdown";
 import { REPO_URL, SITE_DESCRIPTION, SITE_NAME, href } from "../lib/site";
 
@@ -19,6 +20,9 @@ export const GET: APIRoute = async ({ site }) => {
   const listed = new Set(DOCS_SECTIONS.flatMap(({ pages }) => pages));
   const missing = [...docs.keys()].filter((id) => !listed.has(id));
   if (missing.length) throw new Error(`Add these docs pages to src/lib/docs-sections.mjs: ${missing.join(", ")}`);
+  const endpoints = (await getCollection("docs")).find((entry) => entry.id === "api/endpoints")?.body ?? "";
+  const undocumented = API_TAGS.filter((tag) => !endpoints.includes(`tag="${tag}"`));
+  if (undocumented.length) throw new Error(`Add to src/content/docs/api/endpoints.mdx: ${undocumented.join(", ")}`);
   const text = `# ${SITE_NAME}
 
 > ${SITE_DESCRIPTION}

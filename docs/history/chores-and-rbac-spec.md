@@ -1,7 +1,7 @@
----
-title: "Proposal: Chores & RBAC"
-description: Feature spec for a Chorsee-style chore system and system-wide role-based access control — not yet implemented.
----
+# Chores and roles: original proposal
+
+> Built since then. This is the reasoning behind it, not a description of what exists: see the Chores and Family pages in
+> the docs for that.
 
 **Status: proposed, not implemented.** This is a design document for review, in the same spirit as
 the original PRD — it exists to align on data relationships and scope before any schema or code

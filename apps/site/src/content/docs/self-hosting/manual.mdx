@@ -1,21 +1,22 @@
 ---
-title: Manual Install
-description: Running Home CMS without Docker.
+title: Install without Docker
+description: Build and run Home CMS with Node.js on Linux, macOS or Windows, and keep it running.
 ---
 
 import GenerateKey from '../../../components/docs/GenerateKey.astro';
 
-Docker is the supported path, but Home CMS is a standard Next.js application and can run
-directly on a machine with Node.js installed.
+[Docker](/getting-started/quick-start/) is easier to install and update. Use this if you can't run it.
 
-## Prerequisites
+## Before you start
 
-- Node.js 20 or later
-- pnpm 9 (`npm install -g pnpm`)
-- Build tools for `better-sqlite3` (on Debian/Ubuntu: `apt install python3 make g++`). Windows normally
-  downloads a ready-built copy; if it has to compile, install the Visual Studio Build Tools
+- [Node.js](https://nodejs.org/) 22 or later. The Docker image uses 24
+- pnpm 9: `npm install -g pnpm@9`
+- Git
 
-## Steps
+If installing stops at `better-sqlite3`, it's trying to build its database driver. Install the build tools and try again: on
+Debian or Ubuntu `apt install python3 make g++`, on Windows the Visual Studio Build Tools.
+
+## Install
 
 ```bash
 git clone https://github.com/kyletaylored/home-cms.git
@@ -45,9 +46,10 @@ pnpm start --port 4663
 To use another port, change the number after `--port`, and the one in `NEXTAUTH_URL` in `.env`. A `PORT` line in
 `.env` has no effect here.
 
-## Running as a background service
+## Keep it running
 
-On Linux, wrap the start command in a `systemd` unit so it survives reboots:
+On Linux, a `systemd` service starts it again after a restart. Save this as `/etc/systemd/system/home-cms.service`, with
+your own paths:
 
 ```ini
 [Unit]
@@ -64,16 +66,12 @@ EnvironmentFile=/opt/home-cms/apps/server/.env
 WantedBy=multi-user.target
 ```
 
-Then `systemctl enable --now home-cms`.
+Then run `sudo systemctl enable --now home-cms`.
 
 On Windows, [Docker Compose](/self-hosting/docker-compose/) is the simpler way to keep it running after a restart.
 
 ## Updates
 
 Stop the server, run `git pull`, `pnpm install` and `pnpm --filter @home-cms/shared build` in the `home-cms` folder,
-then build and start it as above. Home CMS updates its database when it starts, and saves a copy in `backups` in the data folder first. See
-[Updates](/self-hosting/docker-compose/#updates) for what to do if that fails or you want to go back.
-
-## What's next?
-
-- [Docker Compose](/self-hosting/docker-compose/) — the simpler, recommended path
+then build and start it as above. [Updates](/self-hosting/docker-compose/#updates) explains what happens to your database, and
+what to do if it fails.

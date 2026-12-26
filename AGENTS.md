@@ -26,7 +26,7 @@ can/can't eat, who created what, who's assigned to what, who's allowed to do wha
 feature — meal planning today; calendar, chores, budgeting, and a shared-display view tomorrow — is
 a view/workflow layered on top of that shared data model. User experience and design are a
 first-class concern here, not an afterthought bolted onto the data layer: the products this competes
-with (see `apps/site/src/content/docs/reference/prd.md`'s framing, and e.g.
+with (see `docs/history/prd.md`'s framing, and e.g.
 https://hearthdisplay.com/pages/features, https://myskylight.com/calendar for reference points) win
 on polish and at-a-glance clarity, not feature count. Monorepo with four apps:
 
@@ -62,7 +62,7 @@ let schema design fall out of the UI as an afterthought:
 
 ## Non-negotiable rules
 
-1. Never deviate from the locked tech stack in the PRD
+1. Never deviate from the locked tech stack in the PRD (`docs/history/prd.md`, section 1.3)
 2. Always import types and constants from `@home-cms/shared`
 3. All API responses use the `{ data, error }` envelope from `lib/api/response.ts`
 4. All user input validated with Zod before touching the database

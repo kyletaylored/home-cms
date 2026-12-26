@@ -1,14 +1,7 @@
----
-title: Product Requirements Document
-description: The internal engineering spec FamilyPlate was built from, kept here as a historical reference.
----
+# Product requirements document
 
-:::note
-This is the internal build specification the team executed against, preserved here for
-historical reference. For user-facing documentation, use the other sections in the sidebar —
-this document describes how the system was built, not how to use it.
-:::
-
+> The plan Home CMS (then called FamilyPlate) was built from. It is kept for its history and its locked tech stack
+> (section 1.3). Much of the rest has changed since: trust the code and the OpenAPI spec over it.
 
 **Version:** 4.0 | **Format:** Claude Code execution units | **Monorepo:** Turborepo + pnpm
 
@@ -372,7 +365,7 @@ OTEL_RESOURCE_ATTRIBUTES=
 OTEL_SERVICE_NAME=
 ```
 
-See [Observability](/self-hosting/observability/) for OpenTelemetry setup recipes (Datadog Agent,
+See [Observability](https://kyletaylored.com/home-cms/self-hosting/observability/) for OpenTelemetry setup recipes (Datadog Agent,
 a local Collector, Prometheus).
 
 ---
@@ -1432,7 +1425,7 @@ and `getNodeAutoInstrumentations()`. The exporters read `OTEL_EXPORTER_OTLP_ENDP
 `OTEL_EXPORTER_OTLP_HEADERS` from the environment themselves (standard OTel SDK behavior) — there is
 no vendor-specific code path. This is why the same build works against Datadog Agent, a local
 Collector, or any other OTLP receiver; only env vars change. See
-[Observability](/self-hosting/observability/) for concrete recipes, and `next.config.mjs`'s
+[Observability](https://kyletaylored.com/home-cms/self-hosting/observability/) for concrete recipes, and `next.config.mjs`'s
 `serverExternalPackages` for why the OTel packages must be excluded from bundling (their optional
 peer instrumentations aren't installed and would otherwise produce build warnings).
 
@@ -3009,7 +3002,7 @@ single-admin install with no migration needed — see §5.11 and §5.14 for why.
   completion + approval workflow). The RBAC and family-login prerequisites this originally depended
   on have since shipped (see §5.9–§5.11 below); only the chores data model/UI itself remains
   unimplemented. Full data model, API sketch, and open questions:
-  [`reference/chores-and-rbac-spec`](/reference/chores-and-rbac-spec/) (that doc's RBAC section is
+  [`reference/chores-and-rbac-spec`](chores-and-rbac-spec.md) (that doc's RBAC section is
   now historical — kept for the data-model reasoning, not as a to-do).
 
 ## Out of scope — v1

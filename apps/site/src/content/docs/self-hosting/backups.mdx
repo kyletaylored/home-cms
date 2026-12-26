@@ -1,0 +1,115 @@
+---
+title: Backups
+description: Set up automatic backups, restore one on the same or a new machine, and go back to an earlier version.
+---
+
+Home CMS backs itself up **every day at 2:00 AM**, in your household's time zone, and keeps the last 7 backups. Each one is
+a `.tar.gz` file with the database and your photos, checked before it's kept.
+
+Two things are left for you to do:
+
+- **Save `ENCRYPTION_KEY` somewhere else**, such as a password manager. It's in your `.env` file or app settings, and never
+  in a backup. Without it your data and photos come back, but saved API keys and passwords have to be entered again.
+- **Keep a copy on another disk.** Backups start out on the same disk as your data, so they don't survive a broken disk.
+
+## Settings
+
+An admin can change these in **Settings → Backups**:
+
+- turn automatic backups on or off
+- run them hourly, daily or weekly, and keep between 1 and 90
+- choose a **Destination folder**
+- **Back up now**, or download any backup
+
+If a backup fails, the earlier ones stay and admins get a notification.
+
+### Use another disk
+
+Mount the disk or share into the container, then enter that folder under **Destination folder**. With Docker Compose:
+
+```yaml
+services:
+  home-cms:
+    volumes:
+      - home_cms_data:/app/data
+      - /mnt/backup-disk/home-cms:/backups
+```
+
+Here the destination folder is `/backups`. The container's user, `1001` unless you changed it, must be able to write to it.
+You can set `BACKUP_DIR` under `environment` instead.
+
+## Restore a backup
+
+This works on the same machine or a new one. **It replaces everything now in Home CMS.** Put the backup next to
+`docker-compose.yml`, and use its real name in place of `home-cms-backup-DATE.tar.gz`.
+
+1. On a new machine, copy your saved `.env` next to `docker-compose.yml` first, then create the container:
+
+   ```bash
+   docker compose create
+   ```
+
+2. Stop Home CMS, so the database isn't open:
+
+   ```bash
+   docker compose stop
+   ```
+
+3. Replace the data. This checks that the backup can be read before it deletes anything:
+
+   ```bash
+   docker run --rm --volumes-from home-cms -v "${PWD}:/restore:ro" alpine sh -c '
+     set -eu
+     tar -tzf /restore/home-cms-backup-DATE.tar.gz >/dev/null
+     rm -f /app/data/home-cms.db /app/data/home-cms.db-wal /app/data/home-cms.db-shm
+     rm -rf /app/data/uploads
+     tar -xzf /restore/home-cms-backup-DATE.tar.gz -C /app/data
+     rm -f /app/data/backup-manifest.json
+     chown -R 1001:1001 /app/data
+   '
+   ```
+
+   Change `1001:1001` if you run the container as another user. The TrueNAS guide uses `568:568`.
+
+4. Start it, sign in, and check your family, recipes and photos:
+
+   ```bash
+   docker compose up -d
+   ```
+
+**Without Docker:** stop the server, delete `home-cms.db-wal` and `home-cms.db-shm` from the data folder, extract
+`home-cms.db` and `uploads/` from the backup into it, and start the server again.
+
+## Go back to an earlier version
+
+**First, change only the version.** Put the old version in the image tag, or run `git checkout` with the release's tag for a
+manual install, and start it with your current database. Many updates don't change the database, and then you are done.
+
+If the old version stops with **"last used by a newer version"**, it can't read the updated database. Home CMS saved a
+copy from before each update that changed it, in `backups` in the data folder. It keeps the newest three. They hold the
+database but not your photos, which stay where they are.
+
+**You lose everything entered after the copy was made.** Copies are named after the date and time of the update, in UTC.
+Pick the oldest one made on or after the day you updated from the version you're going back to. If it's gone, restore a
+backup from before the update.
+
+With Docker, use `stop` and not `down`, because the next commands need the container. List the copies, then use the name you
+chose in place of `home-cms-before-update-DATE.db`:
+
+```bash
+docker compose stop
+docker run --rm --volumes-from home-cms alpine ls -l /app/data/backups
+docker run --rm --volumes-from home-cms -w /app/data alpine sh -c "cp -p backups/home-cms-before-update-DATE.db restored.db && mkdir replaced && mv home-cms.db* replaced/ && mv restored.db home-cms.db"
+```
+
+The last command changes nothing if it can't find the copy, or if a folder called `replaced` is there from an earlier time.
+In that case, use another folder name in both places. Then start the old version.
+
+Without Docker, stop the server and move `home-cms.db`, `home-cms.db-wal` and `home-cms.db-shm` to another folder. Don't
+leave the last two behind: they belong to the newer database and can damage the old one. Copy the file you chose into the
+data folder as `home-cms.db`, and start the old version.
+
+:::note[Going back to 0.9.0-beta.1]
+That version can't tell that the database is too new. Look in `backups` before you start it: if there's a copy made since
+you updated from it, restore that copy first.
+:::

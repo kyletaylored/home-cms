@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@astrojs/react";
 import { satteri } from "@astrojs/markdown-satteri";
 import { fileURLToPath } from "node:url";
-import { DOCS_SECTIONS } from "./src/lib/docs-sections.mjs";
+import { DOCS_SECTIONS, REDIRECTS } from "./src/lib/docs-sections.mjs";
 import { designTokens } from "./integrations/design-tokens.mjs";
 
 // The design system page (src/pages/design.astro) renders the web app's real components, so "@/" points
@@ -36,6 +36,10 @@ export default defineConfig({
   site,
   base,
   trailingSlash: "always",
+  // Astro adds the base to the old address but not to the new one.
+  redirects: Object.fromEntries(
+    Object.entries(REDIRECTS).map(([from, to]) => [from, to.startsWith("/") ? base + to.slice(1) : to]),
+  ),
   markdown: { processor: satteri({ mdastPlugins: [linksWithBase] }) },
   integrations: [
     react(),

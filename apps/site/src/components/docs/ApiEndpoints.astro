@@ -1,0 +1,35 @@
+---
+import { endpointsFor } from "../../lib/api-endpoints";
+
+interface Props {
+  /** A tag in the OpenAPI spec, such as "Recipes" */
+  tag: string;
+}
+const endpoints = endpointsFor(Astro.props.tag);
+---
+
+<table>
+  <thead>
+    <tr>
+      <th>Endpoint</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      endpoints.map((e) => (
+        <tr>
+          <td>
+            <code>
+              {e.method} {e.path}
+            </code>
+          </td>
+          <td>
+            {e.summary}
+            {!e.needsToken && ". No token needed"}
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

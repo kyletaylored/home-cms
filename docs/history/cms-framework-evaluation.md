@@ -1,7 +1,6 @@
----
-title: "Evaluation: adopting a CMS framework (Payload CMS)"
-description: Whether to build FamilyPlate's data/API layer on Payload CMS instead of hand-rolled Drizzle + REST routes — desk research, a spike, and its results.
----
+# Evaluation: adopting a CMS framework (Payload CMS)
+
+> Tried and not adopted. Kept as a record of why.
 
 **Status: spiked, not adopted.** The desk-research recommendation below (spike before deciding) was
 carried out in an isolated worktree against a copy of the dev database. The spike's actual findings

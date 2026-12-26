@@ -150,3 +150,9 @@ h1,
 site-search button[data-open-modal] {
   border-radius: var(--radius-control);
 }
+
+/* Screenshots of the app */
+.sl-markdown-content img {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}

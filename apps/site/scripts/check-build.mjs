@@ -35,7 +35,9 @@ const titles = new Map();
 for (const [file, page] of html) {
   if (/<meta http-equiv="refresh"/.test(page)) {
     const to = target(attr(page, /url=([^"]+)"/), file);
-    if (to && !exists.has(to.file)) problems.push(`${file}: redirects to a missing page`);
+    if (to && (!exists.has(to.file) || (to.hash && !html.get(to.file)?.includes(`id="${to.hash}"`)))) {
+      problems.push(`${file}: redirects to a missing page or heading`);
+    }
     continue;
   }
   if (file === "404.html") continue; // Shown at any missing address, so it has none of its own.
@@ -63,6 +65,20 @@ for (const [file, page] of html) {
   if (headings !== 1 && file !== "design/index.html") problems.push(`${file}: ${headings} h1 headings`);
   if (titles.has(title)) problems.push(`${file}: same title as ${titles.get(title)}`);
   titles.set(title, file);
+}
+
+// Addresses that installed copies of the app, or the TrueNAS guide's icon step, point at. These can never move.
+const permanent = [
+  "self-hosting/docker-compose/#data-folder-errors",
+  "self-hosting/docker-compose/#update-errors",
+  "self-hosting/truenas-scale/",
+  "home-cms-icon.png",
+];
+for (const url of permanent) {
+  const { file, hash } = target(url, "index.html");
+  if (!exists.has(file) || (hash && !html.get(file).includes(`id="${hash}"`))) {
+    problems.push(`${url} is gone, but installed copies of Home CMS link to it`);
+  }
 }
 
 // Markdown copies and llms.txt

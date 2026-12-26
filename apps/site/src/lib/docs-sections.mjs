@@ -1,54 +1,55 @@
 /** The docs sidebar, in order. The build fails if a docs page is missing here. Used by the sidebar and llms.txt. */
 export const DOCS_SECTIONS = [
+  { label: "Getting started", pages: ["getting-started/introduction", "getting-started/quick-start"] },
   {
-    label: "Getting started",
-    pages: ["getting-started/introduction", "getting-started/requirements", "getting-started/quick-start"],
+    label: "Using Home CMS",
+    pages: [
+      "features/calendar",
+      "features/meal-planner",
+      "features/recipe-library",
+      "features/ai-generation",
+      "features/shopping-list",
+      "features/chores-and-rewards",
+      "features/family",
+      "features/kitchen-screen",
+      "features/kids-mode",
+      "mobile-app/connecting",
+      "features/profile-and-login",
+      "features/settings",
+    ],
   },
   {
     label: "Self-hosting",
     pages: [
       "self-hosting/docker-compose",
-      "self-hosting/manual",
+      "self-hosting/truenas-scale",
       "self-hosting/synology",
       "self-hosting/unraid",
-      "self-hosting/truenas-scale",
+      "self-hosting/manual",
+      "self-hosting/backups",
       "self-hosting/observability",
     ],
   },
-  { label: "Mobile app", pages: ["mobile-app/connecting", "mobile-app/ios", "mobile-app/android"] },
-  {
-    label: "Features",
-    pages: [
-      "features/ai-generation",
-      "features/calendar-sync",
-      "features/family",
-      "features/kids-mode",
-      "features/meal-planner",
-      "features/profile-and-login",
-      "features/recipe-library",
-      "features/shopping-list",
-    ],
-  },
-  {
-    label: "API reference",
-    pages: [
-      "api/overview",
-      "api/authentication",
-      "api/family-members",
-      "api/meal-plans",
-      "api/recipes",
-      "api/settings",
-      "api/shopping-list",
-    ],
-  },
+  { label: "REST API", pages: ["api/overview", "api/endpoints"] },
   { label: "Contributing", pages: ["contributing/getting-started", "contributing/cross-platform"] },
-  {
-    label: "Reference",
-    pages: [
-      "reference/chores-and-rbac-spec",
-      "reference/cms-framework-evaluation",
-      "reference/data-model",
-      "reference/prd",
-    ],
-  },
 ];
+
+const HISTORY = "https://github.com/kyletaylored/home-cms/blob/main/docs/history";
+
+/** Old addresses of pages that were merged or moved, so that links to them still work. Never remove one. */
+export const REDIRECTS = {
+  "/getting-started/requirements/": "/getting-started/quick-start/#before-you-start",
+  "/features/calendar-sync/": "/features/calendar/#publish-dinners-to-google-calendar",
+  "/mobile-app/ios/": "/mobile-app/connecting/",
+  "/mobile-app/android/": "/mobile-app/connecting/",
+  "/api/authentication/": "/api/overview/#sign-in",
+  "/api/family-members/": "/api/endpoints/#family-members",
+  "/api/meal-plans/": "/api/endpoints/#meal-plans",
+  "/api/recipes/": "/api/endpoints/#recipes",
+  "/api/settings/": "/api/endpoints/#settings",
+  "/api/shopping-list/": "/api/endpoints/#shopping-list",
+  "/reference/chores-and-rbac-spec/": "/features/chores-and-rewards/",
+  "/reference/data-model/": "https://github.com/kyletaylored/home-cms/blob/main/apps/server/src/lib/db/DATA_MODEL.md",
+  "/reference/cms-framework-evaluation/": `${HISTORY}/cms-framework-evaluation.md`,
+  "/reference/prd/": `${HISTORY}/prd.md`,
+};

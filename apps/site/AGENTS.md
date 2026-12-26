@@ -31,11 +31,15 @@ Astro 7 + Starlight: the marketing pages and the documentation, served under `/h
 - The marketing pages set the look, and the docs follow it. Never write a colour, radius or font here: use the tokens.
   Change the header, footer or logo in `src/components/site/`, never for one kind of page
 - Links in components go through `href()` from `src/lib/site.ts`, which adds the base path. Markdown links start with `/`
-- Every docs page needs frontmatter `title` + `description`, an intro paragraph, and (for technical pages) at least one code block
+- Every docs page needs a `title`, a `description` of its own, and a first sentence that says what it covers
 - Every command readers run needs a Windows equivalent when it differs there: use synced tabs (`<Tabs syncKey="os">`),
   and `src/components/docs/GenerateKey.astro` for random keys. PowerShell commands must work in Windows PowerShell 5.1
 - No placeholder content — NAS guides and API reference pages must be complete and accurate
-- API pages must match `apps/server/openapi/openapi.json`, which is generated from the code
+- The API endpoint lists come from `apps/server/openapi/openapi.json` (`src/components/docs/ApiEndpoints.astro`). A new
+  tag in the spec needs a heading in `src/content/docs/api/endpoints.mdx`
+- Moving or merging a docs page needs an entry in `REDIRECTS` in `src/lib/docs-sections.mjs`. Never remove one, and never
+  move an address in the `permanent` list in `scripts/check-build.mjs`: installed copies of the app link to them
+- The docs are for people who use or run Home CMS. Plans, proposals and evaluations go in `docs/history/`
 - A new MDX component used in the docs needs a plain Markdown form in `src/lib/markdown.ts`; the build says so
 - Structured data describes only what the page shows. No ratings, user counts or claims we can't back up
 - Images are local, have alt text and go through `astro:assets`. No stock photos and no real household data
