@@ -1,0 +1,68 @@
+---
+// Footer of every page, marketing and docs.
+import { REPO_URL, href } from "../../lib/site";
+import Logo from "./Logo.astro";
+
+const links = [
+  { label: "Tour", url: href("demo/") },
+  { label: "Quick start", url: href("getting-started/quick-start/") },
+  { label: "Docs", url: href("getting-started/introduction/") },
+  { label: "Design system", url: href("design/") },
+  { label: "GitHub", url: REPO_URL },
+  { label: "Releases", url: `${REPO_URL}/releases` },
+  { label: "MIT license", url: `${REPO_URL}/blob/main/LICENSE` },
+];
+---
+
+<footer class="site-footer">
+  <div class="inner">
+    <Logo />
+    <ul>
+      {
+        links.map(({ label, url }) => (
+          <li>
+            <a href={url}>{label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    max-width: calc(var(--site-width) + 3rem);
+    margin-inline: auto;
+    padding: 1.5rem;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--muted-foreground);
+    text-decoration: none;
+  }
+  li a:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+</style>

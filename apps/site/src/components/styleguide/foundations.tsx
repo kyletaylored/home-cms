@@ -23,6 +23,7 @@ import {
   type ThemeRole,
 } from "@home-cms/shared";
 import { Button } from "@/components/ui/button";
+import { BrandMark } from "@/components/brand-mark";
 import { MemberDot } from "@/components/member-dot";
 import { initials } from "@/lib/avatar-shared";
 import { Code, Section, Specimen } from "./specimen";
@@ -301,6 +302,18 @@ export function IconsSection() {
               <span className="truncate font-mono text-xs">{name}</span>
             </div>
           ))}
+        </div>
+      </Specimen>
+      <Specimen
+        label="BrandMark, 40px and 20px"
+        source="components/brand-mark.tsx"
+        rule="The logo is the one mark that isn't Lucide. 40px in the rail and on signed-out cards, 20px beside the household name. Never recoloured or on a tile."
+      >
+        <div className="flex items-center gap-6">
+          <BrandMark className="h-10 w-10" />
+          <p className="flex items-center gap-2 text-base font-medium">
+            <BrandMark className="h-5 w-5 shrink-0" /> The Hendersons
+          </p>
         </div>
       </Specimen>
     </Section>

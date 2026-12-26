@@ -1,41 +1,35 @@
 ---
-// @astrojs/tailwind is configured with applyBaseStyles: false (so Tailwind's
-// reset doesn't fight Starlight's own component styles on the docs pages) —
-// which also means nothing anywhere else in the project imports a stylesheet
-// containing the @tailwind directives, so nothing ever got compiled. This
-// page is the only place that uses Tailwind utility classes, so it imports
-// its own entry point directly.
-import "../styles/tailwind.css";
-import SiteHeader from "../components/landing/SiteHeader.astro";
-import Hero from "../components/landing/Hero.astro";
 import Features from "../components/landing/Features.astro";
-import HowItWorks from "../components/landing/HowItWorks.astro";
-import SelfHostingCTA from "../components/landing/SelfHostingCTA.astro";
-import MobileSection from "../components/landing/MobileSection.astro";
-import SiteFooter from "../components/landing/SiteFooter.astro";
+import Hero from "../components/landing/Hero.astro";
+import KitchenScreen from "../components/landing/KitchenScreen.astro";
+import SelfHosting from "../components/landing/SelfHosting.astro";
+import Page from "../layouts/Page.astro";
+import { REPO_URL, SITE_DESCRIPTION, SITE_NAME, href } from "../lib/site";
 
-const base = import.meta.env.BASE_URL;
+// Only facts the page or the repository shows. Google needs ratings or reviews for a software rich result, and there
+// are none, so this describes the app to other readers and won't change how the page looks in Google.
+const app = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  url: new URL(href(), Astro.site).href,
+  image: new URL(href("social.png"), Astro.site).href,
+  applicationCategory: "HomeApplication",
+  operatingSystem: "Linux, macOS, Windows",
+  offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+  license: `${REPO_URL}/blob/main/LICENSE`,
+  sameAs: REPO_URL,
+};
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-    <title>Home CMS — Meal planning for real families</title>
-    <meta
-      name="description"
-      content="Self-hosted family meal planning: weekly planner, kids mode, shopping lists, AI recipe generation, and Google Calendar sync."
-    />
-  </head>
-  <body class="font-sans text-gray-900">
-    <SiteHeader />
-    <Hero />
-    <Features />
-    <HowItWorks />
-    <SelfHostingCTA />
-    <MobileSection />
-    <SiteFooter />
-  </body>
-</html>
+<Page
+  title="Home CMS: a self-hosted family calendar, meal planner and chore board"
+  description={SITE_DESCRIPTION}
+  jsonLd={app}
+>
+  <Hero />
+  <Features />
+  <KitchenScreen />
+  <SelfHosting />
+</Page>

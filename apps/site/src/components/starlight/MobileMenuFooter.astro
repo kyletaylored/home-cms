@@ -1,0 +1,38 @@
+---
+// The site links at the end of the docs menu on a phone, where the header has no room for them.
+import { NAV_LINKS, REPO_URL, href } from "../../lib/site";
+
+const links = [
+  { label: "Home CMS home", url: href() },
+  ...NAV_LINKS.filter(({ path }) => !path.startsWith("#") && path !== "getting-started/introduction/").map(
+    ({ label, path }) => ({ label, url: href(path) }),
+  ),
+  { label: "GitHub", url: REPO_URL },
+];
+---
+
+<ul>
+  {
+    links.map(({ label, url }) => (
+      <li>
+        <a href={url}>{label}</a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--border);
+    list-style: none;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    text-decoration: none;
+  }
+</style>

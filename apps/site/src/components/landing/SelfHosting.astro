@@ -1,0 +1,50 @@
+---
+import { href } from "../../lib/site";
+
+const steps = [
+  { title: "Start it", text: "Copy one file and run one command on a home computer or NAS that has Docker." },
+  { title: "Open it", text: "Go to the server's address in a browser. A short wizard sets up your household." },
+  { title: "Share it", text: "Give the family the same address, and a login to whoever needs one." },
+];
+const guides = [
+  { label: "Docker Compose", path: "self-hosting/docker-compose/" },
+  { label: "TrueNAS", path: "self-hosting/truenas-scale/" },
+  { label: "Synology", path: "self-hosting/synology/" },
+  { label: "Unraid", path: "self-hosting/unraid/" },
+];
+---
+
+<section id="self-hosting" class="shell scroll-mt-16 py-24 sm:py-32">
+  <div class="max-w-2xl">
+    <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">Your data stays at home</h2>
+    <p class="mt-3 text-muted-foreground">
+      Home CMS is one container and one folder of data. There is no account with us and no server of ours. Google
+      Calendar, AI and stock photos are off until you add your own keys.
+    </p>
+  </div>
+  <ol class="mt-10 grid gap-8 sm:grid-cols-3">
+    {
+      steps.map(({ title, text }, i) => (
+        <li class="border-t border-input pt-5">
+          <h3 class="font-medium">
+            <span class="mr-2 text-muted-foreground tabular-nums">{i + 1}</span>
+            {title}
+          </h3>
+          <p class="mt-2 text-muted-foreground">{text}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="mt-12 flex flex-wrap items-center gap-x-6 gap-y-4">
+    <a href={href("getting-started/quick-start/")} class="btn btn-primary">Quick start</a>
+    <p class="flex flex-wrap gap-x-5 gap-y-2">
+      {
+        guides.map(({ label, path }) => (
+          <a href={href(path)} class="link inline-flex min-h-11 items-center">
+            {label}
+          </a>
+        ))
+      }
+    </p>
+  </div>
+</section>

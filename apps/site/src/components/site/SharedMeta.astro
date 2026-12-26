@@ -1,0 +1,14 @@
+---
+// Icons, social image and the llms.txt link, the same on every page.
+import { href } from "../../lib/site";
+
+const image = new URL(href("social.png"), Astro.site).href;
+---
+
+<link rel="icon" href={href("favicon-96x96.png")} type="image/png" sizes="96x96" />
+<link rel="apple-touch-icon" href={href("apple-touch-icon.png")} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Home CMS: the family hub that lives in your home, beside a phone showing today's chores" />
+<link rel="describedby" href={href("llms.txt")} />

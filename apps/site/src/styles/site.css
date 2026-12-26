@@ -1,0 +1,78 @@
+/* Tailwind for the marketing pages, on the shared tokens. The docs don't load this file. */
+@import "tailwindcss";
+
+@theme inline {
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-light: var(--primary-light);
+  --color-primary-text: var(--primary-text);
+  --color-secondary: var(--secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --radius-sm: var(--radius-tag);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-card);
+  --ease-out: var(--ease);
+  --default-transition-duration: var(--duration-feedback);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  * {
+    border-color: var(--border);
+  }
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  transition: background-color var(--duration-feedback) var(--ease);
+}
+@utility btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  &:hover {
+    background: color-mix(in oklab, var(--primary) 90%, var(--foreground));
+  }
+}
+@utility btn-quiet {
+  border: 1px solid var(--input);
+  background: var(--card);
+  &:hover {
+    background: var(--secondary);
+  }
+}
+@utility shell {
+  width: 100%;
+  max-width: calc(var(--site-width) + 3rem);
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+@utility link {
+  color: var(--primary-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--primary-text) 35%, transparent);
+  text-underline-offset: 0.25em;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}

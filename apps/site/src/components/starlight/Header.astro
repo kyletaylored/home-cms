@@ -1,0 +1,36 @@
+---
+import Search from "@astrojs/starlight/components/Search.astro";
+import Logo from "../site/Logo.astro";
+import SiteNav from "../site/SiteNav.astro";
+---
+
+<div class="docs-header">
+  <Logo />
+  <div class="search"><Search /></div>
+  <SiteNav docs />
+</div>
+
+<style>
+  .docs-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 100%;
+  }
+  .search {
+    display: flex;
+    margin-inline-start: auto;
+  }
+  @media (max-width: 49.99rem) {
+    /* The sidebar menu lists these on a phone. */
+    .docs-header :global(.site-nav > :not(.theme-toggle)) {
+      display: none;
+    }
+  }
+  @media (min-width: 50rem) {
+    .search {
+      flex: 1;
+      margin-inline-start: calc(var(--sl-sidebar-width) - 8.625rem);
+    }
+  }
+</style>
