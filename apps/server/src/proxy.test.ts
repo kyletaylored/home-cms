@@ -267,10 +267,8 @@ describe("proxy matcher", () => {
     expect(re.test("/_next/static/chunk.js")).toBe(false);
     expect(re.test("/favicon.ico")).toBe(false);
     expect(re.test("/manifest.webmanifest")).toBe(false);
-    expect(re.test("/sw.js")).toBe(false);
     expect(re.test("/icons/icon-192.png")).toBe(false);
     expect(re.test("/icons/icon-512.png")).toBe(false);
     expect(re.test("/icons/icon-maskable-512.png")).toBe(false);
-    expect(re.test("/icons/apple-touch-icon.png")).toBe(false);
   });
 });

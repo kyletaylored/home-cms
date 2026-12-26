@@ -23,12 +23,13 @@ describe("PWA manifest", () => {
     expect(m.name).toBe("Home CMS");
     expect(m.short_name).toBe("Home CMS");
     expect(m.description).toBeTruthy();
+    expect(m.id).toBe("/");
     expect(m.start_url).toBe("/");
     expect(m.scope).toBe("/");
     expect(m.display).toBe("standalone");
     expect(m.orientation).toBe("any");
     expect(m.background_color).toBe(THEME.light.background);
-    expect(m.theme_color).toBe(THEME.light.primary);
+    expect(m.theme_color).toBe(THEME.light.background);
   });
 
   it("references existing PNG icons with exact matching dimensions", () => {
@@ -48,34 +49,9 @@ describe("PWA manifest", () => {
     }
   });
 
-  it("ships a valid 180x180 apple-touch-icon.png", () => {
-    const applePath = resolve(PUBLIC_DIR, "icons/apple-touch-icon.png");
+  it("has a 180x180 touch icon for iPhone and iPad", () => {
+    const applePath = resolve(process.cwd(), "src/app/apple-icon.png");
     expect(existsSync(applePath)).toBe(true);
     expect(readPngDimensions(applePath)).toEqual({ width: 180, height: 180 });
-  });
-});
-
-describe("PWA service worker", () => {
-  const swPath = resolve(PUBLIC_DIR, "sw.js");
-
-  it("exists and registers install, activate, and fetch handlers", () => {
-    expect(existsSync(swPath)).toBe(true);
-    const source = readFileSync(swPath, "utf8");
-    expect(source).toContain('addEventListener("install"');
-    expect(source).toContain("skipWaiting()");
-    expect(source).toContain('addEventListener("activate"');
-    expect(source).toContain("clients.claim()");
-    expect(source).toContain('addEventListener("fetch"');
-  });
-
-  it("never caches API routes, auth routes, or navigations", () => {
-    const source = readFileSync(swPath, "utf8");
-    expect(source).toContain('"/api/"');
-    expect(source).toContain('"/login"');
-    expect(source).toContain('"/setup"');
-    expect(source).toContain('request.mode === "navigate"');
-    expect(source).not.toMatch(/caches\.open\s*\(/);
-    expect(source).not.toMatch(/cache\.put\s*\(/);
-    expect(source).not.toMatch(/cache\.add/);
   });
 });
