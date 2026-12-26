@@ -56,6 +56,7 @@ describe("SettingsSectionNav", () => {
   it("matches every nav link href to a real section id with scroll-mt-20 on SettingsForm", () => {
     const html = renderSettingsForm({
       screensSection: <div id="screens" className="scroll-mt-20">Screens</div>,
+      calendarSyncSection: <div id="google-calendar" className="scroll-mt-20">Google Calendar</div>,
       backupsSection: <div id="backups" className="scroll-mt-20">Backups</div>,
       scheduledJobsSection: <ScheduledJobsSection initialJobs={[]} />,
       updatesSection: <div id="updates" className="scroll-mt-20">Updates</div>,
@@ -77,10 +78,11 @@ describe("SettingsSectionNav", () => {
     const hrefs = extractNavHrefs(html);
 
     expect(hrefs).not.toContain("#screens");
+    expect(hrefs).not.toContain("#google-calendar");
     expect(hrefs).not.toContain("#backups");
     expect(hrefs).not.toContain("#scheduled-jobs");
     expect(hrefs).not.toContain("#updates");
-    expect(hrefs.length).toBe(SETTINGS_SECTIONS.length - 4);
+    expect(hrefs.length).toBe(SETTINGS_SECTIONS.length - 5);
   });
 
   it("detects when scrolled near the bottom of the page", () => {

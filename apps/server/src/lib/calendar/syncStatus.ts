@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type {
   CalendarSyncConflictDetail,
   CalendarSyncStatus,
@@ -9,10 +9,9 @@ import {
   calendarSyncConflicts,
   googleCalendarSyncState,
   scheduledJobs,
-  SETTING_KEYS,
-  users,
 } from "@/lib/db/schema";
-import { getSetting } from "@/lib/db/settings";
+import { getCalendarSyncSettings } from "./syncSettings";
+import { toIsoUtc } from "./wallTime";
 import { sanitizeCalendarSyncError } from "./syncError";
 
 const MAX_RECENT_CONFLICTS = 10;
@@ -22,12 +21,6 @@ const MAX_RECENT_CONFLICTS = 10;
  * recent ones are worth telling people about, otherwise the notice would never go away.
  */
 export const RECENT_CONFLICT_DAYS = 7;
-
-/** SQLite's `datetime('now')` default is UTC without saying so, which browsers would read as local time. */
-function toIsoUtc(value: string | null): string {
-  if (!value) return "";
-  return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value) ? `${value.replace(" ", "T")}Z` : value;
-}
 
 function parseDiscardedSnapshot(raw: string): { title: string; startAt: string; endAt: string } {
   try {
@@ -55,13 +48,8 @@ export async function getCalendarSyncStatus(now: Date = new Date()): Promise<Cal
     isNull(calendarEvents.deletedAt),
   );
 
-  const [enabledRaw, linkedRows, stateRows, jobRow, conflictCountRow, conflictRows] = await Promise.all([
-    getSetting(SETTING_KEYS.GCAL_ENABLED),
-    db
-      .select({ id: users.id })
-      .from(users)
-      .where(isNotNull(users.googleRefreshToken))
-      .limit(1),
+  const [settings, stateRows, jobRow, conflictCountRow, conflictRows] = await Promise.all([
+    getCalendarSyncSettings(),
     db
       .select({
         lastPolledAt: googleCalendarSyncState.lastPolledAt,
@@ -95,8 +83,8 @@ export async function getCalendarSyncStatus(now: Date = new Date()): Promise<Cal
       .limit(MAX_RECENT_CONFLICTS),
   ]);
 
-  const enabled = enabledRaw === "1";
-  const connected = linkedRows.length > 0;
+  const enabled = settings.enabled;
+  const connected = settings.ownerId !== null;
   const syncState = stateRows[0] ?? null;
   const lastSyncedAt = syncState?.lastPolledAt ?? null;
   const lastFullSyncAt = syncState?.lastFullSyncAt ?? null;

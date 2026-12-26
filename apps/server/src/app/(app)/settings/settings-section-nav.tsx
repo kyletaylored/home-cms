@@ -18,6 +18,7 @@ export const SETTINGS_SECTIONS: readonly SettingsNavItem[] = [
   { id: "ai-providers", label: "AI providers" },
   { id: "pexels", label: "Recipe photos" },
   { id: "google-oauth", label: "Google OAuth" },
+  { id: "google-calendar", label: "Google Calendar" },
   { id: "email", label: "Email" },
   { id: "observability", label: "Observability" },
   { id: "custom-code", label: "Custom code" },

@@ -21,7 +21,7 @@ export const JOBS: readonly JobDefinition[] = [
   {
     id: "calendar-sync",
     name: "Google Calendar sync",
-    description: "Pulls and pushes household events, meals, and tasks when Google Calendar is enabled and linked",
+    description: "Keeps the calendar and Google Calendar the same, when two-way sync is on",
     schedule: { kind: "interval", everyMinutes: 5 },
     run: async () => {
       const result = await runSyncCycle();

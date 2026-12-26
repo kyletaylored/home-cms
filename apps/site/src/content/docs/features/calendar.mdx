@@ -1,6 +1,6 @@
 ---
 title: Calendar
-description: See events, meals and chores together, add events from a flyer, and publish dinners to Google Calendar.
+description: See events, meals and chores together, add events from a flyer, and sync with Google Calendar.
 ---
 
 The calendar shows your events, the week's planned meals and everyone's chores in one place. Each person has their own
@@ -23,14 +23,53 @@ it. This uses your [AI provider](/features/ai-generation/), and sends the photo 
 **Export .ics** downloads all your events as a file that other calendar apps can open. It needs the Family manager role.
 Meals aren't in it: export those from the [planner](/features/meal-planner/).
 
-## Publish dinners to Google Calendar
+## Sync with Google Calendar
 
-This sends the week's dinners one way, from Home CMS to Google. It doesn't bring your Google events into Home CMS.
+Keep the household calendar and one Google calendar the same. What you add, change or delete in one shows up in the
+other within about five minutes.
 
 1. An admin adds a Google OAuth client, either in **Settings**, under **Google OAuth**, or with `GOOGLE_CLIENT_ID`
    and `GOOGLE_CLIENT_SECRET` on the server. You make one in the [Google Cloud console](https://console.cloud.google.com/)
    with the Calendar API turned on.
-2. On your **Profile** page, under **Calendar sync**, select **Connect with Google**.
+2. In **Settings**, under **Google Calendar**, the admin selects **Connect with Google**.
+3. Choose a calendar, and select **Turn on sync**.
+
+:::caution[Everyone sees this calendar]
+Everyone in the household, and every kitchen screen, sees the calendar you choose. People can change and delete its
+events, in Google too. A separate family calendar in Google works best. Events marked **Private** in Google stay out.
+:::
+
+### What syncs
+
+| | From Home CMS to Google | From Google to Home CMS |
+| --- | --- | --- |
+| Events | Yes | Yes, from today to 60 days ahead |
+| Planned meals and tasks | Yes, for the next 60 days | No. A change you make in Google is undone |
+| Chores | No | No |
+
+- **Repeating events** arrive as separate events, one for each day.
+- **When both sides change the same event** between two syncs, the last change wins. A notice on the calendar says which
+  version was kept.
+- **Events Google won't let you change**, such as someone else's invitation, keep Google's version there.
+  **Scheduled jobs** in Settings says how many weren't accepted.
+- **Colours:** Google doesn't know who an event is for, so new events from Google belong to **Anyone / family**. You can
+  choose a person in Home CMS.
+
+### Turn it off, or use another calendar
+
+**Turn off sync** keeps every event in both places. Turn it on again with the same calendar to carry on without
+duplicates.
+
+If you choose another calendar, the events that came from the old one leave Home CMS and stay in Google. Events made in
+Home CMS are added to the new calendar, and also stay in the old one.
+
+## Publish dinners to Google Calendar
+
+This sends the week's dinners to your own main Google calendar, with the shopping list and a reminder. It works with or
+without sync, and for any family manager.
+
+1. An admin adds a Google OAuth client, as in step 1 above.
+2. On your **Profile** page, under **Google account**, select **Connect with Google**.
 3. In the planner, select **Publish to calendar**. This needs the Family manager role.
 
 Each dinner with a recipe becomes an event with its cooking times, the week's shopping list and a reminder 30 minutes
@@ -40,7 +79,4 @@ reached.
 If publishing fails, a message under the buttons says why. When Google no longer accepts the connection, select
 **Reconnect Google** there, connect again on your profile, then publish once more.
 
-:::caution[Times are in UTC]
-Dinners are published at 18:30 UTC, so they show at the wrong time in most time zones. This is
-[a known bug](https://github.com/kyletaylored/home-cms/issues/222).
-:::
+Dinners are at 18:30 in the household's time zone, which you set in [Settings](/features/settings/).

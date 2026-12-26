@@ -58,7 +58,8 @@ export async function POST(request: NextRequest) {
     createdByMemberId: creatorMember?.id ?? null,
     assignedMemberId: parsed.data.assignedMemberId ?? null,
   };
-  await db.insert(calendarEvents).values(event);
+  // Set here because SQLite's own default only has seconds, and calendar sync compares it.
+  await db.insert(calendarEvents).values({ ...event, updatedAt: new Date().toISOString() });
 
   return ok(event, 201);
 }

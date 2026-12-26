@@ -9,8 +9,8 @@ export function GoogleCalendarLink({ connected }: { connected: boolean }) {
           <p className="text-sm font-medium">Calendar sync</p>
           <p className="text-xs text-muted-foreground">
             {connected
-              ? "Connected — your weekly meal plan can sync to Google Calendar."
-              : "Connect with Google to sync your weekly meal plan — calendar access is just a permission on the same account."}
+              ? "Connected. You can publish dinners from the planner, and an admin can turn on two-way sync in Settings."
+              : "Connect with Google to publish dinners to your calendar, or to sync the household calendar with it."}
           </p>
         </div>
         <Button asChild variant={connected ? "outline" : "default"}>

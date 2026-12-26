@@ -690,6 +690,17 @@ components:
         - code
         - message
         - needsReconnect
+    CalendarSyncSettingsRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        calendarId:
+          type: string
+          minLength: 1
+          maxLength: 1024
+      required:
+        - enabled
     CalendarSyncStatus:
       type: object
       properties:
@@ -17988,6 +17999,170 @@ paths:
                       code:
                         type: string
                         example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /settings/calendar-sync:
+    put:
+      tags:
+        - Settings
+      summary: Turn two-way Google Calendar sync on or off (admin only)
+      description: "Turning it on needs `calendarId`, one of the signed-in admin's own
+        calendars from GET /calendar/list, and makes that admin's Google account
+        the one sync uses. Choosing another calendar than last time removes the
+        events that came from the old one from Home CMS, and leaves Google as it
+        is. Turning it off keeps every event. The `calendar-sync` job does the
+        syncing: call POST /jobs/calendar-sync/run to start it right away."
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                calendarId:
+                  type: string
+                  minLength: 1
+                  maxLength: 1024
+              required:
+                - enabled
+      responses:
+        "200":
+          description: The settings now in use
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      enabled:
+                        type: boolean
+                      calendarId:
+                        type:
+                          - string
+                          - "null"
+                      ownerName:
+                        type:
+                          - string
+                          - "null"
+                    required:
+                      - enabled
+                      - calendarId
+                      - ownerName
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "400":
+          description: VALIDATION_ERROR (no calendarId, or a calendar this admin can't
+            change) or CALENDAR_ERROR (Google isn't connected, or refused the
+            request)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "409":
+          description: "CONFLICT: a sync is running now"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
                       message:
                         type: string
                     required:

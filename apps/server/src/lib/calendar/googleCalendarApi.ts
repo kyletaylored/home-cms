@@ -14,6 +14,7 @@ export interface GoogleEvent {
   start?: { dateTime?: string; date?: string };
   end?: { dateTime?: string; date?: string };
   updated?: string; // RFC3339
+  visibility?: "default" | "public" | "private" | "confidential";
 }
 
 export interface GoogleEventsPage {
@@ -26,12 +27,28 @@ export interface GoogleEventsPage {
  * An error naming the HTTP status and Google's own reason word, such as `rateLimitExceeded` or
  * `insufficientPermissions`: both come as a 403, and only one is fixed by reconnecting. Nothing else from the reply is kept.
  */
-async function googleApiError(action: string, res: Response): Promise<Error> {
+export class GoogleApiError extends Error {
+  /** Google refused this one event. Anything else (rate limits, access, outages) would stop every other event too. */
+  readonly isAboutOneEvent: boolean;
+
+  constructor(action: string, status: number, reason: string) {
+    super(`CALENDAR_ERROR: Google ${action} failed (${status}${reason ? ` ${reason}` : ""})`);
+    this.name = "GoogleApiError";
+    this.isAboutOneEvent =
+      status === 400 ||
+      status === 409 ||
+      status === 412 ||
+      (status === 403 && !/limit|quota|insufficient|accessNotConfigured/i.test(reason));
+  }
+}
+
+async function googleApiError(action: string, res: Response): Promise<GoogleApiError> {
   const body = await res.json().catch(() => null);
   const reason: unknown = body?.error?.errors?.[0]?.reason;
-  const detail = typeof reason === "string" && /^[A-Za-z]{1,40}$/.test(reason) ? ` ${reason}` : "";
-  return new Error(`CALENDAR_ERROR: Google ${action} failed (${res.status}${detail})`);
+  return new GoogleApiError(action, res.status, typeof reason === "string" && /^[A-Za-z]{1,40}$/.test(reason) ? reason : "");
 }
+
+const isGone = (res: Response) => res.status === 404 || res.status === 410;
 
 export class GoogleSyncTokenExpiredError extends Error {
   constructor() {
@@ -49,13 +66,14 @@ export async function listEvents(
   calendarId: string,
   options: { syncToken?: string; timeMin?: string; timeMax?: string; pageToken?: string },
 ): Promise<GoogleEventsPage> {
-  const params = new URLSearchParams();
+  // Google wants the same singleEvents with a sync token as in the full read that gave it. showDeleted makes a full read
+  // report deletions too, as reading with a token always does.
+  const params = new URLSearchParams({ singleEvents: "true", showDeleted: "true", maxResults: "2500" });
   if (options.syncToken) {
     params.set("syncToken", options.syncToken);
   } else {
     if (options.timeMin) params.set("timeMin", options.timeMin);
     if (options.timeMax) params.set("timeMax", options.timeMax);
-    params.set("singleEvents", "true");
   }
   if (options.pageToken) params.set("pageToken", options.pageToken);
 
@@ -87,7 +105,15 @@ export function googleTimes(
       end: { date: allDayExclusiveEnd(event.startAt, event.endAt) },
     };
   }
-  return { start: { dateTime: event.startAt, timeZone }, end: { dateTime: event.endAt, timeZone } };
+  return {
+    start: { dateTime: withSeconds(event.startAt), timeZone },
+    end: { dateTime: withSeconds(event.endAt), timeZone },
+  };
+}
+
+/** Google refuses "2026-07-15T16:00". */
+function withSeconds(value: string): string {
+  return /T\d{2}:\d{2}$/.test(value) ? `${value}:00` : value;
 }
 
 export async function insertEvent(
@@ -117,6 +143,7 @@ export async function insertEvent(
   return res.json();
 }
 
+/** Null when the event is no longer in Google. */
 export async function updateEvent(
   accessToken: string,
   calendarId: string,
@@ -130,31 +157,30 @@ export async function updateEvent(
     allDay?: boolean | number | null;
     timeZone: string;
   },
-): Promise<GoogleEvent> {
+): Promise<GoogleEvent | null> {
+  const { start, end } = googleTimes(event, event.timeZone);
   const res = await fetch(`${baseUrl(calendarId)}/${encodeURIComponent(googleEventId)}`, {
     method: "PATCH",
     headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       summary: event.summary,
-      description: event.description ?? undefined,
-      location: event.location ?? undefined,
-      ...googleTimes(event, event.timeZone),
+      // A PATCH keeps what it isn't told about, so what was cleared here is sent as null: also the other kind of time,
+      // for an event that is now all day, or no longer is.
+      description: event.description ?? null,
+      location: event.location ?? null,
+      start: { date: null, dateTime: null, ...start },
+      end: { date: null, dateTime: null, ...end },
     }),
   });
+  if (isGone(res)) return null;
   if (!res.ok) throw await googleApiError("update event", res);
   return res.json();
 }
 
 export async function deleteEvent(accessToken: string, calendarId: string, googleEventId: string): Promise<void> {
-  // Best-effort — matches the existing deleteCalendarEvent's error-swallowing
-  // behavior in sync.ts, same reasoning: a failed cleanup delete shouldn't
-  // block the rest of a sync cycle.
-  try {
-    await fetch(`${baseUrl(calendarId)}/${encodeURIComponent(googleEventId)}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-  } catch {
-    // ignore
-  }
+  const res = await fetch(`${baseUrl(calendarId)}/${encodeURIComponent(googleEventId)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok && !isGone(res)) throw await googleApiError("delete event", res);
 }

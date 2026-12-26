@@ -97,6 +97,10 @@ export async function PATCH(request: NextRequest) {
     }
   }
 
+  if ([SETTING_KEYS.GCAL_SYNC_USER_ID, SETTING_KEYS.GCAL_SYNC_CALENDAR_ID].some((key) => key in parsed.data)) {
+    return err(ErrorCodes.VALIDATION_ERROR, "Set up calendar sync with PUT /api/settings/calendar-sync", 400);
+  }
+
   if (parsed.data[SETTING_KEYS.UPDATE_CHECK_STATE] !== undefined) {
     return err(ErrorCodes.VALIDATION_ERROR, "Cannot set update_check_state via this endpoint", 400);
   }

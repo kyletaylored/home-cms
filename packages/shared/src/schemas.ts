@@ -903,6 +903,13 @@ export const AnthropicKeyRequestSchema = z.object({
 export const ActiveAiProviderRequestSchema = z.object({
   provider: z.enum(["gemini", "openai", "anthropic"]),
 });
+/** `calendarId` is one of the signed-in admin's own Google calendars, and is needed to turn sync on. */
+export const CalendarSyncSettingsRequestSchema = z
+  .object({ enabled: z.boolean(), calendarId: z.string().min(1).max(1024).optional() })
+  .refine((data) => !data.enabled || data.calendarId !== undefined, {
+    message: "Choose a calendar to turn sync on",
+    path: ["calendarId"],
+  });
 export const PexelsKeyRequestSchema = z.object({
   apiKey: z.string().min(1),
 });

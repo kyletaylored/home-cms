@@ -147,6 +147,10 @@ a first-class design concern" section for the process to follow.
   for exactly this, called from both `DELETE /api/tasks/[id]` and
   `DELETE /api/meal-plans/[planId]/entries/[id]` (covered by `materialize.test.ts`); any new
   source type added to `sourceType` must call it from that table's own delete path too.
+  Before each sync `materializeCalendarEvents()` also brings the rows for meals and tasks in line with their source, so
+  edits to those in Google are undone; only standalone events sync both ways. `googleEventId` is cleared once Google has
+  been told about a deletion, so a deleted row that still has one is waiting to be sent. `startAt`/`endAt` are the
+  household's wall-clock time without an offset; times from Google are converted when they arrive.
   `deletedAt` is a soft delete distinguishing a
   Google-side cancellation / pending local delete from "never existed" during conflict resolution.
 - **`tasks`** — first-class, one-off, non-reward-bearing to-dos (distinct from chores: chores are
@@ -155,8 +159,11 @@ a first-class design concern" section for the process to follow.
   added, the same way `chore_assignments` added recurrence after chores already existed.
 - **`google_calendar_sync_state`** — one row per `(ownerUserId, googleCalendarId)`, the polling
   cursor for bidirectional sync. Scoped to a `users` row (not household-wide) because
-  `googleRefreshToken` lives on `users` — whoever links Google Calendar first becomes the
-  household's sync owner; there's no UI to reassign this in v1.
+  `googleRefreshToken` lives on `users`. Settings > Google Calendar turns sync on and stores whose account and which
+  calendar it uses (`settings.gcal_sync_user_id` and `gcal_sync_calendar_id`, apart from `gcal_calendar_id`, which the
+  planner publishes to). Choosing another calendar deletes the events that came from the old one (`googleEventId` set,
+  no source, no creator), unlinks the rest and clears this table (`lib/calendar/syncSettings.ts`). `lastPolledAt` is
+  when the last finished sync *started*: an event with a later `updatedAt` was changed here and is sent.
 - **`calendar_sync_conflicts`** — audit trail of last-write-wins conflict resolutions against
   `calendar_events`, recording which side (`local`|`google`) was kept and a snapshot of the
   discarded side, so a surprising overwrite is debuggable instead of invisible. Rows are never deleted except with

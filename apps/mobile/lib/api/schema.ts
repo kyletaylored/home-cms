@@ -10171,6 +10171,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settings/calendar-sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Turn two-way Google Calendar sync on or off (admin only)
+         * @description Turning it on needs `calendarId`, one of the signed-in admin's own calendars from GET /calendar/list, and makes that admin's Google account the one sync uses. Choosing another calendar than last time removes the events that came from the old one from Home CMS, and leaves Google as it is. Turning it off keeps every event. The `calendar-sync` job does the syncing: call POST /jobs/calendar-sync/run to start it right away.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                        calendarId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The settings now in use */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                enabled: boolean;
+                                calendarId: string | null;
+                                ownerName: string | null;
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description VALIDATION_ERROR (no calendarId, or a calendar this admin can't change) or CALENDAR_ERROR (Google isn't connected, or refused the request) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description CONFLICT: a sync is running now */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings/nav-orientation": {
         parameters: {
             query?: never;
@@ -13473,6 +13595,10 @@ export interface components {
             code: "auth_expired" | "not_linked" | "not_configured" | "rate_limited" | "api_error" | "unknown";
             message: string;
             needsReconnect: boolean;
+        };
+        CalendarSyncSettingsRequest: {
+            enabled: boolean;
+            calendarId?: string;
         };
         CalendarSyncStatus: {
             enabled: boolean;
