@@ -12,7 +12,7 @@ const exists = new Set(files);
 const html = new Map();
 for (const file of files.filter((f) => f.endsWith(".html"))) html.set(file, await readFile(join(dist, file), "utf8"));
 
-const decode = (text) => text.replaceAll("&amp;", "&").replaceAll("&#38;", "&");
+const decode = (text) => text.replace(/&(?:amp|#38);/g, "&");
 const attr = (page, pattern) => page.match(pattern)?.[1];
 const canonical = (page) => attr(page, /<link rel="canonical" href="([^"]+)"/);
 
@@ -41,7 +41,7 @@ for (const [file, page] of html) {
     continue;
   }
   if (file === "404.html") continue; // Shown at any missing address, so it has none of its own.
-  const visible = page.replace(/<script[\s\S]*?<\/script>|<code[\s\S]*?<\/code>/g, "");
+  const visible = page.replace(/<code[\s\S]*?<\/code>/g, "");
   // The design system page shows broken images and sample links on purpose.
   const links = file === "design/index.html" ? [] : visible.matchAll(/\s(?:href|src)="([^"]+)"/g);
   for (const [, url] of links) {
