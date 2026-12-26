@@ -158,3 +158,5 @@ export const BACKUP_MIN_RETENTION = 1;
 export const BACKUP_MAX_RETENTION = 90;
 export const BACKUP_DEFAULT_RETENTION = 7;
 
+/** Settings > Custom code. Room for several tools' snippets and a long stylesheet, but it is sent with every page. */
+export const CUSTOM_CODE_MAX_LENGTH = 50_000;

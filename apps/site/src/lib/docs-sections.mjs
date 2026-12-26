@@ -17,6 +17,7 @@ export const DOCS_SECTIONS = [
       "mobile-app/connecting",
       "features/profile-and-login",
       "features/settings",
+      "features/custom-code",
     ],
   },
   {

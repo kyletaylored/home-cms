@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { CUSTOM_CODE_HEADER, pageLoadsCustomCode } from "@/lib/custom-code";
 import { cookieOptions } from "@/lib/auth/cookie-secure";
 import { verifyAccessToken, rotateRefreshTokenOnce, accessTokenExpiry, durationToSeconds } from "@/lib/auth/jwt";
 
@@ -20,6 +21,10 @@ export const config = {
 // their own 401s via requireAuth so refresh-on-behalf-of-the-client doesn't
 // apply there.
 export async function proxy(request: NextRequest) {
+  // Passed on to the root layout with every NextResponse.next({ request }) below.
+  if (pageLoadsCustomCode(request.nextUrl.pathname)) request.headers.set(CUSTOM_CODE_HEADER, "1");
+  else request.headers.delete(CUSTOM_CODE_HEADER);
+
   // Kiosk mode (see app/kiosk/route.ts) stays fully interactive everywhere
   // except here — /settings and /users are blocked outright, redirecting
   // back to /dashboard, regardless of what the signed-in account's role
@@ -34,14 +39,14 @@ export async function proxy(request: NextRequest) {
 
   const accessToken = request.cookies.get("accessToken")?.value;
   if (accessToken && (await verifyAccessToken(accessToken))) {
-    return NextResponse.next();
+    return NextResponse.next({ request });
   }
 
   const refreshToken = request.cookies.get("refreshToken")?.value;
-  if (!refreshToken) return NextResponse.next();
+  if (!refreshToken) return NextResponse.next({ request });
 
   const rotated = await rotateRefreshTokenOnce(refreshToken);
-  if (!rotated) return NextResponse.next();
+  if (!rotated) return NextResponse.next({ request });
 
   // Update the incoming request's own cookies too, so Server Components
   // rendering this same request see the refreshed session immediately

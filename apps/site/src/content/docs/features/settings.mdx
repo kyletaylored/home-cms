@@ -25,7 +25,11 @@ All of these are optional. Home CMS encrypts the keys and passwords you save, an
 | Pexels API key | Searching stock [photos for recipes](/features/recipe-library/#photos) |
 | Google OAuth credentials | [Sign in with Google](/features/profile-and-login/#sign-in-with-google) and [publishing dinners](/features/calendar/#publish-dinners-to-google-calendar). Replaces the values in `.env` |
 | SMTP | Sending password-reset emails. Use any mail server you have, and try it with **Send test email** |
-| Observability | Shows whether [traces and metrics](/self-hosting/observability/) are being sent and whether a [custom browser script](/self-hosting/observability/#monitor-the-browser) is loaded, and turns on Datadog browser monitoring. That sends page and interaction data from everyone's browser to your Datadog account |
+| Observability | Shows whether [traces and metrics](/self-hosting/observability/) are being sent, and turns on Datadog browser monitoring. That sends page and interaction data from everyone's browser to your Datadog account |
+
+## Custom code
+
+Add your own scripts and styles to the web app. See [Custom code](/features/custom-code/).
 
 ## Kids mode PIN
 
@@ -48,7 +52,8 @@ now.
 
 Under **Danger zone**:
 
-- **Reset data** deletes recipes, meal plans, family members and photos. It keeps logins and connected services.
+- **Reset data** deletes recipes, meal plans, family members and photos. It keeps logins, connected services and
+  custom code.
 - **Factory reset** also deletes every login and setting, and opens the setup wizard again.
 
 Neither can be undone, so [back up](/self-hosting/backups/) first.

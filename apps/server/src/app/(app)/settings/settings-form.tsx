@@ -10,8 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { SettingsSection } from "@/components/settings-section";
 import { SETTINGS_SECTIONS, SettingsSectionNav } from "./settings-section-nav";
+import { CustomCodeSection } from "./custom-code-section";
 import { ObservabilityStatusTable, type OtelStatus } from "./observability-status-table";
-import type { CustomRumStatus } from "@/lib/telemetry/rum";
 import {
   Dialog,
   DialogContent,
@@ -77,7 +77,7 @@ export function SettingsForm({
   aiKeysConfigured,
   initialNavOrientation,
   otelStatus,
-  customRumStatus,
+  customCodeDisabled = false,
   backupsSection,
   scheduledJobsSection,
   updatesSection,
@@ -88,7 +88,8 @@ export function SettingsForm({
   aiKeysConfigured: Record<AiProvider, boolean>;
   initialNavOrientation: "auto" | "vertical" | "horizontal";
   otelStatus: OtelStatus;
-  customRumStatus: CustomRumStatus;
+  /** The server ignores custom code (DISABLE_CUSTOM_CODE). */
+  customCodeDisabled?: boolean;
   backupsSection?: React.ReactNode;
   scheduledJobsSection?: React.ReactNode;
   updatesSection?: React.ReactNode;
@@ -833,7 +834,6 @@ export function SettingsForm({
           otelStatus={otelStatus}
           rumEnabled={rumEnabled}
           rumSite={rumSite}
-          customRumStatus={customRumStatus}
         />
 
         <div className="space-y-4 border-t pt-4">
@@ -869,6 +869,8 @@ export function SettingsForm({
           </Button>
         </div>
       </SettingsSection>
+
+      <CustomCodeSection initialCode={initial.custom_code ?? ""} disabledOnServer={customCodeDisabled} />
 
       <SettingsSection id="kids-pin" title="Kids mode PIN">
         <p className="text-sm text-muted-foreground">
