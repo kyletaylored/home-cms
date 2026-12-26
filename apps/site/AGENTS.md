@@ -16,7 +16,15 @@ Astro 7 + Starlight: the marketing pages and the documentation, served under `/h
   It is a React island that renders the web app's real components: `astro.config.mjs` aliases `@/` to
   `apps/server/src` and `next/link` to `src/shims/next-link.tsx`, and `src/styles/styleguide.css` loads
   the app's own `globals.css` theme. Specimens may only use client-safe app code.
-- `astro.config.mjs`: the docs sidebar and integrations
+- `src/lib/docs-sections.mjs`: the docs sidebar, in order. The sidebar and `llms.txt` both come from it
+- `src/components/site/SharedMeta.astro` (every page), `PageMeta.astro` (marketing pages) and
+  `src/components/starlight/Head.astro` (docs): titles, social image and structured data
+- `src/pages/[...path].md.ts` and `src/pages/llms.txt.ts`: every docs page as Markdown, and an index of them
+- `scripts/check-build.mjs`: runs at the end of `build` and fails it on a broken link, anchor or image, a missing
+  title, description or social image, or two pages with the same title
+- `scripts/brand-assets.mjs` (`pnpm --filter site brand`): makes the favicons and `public/social.png` from
+  `src/assets/brand/`. Run it again after changing the logo or that screenshot, and commit the results
+- `astro.config.mjs`: integrations
 
 ## Rules
 
@@ -27,5 +35,7 @@ Astro 7 + Starlight: the marketing pages and the documentation, served under `/h
 - Every command readers run needs a Windows equivalent when it differs there: use synced tabs (`<Tabs syncKey="os">`),
   and `src/components/docs/GenerateKey.astro` for random keys. PowerShell commands must work in Windows PowerShell 5.1
 - No placeholder content — NAS guides and API reference pages must be complete and accurate
-- API reference content must mirror the API endpoint table in the root PRD exactly
+- API pages must match `apps/server/openapi/openapi.json`, which is generated from the code
+- A new MDX component used in the docs needs a plain Markdown form in `src/lib/markdown.ts`; the build says so
+- Structured data describes only what the page shows. No ratings, user counts or claims we can't back up
 - Images are local, have alt text and go through `astro:assets`. No stock photos and no real household data

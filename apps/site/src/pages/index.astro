@@ -4,11 +4,29 @@ import Hero from "../components/landing/Hero.astro";
 import KitchenScreen from "../components/landing/KitchenScreen.astro";
 import SelfHosting from "../components/landing/SelfHosting.astro";
 import Page from "../layouts/Page.astro";
+import { REPO_URL, SITE_DESCRIPTION, SITE_NAME, href } from "../lib/site";
+
+// Only facts the page or the repository shows. Google needs ratings or reviews for a software rich result, and there
+// are none, so this describes the app to other readers and won't change how the page looks in Google.
+const app = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  url: new URL(href(), Astro.site).href,
+  image: new URL(href("social.png"), Astro.site).href,
+  applicationCategory: "HomeApplication",
+  operatingSystem: "Linux, macOS, Windows",
+  offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+  license: `${REPO_URL}/blob/main/LICENSE`,
+  sameAs: REPO_URL,
+};
 ---
 
 <Page
   title="Home CMS: a self-hosted family calendar, meal planner and chore board"
-  description="A free, open-source family hub you run at home: shared calendar, meal planner, shopping list, chores, rewards and a kitchen screen, with no subscription."
+  description={SITE_DESCRIPTION}
+  jsonLd={app}
 >
   <Hero />
   <Features />

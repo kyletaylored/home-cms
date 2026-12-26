@@ -5,14 +5,17 @@ import "../styles/base.css";
 import "../styles/site.css";
 import SiteFooter from "../components/site/SiteFooter.astro";
 import SiteHeader from "../components/site/SiteHeader.astro";
+import JsonLd from "../components/site/JsonLd.astro";
+import PageMeta from "../components/site/PageMeta.astro";
 import ThemeInit from "../components/site/ThemeInit.astro";
-import { href } from "../lib/site";
 
 interface Props {
   title: string;
   description: string;
+  /** schema.org data. It must match what the page shows. */
+  jsonLd?: Record<string, unknown>;
 }
-const { title, description } = Astro.props;
+const { title, description, jsonLd } = Astro.props;
 ---
 
 <!doctype html>
@@ -21,9 +24,8 @@ const { title, description } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemeInit />
-    <link rel="icon" href={href("favicon.svg")} type="image/svg+xml" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <PageMeta title={title} description={description} />
+    {jsonLd && <JsonLd data={jsonLd} />}
   </head>
   <body>
     <a

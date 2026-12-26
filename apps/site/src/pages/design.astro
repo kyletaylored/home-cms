@@ -4,11 +4,10 @@
 import "../styles/styleguide.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
+import PageMeta from "../components/site/PageMeta.astro";
 import SiteFooter from "../components/site/SiteFooter.astro";
 import SiteHeader from "../components/site/SiteHeader.astro";
 import StyleguidePage from "../components/styleguide/StyleguidePage";
-
-const base = import.meta.env.BASE_URL;
 ---
 
 <!doctype html>
@@ -16,9 +15,10 @@ const base = import.meta.env.BASE_URL;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-    <title>Design system | Home CMS</title>
-    <meta name="description" content="Colours, type, spacing and components of the Home CMS web app, with live examples." />
+    <PageMeta
+      title="Design system | Home CMS"
+      description="Colours, type, spacing and components of the Home CMS web app, with live examples."
+    />
   </head>
   <body class="bg-background font-sans text-foreground antialiased">
     <SiteHeader sticky={false} themeToggle={false} />

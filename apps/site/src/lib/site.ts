@@ -1,4 +1,6 @@
 export const SITE_NAME = "Home CMS";
+export const SITE_DESCRIPTION =
+  "A free, open-source family hub you run at home: shared calendar, meal planner, shopping list, chores, rewards and a kitchen screen, with no subscription.";
 export const REPO_URL = "https://github.com/kyletaylored/home-cms";
 
 /** A path on this site ("getting-started/introduction/") with the base the site is served under. */
