@@ -260,11 +260,15 @@ describe("proxy matcher", () => {
     expect(re.test("/settings")).toBe(true);
   });
 
-  it("skips api routes, login, setup and static assets", () => {
+  it("skips api routes, login, setup, PWA assets and static assets", () => {
     expect(re.test("/api/recipes")).toBe(false);
     expect(re.test("/login")).toBe(false);
     expect(re.test("/setup")).toBe(false);
     expect(re.test("/_next/static/chunk.js")).toBe(false);
     expect(re.test("/favicon.ico")).toBe(false);
+    expect(re.test("/manifest.webmanifest")).toBe(false);
+    expect(re.test("/icons/icon-192.png")).toBe(false);
+    expect(re.test("/icons/icon-512.png")).toBe(false);
+    expect(re.test("/icons/icon-maskable-512.png")).toBe(false);
   });
 });

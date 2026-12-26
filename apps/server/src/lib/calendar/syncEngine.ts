@@ -32,7 +32,7 @@ function addDays(dateStr: string, days: number): string {
 // plan's explicit call — no separate settings UI for this in v1). "First"
 // is approximated by earliest users.createdAt among linked accounts, since
 // there's no separate "linked at" timestamp.
-async function getSyncOwnerId(): Promise<string | null> {
+export async function getSyncOwnerId(): Promise<string | null> {
   const linkedUsers = await db.query.users.findMany({
     where: (u, { isNotNull }) => isNotNull(u.googleRefreshToken),
     orderBy: (u, { asc }) => asc(u.createdAt),

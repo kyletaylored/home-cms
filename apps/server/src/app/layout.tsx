@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans } from "next/font/google";
 import { connection } from "next/server";
+import { THEME } from "@home-cms/shared";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { RumInit } from "@/components/rum-init";
@@ -15,8 +16,18 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  // The manifest and icons are linked by Next from manifest.ts, icon.svg and apple-icon.png in this folder.
   title: "Home CMS",
-  description: "Self-hosted family meal planning",
+  description: "Self-hosted family hub for meal planning, calendar, chores, and rewards",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Home CMS",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: THEME.light.background,
 };
 
 export default async function RootLayout({

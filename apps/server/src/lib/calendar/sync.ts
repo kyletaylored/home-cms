@@ -29,7 +29,10 @@ export async function getAccessTokenForUser(userId: string): Promise<string> {
   });
 
   if (!response.ok) {
-    throw new Error("CALENDAR_ERROR: Failed to refresh Google access token");
+    // Google's error code says whether reconnecting helps: `invalid_grant` yes, `invalid_client` or an outage no.
+    const body = await response.json().catch(() => null);
+    const code = typeof body?.error === "string" && /^[a-z_]{1,40}$/.test(body.error) ? ` ${body.error}` : "";
+    throw new Error(`CALENDAR_ERROR: Failed to refresh Google access token (${response.status}${code})`);
   }
 
   const json = await response.json();
