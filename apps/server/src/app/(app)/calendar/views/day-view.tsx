@@ -16,7 +16,7 @@ export function DayView({
   items: UnifiedCalendarItem[];
   members: CalendarMember[];
   today: string;
-  onAddEvent: (date: string) => void;
+  onAddEvent?: (date: string) => void;
   onSelectEvent?: (eventId: string) => void;
 }) {
   return (

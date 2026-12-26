@@ -3,16 +3,63 @@ title: Kitchen screen
 description: Put Home CMS on a tablet in the kitchen, choose what the Home screen shows, and keep it awake.
 ---
 
-Any tablet or touchscreen with a browser can be the family's shared screen. Kitchen screen mode, `/kiosk`, makes buttons
-larger, hides what you don't need there, and blocks Settings and logins.
+Any tablet or touchscreen with a browser can be the family's shared screen. It gets larger buttons and a shorter menu, and
+it can't open Settings. Nobody has to sign in on it.
 
 ![The Home screen on a tablet, with the day's plans, meals and chores](../../../assets/screens/kiosk-768.jpg)
 
-## Turn it on
+## Set it up with a link
+
+You need an Admin login, on your phone or computer.
+
+1. Open **Settings > Screens** at your server's own address, such as `http://192.168.1.50:4663`. Not at `localhost`, which
+   the tablet can't open.
+2. Type a name, such as "Kitchen tablet", and select **Add screen**.
+3. On the tablet, scan the QR code with the camera. Or open `/pair` on your server's address and type the six-character code.
+4. Select **Set up this screen**.
+
+The code and the link work once, for 10 minutes. Anyone who has one can set up a screen with it, so don't post it anywhere.
+If you were signed in on the tablet, this signs you out there.
+
+![The Screens part of Settings, with the QR code and setup code for a new tablet](../../../assets/screens/screens-setup-1280.jpg)
+
+### What it can do
+
+| On the screen | |
+| --- | --- |
+| See Home, Calendar, Chores, Rewards, Recipes and Lists | Yes |
+| Tick off chores, tasks and list items | Yes |
+| Undo a chore | For family members without a login |
+| Redeem a reward | With [the parent PIN](/features/chores-and-rewards/#spend-it) |
+| Add, change or delete anything | No |
+| Open Settings, logins, profiles, the planner or the shopping list | No |
+
+The menu leaves out Lists to stay short. Open them from the list widget on Home.
+
+A chore counts for the family member it belongs to, or the one you pick. The screen itself is never recorded as who did it,
+and neither is the person who set it up. Anyone who can touch the screen can do all this, so put it where only your household
+is.
+
+### Remove it
+
+In **Settings > Screens**, select the bin next to the screen. It stops working at once, which is what to do if the tablet
+is lost or sold. To use the tablet again, add it as a new screen.
+
+A screen that you use at least once a year stays set up. After a year without use, set it up again. **Reset data** in Settings keeps your screens, and **Factory
+reset** removes them.
+
+[Custom code](/features/custom-code/) that an admin adds runs on kitchen screens too.
+
+## Or use a login
+
+A screen can also have its own login, which lets it do whatever that person can, such as add events.
 
 1. Sign in on the tablet, with **Remember me** ticked. A Household member login is a good choice for a shared screen.
 2. Open `/kiosk` on your server's address, such as `http://192.168.1.50:4663/kiosk`.
-3. Add the page to the tablet's Home Screen, or bookmark it.
+3. Bookmark the page, or [install Home CMS as an app](/features/install-app/) on an Android tablet.
+
+On an iPad, use a bookmark, also for a screen that you set up with a link. An app on its Home Screen keeps its own sign-in
+and doesn't start in this mode.
 
 That browser stays in this mode for a year, or until you open `/kiosk/exit`. Anyone can open that address, so what protects
 your settings is the role of the login on the tablet.
@@ -23,7 +70,7 @@ points or money still needs [the parent PIN](/features/chores-and-rewards/#spend
 ## Choose what Home shows
 
 Arrange Home before you turn the mode on, because editing is hidden in it. Signed in as the same person, select **Edit
-widgets** to add, move, resize or remove them:
+widgets** to add, move, resize or remove them. A screen that you set up with a link shows the Home of the person who added it:
 
 - **The day:** Today & Upcoming, Today by Person, Month Calendar, Clock, Weather
 - **Meals and jobs:** Today's Meals, Chores Due Today, Tasks, List

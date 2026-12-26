@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { RedeemRewardRequestSchema } from "@home-cms/shared";
-import { requireAuth } from "@/lib/auth/middleware";
+import { requireAuthOrDevice } from "@/lib/auth/middleware";
 import { checkKidsModePin, pinAttemptKey, pinLockedResponse } from "@/lib/auth/kids-pin";
 import { db } from "@/lib/db/client";
 import { rewards, familyMembers, bankTransactions } from "@/lib/db/schema";
@@ -17,7 +17,7 @@ import { ErrorCodes } from "@/lib/api/errors";
 // session alone isn't enough (unlike marking a chore complete).
 export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const authResult = await requireAuth(request);
+  const authResult = await requireAuthOrDevice(request);
   if (authResult instanceof Response) return authResult;
 
   const body = await request.json().catch(() => null);
@@ -26,7 +26,12 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
   }
 
-  const pinCheck = await checkKidsModePin(parsed.data.pin, pinAttemptKey(authResult.user.id, request.headers));
+  // A kitchen screen counts wrong PINs under its id alone: the address in the headers can be forged, and changing it
+  // would lock the PIN for the whole household. Nobody is recorded as having approved.
+  const user = authResult.kind === "user" ? authResult.user : null;
+  const attemptKey =
+    authResult.kind === "user" ? pinAttemptKey(authResult.user.id, request.headers) : `screen:${authResult.device.id}`;
+  const pinCheck = await checkKidsModePin(parsed.data.pin, attemptKey);
   if (pinCheck.status === "locked") return pinLockedResponse(pinCheck.retryAfterSeconds);
   if (pinCheck.status !== "ok") return err(ErrorCodes.FORBIDDEN, "Incorrect PIN", 403);
 
@@ -39,9 +44,9 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   });
   if (!member) return err(ErrorCodes.NOT_FOUND, "Family member not found", 404);
 
-  const recordedByMember = await db.query.familyMembers.findFirst({
-    where: eq(familyMembers.userId, authResult.user.id),
-  });
+  const recordedByMember = user
+    ? await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, user.id) })
+    : undefined;
 
   // Check and spend under one lock per member, so two redemptions sent at once can't both pass the check.
   const transaction = await withBalanceLock(member.id, async () => {

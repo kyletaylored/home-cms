@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 56 56" width="56" height="56">
-  <!-- "Growing at home". The same shapes are in src/components/site/Logo.astro. Browser tabs can be dark, hence the style. -->
+  <!-- "Growing at home". The same shapes are in apps/server/src/components/brand-mark.tsx. Browser tabs can be dark, hence the style. -->
   <style>
     .house { fill: #095c34; stroke: #095c34; }
     .sprout { fill: #fdfaf4; }

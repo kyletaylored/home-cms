@@ -17,7 +17,7 @@ export function WeekView({
   items: UnifiedCalendarItem[];
   members: CalendarMember[];
   today: string;
-  onAddEvent: (date: string) => void;
+  onAddEvent?: (date: string) => void;
   onSelectEvent?: (eventId: string) => void;
 }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));

@@ -128,6 +128,14 @@ It's spread out here to be readable; the real output is one line per log. With t
 so do the few lines written before telemetry starts and OpenTelemetry's own `OTEL_LOG_LEVEL` messages. Startup and
 scheduled jobs have no request, so their lines usually have no trace id.
 
+## Monitor the browser
+
+Everything above is about the server. To see how pages load and which errors people get in their own browser:
+
+- **Datadog:** fill in the Datadog RUM fields in **Settings > Observability**.
+- **Any other tool,** such as PostHog or Sentry: paste the snippet it gives you in
+  [**Settings > Custom code**](/features/custom-code/).
+
 ## Recipe: Datadog Agent
 
 Point Home CMS at a [Datadog Agent](https://docs.datadoghq.com/opentelemetry/setup/otlp_ingest_in_the_agent/), using the

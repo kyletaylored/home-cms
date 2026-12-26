@@ -50,6 +50,18 @@ a first-class design concern" section for the process to follow.
 - **`refresh_tokens`** / **`password_reset_tokens`** — session/reset-flow support for `users`.
   Reset tokens are stored hashed (SHA-256) unlike refresh tokens, since reset links sit in email
   inboxes indefinitely and a DB leak alone shouldn't be enough to replay one.
+- **`devices`** / **`device_pairing_codes`** — kitchen screens paired with a setup link, which
+  work in kiosk mode without a user login. A screen is not a person: it has no `users` or
+  `family_members` row and is never recorded as who did something. A chore ticked on one is recorded
+  for the family member whose chore it is, or who was picked; a reward redeemed there
+  records no approver (`recordedByMemberId` is `NULL`). `devices` stores only the SHA-256 `tokenHash` of the screen's cookie
+  (null until paired), `addedByMemberId` → `family_members.id` (`ON DELETE SET NULL`; the screen's Home
+  shows this member's widgets), `lastSeenAt` and `createdAt`. Removing a screen deletes the row. `device_pairing_codes` stores short-lived (10-minute),
+  single-use pairing credentials referencing `devices.id` (`ON DELETE CASCADE`) as SHA-256 hashes of
+  the normalized 6-character Crockford Base32 code (`codeHash`) and random link token (`linkTokenHash`);
+  `consumedAt` is set atomically on first use. `requireAuth` refuses screens, so a route
+  only accepts one if it opts in with `requireAuthOrDevice`; `screen-access.test.ts` lists those routes.
+  Cleared by `factoryResetFull()`.
 
 ## Recipes
 
@@ -147,7 +159,9 @@ a first-class design concern" section for the process to follow.
   household's sync owner; there's no UI to reassign this in v1.
 - **`calendar_sync_conflicts`** — audit trail of last-write-wins conflict resolutions against
   `calendar_events`, recording which side (`local`|`google`) was kept and a snapshot of the
-  discarded side, so a surprising overwrite is debuggable instead of invisible.
+  discarded side, so a surprising overwrite is debuggable instead of invisible. Rows are never deleted except with
+  their event. The calendar's sync notice shows only the last 7 days (`lib/calendar/syncStatus.ts`), and each
+  browser remembers what it dismissed.
 
 ## Lists
 
@@ -214,6 +228,8 @@ a first-class design concern" section for the process to follow.
   client credentials, SMTP password) are stored as `{KEY}_ENC`/`{KEY}_IV` pairs, encrypted via
   `lib/crypto.ts`'s AES-256-GCM `encryptSecret`/`decryptSecret` helpers. Any new provider-style
   secret should follow this exact ENC/IV pairing rather than inventing a new storage shape.
+  `custom_code` holds HTML, scripts included, that the web app adds to its pages. It is stored and shown as typed, so only the
+  admin-only `PATCH /api/settings` may write it. A data-only reset keeps it, a full reset removes it, and backups include it.
 
 ## Scheduled jobs
 

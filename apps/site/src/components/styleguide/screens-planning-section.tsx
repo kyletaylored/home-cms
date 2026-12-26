@@ -119,21 +119,21 @@ export function CalendarAndPlannerSection() {
           source="components/calendar-day-column.tsx"
           rule="Each chip is a person's dot, a title and a meta line with their name. Done items are struck through."
         >
-          <CalendarDayColumn date="2026-06-17" today="2026-06-16" items={DAY_ITEMS} membersById={MEMBERS} onSelectEvent={() => {}} />
+          <CalendarDayColumn date="2026-06-17" today="2026-06-16" items={DAY_ITEMS} membersById={MEMBERS} onSelectEvent={() => {}} onAddEvent={() => {}} />
         </Specimen>
         <Specimen
           label="Today"
           source="components/calendar-day-column.tsx"
           rule="Today has an accent outline and a filled date. Screen readers hear it too."
         >
-          <CalendarDayColumn date="2026-06-16" today="2026-06-16" items={DAY_ITEMS.slice(0, 1).map((i) => ({ ...i, date: "2026-06-16" }))} membersById={MEMBERS} />
+          <CalendarDayColumn date="2026-06-16" today="2026-06-16" items={DAY_ITEMS.slice(0, 1).map((i) => ({ ...i, date: "2026-06-16" }))} membersById={MEMBERS} onAddEvent={() => {}} />
         </Specimen>
         <Specimen
           label="Empty day"
           source="components/calendar-day-column.tsx"
           rule="A quiet day says No events. The add button stays so the next step is one tap."
         >
-          <CalendarDayColumn date="2026-06-18" today="2026-06-16" items={[]} membersById={MEMBERS} />
+          <CalendarDayColumn date="2026-06-18" today="2026-06-16" items={[]} membersById={MEMBERS} onAddEvent={() => {}} />
         </Specimen>
         <Specimen
           label="Planner day"

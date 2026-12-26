@@ -2,8 +2,9 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { users, type User } from "@/lib/db/schema";
+import { users, type Device, type User } from "@/lib/db/schema";
 import { verifyAccessToken } from "./jwt";
+import { authenticateDeviceToken, DEVICE_COOKIE_NAME } from "./devices";
 
 export async function getCurrentUser(): Promise<User | null> {
   const token = (await cookies()).get("accessToken")?.value;
@@ -16,8 +17,36 @@ export async function getCurrentUser(): Promise<User | null> {
   return user ?? null;
 }
 
+/**
+ * For every page a person has to be signed in for. A paired kitchen screen goes back to its Home instead of to the
+ * login page: pages only open on a screen if they use requireUserOrDevice.
+ */
 export async function requireUser(): Promise<User> {
+  const actor = await getCurrentUserOrDevice();
+  if (!actor) redirect("/login");
+  if (actor.kind === "device") redirect("/dashboard");
+  return actor.user;
+}
+
+export type SessionActor =
+  | { kind: "user"; user: User }
+  | { kind: "device"; device: Device };
+
+/** The signed-in user or, if nobody is signed in, the paired kitchen screen this browser is. */
+export async function getCurrentUserOrDevice(): Promise<SessionActor | null> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
-  return user;
+  if (user) return { kind: "user", user };
+
+  const deviceCookie = (await cookies()).get(DEVICE_COOKIE_NAME)?.value;
+  if (!deviceCookie) return null;
+
+  const device = await authenticateDeviceToken(deviceCookie);
+  return device ? { kind: "device", device } : null;
+}
+
+/** Opens a page on a paired kitchen screen too. Then show nothing there that isn't for everyone in the kitchen. */
+export async function requireUserOrDevice(): Promise<SessionActor> {
+  const actor = await getCurrentUserOrDevice();
+  if (!actor) redirect("/login");
+  return actor;
 }

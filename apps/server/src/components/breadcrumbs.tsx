@@ -13,7 +13,7 @@ export interface NavigationHistory {
 }
 
 /** Forms and signed-out pages: going "back" to one of these is never what someone wants. */
-const NOT_A_PLACE = /^\/(login|setup|forgot-password|reset-password|kiosk|recipes\/new|recipes\/generate)(\/|$)/;
+const NOT_A_PLACE = /^\/(login|setup|forgot-password|reset-password|pair|kiosk|recipes\/new|recipes\/generate)(\/|$)/;
 
 /**
  * True when the previous page is one of ours and worth returning to, such as the planner or a filtered recipe

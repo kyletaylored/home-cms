@@ -42,7 +42,7 @@ export function RewardsView({
   canManage,
 }: {
   rewards: Reward[];
-  members: FamilyMember[];
+  members: Pick<FamilyMember, "id" | "name" | "avatarColor" | "isKid">[];
   balances: MemberBalance[];
   canManage: boolean;
 }) {

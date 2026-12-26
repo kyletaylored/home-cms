@@ -5797,7 +5797,7 @@ export interface paths {
         put?: never;
         /**
          * Log a chore completion
-         * @description Self-service, same auth tier as meal_ratings/kids_picks — any authenticated household session (including the shared kiosk display) can log a completion, no PIN required. Only spending the resulting reward (redeem/payout) is PIN-gated. The chore must be active. The reward earned (rewardType/rewardAmount) is computed server-side via resolveReward(chore, member) and recorded on the completion row — it is NOT a bank_transactions entry; earned rewards accrue as a computed balance (see GET /family-members/{id}/balance) rather than being posted as a transaction.
+         * @description Self-service, same auth tier as meal_ratings/kids_picks — any authenticated household session (including the shared kiosk display) can log a completion, no PIN required. Only spending the resulting reward (redeem/payout) is PIN-gated. The chore must be active. The reward earned (rewardType/rewardAmount) is computed server-side via resolveReward(chore, member) and recorded on the completion row — it is NOT a bank_transactions entry; earned rewards accrue as a computed balance (see GET /family-members/{id}/balance) rather than being posted as a transaction. A completion from a paired kitchen screen is recorded for `memberId`, like any other.
          */
         post: {
             parameters: {
@@ -5902,7 +5902,7 @@ export interface paths {
         post?: never;
         /**
          * Undo a chore completion
-         * @description Deletes a chore_completions row and cleans up any notifications emitted for it (sourceType: "chore_completion", sourceId: completionId) in one transaction. Because balances are always computed live from chore_completions + bank_transactions, removing the row automatically reverses either points or currency earned. family_manager and admin can undo any completion; a household_member can undo their own completion or one belonging to a non-login family member (shared kiosk profile), but gets 403 for another login-linked member's completion or an orphaned completion.
+         * @description Deletes a chore_completions row and cleans up any notifications emitted for it (sourceType: "chore_completion", sourceId: completionId) in one transaction. Because balances are always computed live from chore_completions + bank_transactions, removing the row automatically reverses either points or currency earned. family_manager and admin can undo any completion; a household_member can undo their own completion or one belonging to a non-login family member (shared kiosk profile), but gets 403 for another login-linked member's completion or an orphaned completion. A paired kitchen screen can undo only for members without a login.
          */
         delete: {
             parameters: {
@@ -6587,7 +6587,7 @@ export interface paths {
         put?: never;
         /**
          * Redeem a reward from a family member's balance
-         * @description Always PIN-gated (checkKidsModePin against the household's shared Kids Mode PIN, set via POST /settings/kids-pin) — even a points-only reward still needs a parent to actually hand over the treat/movie night, unlike POST /chores/{id}/complete which is self-service. The PIN is checked right after the body is validated and before the reward or member is looked up, so a wrong PIN always returns 403, even for a reward id that doesn't exist or is retired. The reward must be active, and the target member's computed balance (GET /family-members/{id}/balance) in the reward's costType currency must cover its cost. On success, inserts a negative-amount bank_transactions row (transactionType: "redemption", linked to this reward and the recording user's family_members id) — this is the side effect that actually debits the member's balance, since balances are always a computed aggregate over bank_transactions + chore_completions, never stored directly.
+         * @description Always PIN-gated (checkKidsModePin against the household's shared Kids Mode PIN, set via POST /settings/kids-pin) — even a points-only reward still needs a parent to actually hand over the treat/movie night, unlike POST /chores/{id}/complete which is self-service. The PIN is checked right after the body is validated and before the reward or member is looked up, so a wrong PIN always returns 403, even for a reward id that doesn't exist or is retired. The reward must be active, and the target member's computed balance (GET /family-members/{id}/balance) in the reward's costType currency must cover its cost. On success, inserts a negative-amount bank_transactions row (transactionType: "redemption", linked to this reward and the recording user's family_members id) — this is the side effect that actually debits the member's balance, since balances are always a computed aggregate over bank_transactions + chore_completions, never stored directly. On a paired kitchen screen, `recordedByMemberId` is null.
          */
         post: {
             parameters: {
@@ -7258,6 +7258,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/calendar/sync-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Google Calendar sync status, sanitized last error, and recent resolved conflicts
+         * @description Reads existing scheduled job status, sync cursor state, and the last 7 days of calendar_sync_conflicts audit rows (deleted events left out) to surface Google Calendar sync health in the UI. Error messages are always mapped to safe user-facing summaries with no OAuth tokens, secrets, or stack traces.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current Google Calendar sync status and recent conflicts */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["CalendarSyncStatus"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/calendar/sync": {
         parameters: {
             query?: never;
@@ -7269,7 +7331,7 @@ export interface paths {
         put?: never;
         /**
          * Push one week's meal plan to the linked Google Calendar (family_manager or admin only)
-         * @description Triggers syncWeekToCalendar(weekStart, userId): pushes the given week's meal-plan entries to the user's linked Google Calendar as events. The response is only a { synced, failed } counter pair — per-entry failures inside the sync loop are caught and counted into `failed`, not returned as structured detail. Despite CalendarSyncConflictSchema existing as a shared schema (a read-only audit-log shape for resolved edit conflicts), this endpoint does not produce or return CalendarSyncConflict objects in its current implementation — there is no conflicts array in the response. If no meal plan exists for weekStart, resolves to { synced: 0, failed: 0 } rather than erroring.
+         * @description Triggers syncWeekToCalendar(weekStart, userId): pushes the given week's meal-plan entries to the user's linked Google Calendar as events. The response is only a { synced, failed } counter pair — per-entry failures inside the sync loop are caught and counted into `failed`, not returned as structured detail. Error responses return safe user-facing messages with no tokens or upstream exception text. For background sync status and recorded edit conflicts, call GET /calendar/sync-status. If no meal plan exists for weekStart, resolves to { synced: 0, failed: 0 } rather than erroring.
          */
         post: {
             parameters: {
@@ -7310,7 +7372,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description VALIDATION_ERROR (missing/invalid weekStart) or CALENDAR_ERROR (Google account not linked, token expired/revoked, or the Google API call failed) */
+                /** @description VALIDATION_ERROR (missing/invalid weekStart) or CALENDAR_ERROR (sanitized message for unlinked account, expired/revoked token, missing OAuth config, rate limit, or Google API failure) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -7867,7 +7929,7 @@ export interface paths {
         head?: never;
         /**
          * Update a task, or mark it complete/reopened
-         * @description Setting/clearing `completedAt` in the body is also how a task gets marked complete or reopened — there's no separate action route.
+         * @description Setting/clearing `completedAt` in the body is also how a task gets marked complete or reopened — there's no separate action route. A kitchen screen can only send `completedAt`.
          */
         patch: {
             parameters: {
@@ -7933,6 +7995,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -8917,7 +8995,10 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /** Update a list item (label, checked, sortOrder) */
+        /**
+         * Update a list item (label, checked, sortOrder)
+         * @description A kitchen screen can only send `checked`.
+         */
         patch: {
             parameters: {
                 query?: never;
@@ -8977,6 +9058,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -9357,7 +9454,7 @@ export interface paths {
         head?: never;
         /**
          * Update non-sensitive settings (admin only)
-         * @description Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key (ending in `_encrypted`, `_iv` or `_hash`) through this generic endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a valid IANA time zone name.
+         * @description Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key (ending in `_encrypted`, `_iv` or `_hash`) through this generic endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a valid IANA time zone name, or when `custom_code` is longer than 50,000 characters. `custom_code` is HTML, scripts included, that the web app adds to its pages for everyone in the household.
          */
         patch: {
             parameters: {
@@ -12816,6 +12913,364 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the kitchen screens that work without a login
+         * @description Family manager or admin. `status` is `pending` until the setup link is used, `expired` if it wasn't used in time, and then `paired`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The household's screens, newest first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Device"][];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Add a kitchen screen and get its setup link
+         * @description Family manager or admin. Returns a six-character code and a link that each set up the same screen, once, within 10 minutes. Only their hashes are stored, so they can't be fetched again. The link carries its token after `#`, which browsers don't send to the server.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateDevice"];
+                };
+            };
+            responses: {
+                /** @description The new screen, its code and its setup link */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["CreateDeviceResponse"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a kitchen screen
+         * @description Family manager or admin. The screen loses access at once, and an unused setup link stops working.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: Record<string, never>;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/pair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn this browser into a kitchen screen
+         * @description Public, because a new tablet has no login. Send `code` or `token` from the setup link. On success the response sets the httpOnly `deviceToken` and `kiosk_mode` cookies and ends any login in this browser. Wrong codes are limited to 10 per address and 30 for the whole server within 15 minutes. Tokens can't be guessed and aren't limited.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PairDevice"];
+                };
+            };
+            responses: {
+                /** @description This browser is now a kitchen screen */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["PairedDevice"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description The code or link is wrong, expired or already used */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Too many wrong codes */
+                429: {
+                    headers: {
+                        /** @description Seconds until a code is accepted again */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example RATE_LIMITED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -12988,6 +13443,19 @@ export interface components {
             createdAt: string;
             updatedAt: string;
         };
+        CalendarSyncConflictDetail: {
+            id: string;
+            calendarEventId: string;
+            resolvedAt: string;
+            /** @enum {string} */
+            keptSide: "local" | "google";
+            discardedSnapshot: {
+                title: string;
+                startAt: string;
+                endAt: string;
+            };
+            eventTitle: string;
+        };
         CalendarSyncConflict: {
             id: string;
             calendarEventId: string;
@@ -12999,6 +13467,43 @@ export interface components {
                 startAt: string;
                 endAt: string;
             };
+        };
+        CalendarSyncErrorInfo: {
+            /** @enum {string} */
+            code: "auth_expired" | "not_linked" | "not_configured" | "rate_limited" | "api_error" | "unknown";
+            message: string;
+            needsReconnect: boolean;
+        };
+        CalendarSyncStatus: {
+            enabled: boolean;
+            connected: boolean;
+            /** @enum {string} */
+            status: "ok" | "error" | "conflict" | "disabled" | "disconnected" | "idle";
+            lastSyncedAt: string | null;
+            lastAttemptAt: string | null;
+            lastFullSyncAt: string | null;
+            lastSummary: string | null;
+            error: {
+                /** @enum {string} */
+                code: "auth_expired" | "not_linked" | "not_configured" | "rate_limited" | "api_error" | "unknown";
+                message: string;
+                needsReconnect: boolean;
+            } | null;
+            running: boolean;
+            conflictCount: number;
+            conflicts: {
+                id: string;
+                calendarEventId: string;
+                resolvedAt: string;
+                /** @enum {string} */
+                keptSide: "local" | "google";
+                discardedSnapshot: {
+                    title: string;
+                    startAt: string;
+                    endAt: string;
+                };
+                eventTitle: string;
+            }[];
         };
         CalendarViewPreference: {
             id: string;
@@ -13158,6 +13663,25 @@ export interface components {
             rotationMode?: "none" | "per_completion" | "weekly";
             rotationAnchorDate?: string | null;
         };
+        CreateDeviceResponse: {
+            device: {
+                id: string;
+                name: string;
+                addedByMemberId: string | null;
+                addedByName: string | null;
+                lastSeenAt: string | null;
+                createdAt: string | null;
+                /** @enum {string} */
+                status: "pending" | "paired" | "expired";
+                pendingExpiresAt: string | null;
+            };
+            code: string;
+            setupUrl: string;
+            expiresAt: string;
+        };
+        CreateDevice: {
+            name: string;
+        };
         CreateEntry: {
             dayOfWeek: number;
             /** @enum {string} */
@@ -13255,12 +13779,24 @@ export interface components {
             email?: string | null;
             familyMemberId?: string;
         };
+        CustomCode: string;
         DashboardWidgetLayoutEntry: {
             id: string;
             x: number;
             y: number;
             w: number;
             h: number;
+        };
+        Device: {
+            id: string;
+            name: string;
+            addedByMemberId: string | null;
+            addedByName: string | null;
+            lastSeenAt: string | null;
+            createdAt: string | null;
+            /** @enum {string} */
+            status: "pending" | "paired" | "expired";
+            pendingExpiresAt: string | null;
         };
         DigitizeEventRequest: {
             text?: string;
@@ -13674,6 +14210,16 @@ export interface components {
         };
         OpenAIKeyRequest: {
             apiKey: string;
+        };
+        PairDevice: {
+            code?: string;
+            token?: string;
+        };
+        PairedDevice: {
+            device: {
+                id: string;
+                name: string;
+            };
         };
         PexelsKeyRequest: {
             apiKey: string;

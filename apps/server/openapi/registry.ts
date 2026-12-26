@@ -16,6 +16,7 @@ import { registerStarterPackPaths } from "./paths/starter-packs";
 import { registerJobPaths } from "./paths/jobs";
 import { registerBackupPaths } from "./paths/backups";
 import { registerUpdatePaths } from "./paths/updates";
+import { registerDevicePaths } from "./paths/devices";
 
 registerAuthPaths(registry);
 registerFamilyMemberPaths(registry);
@@ -30,6 +31,7 @@ registerStarterPackPaths(registry);
 registerJobPaths(registry);
 registerBackupPaths(registry);
 registerUpdatePaths(registry);
+registerDevicePaths(registry);
 
 export function generateOpenApiDocument() {
   const generator = new OpenApiGeneratorV31(registry.definitions);

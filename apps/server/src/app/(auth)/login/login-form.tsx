@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { loginAction } from "./actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -9,9 +8,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { openWithFullLoad } from "@/lib/open-page";
 
 export function LoginForm({ initialError }: { initialError?: string }) {
-  const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
@@ -34,12 +33,12 @@ export function LoginForm({ initialError }: { initialError?: string }) {
       setError("Something went wrong signing in. Try again.");
       return;
     }
-    setSubmitting(false);
     if ("error" in result) {
+      setSubmitting(false);
       setError(result.error);
       return;
     }
-    router.push("/dashboard");
+    openWithFullLoad("/dashboard"); // stays busy until Home opens
   }
 
   return (

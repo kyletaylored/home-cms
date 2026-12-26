@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+  CUSTOM_CODE_MAX_LENGTH,
   INGREDIENT_CATEGORIES,
   MEAL_SLOTS,
   MEAL_ENTRY_KINDS,
@@ -15,6 +16,7 @@ import {
   BACKUP_FREQUENCIES,
   BACKUP_MIN_RETENTION,
   BACKUP_MAX_RETENTION,
+  DEVICE_STATUSES,
 } from "./constants";
 
 // Auth
@@ -729,6 +731,31 @@ export const CalendarSyncConflictSchema = z.object({
   }),
 });
 
+export const CalendarSyncConflictDetailSchema = CalendarSyncConflictSchema.extend({
+  eventTitle: z.string(),
+});
+
+export const CalendarSyncErrorInfoSchema = z.object({
+  code: z.enum(["auth_expired", "not_linked", "not_configured", "rate_limited", "api_error", "unknown"]),
+  message: z.string(),
+  needsReconnect: z.boolean(),
+});
+
+export const CalendarSyncStatusSchema = z.object({
+  enabled: z.boolean(),
+  connected: z.boolean(),
+  status: z.enum(["ok", "error", "conflict", "disabled", "disconnected", "idle"]),
+  lastSyncedAt: z.string().nullable(),
+  lastAttemptAt: z.string().nullable(),
+  lastFullSyncAt: z.string().nullable(),
+  lastSummary: z.string().nullable(),
+  error: CalendarSyncErrorInfoSchema.nullable(),
+  // The last error is cleared while a sync runs, so ask again before trusting `status`.
+  running: z.boolean(),
+  conflictCount: z.number().int().nonnegative(),
+  conflicts: z.array(CalendarSyncConflictDetailSchema),
+});
+
 // One row per family member — which calendar view they land on and which
 // item kinds show by default (booleans, not 0/1, at the API boundary; the
 // DB stores 0/1 integers per SQLite convention, mapped in the db helper).
@@ -860,6 +887,10 @@ export const GeneratedRecipeSchema = z.object({
 
 // Settings
 export const UpdateSettingsSchema = z.record(z.string(), z.string());
+/** HTML an admin adds to every page of the web app. Stored as it is typed: it's meant to hold scripts. */
+export const CustomCodeSchema = z
+  .string()
+  .max(CUSTOM_CODE_MAX_LENGTH, `Custom code can be at most ${CUSTOM_CODE_MAX_LENGTH} characters`);
 export const GeminiKeyRequestSchema = z.object({
   apiKey: z.string().min(1),
 });
@@ -1024,6 +1055,42 @@ export const UpdateStatusSchema = z.object({
 export const UpdateCheckRunResponseSchema = z.object({
   job: ScheduledJobSchema,
   status: UpdateStatusSchema,
+});
+
+// Paired kitchen screens / devices
+export const DeviceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  addedByMemberId: z.string().nullable(),
+  addedByName: z.string().nullable(),
+  lastSeenAt: z.string().nullable(),
+  createdAt: z.string().nullable(),
+  status: z.enum(DEVICE_STATUSES),
+  pendingExpiresAt: z.string().nullable(),
+});
+
+export const CreateDeviceSchema = z.object({
+  name: z.string().trim().min(1, "Enter a name for this screen").max(80, "Use 80 characters or fewer"),
+});
+
+export const CreateDeviceResponseSchema = z.object({
+  device: DeviceSchema,
+  code: z.string(),
+  setupUrl: z.string(),
+  expiresAt: z.string(),
+});
+
+export const PairDeviceSchema = z
+  .object({
+    code: z.string().trim().min(1).max(32).optional(),
+    token: z.string().trim().min(1).max(256).optional(),
+  })
+  .refine((data) => Boolean(data.code) || Boolean(data.token), {
+    message: "Enter a setup code or open a setup link",
+  });
+
+export const PairedDeviceSchema = z.object({
+  device: z.object({ id: z.string(), name: z.string() }),
 });
 
 // Pagination

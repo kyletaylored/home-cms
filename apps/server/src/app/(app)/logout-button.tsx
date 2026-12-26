@@ -1,15 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { openWithFullLoad } from "@/lib/open-page";
 
 export function LogoutButton() {
-  const router = useRouter();
-
   async function handleLogout() {
     await fetch("/api/auth/logout-web", { method: "POST" });
-    router.push("/login");
-    router.refresh();
+    openWithFullLoad("/login");
   }
 
   return (

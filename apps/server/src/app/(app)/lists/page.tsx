@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { requireUser } from "@/lib/auth/session";
+import { requireUserOrDevice } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import { lists, listItems } from "@/lib/db/schema";
 import { ListsView } from "./lists-view";
@@ -7,7 +7,7 @@ import { PageBody } from "@/components/page-body";
 import { PageHeader } from "@/components/page-header";
 
 export default async function ListsPage() {
-  await requireUser();
+  await requireUserOrDevice();
 
   const allLists = await db.select().from(lists).where(eq(lists.active, 1));
   const withItems = await Promise.all(

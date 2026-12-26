@@ -1,6 +1,6 @@
 import { type NextRequest } from "next/server";
 import { and, eq, sql } from "drizzle-orm";
-import { requireAuth } from "@/lib/auth/middleware";
+import { requireAuthOrDevice } from "@/lib/auth/middleware";
 import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments, choreCompletions, familyMembers, notifications } from "@/lib/db/schema";
@@ -16,7 +16,7 @@ export async function DELETE(
   props: { params: Promise<{ id: string; completionId: string }> },
 ) {
   const params = await props.params;
-  const authResult = await requireAuth(request);
+  const authResult = await requireAuthOrDevice(request);
   if (authResult instanceof Response) return authResult;
 
   const existing = await db.query.choreCompletions.findFirst({
@@ -31,14 +31,16 @@ export async function DELETE(
   // undo their own completion or a non-login household profile's completion
   // (kids on the shared kiosk session), but cannot undo another login-linked
   // member's completion or an orphaned completion whose member was removed.
-  if (!hasRole(authResult.user, "family_manager")) {
+  // A paired kitchen screen is nobody's, so it can only undo for those shared profiles.
+  const user = authResult.kind === "user" ? authResult.user : null;
+  if (!user || !hasRole(user, "family_manager")) {
     if (!existing.completedByMemberId) {
       return err(ErrorCodes.FORBIDDEN, "You don't have permission to undo this completion", 403);
     }
     const targetMember = await db.query.familyMembers.findFirst({
       where: eq(familyMembers.id, existing.completedByMemberId),
     });
-    const callerIsOwner = targetMember?.userId === authResult.user.id;
+    const callerIsOwner = user !== null && targetMember?.userId === user.id;
     const targetIsSharedProfile = targetMember?.userId === null;
     if (!callerIsOwner && !targetIsSharedProfile) {
       return err(ErrorCodes.FORBIDDEN, "You don't have permission to undo this completion", 403);

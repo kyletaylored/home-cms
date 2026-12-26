@@ -2,6 +2,7 @@ import type { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
 import {
   bearerAuth,
+  bearerOrScreen,
   commonErrors,
   jsonBody,
   jsonResponse,
@@ -312,7 +313,8 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     path: "/lists/{id}/items/{itemId}",
     tags: ["Lists"],
     summary: "Update a list item (label, checked, sortOrder)",
-    security: bearerAuth,
+    description: "A kitchen screen can only send `checked`.",
+    security: bearerOrScreen,
     request: {
       params: z.object({ id: z.string(), itemId: z.string() }),
       body: jsonBody(Schemas.UpdateListItem),
@@ -321,6 +323,7 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
       200: jsonResponse(Schemas.ListItem, "Updated"),
       400: commonErrors[400],
       401: commonErrors[401],
+      403: commonErrors[403],
       404: errorResponse("Item not found (wrong id/itemId pair, or doesn't belong to that list)", "NOT_FOUND"),
     },
   });
@@ -478,7 +481,8 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
       "`_iv` or `_hash`) through this generic " +
       "endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, " +
       "pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a " +
-      "valid IANA time zone name.",
+      "valid IANA time zone name, or when `custom_code` is longer than 50,000 characters. `custom_code` is HTML, scripts " +
+      "included, that the web app adds to its pages for everyone in the household.",
     security: bearerAuth,
     request: { body: jsonBody(Schemas.UpdateSettings) },
     responses: {

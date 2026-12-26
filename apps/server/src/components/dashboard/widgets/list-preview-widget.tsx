@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { getActiveListsWithItems } from "@/lib/lists/getListsWithItems";
+import { useIsPairedScreen } from "@/components/screen-mode";
 import { WidgetLink } from "../widget-link";
 
 type ListWithItems = Awaited<ReturnType<typeof getActiveListsWithItems>>[number];
@@ -23,6 +24,7 @@ export function ListPreviewWidget({
   configJson: string | null;
   lists: ListWithItems[];
 }) {
+  const isScreen = useIsPairedScreen();
   const configuredListId = configJson ? (JSON.parse(configJson) as { listId?: string }).listId ?? null : null;
   const [pendingListId, setPendingListId] = useState<string | null>(null);
   const [checkedOverrides, setCheckedOverrides] = useState<Record<string, boolean>>({});
@@ -62,7 +64,9 @@ export function ListPreviewWidget({
           <CardTitle className="text-sm text-muted-foreground">List</CardTitle>
         </CardHeader>
         <CardContent className="min-h-0 flex-1 space-y-2 overflow-y-auto">
-          {lists.length === 0 ? (
+          {isScreen ? (
+            <p className="text-sm text-muted-foreground">Choose a list for this widget on another device</p>
+          ) : lists.length === 0 ? (
             <p className="text-sm text-muted-foreground">No lists yet. Create one on the Lists page</p>
           ) : (
             <>

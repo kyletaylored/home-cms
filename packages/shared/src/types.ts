@@ -69,6 +69,9 @@ import {
   CreateTaskSchema,
   UpdateTaskSchema,
   CalendarSyncConflictSchema,
+  CalendarSyncConflictDetailSchema,
+  CalendarSyncErrorInfoSchema,
+  CalendarSyncStatusSchema,
   CalendarViewPreferenceSchema,
   UpdateCalendarViewPreferenceSchema,
   UnifiedCalendarItemSchema,
@@ -86,6 +89,8 @@ import {
   UpdateCheckSettingsSchema,
   UpdateStatusSchema,
   UpdateCheckRunResponseSchema,
+  DeviceSchema,
+  CreateDeviceResponseSchema,
 } from "./schemas";
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
@@ -145,6 +150,8 @@ export type MemberBalance = z.infer<typeof MemberBalanceSchema>;
 export type List = z.infer<typeof ListSchema>;
 export type CreateList = z.infer<typeof CreateListSchema>;
 export type UpdateList = z.infer<typeof UpdateListSchema>;
+export type Device = z.infer<typeof DeviceSchema>;
+export type CreateDeviceResponse = z.infer<typeof CreateDeviceResponseSchema>;
 export type ListItem = z.infer<typeof ListItemSchema>;
 export type CreateListItem = z.infer<typeof CreateListItemSchema>;
 export type UpdateListItem = z.infer<typeof UpdateListItemSchema>;
@@ -157,6 +164,9 @@ export type Task = z.infer<typeof TaskSchema>;
 export type CreateTask = z.infer<typeof CreateTaskSchema>;
 export type UpdateTask = z.infer<typeof UpdateTaskSchema>;
 export type CalendarSyncConflict = z.infer<typeof CalendarSyncConflictSchema>;
+export type CalendarSyncConflictDetail = z.infer<typeof CalendarSyncConflictDetailSchema>;
+export type CalendarSyncErrorInfo = z.infer<typeof CalendarSyncErrorInfoSchema>;
+export type CalendarSyncStatus = z.infer<typeof CalendarSyncStatusSchema>;
 export type CalendarViewPreference = z.infer<typeof CalendarViewPreferenceSchema>;
 export type UpdateCalendarViewPreferenceRequest = z.infer<typeof UpdateCalendarViewPreferenceSchema>;
 export type UnifiedCalendarItem = z.infer<typeof UnifiedCalendarItemSchema>;

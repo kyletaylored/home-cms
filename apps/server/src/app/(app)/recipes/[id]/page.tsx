@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { NEED_TO_BUY_CATEGORIES } from "@home-cms/shared";
 import { hasRole } from "@/lib/auth/rbac";
-import { requireUser } from "@/lib/auth/session";
+import { requireUserOrDevice } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import {
   recipes as recipesTable,
@@ -40,8 +40,8 @@ function parseSteps(instructions: string | null): string[] {
 
 export default async function RecipeDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const user = await requireUser();
-  const canManage = hasRole(user, "family_manager");
+  const actor = await requireUserOrDevice();
+  const canManage = actor.kind === "user" && hasRole(actor.user, "family_manager");
 
   const recipe = await db.query.recipes.findFirst({ where: eq(recipesTable.id, params.id) });
   if (!recipe) notFound();
@@ -94,9 +94,11 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
 
       <div className="relative overflow-hidden rounded-lg border">
         <RecipePhoto src={serialized.imageUrl} alt={serialized.name} variant="hero" />
-        <div className="absolute right-3 top-3">
-          <ImagePicker recipeId={recipe.id} recipeName={serialized.name} />
-        </div>
+        {actor.kind === "user" && (
+          <div className="absolute right-3 top-3">
+            <ImagePicker recipeId={recipe.id} recipeName={serialized.name} />
+          </div>
+        )}
       </div>
 
       <PageHeader
@@ -153,7 +155,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
         {ratings.length === 0 ? (
           <EmptyState
             title="No ratings yet"
-            description="Cook this recipe and add the first rating below"
+            description={actor.kind === "user" ? "Cook this recipe and add the first rating below" : undefined}
             className="mb-4"
           />
         ) : (
@@ -167,10 +169,12 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
             ))}
           </ul>
         )}
-        <RatingForm
-          recipeId={recipe.id}
-          members={members.map((m) => ({ id: m.id, name: m.name }))}
-        />
+        {actor.kind === "user" && (
+          <RatingForm
+            recipeId={recipe.id}
+            members={members.map((m) => ({ id: m.id, name: m.name }))}
+          />
+        )}
       </section>
     </PageBody>
   );

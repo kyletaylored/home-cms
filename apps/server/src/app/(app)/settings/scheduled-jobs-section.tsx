@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Check, CircleAlert, Loader2, MinusCircle, Play } from "lucide-react";
 import type { ScheduledJob } from "@home-cms/shared";
+import { sanitizeCalendarSyncError } from "@/lib/calendar/syncError";
 import { SettingsSection } from "@/components/settings-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -79,9 +81,12 @@ function StatusBadge({ job, busy }: { job: ScheduledJob; busy: boolean }) {
 export function ScheduledJobsSection({
   initialJobs,
   hour12 = true,
+  ownsCalendarSync = true,
 }: {
   initialJobs: ScheduledJob[];
   hour12?: boolean;
+  /** Sync runs on one person's Google account, and only they can reconnect it. */
+  ownsCalendarSync?: boolean;
 }) {
   const { toast } = useToast();
   const [jobs, setJobs] = useState<ScheduledJob[]>(initialJobs);
@@ -205,10 +210,26 @@ export function ScheduledJobsSection({
                     <p className="text-xs text-muted-foreground">{job.lastSummary}</p>
                   )}
                 {job.lastStatus === "failed" && job.lastError && (
-                  <p role="alert" className="flex items-start gap-1.5 text-xs text-destructive">
-                    <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-                    <span>{job.lastError}</span>
-                  </p>
+                  <div className="space-y-1">
+                    <p role="alert" className="flex items-start gap-1.5 text-xs text-destructive">
+                      <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                      <span>{job.lastError}</span>
+                    </p>
+                    {job.id === "calendar-sync" && (
+                      <div className="flex flex-wrap items-center gap-3 pl-5 text-xs">
+                        {sanitizeCalendarSyncError(job.lastError).needsReconnect && (ownsCalendarSync ? (
+                          <Link href="/profile" className="text-primary-text underline-offset-4 hover:underline">
+                            Reconnect Google
+                          </Link>
+                        ) : (
+                          <span className="text-muted-foreground">Ask the person who connected Google Calendar to reconnect it</span>
+                        ))}
+                        <Link href="/calendar" className="text-muted-foreground underline-offset-4 hover:underline">
+                          View calendar
+                        </Link>
+                      </div>
+                    )}
+                  </div>
                 )}
                 {actionError && (
                   <p role="alert" className="flex items-start gap-1.5 text-xs text-destructive">

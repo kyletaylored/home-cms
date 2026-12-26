@@ -18,6 +18,8 @@ import {
   shoppingListChecks,
   settings,
   scheduledJobs,
+  devices,
+  devicePairingCodes,
   DEFAULT_SETTINGS,
 } from "./schema";
 import { backfillAdminFamilyMembers } from "./backfill";
@@ -63,7 +65,7 @@ async function wipeHouseholdData(): Promise<void> {
 }
 
 // Wipes recipes, meal plans, family members, and their uploaded images —
-// keeps logins and settings (API keys, Google/OTel/RUM config) intact, so
+// keeps logins, paired kitchen screens and settings (API keys, Google/OTel/RUM config) intact, so
 // the household starts over without redoing setup or re-entering integrations.
 export async function factoryResetDataOnly(): Promise<void> {
   await wipeHouseholdData();
@@ -74,6 +76,8 @@ export async function factoryResetDataOnly(): Promise<void> {
 // back to a first-boot install. The next page load lands on /setup.
 export async function factoryResetFull(): Promise<void> {
   await wipeHouseholdData();
+  await db.delete(devicePairingCodes);
+  await db.delete(devices);
   await db.delete(refreshTokens);
   await db.delete(users);
   await db.delete(scheduledJobs);

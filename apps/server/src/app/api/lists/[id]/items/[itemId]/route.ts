@@ -1,7 +1,7 @@
 import { type NextRequest } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { UpdateListItemSchema } from "@home-cms/shared";
-import { requireAuth } from "@/lib/auth/middleware";
+import { requireAuth, requireAuthOrDevice } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { listItems } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
@@ -18,7 +18,7 @@ export async function PATCH(
   props: { params: Promise<{ id: string; itemId: string }> },
 ) {
   const params = await props.params;
-  const authResult = await requireAuth(request);
+  const authResult = await requireAuthOrDevice(request);
   if (authResult instanceof Response) return authResult;
 
   const existing = await findItem(params.id, params.itemId);
@@ -28,6 +28,9 @@ export async function PATCH(
   const parsed = UpdateListItemSchema.safeParse(body);
   if (!parsed.success) {
     return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+  }
+  if (authResult.kind === "device" && Object.keys(parsed.data).some((field) => field !== "checked")) {
+    return err(ErrorCodes.FORBIDDEN, "A kitchen screen can only check items off", 403);
   }
 
   await db.update(listItems).set(parsed.data).where(eq(listItems.id, params.itemId));

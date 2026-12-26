@@ -1,0 +1,75 @@
+---
+title: Custom code
+description: Add your own scripts and styles to the Home CMS web app, and recover if one of them breaks it.
+---
+
+An admin can add HTML to the pages of the web app, as in website builders such as Squarespace. Use it for a monitoring
+tool's snippet, another font or a few style changes.
+
+1. Open **Settings > Custom code**.
+2. Paste the code, tags included, and select **Save**.
+3. Reload the page you want to see it on.
+
+To remove it, empty the box and save.
+
+:::caution
+The code runs for everyone in your household and can see and do whatever they can in the app. Only paste code you trust.
+:::
+
+## Examples
+
+A script from a tool usually looks like this. Paste the tool's own snippet as it is:
+
+```html
+<script async src="https://monitoring.example.com/script.js" data-site="home"></script>
+```
+
+A style goes in a `<style>` tag. This one uses a serif font everywhere:
+
+```html
+<style>
+  body { font-family: Georgia, serif; }
+</style>
+```
+
+An update to Home CMS can change the app's HTML, so a style that aims at one part of a page may stop working.
+
+## Where it runs
+
+| | |
+| --- | --- |
+| Home, Calendar, Chores and the other pages | Yes |
+| [Kitchen screens](/features/kitchen-screen/) and kiosk mode | Yes |
+| Settings | No |
+| Sign-in, password reset, first setup and setting up a kitchen screen | No |
+| The mobile app | No |
+
+Only people who are signed in, and kitchen screens, get the code. It loads at the top of the page, before the app. It accepts whatever you would put in a page's `<head>`, up to 50,000
+characters, and hides anything else.
+
+A page that is already open keeps the old code until it is reloaded. A wall screen may need that too. If you open another
+page from Settings with the menu, reload it once to load the code.
+
+## If your code breaks the app
+
+Go straight to `/settings` on your server's address, such as `http://192.168.1.50:4663/settings`. Type it instead of using
+the menu, or reload the page if you are already there: a script that is running doesn't stop when you change pages. Your
+code isn't loaded in Settings, so you can fix or remove it.
+
+A device in kiosk mode can't open Settings, so use another one.
+
+If that doesn't help, turn all custom code off on the server. What you saved is kept, so remove the bad code, then take the
+line out again.
+
+- **Docker Compose:** add `DISABLE_CUSTOM_CODE=1` to the `.env` file next to `docker-compose.yml`, and run
+  `docker compose up -d`.
+- **TrueNAS SCALE:** open **Apps**, select Home CMS, then **Edit**. Add this line under `environment:` and save:
+
+```yaml
+      DISABLE_CUSTOM_CODE: "1"
+```
+
+## Resets and backups
+
+[Backups](/self-hosting/backups/) include your custom code, and restoring one brings it back. **Reset data** in Settings
+keeps it. **Factory reset** removes it.

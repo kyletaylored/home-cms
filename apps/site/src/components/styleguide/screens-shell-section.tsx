@@ -250,7 +250,7 @@ export function OnboardingSection() {
         <Specimen
           label="AuthCard, sign in"
           source="components/auth-card.tsx"
-          rule="A leaf mark, a sentence-case title, then the form. Labels sit above fields. The submit button is full width and disabled until the form can be sent."
+          rule="The logo mark, a sentence-case title, then the form. Labels sit above fields. The submit button is full width and disabled until the form can be sent."
           stageClassName="p-0"
         >
           <AuthCard title="Sign in to Home CMS" fullScreen={false}>

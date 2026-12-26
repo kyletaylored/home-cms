@@ -9,6 +9,7 @@ import type { ChoreBoardItem } from "@/lib/chores/getChoreBoard";
 import type { Forecast } from "@/lib/weather/getForecast";
 import type { getActiveListsWithItems } from "@/lib/lists/getListsWithItems";
 import type { UpcomingBirthday } from "@/lib/family/getUpcomingBirthdays";
+import { useIsPairedScreen } from "@/components/screen-mode";
 import { CalendarSummaryWidget } from "./widgets/calendar-summary-widget";
 import { ClockWidget } from "./widgets/clock-widget";
 import { WeatherWidget } from "./widgets/weather-widget";
@@ -232,8 +233,9 @@ export function DashboardGrid({
     }).catch(() => {});
   }
 
+  const isScreen = useIsPairedScreen();
   useEffect(() => {
-    if (neededHealOnMount.current) {
+    if (neededHealOnMount.current && !isScreen) {
       // Consume the flag so a remount/Strict Mode re-run can't write again.
       neededHealOnMount.current = false;
       fetch("/api/dashboard/layout/reorder", {

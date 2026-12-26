@@ -18,6 +18,12 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "description": "Access token from POST /api/auth/login or POST /api/auth/refresh. The web app also sends this as an httpOnly `accessToken` cookie set on login, so same-origin browser requests work without an explicit header; the mobile app must always send it as `Authorization: Bearer`."
+      },
+      "screenCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "deviceToken",
+        "description": "Set by POST /api/devices/pair on a kitchen screen that works without a login. Only the operations that list it accept it; every other one answers 401."
       }
     },
     "schemas": {
@@ -826,6 +832,57 @@
           "updatedAt"
         ]
       },
+      "CalendarSyncConflictDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "calendarEventId": {
+            "type": "string"
+          },
+          "resolvedAt": {
+            "type": "string"
+          },
+          "keptSide": {
+            "type": "string",
+            "enum": [
+              "local",
+              "google"
+            ]
+          },
+          "discardedSnapshot": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "startAt": {
+                "type": "string"
+              },
+              "endAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "startAt",
+              "endAt"
+            ]
+          },
+          "eventTitle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "calendarEventId",
+          "resolvedAt",
+          "keptSide",
+          "discardedSnapshot",
+          "eventTitle"
+        ]
+      },
       "CalendarSyncConflict": {
         "type": "object",
         "properties": {
@@ -871,6 +928,183 @@
           "resolvedAt",
           "keptSide",
           "discardedSnapshot"
+        ]
+      },
+      "CalendarSyncErrorInfo": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "auth_expired",
+              "not_linked",
+              "not_configured",
+              "rate_limited",
+              "api_error",
+              "unknown"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "needsReconnect": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "needsReconnect"
+        ]
+      },
+      "CalendarSyncStatus": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "error",
+              "conflict",
+              "disabled",
+              "disconnected",
+              "idle"
+            ]
+          },
+          "lastSyncedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastAttemptAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastFullSyncAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastSummary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "auth_expired",
+                  "not_linked",
+                  "not_configured",
+                  "rate_limited",
+                  "api_error",
+                  "unknown"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "needsReconnect": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "needsReconnect"
+            ]
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "conflictCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "calendarEventId": {
+                  "type": "string"
+                },
+                "resolvedAt": {
+                  "type": "string"
+                },
+                "keptSide": {
+                  "type": "string",
+                  "enum": [
+                    "local",
+                    "google"
+                  ]
+                },
+                "discardedSnapshot": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "startAt": {
+                      "type": "string"
+                    },
+                    "endAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "startAt",
+                    "endAt"
+                  ]
+                },
+                "eventTitle": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "calendarEventId",
+                "resolvedAt",
+                "keptSide",
+                "discardedSnapshot",
+                "eventTitle"
+              ]
+            }
+          }
+        },
+        "required": [
+          "enabled",
+          "connected",
+          "status",
+          "lastSyncedAt",
+          "lastAttemptAt",
+          "lastFullSyncAt",
+          "lastSummary",
+          "error",
+          "running",
+          "conflictCount",
+          "conflicts"
         ]
       },
       "CalendarViewPreference": {
@@ -1577,6 +1811,98 @@
           "name"
         ]
       },
+      "CreateDeviceResponse": {
+        "type": "object",
+        "properties": {
+          "device": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "addedByMemberId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "addedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastSeenAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "createdAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "paired",
+                  "expired"
+                ]
+              },
+              "pendingExpiresAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "addedByMemberId",
+              "addedByName",
+              "lastSeenAt",
+              "createdAt",
+              "status",
+              "pendingExpiresAt"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "setupUrl": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "device",
+          "code",
+          "setupUrl",
+          "expiresAt"
+        ]
+      },
+      "CreateDevice": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
       "CreateEntry": {
         "oneOf": [
           {
@@ -2007,6 +2333,10 @@
           "role"
         ]
       },
+      "CustomCode": {
+        "type": "string",
+        "maxLength": 50000
+      },
       "DashboardWidgetLayoutEntry": {
         "type": "object",
         "properties": {
@@ -2036,6 +2366,65 @@
           "y",
           "w",
           "h"
+        ]
+      },
+      "Device": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "addedByMemberId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "addedByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastSeenAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paired",
+              "expired"
+            ]
+          },
+          "pendingExpiresAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "addedByMemberId",
+          "addedByName",
+          "lastSeenAt",
+          "createdAt",
+          "status",
+          "pendingExpiresAt"
         ]
       },
       "DigitizeEventRequest": {
@@ -4002,6 +4391,44 @@
         },
         "required": [
           "apiKey"
+        ]
+      },
+      "PairDevice": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      },
+      "PairedDevice": {
+        "type": "object",
+        "properties": {
+          "device": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "device"
         ]
       },
       "PexelsKeyRequest": {
@@ -18023,10 +18450,13 @@
           "Chores"
         ],
         "summary": "Log a chore completion",
-        "description": "Self-service, same auth tier as meal_ratings/kids_picks — any authenticated household session (including the shared kiosk display) can log a completion, no PIN required. Only spending the resulting reward (redeem/payout) is PIN-gated. The chore must be active. The reward earned (rewardType/rewardAmount) is computed server-side via resolveReward(chore, member) and recorded on the completion row — it is NOT a bank_transactions entry; earned rewards accrue as a computed balance (see GET /family-members/{id}/balance) rather than being posted as a transaction.",
+        "description": "Self-service, same auth tier as meal_ratings/kids_picks — any authenticated household session (including the shared kiosk display) can log a completion, no PIN required. Only spending the resulting reward (redeem/payout) is PIN-gated. The chore must be active. The reward earned (rewardType/rewardAmount) is computed server-side via resolveReward(chore, member) and recorded on the completion row — it is NOT a bank_transactions entry; earned rewards accrue as a computed balance (see GET /family-members/{id}/balance) rather than being posted as a transaction. A completion from a paired kitchen screen is recorded for `memberId`, like any other.",
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "screenCookie": []
           }
         ],
         "parameters": [
@@ -18218,10 +18648,13 @@
           "Chores"
         ],
         "summary": "Undo a chore completion",
-        "description": "Deletes a chore_completions row and cleans up any notifications emitted for it (sourceType: \"chore_completion\", sourceId: completionId) in one transaction. Because balances are always computed live from chore_completions + bank_transactions, removing the row automatically reverses either points or currency earned. family_manager and admin can undo any completion; a household_member can undo their own completion or one belonging to a non-login family member (shared kiosk profile), but gets 403 for another login-linked member's completion or an orphaned completion.",
+        "description": "Deletes a chore_completions row and cleans up any notifications emitted for it (sourceType: \"chore_completion\", sourceId: completionId) in one transaction. Because balances are always computed live from chore_completions + bank_transactions, removing the row automatically reverses either points or currency earned. family_manager and admin can undo any completion; a household_member can undo their own completion or one belonging to a non-login family member (shared kiosk profile), but gets 403 for another login-linked member's completion or an orphaned completion. A paired kitchen screen can undo only for members without a login.",
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "screenCookie": []
           }
         ],
         "parameters": [
@@ -19533,10 +19966,13 @@
           "Rewards"
         ],
         "summary": "Redeem a reward from a family member's balance",
-        "description": "Always PIN-gated (checkKidsModePin against the household's shared Kids Mode PIN, set via POST /settings/kids-pin) — even a points-only reward still needs a parent to actually hand over the treat/movie night, unlike POST /chores/{id}/complete which is self-service. The PIN is checked right after the body is validated and before the reward or member is looked up, so a wrong PIN always returns 403, even for a reward id that doesn't exist or is retired. The reward must be active, and the target member's computed balance (GET /family-members/{id}/balance) in the reward's costType currency must cover its cost. On success, inserts a negative-amount bank_transactions row (transactionType: \"redemption\", linked to this reward and the recording user's family_members id) — this is the side effect that actually debits the member's balance, since balances are always a computed aggregate over bank_transactions + chore_completions, never stored directly.",
+        "description": "Always PIN-gated (checkKidsModePin against the household's shared Kids Mode PIN, set via POST /settings/kids-pin) — even a points-only reward still needs a parent to actually hand over the treat/movie night, unlike POST /chores/{id}/complete which is self-service. The PIN is checked right after the body is validated and before the reward or member is looked up, so a wrong PIN always returns 403, even for a reward id that doesn't exist or is retired. The reward must be active, and the target member's computed balance (GET /family-members/{id}/balance) in the reward's costType currency must cover its cost. On success, inserts a negative-amount bank_transactions row (transactionType: \"redemption\", linked to this reward and the recording user's family_members id) — this is the side effect that actually debits the member's balance, since balances are always a computed aggregate over bank_transactions + chore_completions, never stored directly. On a paired kitchen screen, `recordedByMemberId` is null.",
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "screenCookie": []
           }
         ],
         "parameters": [
@@ -20852,13 +21288,102 @@
         }
       }
     },
+    "/calendar/sync-status": {
+      "get": {
+        "tags": [
+          "Calendar"
+        ],
+        "summary": "Get Google Calendar sync status, sanitized last error, and recent resolved conflicts",
+        "description": "Reads existing scheduled job status, sync cursor state, and the last 7 days of calendar_sync_conflicts audit rows (deleted events left out) to surface Google Calendar sync health in the UI. Error messages are always mapped to safe user-facing summaries with no OAuth tokens, secrets, or stack traces.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current Google Calendar sync status and recent conflicts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CalendarSyncStatus"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/calendar/sync": {
       "post": {
         "tags": [
           "Calendar"
         ],
         "summary": "Push one week's meal plan to the linked Google Calendar (family_manager or admin only)",
-        "description": "Triggers syncWeekToCalendar(weekStart, userId): pushes the given week's meal-plan entries to the user's linked Google Calendar as events. The response is only a { synced, failed } counter pair — per-entry failures inside the sync loop are caught and counted into `failed`, not returned as structured detail. Despite CalendarSyncConflictSchema existing as a shared schema (a read-only audit-log shape for resolved edit conflicts), this endpoint does not produce or return CalendarSyncConflict objects in its current implementation — there is no conflicts array in the response. If no meal plan exists for weekStart, resolves to { synced: 0, failed: 0 } rather than erroring.",
+        "description": "Triggers syncWeekToCalendar(weekStart, userId): pushes the given week's meal-plan entries to the user's linked Google Calendar as events. The response is only a { synced, failed } counter pair — per-entry failures inside the sync loop are caught and counted into `failed`, not returned as structured detail. Error responses return safe user-facing messages with no tokens or upstream exception text. For background sync status and recorded edit conflicts, call GET /calendar/sync-status. If no meal plan exists for weekStart, resolves to { synced: 0, failed: 0 } rather than erroring.",
         "security": [
           {
             "bearerAuth": []
@@ -20937,7 +21462,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_ERROR (missing/invalid weekStart) or CALENDAR_ERROR (Google account not linked, token expired/revoked, or the Google API call failed)",
+            "description": "VALIDATION_ERROR (missing/invalid weekStart) or CALENDAR_ERROR (sanitized message for unlinked account, expired/revoked token, missing OAuth config, rate limit, or Google API failure)",
             "content": {
               "application/json": {
                 "schema": {
@@ -21057,6 +21582,9 @@
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "screenCookie": []
           }
         ],
         "parameters": [
@@ -21858,10 +22386,13 @@
           "Tasks"
         ],
         "summary": "Update a task, or mark it complete/reopened",
-        "description": "Setting/clearing `completedAt` in the body is also how a task gets marked complete or reopened — there's no separate action route.",
+        "description": "Setting/clearing `completedAt` in the body is also how a task gets marked complete or reopened — there's no separate action route. A kitchen screen can only send `completedAt`.",
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "screenCookie": []
           }
         ],
         "parameters": [
@@ -22002,6 +22533,41 @@
                         "code": {
                           "type": "string",
                           "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account's role doesn't permit this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -23825,9 +24391,13 @@
           "Lists"
         ],
         "summary": "Update a list item (label, checked, sortOrder)",
+        "description": "A kitchen screen can only send `checked`.",
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "screenCookie": []
           }
         ],
         "parameters": [
@@ -23949,6 +24519,41 @@
                         "code": {
                           "type": "string",
                           "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account's role doesn't permit this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
                         },
                         "message": {
                           "type": "string"
@@ -24621,7 +25226,7 @@
           "Settings"
         ],
         "summary": "Update non-sensitive settings (admin only)",
-        "description": "Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key (ending in `_encrypted`, `_iv` or `_hash`) through this generic endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a valid IANA time zone name.",
+        "description": "Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key (ending in `_encrypted`, `_iv` or `_hash`) through this generic endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a valid IANA time zone name, or when `custom_code` is longer than 50,000 characters. `custom_code` is HTML, scripts included, that the web app adds to its pages for everyone in the household.",
         "security": [
           {
             "bearerAuth": []
@@ -31036,6 +31641,644 @@
                         "code": {
                           "type": "string",
                           "example": "CONFLICT"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/devices": {
+      "get": {
+        "tags": [
+          "Screens"
+        ],
+        "summary": "List the kitchen screens that work without a login",
+        "description": "Family manager or admin. `status` is `pending` until the setup link is used, `expired` if it wasn't used in time, and then `paired`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The household's screens, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Device"
+                      }
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account's role doesn't permit this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Screens"
+        ],
+        "summary": "Add a kitchen screen and get its setup link",
+        "description": "Family manager or admin. Returns a six-character code and a link that each set up the same screen, once, within 10 minutes. Only their hashes are stored, so they can't be fetched again. The link carries its token after `#`, which browsers don't send to the server.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "description": "Request body",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDevice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new screen, its code and its setup link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CreateDeviceResponse"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed — see error.message for the Zod issue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account's role doesn't permit this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/devices/{id}": {
+      "delete": {
+        "tags": [
+          "Screens"
+        ],
+        "summary": "Remove a kitchen screen",
+        "description": "Family manager or admin. The screen loses access at once, and an unused setup link stops working.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {}
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account's role doesn't permit this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource exists with the given id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/devices/pair": {
+      "post": {
+        "tags": [
+          "Screens"
+        ],
+        "summary": "Turn this browser into a kitchen screen",
+        "description": "Public, because a new tablet has no login. Send `code` or `token` from the setup link. On success the response sets the httpOnly `deviceToken` and `kiosk_mode` cookies and ends any login in this browser. Wrong codes are limited to 10 per address and 30 for the whole server within 15 minutes. Tokens can't be guessed and aren't limited.",
+        "requestBody": {
+          "description": "Request body",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairDevice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "This browser is now a kitchen screen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PairedDevice"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed — see error.message for the Zod issue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The code or link is wrong, expired or already used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many wrong codes",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a code is accepted again",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "RATE_LIMITED"
                         },
                         "message": {
                           "type": "string"

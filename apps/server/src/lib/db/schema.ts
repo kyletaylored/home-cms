@@ -727,6 +727,40 @@ export const scheduledJobs = sqliteTable("scheduled_jobs", {
   updatedAt: text("updated_at").default(sql`(datetime('now'))`),
 });
 
+// Paired kitchen screens. A screen isn't a person, so it is neither a user nor a family member. Only the SHA-256 hash
+// of its cookie is stored, null until it is paired. Removing a screen deletes its row, which ends its access at once.
+export const devices = sqliteTable("devices", {
+  id: text("id").primaryKey(), // uuid
+  name: text("name").notNull(),
+  tokenHash: text("token_hash").unique(), // SHA-256 hex; null until paired
+  addedByMemberId: text("added_by_member_id").references(() => familyMembers.id, {
+    onDelete: "set null",
+  }),
+  lastSeenAt: text("last_seen_at"), // ISO datetime, UTC
+  createdAt: text("created_at").default(sql`(datetime('now'))`),
+});
+
+// Short-lived, single-use pairing credentials (6-char Crockford Base32 code
+// and random link token). Both are stored only as SHA-256 hashes; consumedAt
+// is set atomically inside a transaction on the first successful pair.
+export const devicePairingCodes = sqliteTable(
+  "device_pairing_codes",
+  {
+    id: text("id").primaryKey(), // uuid
+    deviceId: text("device_id")
+      .notNull()
+      .references(() => devices.id, { onDelete: "cascade" }),
+    codeHash: text("code_hash").notNull().unique(), // SHA-256 hex of normalized 6-char code
+    linkTokenHash: text("link_token_hash").notNull().unique(), // SHA-256 hex of random link token
+    expiresAt: text("expires_at").notNull(), // ISO datetime, createdAt + 10 min
+    consumedAt: text("consumed_at"), // nullable ISO datetime
+    createdAt: text("created_at").default(sql`(datetime('now'))`),
+  },
+  (table) => ({
+    deviceIdx: index("device_pairing_codes_device_idx").on(table.deviceId),
+  }),
+);
+
 export type User = typeof users.$inferSelect;
 export type Recipe = typeof recipes.$inferSelect;
 export type NewRecipe = typeof recipes.$inferInsert;
@@ -762,6 +796,8 @@ export type List = typeof lists.$inferSelect;
 export type ListItem = typeof listItems.$inferSelect;
 export type ShoppingListCheck = typeof shoppingListChecks.$inferSelect;
 export type ScheduledJobRow = typeof scheduledJobs.$inferSelect;
+export type Device = typeof devices.$inferSelect;
+export type DevicePairingCode = typeof devicePairingCodes.$inferSelect;
 
 export const SETTING_KEYS = {
   HOUSEHOLD_NAME: "household_name",
@@ -802,6 +838,7 @@ export const SETTING_KEYS = {
   RUM_APPLICATION_ID: "rum_application_id",
   RUM_CLIENT_TOKEN: "rum_client_token",
   RUM_SITE: "rum_site",
+  CUSTOM_CODE: "custom_code", // HTML (scripts, styles) an admin adds to every page; never log it
   SETUP_COMPLETE: "setup_complete",
   ONBOARDING_HIDDEN: "onboarding_hidden", // '1' once the "Finish setting up" card on Home is finished, or an admin hides it
   BACKUP_ENABLED: "backup_enabled", // '1' | '0', default '1'

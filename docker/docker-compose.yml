@@ -35,6 +35,8 @@ services:
       OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: ${OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE:-}
       OTEL_RESOURCE_ATTRIBUTES: ${OTEL_RESOURCE_ATTRIBUTES:-}
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-}
+      # Set to 1 if code pasted in Settings > Custom code breaks the app and you can't remove it there.
+      DISABLE_CUSTOM_CODE: ${DISABLE_CUSTOM_CODE:-}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]

@@ -6,7 +6,7 @@ import { PageBody } from "@/components/page-body";
 import { PageHeader } from "@/components/page-header";
 import { RecipeCard } from "@/components/recipe-card";
 import { Button } from "@/components/ui/button";
-import { requireUser } from "@/lib/auth/session";
+import { requireUserOrDevice } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { recipes as recipesTable } from "@/lib/db/schema";
@@ -28,8 +28,8 @@ export default async function RecipesPage(
   }
 ) {
   const searchParams = await props.searchParams;
-  const user = await requireUser();
-  const canManage = hasRole(user, "family_manager");
+  const actor = await requireUserOrDevice();
+  const canManage = actor.kind === "user" && hasRole(actor.user, "family_manager");
 
   const conditions = [];
   if (searchParams.search) conditions.push(like(recipesTable.name, `%${searchParams.search}%`));
@@ -92,12 +92,16 @@ export default async function RecipesPage(
               missingCount={missingImageCount}
               canManage={canManage}
             />
-            <Button asChild variant="outline">
-              <Link href="/recipes/generate">Generate with AI</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/recipes/new">New recipe</Link>
-            </Button>
+            {actor.kind === "user" && (
+              <>
+                <Button asChild variant="outline">
+                  <Link href="/recipes/generate">Generate with AI</Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/recipes/new">New recipe</Link>
+                </Button>
+              </>
+            )}
           </>
         }
       />
@@ -138,11 +142,17 @@ export default async function RecipesPage(
         <EmptyState
           variant="first-use"
           title="No recipes yet"
-          description="Add a family favourite, or generate one from what's in the pantry."
+          description={
+            actor.kind === "user"
+              ? "Add a family favourite, or generate one from what's in the pantry."
+              : "Recipes added on another device show up here."
+          }
           action={
-            <Button asChild>
-              <Link href="/recipes/new">Add a recipe</Link>
-            </Button>
+            actor.kind === "user" && (
+              <Button asChild>
+                <Link href="/recipes/new">Add a recipe</Link>
+              </Button>
+            )
           }
         />
       ) : (

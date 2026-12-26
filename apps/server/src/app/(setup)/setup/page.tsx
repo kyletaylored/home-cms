@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { COMMON_ALLERGEN_SLUGS } from "@home-cms/shared";
 import { completeSetup } from "./actions";
@@ -12,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { Input } from "@/components/ui/input";
+import { openWithFullLoad } from "@/lib/open-page";
 import {
   StarterPackPicker,
   recommendedPacks,
@@ -42,7 +42,6 @@ const PACK_GROUPS = [
 ] as const;
 
 export default function SetupPage() {
-  const router = useRouter();
   const [step, setStep] = useState<Step>(1);
   const [householdName, setHouseholdName] = useState("");
   const [name, setName] = useState("");
@@ -101,7 +100,7 @@ export default function SetupPage() {
       setError(result.error);
       return;
     }
-    router.push("/dashboard");
+    openWithFullLoad("/dashboard");
   }
 
   return (

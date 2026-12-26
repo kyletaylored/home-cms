@@ -15,7 +15,7 @@ function isoWeekdayLabel(date: string): string {
 
 /**
  * One day of the calendar's day and week views: weekday and date (a filled circle for today), the day's
- * items as chips (dot, title, meta line) and an add button. Only events open on tap; meals, tasks and
+ * items as chips (dot, title, meta line) and, with `onAddEvent`, an add button. Only events open on tap; meals, tasks and
  * chores are read-only here. Done tasks and chores are struck through.
  */
 export function CalendarDayColumn({
@@ -55,14 +55,16 @@ export function CalendarDayColumn({
           </span>
           {isToday && <span className="sr-only">, today</span>}
         </span>
+        {onAddEvent && (
         <button
           type="button"
-          onClick={() => onAddEvent?.(date)}
+          onClick={() => onAddEvent(date)}
           aria-label={`Add event on ${isoWeekdayLabel(date)}`}
           className="flex min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Plus className="h-4 w-4" />
         </button>
+        )}
       </div>
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-2">
         {items.map((item) => {

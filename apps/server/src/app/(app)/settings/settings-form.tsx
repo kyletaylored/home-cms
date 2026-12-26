@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { SettingsSection } from "@/components/settings-section";
 import { SETTINGS_SECTIONS, SettingsSectionNav } from "./settings-section-nav";
+import { CustomCodeSection } from "./custom-code-section";
 import { ObservabilityStatusTable, type OtelStatus } from "./observability-status-table";
 import {
   Dialog,
@@ -76,6 +77,8 @@ export function SettingsForm({
   aiKeysConfigured,
   initialNavOrientation,
   otelStatus,
+  screensSection,
+  customCodeDisabled = false,
   backupsSection,
   scheduledJobsSection,
   updatesSection,
@@ -86,6 +89,9 @@ export function SettingsForm({
   aiKeysConfigured: Record<AiProvider, boolean>;
   initialNavOrientation: "auto" | "vertical" | "horizontal";
   otelStatus: OtelStatus;
+  screensSection?: React.ReactNode;
+  /** The server ignores custom code (DISABLE_CUSTOM_CODE). */
+  customCodeDisabled?: boolean;
   backupsSection?: React.ReactNode;
   scheduledJobsSection?: React.ReactNode;
   updatesSection?: React.ReactNode;
@@ -422,18 +428,20 @@ export function SettingsForm({
     }
   }
 
+  const hasScreens = Boolean(screensSection);
   const hasBackups = Boolean(backupsSection);
   const hasScheduledJobs = Boolean(scheduledJobsSection);
   const hasUpdates = Boolean(updatesSection);
   const visibleSections = useMemo(
     () =>
       SETTINGS_SECTIONS.filter((section) => {
+        if (section.id === "screens") return hasScreens;
         if (section.id === "backups") return hasBackups;
         if (section.id === "scheduled-jobs") return hasScheduledJobs;
         if (section.id === "updates") return hasUpdates;
         return true;
       }),
-    [hasBackups, hasScheduledJobs, hasUpdates],
+    [hasScreens, hasBackups, hasScheduledJobs, hasUpdates],
   );
 
   return (
@@ -451,6 +459,8 @@ export function SettingsForm({
           </Button>
         </Link>
       </SettingsSection>
+
+      {screensSection}
 
       <SettingsSection id="navigation" title="Navigation layout">
         <p className="text-sm text-muted-foreground">
@@ -865,6 +875,8 @@ export function SettingsForm({
           </Button>
         </div>
       </SettingsSection>
+
+      <CustomCodeSection initialCode={initial.custom_code ?? ""} disabledOnServer={customCodeDisabled} />
 
       <SettingsSection id="kids-pin" title="Kids mode PIN">
         <p className="text-sm text-muted-foreground">

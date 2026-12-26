@@ -13,10 +13,12 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { useIsPairedScreen } from "@/components/screen-mode";
 import { useToast } from "@/components/ui/use-toast";
 import type { UnifiedCalendarItem, DigitizedEvent } from "@home-cms/shared";
 import { addDays } from "@/lib/calendar/dateRange";
 import { DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
+import { CalendarSyncBanner } from "./calendar-sync-banner";
 import { EventDialog } from "./event-dialog";
 import { ViewSwitcher } from "./view-switcher";
 import { DayView } from "./views/day-view";
@@ -73,6 +75,8 @@ export function CalendarShell({
   hasExplicitViewParam,
   today,
   canExport,
+  canRetrySync = false,
+  ownsCalendarSync = false,
 }: {
   initialView: CalendarViewKind;
   initialDate: string;
@@ -83,9 +87,14 @@ export function CalendarShell({
   hasExplicitViewParam: boolean;
   /** family_manager or above, computed server-side; the export route enforces it too. */
   canExport: boolean;
+  canRetrySync?: boolean;
+  /** Sync runs on one person's Google account, and only they can reconnect it. */
+  ownsCalendarSync?: boolean;
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  // A kitchen screen shows the calendar but can't change it, and has no saved view of its own.
+  const isScreen = useIsPairedScreen();
 
   const [view, setView] = useState<CalendarViewKind>(initialView);
   const [anchorDate, setAnchorDate] = useState(initialDate);
@@ -150,6 +159,7 @@ export function CalendarShell({
   // link or back-navigation should win over a stale saved default).
   const preferenceLoaded = useRef(false);
   useEffect(() => {
+    if (isScreen) return;
     fetch("/api/calendar/view-preference")
       .then((res) => res.json())
       .then((json) => {
@@ -349,21 +359,25 @@ export function CalendarShell({
               </a>
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={openDigitize}>
-            <ScanText className="h-4 w-4" />
-            Digitize a flyer/email
-          </Button>
+          {!isScreen && (
+            <Button variant="outline" size="sm" onClick={openDigitize}>
+              <ScanText className="h-4 w-4" />
+              Digitize a flyer/email
+            </Button>
+          )}
         </div>
       </div>
+
+      {!isScreen && <CalendarSyncBanner canRetry={canRetrySync} canReconnect={ownsCalendarSync} />}
 
       <ViewSwitcher view={view} onViewChange={setView} filters={filters} onFiltersChange={setFilters} />
 
       <div className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
         {view === "day" && (
-          <DayView date={anchorDate} items={visibleItems} members={members} today={today} onAddEvent={openAdd} onSelectEvent={setEditingEventId} />
+          <DayView date={anchorDate} items={visibleItems} members={members} today={today} onAddEvent={isScreen ? undefined : openAdd} onSelectEvent={isScreen ? undefined : setEditingEventId} />
         )}
         {view === "week" && (
-          <WeekView weekStart={start} items={visibleItems} members={members} today={today} onAddEvent={openAdd} onSelectEvent={setEditingEventId} />
+          <WeekView weekStart={start} items={visibleItems} members={members} today={today} onAddEvent={isScreen ? undefined : openAdd} onSelectEvent={isScreen ? undefined : setEditingEventId} />
         )}
         {view === "month" && (
           <MonthView
@@ -371,7 +385,7 @@ export function CalendarShell({
             items={visibleItems}
             members={members}
             today={today}
-            onSelectEvent={setEditingEventId}
+            onSelectEvent={isScreen ? undefined : setEditingEventId}
             onSelectDate={(date) => {
               setAnchorDate(date);
               setView("day");
@@ -384,8 +398,8 @@ export function CalendarShell({
             items={visibleItems}
             members={members}
             today={today}
-            onAddEvent={openAdd}
-            onSelectEvent={setEditingEventId}
+            onAddEvent={isScreen ? undefined : openAdd}
+            onSelectEvent={isScreen ? undefined : setEditingEventId}
           />
         )}
       </div>

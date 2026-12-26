@@ -7,7 +7,7 @@ import {
   UpdateTaskSchema,
   UpdateCalendarViewPreferenceSchema,
 } from "@home-cms/shared";
-import { bearerAuth, commonErrors, errorResponse, jsonBody, jsonResponse, notFound } from "../common";
+import { bearerAuth, bearerOrScreen, commonErrors, errorResponse, jsonBody, jsonResponse, notFound } from "../common";
 import { Schemas } from "../components";
 
 const DateRangeQuery = z.object({
@@ -186,6 +186,22 @@ export function registerCalendarAndTaskPaths(registry: OpenAPIRegistry) {
   });
 
   registry.registerPath({
+    method: "get",
+    path: "/calendar/sync-status",
+    tags: ["Calendar"],
+    summary: "Get Google Calendar sync status, sanitized last error, and recent resolved conflicts",
+    description:
+      "Reads existing scheduled job status, sync cursor state, and the last 7 days of calendar_sync_conflicts " +
+      "audit rows (deleted events left out) to surface Google Calendar sync health in the UI. Error messages are always mapped to safe " +
+      "user-facing summaries with no OAuth tokens, secrets, or stack traces.",
+    security: bearerAuth,
+    responses: {
+      200: jsonResponse(Schemas.CalendarSyncStatus, "Current Google Calendar sync status and recent conflicts"),
+      401: commonErrors[401],
+    },
+  });
+
+  registry.registerPath({
     method: "post",
     path: "/calendar/sync",
     tags: ["Calendar"],
@@ -194,10 +210,9 @@ export function registerCalendarAndTaskPaths(registry: OpenAPIRegistry) {
       "Triggers syncWeekToCalendar(weekStart, userId): pushes the given week's meal-plan entries to " +
       "the user's linked Google Calendar as events. The response is only a { synced, failed } " +
       "counter pair — per-entry failures inside the sync loop are caught and counted into `failed`, " +
-      "not returned as structured detail. Despite CalendarSyncConflictSchema existing as a shared " +
-      "schema (a read-only audit-log shape for resolved edit conflicts), this endpoint does not " +
-      "produce or return CalendarSyncConflict objects in its current implementation — there is no " +
-      "conflicts array in the response. If no meal plan exists for weekStart, resolves to " +
+      "not returned as structured detail. Error responses return safe user-facing messages with no " +
+      "tokens or upstream exception text. For background sync status and recorded edit conflicts, " +
+      "call GET /calendar/sync-status. If no meal plan exists for weekStart, resolves to " +
       "{ synced: 0, failed: 0 } rather than erroring.",
     security: bearerAuth,
     request: { body: jsonBody(SyncRequestSchema) },
@@ -205,8 +220,8 @@ export function registerCalendarAndTaskPaths(registry: OpenAPIRegistry) {
       200: jsonResponse(SyncResultSchema, "Sync attempt counters"),
       400: jsonResponse(
         z.null(),
-        "VALIDATION_ERROR (missing/invalid weekStart) or CALENDAR_ERROR (Google account not linked, " +
-          "token expired/revoked, or the Google API call failed)",
+        "VALIDATION_ERROR (missing/invalid weekStart) or CALENDAR_ERROR (sanitized message for unlinked " +
+          "account, expired/revoked token, missing OAuth config, rate limit, or Google API failure)",
       ),
       401: commonErrors[401],
       403: commonErrors[403],
@@ -228,7 +243,7 @@ export function registerCalendarAndTaskPaths(registry: OpenAPIRegistry) {
       "calendar_events.assignedMemberId / tasks.assignedMemberId) alongside `chore`'s existing " +
       "`memberId`, for calendar UI color-coding by person; `meal` items carry no member attribution " +
       "since meals aren't assigned to an individual.",
-    security: bearerAuth,
+    security: bearerOrScreen,
     request: { query: RequiredDateRangeQuery },
     responses: {
       200: jsonResponse(z.array(Schemas.UnifiedCalendarItem), "Unified, date-sorted items"),
@@ -319,8 +334,9 @@ export function registerCalendarAndTaskPaths(registry: OpenAPIRegistry) {
     path: "/tasks/{id}",
     tags: ["Tasks"],
     summary: "Update a task, or mark it complete/reopened",
-    description: "Setting/clearing `completedAt` in the body is also how a task gets marked complete or reopened — there's no separate action route.",
-    security: bearerAuth,
+    description: "Setting/clearing `completedAt` in the body is also how a task gets marked complete or reopened — there's no separate action route." +
+      " A kitchen screen can only send `completedAt`.",
+    security: bearerOrScreen,
     request: {
       params: z.object({ id: z.string() }),
       body: jsonBody(UpdateTaskSchema),
@@ -329,6 +345,7 @@ export function registerCalendarAndTaskPaths(registry: OpenAPIRegistry) {
       200: jsonResponse(Schemas.Task, "Updated"),
       400: commonErrors[400],
       401: commonErrors[401],
+      403: commonErrors[403],
       404: notFound,
     },
   });

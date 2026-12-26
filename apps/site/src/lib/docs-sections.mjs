@@ -13,9 +13,11 @@ export const DOCS_SECTIONS = [
       "features/family",
       "features/kitchen-screen",
       "features/kids-mode",
+      "features/install-app",
       "mobile-app/connecting",
       "features/profile-and-login",
       "features/settings",
+      "features/custom-code",
     ],
   },
   {

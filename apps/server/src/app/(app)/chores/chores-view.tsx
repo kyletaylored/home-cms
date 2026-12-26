@@ -16,8 +16,16 @@ import { ChoreCard as ChoreCardView, ChoreGroupHeader } from "@/components/chore
 import { EmptyState } from "@/components/empty-state";
 import { formatCents, formatPoints } from "@/lib/format-currency";
 import { useUnits } from "@/lib/units/units-context";
-import type { Chore, FamilyMember } from "@/lib/db/schema";
+import type { Chore } from "@/lib/db/schema";
 import { useReliableRefresh } from "@/lib/use-reliable-refresh";
+
+export interface ChoreMember {
+  id: string;
+  name: string;
+  avatarColor: string | null;
+  /** Has their own login, so only they or a manager can undo what they did. */
+  hasLogin: boolean;
+}
 
 interface ChoreItem {
   chore: Chore;
@@ -33,7 +41,7 @@ interface ChoreItem {
   rotationMembers?: string[];
 }
 
-function rotationMetaLabel(item: ChoreItem, members: FamilyMember[]): string | null {
+function rotationMetaLabel(item: ChoreItem, members: ChoreMember[]): string | null {
   if (!item.rotationMode || item.rotationMode === "none") return null;
   const order = item.rotationMembers ?? [];
   if (order.length < 2 || !item.currentTurnMemberId) return null;
@@ -99,7 +107,7 @@ export function ChoresView({
   canManage = false,
 }: {
   items: ChoreItem[];
-  members: FamilyMember[];
+  members: ChoreMember[];
   currentMemberId?: string | null;
   canManage?: boolean;
 }) {
@@ -137,7 +145,7 @@ export function ChoresView({
     if (!item.completedByMemberId) return false;
     if (item.completedByMemberId === currentMemberId) return true;
     const owner = members.find((m) => m.id === item.completedByMemberId);
-    return owner ? owner.userId === null : false;
+    return owner ? !owner.hasLogin : false;
   }
 
   async function undoCompletion(choreId: string, completionId: string, choreName: string) {

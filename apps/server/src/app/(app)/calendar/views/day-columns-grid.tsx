@@ -20,7 +20,7 @@ export function DayColumnsGrid({
   items: UnifiedCalendarItem[];
   members: CalendarMember[];
   today: string;
-  onAddEvent: (date: string) => void;
+  onAddEvent?: (date: string) => void;
   onSelectEvent?: (eventId: string) => void;
   className?: string;
 }) {

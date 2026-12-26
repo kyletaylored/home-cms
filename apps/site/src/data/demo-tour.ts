@@ -104,7 +104,7 @@ export const TOUR: TourStep[] = [
     id: "kitchen-screen",
     label: "Kitchen screen",
     title: "Put it on the wall",
-    text: "Open one address on a spare tablet and it becomes the family screen, with a shorter menu that leaves out Settings. Give it a login of its own that isn't an admin.",
+    text: "Scan a code with a spare tablet and it becomes the family screen, with a shorter menu that leaves out Settings. Nobody signs in on it, and you can remove it from your phone.",
     look: ["You choose what the Home screen shows"],
     screen: "kiosk",
     alt: "The Home screen on a tablet, with today's plans, chores due and the time.",
