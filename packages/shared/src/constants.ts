@@ -158,3 +158,8 @@ export const BACKUP_MIN_RETENTION = 1;
 export const BACKUP_MAX_RETENTION = 90;
 export const BACKUP_DEFAULT_RETENTION = 7;
 
+export const DEVICE_STATUSES = ["pending", "paired", "revoked", "expired"] as const;
+export type DeviceStatus = (typeof DEVICE_STATUSES)[number];
+export const DEVICE_PAIRING_CODE_LENGTH = 6;
+export const DEVICE_PAIRING_TTL_MINUTES = 10;
+

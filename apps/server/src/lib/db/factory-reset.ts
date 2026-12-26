@@ -18,6 +18,8 @@ import {
   shoppingListChecks,
   settings,
   scheduledJobs,
+  devices,
+  devicePairingCodes,
   DEFAULT_SETTINGS,
 } from "./schema";
 import { backfillAdminFamilyMembers } from "./backfill";
@@ -74,6 +76,8 @@ export async function factoryResetDataOnly(): Promise<void> {
 // back to a first-boot install. The next page load lands on /setup.
 export async function factoryResetFull(): Promise<void> {
   await wipeHouseholdData();
+  await db.delete(devicePairingCodes);
+  await db.delete(devices);
   await db.delete(refreshTokens);
   await db.delete(users);
   await db.delete(scheduledJobs);

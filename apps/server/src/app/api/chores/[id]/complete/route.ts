@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { CreateChoreCompletionSchema } from "@home-cms/shared";
-import { requireAuth } from "@/lib/auth/middleware";
+import { requireAuthOrDevice } from "@/lib/auth/middleware";
 import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments, choreCompletions, familyMembers, users } from "@/lib/db/schema";
@@ -16,7 +16,7 @@ import { ErrorCodes } from "@/lib/api/errors";
 // chore. Only spending from the bank (redeem/payout) is PIN-gated.
 export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const authResult = await requireAuth(request);
+  const authResult = await requireAuthOrDevice(request);
   if (authResult instanceof Response) return authResult;
 
   const chore = await db.query.chores.findFirst({ where: eq(chores.id, params.id) });
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
 
   const body = await request.json().catch(() => null);
   const parsed = CreateChoreCompletionSchema.safeParse(body);
-  if (!parsed.success) {
+  if (!parsed.success || !parsed.data.memberId.trim()) {
     return err(ErrorCodes.VALIDATION_ERROR, "Invalid completion request", 400);
   }
 

@@ -5,7 +5,7 @@ import { NutritionPanel } from "@/components/nutrition-panel";
 import { PlannerActions } from "./planner-actions";
 import { addWeeks, formatWeekRange } from "@/lib/date";
 import { householdToday, householdWeekStart } from "@/lib/date-household";
-import { requireUser } from "@/lib/auth/session";
+import { requireUserOrDevice } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import { mealPlans, mealPlanEntries, recipes } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -14,6 +14,7 @@ import { serializeRecipe } from "@/lib/recipes/serialize";
 import type { MealSlot, MealEntryKind } from "@home-cms/shared";
 import { PageBody } from "@/components/page-body";
 import { PageHeader } from "@/components/page-header";
+import { EmptyState } from "@/components/empty-state";
 
 export default async function PlannerPage(
   props: {
@@ -21,20 +22,22 @@ export default async function PlannerPage(
   }
 ) {
   const searchParams = await props.searchParams;
-  const user = await requireUser();
+  const actor = await requireUserOrDevice();
   const weekStart = searchParams.week ?? (await householdWeekStart());
 
   let plan = await db.query.mealPlans.findFirst({ where: eq(mealPlans.weekStart, weekStart) });
-  if (!plan) {
+  if (!plan && actor.kind === "user") {
     const newPlanId = randomUUID();
-    await db.insert(mealPlans).values({ id: newPlanId, weekStart, createdBy: user.id, notes: null });
+    await db.insert(mealPlans).values({ id: newPlanId, weekStart, createdBy: actor.user.id, notes: null });
     plan = await db.query.mealPlans.findFirst({ where: eq(mealPlans.id, newPlanId) });
   }
 
-  const rawEntries = await db
-    .select()
-    .from(mealPlanEntries)
-    .where(eq(mealPlanEntries.planId, plan!.id));
+  const rawEntries = plan
+    ? await db
+        .select()
+        .from(mealPlanEntries)
+        .where(eq(mealPlanEntries.planId, plan.id))
+    : [];
 
   const entries = await Promise.all(
     rawEntries.map(async (entry) => {
@@ -83,14 +86,18 @@ export default async function PlannerPage(
                 <ChevronRight className="h-4 w-4" />
               </Link>
             </div>
-            <PlannerActions planId={plan!.id} weekStart={weekStart} entries={entries} />
+            {plan && <PlannerActions planId={plan.id} weekStart={weekStart} entries={entries} />}
           </div>
         }
       />
 
       <NutritionPanel weekStart={weekStart} />
 
-      <PlannerGrid planId={plan!.id} weekStart={weekStart} today={await householdToday()} entries={entries} />
+      {plan ? (
+        <PlannerGrid planId={plan.id} weekStart={weekStart} today={await householdToday()} entries={entries} />
+      ) : (
+        <EmptyState title="No meal plan for this week yet" />
+      )}
     </PageBody>
   );
 }

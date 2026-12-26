@@ -1,6 +1,6 @@
 import { type NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
-import { requireAuth } from "@/lib/auth/middleware";
+import { requireAuthOrDevice } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { dashboardLayouts, dashboardLayoutWidgets, dashboardWidgetDefinitions } from "@/lib/db/schema";
 import { resolveMemberId } from "@/lib/dashboard/layoutHelpers";
@@ -12,7 +12,7 @@ import { ok } from "@/lib/api/response";
 // client can compute which widget types aren't on the layout yet (for the
 // "Add widget" picker) without a second request.
 export async function GET(request: NextRequest) {
-  const authResult = await requireAuth(request);
+  const authResult = await requireAuthOrDevice(request);
   if (authResult instanceof Response) return authResult;
 
   const definitions = await db.select().from(dashboardWidgetDefinitions);
@@ -22,6 +22,8 @@ export async function GET(request: NextRequest) {
     defaultWidthCols: d.defaultWidthCols,
     defaultHeightRows: d.defaultHeightRows,
   }));
+
+  if (authResult.kind === "device") return ok({ widgets: [], catalog });
 
   const memberId = await resolveMemberId(authResult.user.id);
   if (!memberId) return ok({ widgets: [], catalog });

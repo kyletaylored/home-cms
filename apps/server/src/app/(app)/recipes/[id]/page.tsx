@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { NEED_TO_BUY_CATEGORIES } from "@home-cms/shared";
 import { hasRole } from "@/lib/auth/rbac";
-import { requireUser } from "@/lib/auth/session";
+import { requireUserOrDevice } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import {
   recipes as recipesTable,
@@ -40,8 +40,8 @@ function parseSteps(instructions: string | null): string[] {
 
 export default async function RecipeDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const user = await requireUser();
-  const canManage = hasRole(user, "family_manager");
+  const actor = await requireUserOrDevice();
+  const canManage = actor.kind === "user" && hasRole(actor.user, "family_manager");
 
   const recipe = await db.query.recipes.findFirst({ where: eq(recipesTable.id, params.id) });
   if (!recipe) notFound();

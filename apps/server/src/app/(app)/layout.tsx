@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
-import { requireUser } from "@/lib/auth/session";
+import { requireUserOrDevice } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
 import { getSetting } from "@/lib/db/settings";
 import { db } from "@/lib/db/client";
@@ -17,14 +17,19 @@ import { NotificationBell } from "./notification-bell";
 type NavOrientation = "auto" | "vertical" | "horizontal";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireUser();
+  const actor = await requireUserOrDevice();
   const householdName = (await getSetting(SETTING_KEYS.HOUSEHOLD_NAME)) ?? "Our Family";
-  const avatarSrc = resolveAvatarSrc(user);
-  const isAdmin = hasRole(user, "admin");
-  const isKiosk = (await cookies()).get("kiosk_mode")?.value === "1";
+  const isDevice = actor.kind === "device";
+  const avatarSrc = actor.kind === "user" ? resolveAvatarSrc(actor.user) : null;
+  const userName = actor.kind === "user" ? actor.user.name : actor.device.name;
+  const isAdmin = actor.kind === "user" && hasRole(actor.user, "admin");
+  const isKiosk = isDevice || (await cookies()).get("kiosk_mode")?.value === "1";
   const units = await getUnitsPreferences();
 
-  const member = await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, user.id) });
+  const member =
+    actor.kind === "user"
+      ? await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, actor.user.id) })
+      : null;
   const pref = member
     ? await db.query.uiPreferences.findFirst({ where: eq(uiPreferences.memberId, member.id) })
     : null;
@@ -58,10 +63,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="flex min-w-0 flex-1 flex-col">
           <AppHeader
             householdName={householdName}
-            userName={user.name}
+            userName={userName}
             avatarSrc={avatarSrc}
             logout={isKiosk ? undefined : <LogoutButton />}
-            notifications={<NotificationBell />}
+            notifications={isDevice ? undefined : <NotificationBell />}
           />
           <main className="flex-1 bg-background p-4 md:p-8">{children}</main>
           <BottomNavBar className={bottomBarClass} isAdmin={isAdmin} kiosk={isKiosk} />

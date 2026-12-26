@@ -727,6 +727,42 @@ export const scheduledJobs = sqliteTable("scheduled_jobs", {
   updatedAt: text("updated_at").default(sql`(datetime('now'))`),
 });
 
+// Paired kitchen screens / wall-mounted tablets. Only the SHA-256 hash of
+// the long-lived device cookie token is stored; null while awaiting pairing
+// or after revocation.
+export const devices = sqliteTable("devices", {
+  id: text("id").primaryKey(), // uuid
+  name: text("name").notNull(),
+  tokenHash: text("token_hash").unique(), // SHA-256 hex; nullable while pending or revoked
+  addedByMemberId: text("added_by_member_id").references(() => familyMembers.id, {
+    onDelete: "set null",
+  }),
+  lastSeenAt: text("last_seen_at"), // ISO datetime, UTC
+  revokedAt: text("revoked_at"), // ISO datetime, UTC
+  createdAt: text("created_at").default(sql`(datetime('now'))`),
+});
+
+// Short-lived, single-use pairing credentials (6-char Crockford Base32 code
+// and random link token). Both are stored only as SHA-256 hashes; consumedAt
+// is set atomically inside a transaction on the first successful pair.
+export const devicePairingCodes = sqliteTable(
+  "device_pairing_codes",
+  {
+    id: text("id").primaryKey(), // uuid
+    deviceId: text("device_id")
+      .notNull()
+      .references(() => devices.id, { onDelete: "cascade" }),
+    codeHash: text("code_hash").notNull().unique(), // SHA-256 hex of normalized 6-char code
+    linkTokenHash: text("link_token_hash").notNull().unique(), // SHA-256 hex of random link token
+    expiresAt: text("expires_at").notNull(), // ISO datetime, createdAt + 10 min
+    consumedAt: text("consumed_at"), // nullable ISO datetime
+    createdAt: text("created_at").default(sql`(datetime('now'))`),
+  },
+  (table) => ({
+    deviceIdx: index("device_pairing_codes_device_idx").on(table.deviceId),
+  }),
+);
+
 export type User = typeof users.$inferSelect;
 export type Recipe = typeof recipes.$inferSelect;
 export type NewRecipe = typeof recipes.$inferInsert;
@@ -762,6 +798,8 @@ export type List = typeof lists.$inferSelect;
 export type ListItem = typeof listItems.$inferSelect;
 export type ShoppingListCheck = typeof shoppingListChecks.$inferSelect;
 export type ScheduledJobRow = typeof scheduledJobs.$inferSelect;
+export type Device = typeof devices.$inferSelect;
+export type DevicePairingCode = typeof devicePairingCodes.$inferSelect;
 
 export const SETTING_KEYS = {
   HOUSEHOLD_NAME: "household_name",

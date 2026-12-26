@@ -2,14 +2,14 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { SetShoppingCheckSchema } from "@home-cms/shared";
-import { requireAuth } from "@/lib/auth/middleware";
+import { requireAuthOrDevice } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { familyMembers, ingredientCatalog, shoppingListChecks } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
 export async function PUT(request: NextRequest) {
-  const authResult = await requireAuth(request);
+  const authResult = await requireAuthOrDevice(request);
   if (authResult instanceof Response) return authResult;
 
   const body = await request.json().catch(() => null);
@@ -46,11 +46,15 @@ export async function PUT(request: NextRequest) {
     });
   }
 
-  const member = await db.query.familyMembers.findFirst({
-    where: eq(familyMembers.userId, authResult.user.id),
-    columns: { id: true },
-  });
-  const checkedByMemberId = member?.id ?? null;
+  const checkedByMemberId =
+    authResult.kind === "user"
+      ? ((
+          await db.query.familyMembers.findFirst({
+            where: eq(familyMembers.userId, authResult.user.id),
+            columns: { id: true },
+          })
+        )?.id ?? null)
+      : null;
   const checkedAt = new Date().toISOString();
 
   await db

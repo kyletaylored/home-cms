@@ -76,6 +76,7 @@ export function SettingsForm({
   aiKeysConfigured,
   initialNavOrientation,
   otelStatus,
+  screensSection,
   backupsSection,
   scheduledJobsSection,
   updatesSection,
@@ -86,6 +87,7 @@ export function SettingsForm({
   aiKeysConfigured: Record<AiProvider, boolean>;
   initialNavOrientation: "auto" | "vertical" | "horizontal";
   otelStatus: OtelStatus;
+  screensSection?: React.ReactNode;
   backupsSection?: React.ReactNode;
   scheduledJobsSection?: React.ReactNode;
   updatesSection?: React.ReactNode;
@@ -422,18 +424,20 @@ export function SettingsForm({
     }
   }
 
+  const hasScreens = Boolean(screensSection);
   const hasBackups = Boolean(backupsSection);
   const hasScheduledJobs = Boolean(scheduledJobsSection);
   const hasUpdates = Boolean(updatesSection);
   const visibleSections = useMemo(
     () =>
       SETTINGS_SECTIONS.filter((section) => {
+        if (section.id === "screens") return hasScreens;
         if (section.id === "backups") return hasBackups;
         if (section.id === "scheduled-jobs") return hasScheduledJobs;
         if (section.id === "updates") return hasUpdates;
         return true;
       }),
-    [hasBackups, hasScheduledJobs, hasUpdates],
+    [hasScreens, hasBackups, hasScheduledJobs, hasUpdates],
   );
 
   return (
@@ -451,6 +455,8 @@ export function SettingsForm({
           </Button>
         </Link>
       </SettingsSection>
+
+      {screensSection}
 
       <SettingsSection id="navigation" title="Navigation layout">
         <p className="text-sm text-muted-foreground">

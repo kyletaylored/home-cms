@@ -15,6 +15,7 @@ import {
   BACKUP_FREQUENCIES,
   BACKUP_MIN_RETENTION,
   BACKUP_MAX_RETENTION,
+  DEVICE_STATUSES,
 } from "./constants";
 
 // Auth
@@ -1024,6 +1025,53 @@ export const UpdateStatusSchema = z.object({
 export const UpdateCheckRunResponseSchema = z.object({
   job: ScheduledJobSchema,
   status: UpdateStatusSchema,
+});
+
+// Paired kitchen screens / devices
+export const DeviceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  addedByMemberId: z.string().nullable(),
+  addedByName: z.string().nullable().optional(),
+  lastSeenAt: z.string().nullable(),
+  createdAt: z.string().nullable(),
+  revokedAt: z.string().nullable(),
+  status: z.enum(DEVICE_STATUSES),
+  pendingExpiresAt: z.string().nullable().optional(),
+});
+
+export const CreateDeviceSchema = z.object({
+  name: z.string().trim().min(1, "Enter a name for this screen").max(80, "Use 80 characters or fewer"),
+});
+
+export const CreateDeviceResponseSchema = z.object({
+  device: DeviceSchema,
+  code: z.string(),
+  setupUrl: z.string(),
+  expiresAt: z.string(),
+});
+
+export const PairDeviceSchema = z
+  .object({
+    code: z.string().trim().min(1).max(32).optional(),
+    token: z.string().trim().min(1).max(256).optional(),
+  })
+  .refine((data) => Boolean(data.code) || Boolean(data.token), {
+    message: "Enter a setup code or open a setup link",
+  });
+
+export const PairedDeviceSchema = z.object({
+  device: z.object({
+    id: z.string(),
+    name: z.string(),
+    lastSeenAt: z.string().nullable(),
+    createdAt: z.string().nullable(),
+  }),
+});
+
+export const RevokeDeviceResponseSchema = z.object({
+  id: z.string(),
+  revokedAt: z.string(),
 });
 
 // Pagination

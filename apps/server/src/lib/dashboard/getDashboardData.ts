@@ -30,20 +30,26 @@ export interface DashboardData {
 // Shared by /dashboard and any page rendered for a signed-in member with
 // kiosk mode on (kiosk mode reuses the same route, just with a trimmed nav
 // — see app/(app)/layout.tsx — rather than a separate dashboard-only page).
-export async function getDashboardData(userId: string): Promise<DashboardData> {
-  const member = await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, userId) });
+export async function getDashboardData(userId: string | null): Promise<DashboardData> {
+  const member = userId
+    ? await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, userId) })
+    : undefined;
 
-  const widgets = member
-    ? await (async () => {
-        const layout = await db.query.dashboardLayouts.findFirst({
-          where: eq(dashboardLayouts.memberId, member.id),
-        });
-        if (!layout) return [];
-        return db.query.dashboardLayoutWidgets.findMany({
-          where: eq(dashboardLayoutWidgets.layoutId, layout.id),
-          orderBy: (w, { asc }) => asc(w.sortOrder),
-        });
-      })()
+  const layout = member
+    ? await db.query.dashboardLayouts.findFirst({
+        where: eq(dashboardLayouts.memberId, member.id),
+      })
+    : !userId
+      ? await db.query.dashboardLayouts.findFirst({
+          where: eq(dashboardLayouts.isActive, 1),
+        })
+      : undefined;
+
+  const widgets = layout
+    ? await db.query.dashboardLayoutWidgets.findMany({
+        where: eq(dashboardLayoutWidgets.layoutId, layout.id),
+        orderBy: (w, { asc }) => asc(w.sortOrder),
+      })
     : [];
 
   const definitions = await db.select().from(dashboardWidgetDefinitions);

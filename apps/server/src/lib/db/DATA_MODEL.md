@@ -50,6 +50,15 @@ a first-class design concern" section for the process to follow.
 - **`refresh_tokens`** / **`password_reset_tokens`** — session/reset-flow support for `users`.
   Reset tokens are stored hashed (SHA-256) unlike refresh tokens, since reset links sit in email
   inboxes indefinitely and a DB leak alone shouldn't be enough to replay one.
+- **`devices`** / **`device_pairing_codes`** — paired kitchen screens / wall-mounted tablets that
+  operate in kiosk mode without a user login. `devices` stores only the SHA-256 `tokenHash` (null
+  while pending or after revocation), `addedByMemberId` → `family_members.id` (`ON DELETE SET NULL`),
+  `lastSeenAt`, `revokedAt`, and `createdAt`. `device_pairing_codes` stores short-lived (10-minute),
+  single-use pairing credentials referencing `devices.id` (`ON DELETE CASCADE`) as SHA-256 hashes of
+  the normalized 6-character Crockford Base32 code (`codeHash`) and random link token (`linkTokenHash`);
+  `consumedAt` is set atomically on first use. Devices are denied by default on `requireAuth` and
+  only permitted on explicitly opted-in everyday screen routes via `requireAuthOrDevice`.
+  Cleared by `factoryResetFull()`.
 
 ## Recipes
 

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { and, gte, lte, eq } from "drizzle-orm";
 import { CreateCalendarEventSchema } from "@home-cms/shared";
-import { requireAuth } from "@/lib/auth/middleware";
+import { requireAuth, requireAuthOrDevice } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { calendarEvents, familyMembers } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
@@ -13,7 +13,7 @@ import { ErrorCodes } from "@/lib/api/errors";
 // authenticated user, matching meal_plan_entries — a family calendar event
 // is inherently collaborative, same as a planned dinner.
 export async function GET(request: NextRequest) {
-  const authResult = await requireAuth(request);
+  const authResult = await requireAuthOrDevice(request);
   if (authResult instanceof Response) return authResult;
 
   const url = new URL(request.url);

@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { requireAuth } from "@/lib/auth/middleware";
+import { requireAuthOrDevice } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { familyMembers } from "@/lib/db/schema";
 import { getChoreBoard } from "@/lib/chores/getChoreBoard";
@@ -9,7 +9,7 @@ import { ok } from "@/lib/api/response";
 // due-today + completion-status computation the web page gets for free as
 // a Server Component — this is that, over the wire.
 export async function GET(request: NextRequest) {
-  const authResult = await requireAuth(request);
+  const authResult = await requireAuthOrDevice(request);
   if (authResult instanceof Response) return authResult;
 
   const [items, members] = await Promise.all([getChoreBoard(), db.select().from(familyMembers)]);
