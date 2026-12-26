@@ -4,6 +4,7 @@ import { UpdateCalendarEventSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { calendarEvents } from "@/lib/db/schema";
+import { toApiEvent } from "@/lib/calendar/eventContent";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
 
   const event = await db.query.calendarEvents.findFirst({ where: eq(calendarEvents.id, params.id) });
   if (!event || event.deletedAt) return err(ErrorCodes.NOT_FOUND, "Event not found", 404);
-  return ok(event);
+  return ok(toApiEvent(event));
 }
 
 export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -37,7 +38,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
     .where(eq(calendarEvents.id, params.id));
 
   const updated = await db.query.calendarEvents.findFirst({ where: eq(calendarEvents.id, params.id) });
-  return ok(updated);
+  return ok(updated && toApiEvent(updated));
 }
 
 export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {

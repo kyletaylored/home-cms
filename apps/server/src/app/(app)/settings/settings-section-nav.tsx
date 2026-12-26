@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export interface SettingsNavItem {
@@ -18,6 +18,7 @@ export const SETTINGS_SECTIONS: readonly SettingsNavItem[] = [
   { id: "ai-providers", label: "AI providers" },
   { id: "pexels", label: "Recipe photos" },
   { id: "google-oauth", label: "Google OAuth" },
+  { id: "google-calendar", label: "Google Calendar" },
   { id: "email", label: "Email" },
   { id: "observability", label: "Observability" },
   { id: "custom-code", label: "Custom code" },
@@ -47,6 +48,7 @@ export function SettingsSectionNav({
   className?: string;
 }) {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? "");
+  const navRef = useRef<HTMLElement>(null);
   const sectionIdsKey = sections.map((section) => section.id).join(",");
 
   useEffect(() => {
@@ -142,6 +144,18 @@ export function SettingsSectionNav({
     };
   }, [sectionIdsKey]);
 
+  // The menu scrolls by itself when the window is too short for it. Not scrollIntoView, which would stop the page's own
+  // smooth scroll to a section.
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = nav?.querySelector("[aria-current]");
+    if (!nav || !link) return;
+    const box = nav.getBoundingClientRect();
+    const linkBox = link.getBoundingClientRect();
+    if (linkBox.top < box.top) nav.scrollTop -= box.top - linkBox.top;
+    else if (linkBox.bottom > box.bottom) nav.scrollTop += linkBox.bottom - box.bottom;
+  }, [activeId]);
+
   function handleClick(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
     const target = typeof document !== "undefined" ? document.getElementById(id) : null;
     if (!target) return;
@@ -165,9 +179,11 @@ export function SettingsSectionNav({
 
   return (
     <nav
+      ref={navRef}
       aria-label="Settings sections"
       className={cn(
-        "min-w-0 lg:sticky lg:top-6 lg:w-48 lg:shrink-0 lg:self-start",
+        // The padding, taken back by the margin, leaves room for the focus ring.
+        "min-w-0 lg:sticky lg:top-5 lg:-m-1 lg:max-h-[calc(100dvh-2.5rem)] lg:w-50 lg:shrink-0 lg:self-start lg:overflow-y-auto lg:p-1",
         className,
       )}
     >

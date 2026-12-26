@@ -1,5 +1,6 @@
 import type { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
+import { CalendarSyncSettingsRequestSchema } from "@home-cms/shared";
 import {
   bearerAuth,
   bearerOrScreen,
@@ -482,7 +483,8 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
       "endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, " +
       "pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a " +
       "valid IANA time zone name, or when `custom_code` is longer than 50,000 characters. `custom_code` is HTML, scripts " +
-      "included, that the web app adds to its pages for everyone in the household.",
+      "included, that the web app adds to its pages for everyone in the household. A new `household_timezone` also moves synced " +
+      "calendar events to that clock, so it is refused with 409 while a calendar sync runs.",
     security: bearerAuth,
     request: { body: jsonBody(Schemas.UpdateSettings) },
     responses: {
@@ -490,6 +492,7 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
       400: commonErrors[400],
       401: commonErrors[401],
       403: commonErrors[403],
+      409: errorResponse("CONFLICT: the time zone can't change while the calendar syncs"),
     },
   });
 
@@ -618,6 +621,32 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
       400: commonErrors[400],
       401: commonErrors[401],
       403: commonErrors[403],
+    },
+  });
+
+  registry.registerPath({
+    method: "put",
+    path: "/settings/calendar-sync",
+    tags: ["Settings"],
+    summary: "Turn two-way Google Calendar sync on or off (admin only)",
+    description:
+      "Turning it on needs `calendarId`, one of the signed-in admin's own calendars from GET /calendar/list, and makes " +
+      "that admin's Google account the one sync uses. Choosing another calendar than last time removes the events that " +
+      "came from the old one from Home CMS, and leaves Google as it is. Turning it off keeps every event. The " +
+      "`calendar-sync` job does the syncing: call POST /jobs/calendar-sync/run to start it right away.",
+    security: bearerAuth,
+    request: { body: jsonBody(CalendarSyncSettingsRequestSchema) },
+    responses: {
+      200: jsonResponse(
+        z.object({ enabled: z.boolean(), calendarId: z.string().nullable(), ownerName: z.string().nullable() }),
+        "The settings now in use",
+      ),
+      400: errorResponse(
+        "VALIDATION_ERROR (no calendarId, or a calendar this admin can't change) or CALENDAR_ERROR (Google isn't connected, or refused the request)",
+      ),
+      401: commonErrors[401],
+      403: commonErrors[403],
+      409: errorResponse("CONFLICT: a sync is running now"),
     },
   });
 

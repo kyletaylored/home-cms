@@ -5,6 +5,7 @@ import { CreateCalendarEventSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { calendarEvents, familyMembers } from "@/lib/db/schema";
+import { toApiEvent } from "@/lib/calendar/eventContent";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
     ? await db.select().from(calendarEvents).where(and(...conditions))
     : await db.select().from(calendarEvents);
 
-  return ok(events.filter((e) => !e.deletedAt));
+  return ok(events.filter((e) => !e.deletedAt).map(toApiEvent));
 }
 
 export async function POST(request: NextRequest) {
@@ -58,7 +59,8 @@ export async function POST(request: NextRequest) {
     createdByMemberId: creatorMember?.id ?? null,
     assignedMemberId: parsed.data.assignedMemberId ?? null,
   };
-  await db.insert(calendarEvents).values(event);
+  // Set here because SQLite's own default only has seconds, and calendar sync compares it with Google's.
+  await db.insert(calendarEvents).values({ ...event, updatedAt: new Date().toISOString() });
 
   return ok(event, 201);
 }

@@ -3,6 +3,8 @@ import { db } from "@/lib/db/client";
 import { users, mealPlans, mealPlanEntries, recipes } from "@/lib/db/schema";
 import { getSetting } from "@/lib/db/settings";
 import { SETTING_KEYS } from "@/lib/db/schema";
+import { isValidTimeZone } from "@/lib/timezone";
+import { homeCmsId } from "@/lib/calendar/eventContent";
 import { getGoogleOAuthCredentials } from "@/lib/auth/google-oauth-settings";
 import { aggregateShoppingList } from "@/lib/shopping/aggregate";
 
@@ -39,6 +41,7 @@ export async function getAccessTokenForUser(userId: string): Promise<string> {
   return json.access_token as string;
 }
 
+/** Household wall-clock times, without an offset. Send them to Google with the household's time zone. */
 export function computeEventTimes(
   weekStart: string,
   dayOfWeek: number,
@@ -52,7 +55,8 @@ export function computeEventTimes(
 
   const endDate = new Date(startDate.getTime() + Math.max(durationMinutes, 30) * 60_000);
 
-  return { start: startDate.toISOString(), end: endDate.toISOString() };
+  const wallTime = (date: Date) => date.toISOString().slice(0, 19);
+  return { start: wallTime(startDate), end: wallTime(endDate) };
 }
 
 export async function syncWeekToCalendar(
@@ -61,11 +65,13 @@ export async function syncWeekToCalendar(
 ): Promise<{ synced: number; failed: number }> {
   const accessToken = await getAccessTokenForUser(userId);
 
-  const [calendarId, mealTime, reminderMinsRaw] = await Promise.all([
+  const [calendarId, mealTime, reminderMinsRaw, householdZone] = await Promise.all([
     getSetting(SETTING_KEYS.GCAL_CALENDAR_ID),
     getSetting(SETTING_KEYS.GCAL_MEAL_TIME),
     getSetting(SETTING_KEYS.GCAL_PREP_REMINDER_MINS),
+    getSetting(SETTING_KEYS.HOUSEHOLD_TIMEZONE),
   ]);
+  const timeZone = householdZone && isValidTimeZone(householdZone) ? householdZone : "UTC";
   const reminderMins = Number(reminderMinsRaw ?? "30");
 
   const plan = await db.query.mealPlans.findFirst({ where: eq(mealPlans.weekStart, weekStart) });
@@ -101,12 +107,14 @@ export async function syncWeekToCalendar(
       const eventBody = {
         summary: recipe.name,
         description: `Complexity: ${recipe.complexity ?? "?"}/5 · Prep: ${recipe.prepMinutes ?? 0}min · Cook: ${recipe.cookMinutes ?? 0}min\n\nIngredients to buy:\n${needToBuyList}`,
-        start: { dateTime: start, timeZone: "UTC" },
-        end: { dateTime: end, timeZone: "UTC" },
+        start: { dateTime: start, timeZone },
+        end: { dateTime: end, timeZone },
         reminders: {
           useDefault: false,
           overrides: [{ method: "popup", minutes: reminderMins }],
         },
+        // Two-way sync recognises the event by this, and doesn't add the meal a second time.
+        extendedProperties: { private: { homeCmsId: homeCmsId({ sourceType: "meal_plan_entry", sourceId: entry.id }) } },
       };
 
       const url = entry.gcalEventId

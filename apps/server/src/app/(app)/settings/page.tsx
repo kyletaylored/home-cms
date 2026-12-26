@@ -6,7 +6,7 @@ import { db } from "@/lib/db/client";
 import { settings as settingsTable, SETTING_KEYS, familyMembers, uiPreferences } from "@/lib/db/schema";
 import { getGoogleOAuthSource } from "@/lib/auth/google-oauth-settings";
 import { isSmtpConfigured } from "@/lib/email/smtp-settings";
-import { getSyncOwnerId } from "@/lib/calendar/syncEngine";
+import { getCalendarSyncSettings } from "@/lib/calendar/syncSettings";
 import { listJobs } from "@/lib/jobs/runner";
 import { listDevices } from "@/lib/auth/devices";
 import { getBackupOverview } from "@/lib/backups/backup";
@@ -15,6 +15,7 @@ import { isCustomCodeDisabled } from "@/lib/custom-code";
 import { DEFAULT_SERVICE_NAME, isOtelEnabled } from "@/lib/telemetry/config";
 import { PageHeader } from "@/components/page-header";
 import { SettingsForm } from "./settings-form";
+import { CalendarSyncSection } from "./calendar-sync-section";
 import { ScreensSection } from "./screens-section";
 import { BackupsSection } from "./backups-section";
 import { ScheduledJobsSection } from "./scheduled-jobs-section";
@@ -68,7 +69,8 @@ export default async function SettingsPage() {
     : null;
   const devices = await listDevices();
   const scheduledJobs = await listJobs();
-  const syncOwnerId = await getSyncOwnerId();
+  const calendarSync = await getCalendarSyncSettings();
+  const googleOAuthSource = await getGoogleOAuthSource();
   const backupOverview = await getBackupOverview();
   const updateStatus = await getUpdateStatus();
   const hour12 = (settingsMap[SETTING_KEYS.TIME_FORMAT] || "12h") !== "24h";
@@ -80,7 +82,7 @@ export default async function SettingsPage() {
 
       <SettingsForm
         initial={settingsMap}
-        googleOAuthSource={await getGoogleOAuthSource()}
+        googleOAuthSource={googleOAuthSource}
         smtpConfigured={await isSmtpConfigured()}
         aiKeysConfigured={aiKeysConfigured}
         initialNavOrientation={
@@ -96,13 +98,26 @@ export default async function SettingsPage() {
         screensSection={
           <ScreensSection initialDevices={devices} timeZone={timeZone} hour12={hour12} />
         }
+        calendarSyncSection={
+          <CalendarSyncSection
+            oauthConfigured={googleOAuthSource !== "none"}
+            connected={Boolean(user.googleRefreshToken)}
+            timeZoneIsDefault={timeZone === "UTC"}
+            initial={{
+              enabled: calendarSync.enabled,
+              calendarId: calendarSync.calendarId,
+              ownerName: calendarSync.ownerName,
+              isOwner: calendarSync.ownerId === user.id,
+            }}
+          />
+        }
         customCodeDisabled={isCustomCodeDisabled()}
         backupsSection={<BackupsSection initialOverview={backupOverview} hour12={hour12} />}
         scheduledJobsSection={
           <ScheduledJobsSection
             initialJobs={scheduledJobs}
             hour12={hour12}
-            ownsCalendarSync={syncOwnerId === null || syncOwnerId === user.id}
+            ownsCalendarSync={calendarSync.ownerId === null || calendarSync.ownerId === user.id}
           />
         }
         updatesSection={

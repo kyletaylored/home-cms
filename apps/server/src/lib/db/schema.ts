@@ -436,7 +436,9 @@ export const calendarEvents = sqliteTable(
       onDelete: "set null",
     }),
     googleEventId: text("google_event_id"), // null until first pushed, or set when pulled from Google
-    googleUpdatedAt: text("google_updated_at"), // Google's own "updated" timestamp as of the last pull — the conflict-check comparator
+    googleUpdatedAt: text("google_updated_at"), // Google's own "updated" timestamp of the version we last read or wrote; the same one again is no news
+    googleSnapshot: text("google_snapshot"), // JSON of the version Google and Home CMS last agreed on (lib/calendar/eventContent.ts): a side that differs from it has changed
+    fromGoogle: integer("from_google").notNull().default(0), // 1 when the event was made in Google, not here
     deletedAt: text("deleted_at"), // soft delete — distinguishes a Google-side cancellation / pending local delete from "never existed" during conflict resolution
     updatedAt: text("updated_at").default(sql`(datetime('now'))`),
     createdAt: text("created_at").default(sql`(datetime('now'))`),
@@ -483,10 +485,10 @@ export const googleCalendarSyncState = sqliteTable(
     ownerUserId: text("owner_user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    googleCalendarId: text("google_calendar_id").notNull(), // matches settings.GCAL_CALENDAR_ID as of the last link
+    googleCalendarId: text("google_calendar_id").notNull(), // settings.GCAL_SYNC_CALENDAR_ID while sync is on
     syncToken: text("sync_token"), // Google's incremental cursor; null forces a full sync
     lastPolledAt: text("last_polled_at"),
-    lastFullSyncAt: text("last_full_sync_at"), // set whenever syncToken had to be rebuilt (410 Gone) — separate from lastPolledAt so repeated forced-full-syncs are visible for diagnosis
+    lastFullSyncAt: text("last_full_sync_at"), // last read of the whole window: once a day, and when Google no longer takes the syncToken (410 Gone)
     createdAt: text("created_at").default(sql`(datetime('now'))`),
   },
   (table) => ({
@@ -805,11 +807,14 @@ export const SETTING_KEYS = {
   COMPLEXITY_WEEKDAY_MAX: "complexity_weekday_max",
   COMPLEXITY_WEEKEND_MAX: "complexity_weekend_max",
   NUTRITION_GOALS: "nutrition_goals",
-  GCAL_ENABLED: "gcal_enabled",
-  GCAL_CALENDAR_ID: "gcal_calendar_id",
+  GCAL_ENABLED: "gcal_enabled", // '1' while two-way sync is on
+  GCAL_SYNC_USER_ID: "gcal_sync_user_id", // whose Google account two-way sync uses: the admin who turned it on
+  GCAL_SYNC_CALENDAR_ID: "gcal_sync_calendar_id", // the calendar two-way sync uses, in that account
+  GCAL_SYNC_TIME_ZONE: "gcal_sync_time_zone", // the household time zone the synced events were last written in
+  GCAL_CALENDAR_ID: "gcal_calendar_id", // where the planner publishes dinners, in the account of whoever publishes
   GCAL_MEAL_TIME: "gcal_meal_time",
   GCAL_PREP_REMINDER_MINS: "gcal_prep_reminder_minutes",
-  HOUSEHOLD_TIMEZONE: "household_timezone", // IANA tz name, e.g. "America/Chicago" — sync.ts hardcoded UTC until this existed
+  HOUSEHOLD_TIMEZONE: "household_timezone", // IANA tz name, e.g. "America/Chicago"
   HOUSEHOLD_LOCATION: "household_location", // US ZIP code (e.g. "60614") — geocoded to lat/lon via Zippopotam.us (no key) for the weather widget's forecast; plain text, no key needed
   UNIT_TEMPERATURE: "unit_temperature", // 'fahrenheit' | 'celsius', default 'fahrenheit'
   UNIT_CURRENCY: "unit_currency", // ISO 4217 code (e.g. "USD"), default 'USD' — passed to Intl.NumberFormat, not a closed enum

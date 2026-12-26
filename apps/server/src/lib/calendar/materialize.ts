@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, gte, lte, inArray } from "drizzle-orm";
+import { and, eq, gte, lte, inArray, isNotNull } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { calendarEvents, mealPlans, mealPlanEntries, recipes, tasks } from "@/lib/db/schema";
+import { calendarEvents, mealPlans, mealPlanEntries, recipes, tasks, SETTING_KEYS } from "@/lib/db/schema";
+import { getSetting } from "@/lib/db/settings";
+import { addDays, dateOnly } from "@/lib/calendar/dateRange";
+import { computeEventTimes } from "@/lib/calendar/sync";
+import { toWallTime } from "@/lib/calendar/wallTime";
 
 // The other half of the calendar_events.sourceType/sourceId contract
 // documented in DATA_MODEL.md: since that pointer has no DB-level FK, every
@@ -20,107 +24,108 @@ export async function deleteMaterializedCalendarEvents(
     .where(and(eq(calendarEvents.sourceType, sourceType), eq(calendarEvents.sourceId, sourceId)));
 }
 
-function addDays(dateStr: string, days: number): string {
-  const d = new Date(`${dateStr}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
+type Projection = {
+  sourceType: "meal_plan_entry" | "task";
+  sourceId: string;
+  title: string;
+  startAt: string;
+  endAt: string;
+};
+
+const DEFAULT_MEAL_TIMES: Record<string, string> = { breakfast: "08:00", lunch: "12:00", snack: "15:00", dinner: "18:30" };
+
+/** Wall-clock arithmetic, so it never moves with the server's time zone. */
+function plusMinutes(wallTime: string, minutes: number): string {
+  return new Date(Date.parse(`${wallTime.slice(0, 19)}Z`) + minutes * 60_000).toISOString().slice(0, 19);
 }
 
-// Ensures meal entries / tasks inside [today, today+windowDays] that don't
-// yet have a calendar_events projection get one — lazily, not for every
-// occurrence that could ever exist (see calendar_events' schema comment).
-// Chores are never materialized here; they're excluded from Google sync
-// entirely per the plan.
-export async function materializeCalendarEvents(windowDays = 60): Promise<{ created: number }> {
-  let created = 0;
-  const today = new Date().toISOString().slice(0, 10);
-  const windowEnd = addDays(today, windowDays);
-
-  // Meals
+async function mealProjections(today: string, windowEnd: string): Promise<Projection[]> {
   const plans = await db
     .select()
     .from(mealPlans)
     .where(and(gte(mealPlans.weekStart, addDays(today, -6)), lte(mealPlans.weekStart, windowEnd)));
-  if (plans.length) {
-    const entries = await db
-      .select()
-      .from(mealPlanEntries)
-      .where(inArray(mealPlanEntries.planId, plans.map((p) => p.id)));
-    const existingProjections = entries.length
-      ? await db
-          .select()
-          .from(calendarEvents)
-          .where(
-            and(
-              eq(calendarEvents.sourceType, "meal_plan_entry"),
-              inArray(calendarEvents.sourceId, entries.map((e) => e.id)),
-            ),
-          )
-      : [];
-    const recipeIds = entries.map((e) => e.recipeId).filter((id): id is string => id !== null);
-    const entryRecipes = recipeIds.length
-      ? await db.select().from(recipes).where(inArray(recipes.id, recipeIds))
-      : [];
+  if (!plans.length) return [];
+  const weekStarts = new Map(plans.map((plan) => [plan.id, plan.weekStart]));
+  const rows = await db
+    .select({ entry: mealPlanEntries, recipeName: recipes.name, prepMinutes: recipes.prepMinutes, cookMinutes: recipes.cookMinutes })
+    .from(mealPlanEntries)
+    .leftJoin(recipes, eq(recipes.id, mealPlanEntries.recipeId))
+    .where(inArray(mealPlanEntries.planId, [...weekStarts.keys()]));
+  const dinnerTime = (await getSetting(SETTING_KEYS.GCAL_MEAL_TIME)) || DEFAULT_MEAL_TIMES.dinner;
 
-    for (const entry of entries) {
-      const plan = plans.find((p) => p.id === entry.planId);
-      if (!plan) continue;
-      const date = addDays(plan.weekStart, entry.dayOfWeek);
-      if (date < today || date > windowEnd) continue;
-      if (existingProjections.some((p) => p.sourceId === entry.id)) continue;
+  return rows.flatMap(({ entry, recipeName, prepMinutes, cookMinutes }) => {
+    const weekStart = weekStarts.get(entry.planId)!;
+    const date = addDays(weekStart, entry.dayOfWeek);
+    if (date < today || date > windowEnd) return [];
+    const title =
+      entry.entryKind === "freeform"
+        ? (entry.freeformLabel ?? "Meal")
+        : entry.entryKind === "leftovers"
+          ? "Leftovers"
+          : (recipeName ?? "Meal");
+    const time = entry.mealSlot === "dinner" ? dinnerTime : (DEFAULT_MEAL_TIMES[entry.mealSlot] ?? dinnerTime);
+    // The same length as an event that the planner publishes.
+    const minutes = entry.recipeId ? (prepMinutes ?? 0) + (cookMinutes ?? 0) : 60;
+    const { start, end } = computeEventTimes(weekStart, entry.dayOfWeek, time, minutes);
+    return [{ sourceType: "meal_plan_entry" as const, sourceId: entry.id, title, startAt: start, endAt: end }];
+  });
+}
 
-      const recipe = entry.recipeId ? entryRecipes.find((r) => r.id === entry.recipeId) : undefined;
-      const title =
-        entry.entryKind === "freeform"
-          ? (entry.freeformLabel ?? "Meal")
-          : entry.entryKind === "leftovers"
-            ? "Leftovers"
-            : (recipe?.name ?? "Meal");
-      await db.insert(calendarEvents).values({
-        id: randomUUID(),
-        title,
-        startAt: `${date}T18:00:00`,
-        endAt: `${date}T19:00:00`,
-        allDay: 0,
-        sourceType: "meal_plan_entry",
-        sourceId: entry.id,
-      });
+async function taskProjections(today: string, windowEnd: string, timeZone: string): Promise<Projection[]> {
+  const dueTasks = await db.select().from(tasks).where(isNotNull(tasks.dueAt));
+  return dueTasks.flatMap((task) => {
+    // A bare date has no time of its own.
+    const startAt = task.dueAt!.length === 10 ? `${task.dueAt}T09:00:00` : toWallTime(task.dueAt!, timeZone);
+    const date = dateOnly(startAt);
+    if (date < today || date > windowEnd || Number.isNaN(Date.parse(startAt))) return [];
+    return [{ sourceType: "task" as const, sourceId: task.id, title: task.title, startAt, endAt: plusMinutes(startAt, 30) }];
+  });
+}
+
+/**
+ * Brings the calendar_events rows for meals and tasks in line with the planner and the task list, from today to
+ * `windowDays` ahead: adds what is missing, updates what changed, and removes what is gone. The sync then sends the
+ * differences to Google. Chores are never materialized: they are left out of the sync.
+ */
+export async function materializeCalendarEvents(
+  windowDays = 60,
+  today = new Date().toISOString().slice(0, 10),
+  timeZone = "UTC",
+): Promise<{ created: number }> {
+  const windowEnd = addDays(today, windowDays);
+  const wanted = [...(await mealProjections(today, windowEnd)), ...(await taskProjections(today, windowEnd, timeZone))];
+  const rows = await db.select().from(calendarEvents).where(isNotNull(calendarEvents.sourceType));
+  const rowFor = new Map(rows.map((row) => [`${row.sourceType}:${row.sourceId}`, row]));
+  const now = new Date().toISOString();
+  let created = 0;
+
+  for (const item of wanted) {
+    const key = `${item.sourceType}:${item.sourceId}`;
+    const row = rowFor.get(key);
+    rowFor.delete(key);
+    if (!row) {
+      await db.insert(calendarEvents).values({ id: randomUUID(), ...item, allDay: 0, updatedAt: now });
       created++;
+      continue;
     }
+    // Someone deleted this event in Google (one we removed ourselves is still linked, or has no row). It stays away until
+    // the meal or task moves to another time.
+    if (row.deletedAt && !row.googleEventId && row.startAt === item.startAt) continue;
+    if (!row.deletedAt && row.title === item.title && row.startAt === item.startAt && row.endAt === item.endAt) continue;
+    await db
+      .update(calendarEvents)
+      .set({ title: item.title, startAt: item.startAt, endAt: item.endAt, deletedAt: null, updatedAt: now })
+      .where(eq(calendarEvents.id, row.id));
   }
 
-  // Tasks
-  const dueTasks = await db.select().from(tasks);
-  const relevantTasks = dueTasks.filter((t) => {
-    if (!t.dueAt) return false;
-    const date = t.dueAt.slice(0, 10);
-    return date >= today && date <= windowEnd;
-  });
-  const existingTaskProjections = relevantTasks.length
-    ? await db
-        .select()
-        .from(calendarEvents)
-        .where(
-          and(
-            eq(calendarEvents.sourceType, "task"),
-            inArray(calendarEvents.sourceId, relevantTasks.map((t) => t.id)),
-          ),
-        )
-    : [];
-  for (const task of relevantTasks) {
-    if (existingTaskProjections.some((p) => p.sourceId === task.id)) continue;
-    const start = task.dueAt!;
-    const end = new Date(new Date(start).getTime() + 30 * 60_000).toISOString().slice(0, 19);
-    await db.insert(calendarEvents).values({
-      id: randomUUID(),
-      title: task.title,
-      startAt: start,
-      endAt: end,
-      allDay: 0,
-      sourceType: "task",
-      sourceId: task.id,
-    });
-    created++;
+  // What is left has no meal or task in the window any more. Days that have passed are left as they were.
+  for (const row of rowFor.values()) {
+    if (row.deletedAt || dateOnly(row.startAt) < today) continue;
+    if (row.googleEventId) {
+      await db.update(calendarEvents).set({ deletedAt: now, updatedAt: now }).where(eq(calendarEvents.id, row.id));
+    } else {
+      await db.delete(calendarEvents).where(eq(calendarEvents.id, row.id));
+    }
   }
 
   return { created };
