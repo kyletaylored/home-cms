@@ -4,7 +4,7 @@ import { test, expect } from "./fixtures";
  * A kitchen screen that works without a login: a parent adds it in Settings, the tablet opens the link, and removing
  * it ends its access. The tablet is a second browser context without the admin's session.
  */
-test("a tablet is set up with a link, shows the everyday pages, and stops when it is removed @obscura", async ({ page, browser, baseURL }, testInfo) => {
+test("a tablet is set up with a link, shows the everyday pages, and stops when it is removed", async ({ page, browser, baseURL }, testInfo) => {
   const name = `Kitchen ${testInfo.project.name} ${Date.now()}`;
   await page.goto("/settings");
   const section = page.locator("#screens");
