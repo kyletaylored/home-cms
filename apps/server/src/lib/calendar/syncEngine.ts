@@ -18,7 +18,7 @@ import { addDays, dateOnly } from "@/lib/calendar/dateRange";
 import { getCalendarSyncSettings } from "@/lib/calendar/syncSettings";
 import { followTimeZone } from "@/lib/calendar/followTimeZone";
 import { materializeCalendarEvents } from "@/lib/calendar/materialize";
-import { toIsoUtc } from "@/lib/calendar/wallTime";
+import { toIsoUtc, toWallTime } from "@/lib/calendar/wallTime";
 import {
   contentFromGoogle,
   contentOfSnapshot,
@@ -43,8 +43,8 @@ import {
  *  - `google_snapshot` holds the version both sides last agreed on. A side that differs from it has changed. Nothing is
  *    decided by when the last sync ran, so a sync that stops halfway loses nothing: the next one sees the same differences.
  *  - Every event we send carries its Home CMS id, so an event we made is recognised even if we never heard back.
- *  - `google_event_id` on a deleted row means Google still has to be told. `google_snapshot` without an id means that it
- *    was Google that deleted the event.
+ *  - `google_event_id` on a deleted row means Google still has to be told. Nothing else
+ *    deletes in Google: people copy events there, and a copy carries the same Home CMS id.
  *  - A row stands for one event, never for a repeating series: changing or deleting that would change every event in it.
  */
 
@@ -104,10 +104,10 @@ async function updateRow(id: string, fields: Partial<CalendarEvent>) {
 
 const UNLINKED = { googleEventId: null, googleUpdatedAt: null, googleSnapshot: null };
 
-/** Removed here because of Google, so there is nothing left to tell it. The snapshot stays as the sign of that. */
+/** Removed here because of Google, so there is nothing left to tell it. */
 async function removeWithoutTellingGoogle(id: string) {
   const now = new Date().toISOString();
-  await updateRow(id, { googleEventId: null, googleUpdatedAt: null, deletedAt: now, updatedAt: now });
+  await updateRow(id, { ...UNLINKED, deletedAt: now, updatedAt: now });
 }
 
 /** Google's version is the newer one. Without a time to go by, ours is. */
@@ -122,7 +122,7 @@ type HomeCmsMatch =
   | { kind: "meal"; entryId: string };
 
 /** Which of our own events, meals or tasks a Google event is that no row is linked to. */
-async function findOwn(gEvent: GoogleEvent): Promise<HomeCmsMatch> {
+async function findOwn(gEvent: GoogleEvent, timeZone: string): Promise<HomeCmsMatch> {
   const published = await db.query.mealPlanEntries.findFirst({ where: eq(mealPlanEntries.gcalEventId, gEvent.id) });
   const ownId = published
     ? homeCmsId({ sourceType: "meal_plan_entry", sourceId: published.id })
@@ -134,10 +134,11 @@ async function findOwn(gEvent: GoogleEvent): Promise<HomeCmsMatch> {
     const row = await db.query.calendarEvents.findFirst({ where: eq(calendarEvents.id, ownId) });
     // Linked to another one already: this is a copy somebody made in Google.
     if (!row || row.googleEventId) return { kind: "none" };
-    // Someone else's copy, or part of a series made from it, outlives the event that was deleted.
-    if (row.deletedAt && (gEvent.recurringEventId || (row.googleSnapshot && !isNewer(gEvent, row.deletedAt)))) {
-      return { kind: "none" };
-    }
+    // Deleted here or in Google, and this is a copy that was left. It is an event of its own.
+    if (row.deletedAt && (gEvent.recurringEventId || !isNewer(gEvent, row.deletedAt))) return { kind: "none" };
+    // Only the event on the row's own day can take its place in a series.
+    const start = gEvent.start?.dateTime ?? gEvent.start?.date ?? "";
+    if (gEvent.recurringEventId && dateOnly(toWallTime(start, timeZone)) !== dateOnly(row.startAt)) return { kind: "none" };
     return { kind: "row", row };
   }
 
@@ -208,7 +209,7 @@ async function applyGoogleEvent(gEvent: GoogleEvent, ctx: SyncContext): Promise<
   const isPrivate = gEvent.visibility === "private" || gEvent.visibility === "confidential";
 
   if (!existing) {
-    const own = await findOwn(gEvent);
+    const own = await findOwn(gEvent, timeZone);
     if (own.kind === "stale") return false;
     if (own.kind === "row") {
       if (own.replaces) await deleteEvent(ctx.accessToken, ctx.calendarId, own.replaces);
@@ -218,10 +219,9 @@ async function applyGoogleEvent(gEvent: GoogleEvent, ctx: SyncContext): Promise<
         return true;
       }
       if (row.deletedAt) {
-        // Back from Google's bin, or else deleted here while it wasn't linked: the push then deletes it in Google too.
-        const isBack = isNewer(gEvent, row.deletedAt);
-        await updateRow(row.id, isBack ? { ...link, ...remote, deletedAt: null, updatedAt: gEvent.updated } : link);
-        return isBack;
+        // Back from Google's bin.
+        await updateRow(row.id, { ...link, ...remote, deletedAt: null, updatedAt: gEvent.updated });
+        return true;
       }
       // Changed on either side while it wasn't linked: the last edit wins.
       const differs = snapshotOf(row, timeZone) !== link.googleSnapshot;

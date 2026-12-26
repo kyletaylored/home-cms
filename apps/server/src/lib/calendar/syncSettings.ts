@@ -1,4 +1,4 @@
-import { eq, and, isNotNull, isNull, ne, or } from "drizzle-orm";
+import { eq, and, isNotNull, ne } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { calendarEvents, googleCalendarSyncState, scheduledJobs, users, SETTING_KEYS } from "@/lib/db/schema";
 import { getSetting, setSetting } from "@/lib/db/settings";
@@ -74,10 +74,6 @@ async function forgetLastCalendar(): Promise<void> {
   await db
     .delete(calendarEvents)
     .where(and(isNotNull(calendarEvents.sourceType), isNotNull(calendarEvents.deletedAt), isNotNull(calendarEvents.googleEventId)));
-  // What Google itself deleted keeps its snapshot, the sign of that (see syncEngine.ts).
-  await db
-    .update(calendarEvents)
-    .set({ googleEventId: null, googleUpdatedAt: null, googleSnapshot: null })
-    .where(or(isNotNull(calendarEvents.googleEventId), isNull(calendarEvents.deletedAt)));
+  await db.update(calendarEvents).set({ googleEventId: null, googleUpdatedAt: null, googleSnapshot: null });
   await db.delete(googleCalendarSyncState);
 }

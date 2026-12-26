@@ -114,6 +114,24 @@ describe("two-way sync", () => {
     expect(google.events()).toHaveLength(4);
   });
 
+  it("never deletes a copy someone made in Google of an event that was deleted here", async () => {
+    const id = await addHere("Dentist");
+    await sync();
+    const { extendedProperties } = google.find("Dentist")!;
+    google.edit("g-copy", { summary: "Dentist check-up", extendedProperties, ...timed(day(100)) });
+    google.edit("g-private", { summary: "Dentist bill", extendedProperties, visibility: "private", ...timed(day(3)) });
+    await sync();
+    await editHere(id, { deletedAt: new Date().toISOString() });
+    await sync();
+    // Full reads: one that meets the private copy again, and one when the other comes within 60 days.
+    for (const ahead of [0, 60]) {
+      await db.update(googleCalendarSyncState).set({ syncToken: null });
+      await sync(new Date(Date.now() + ahead * 86_400_000));
+    }
+    expect(google.events().map((event) => event.summary).sort()).toEqual(["Dentist bill", "Dentist check-up"]);
+    expect((await shownHere()).map((event) => event.title)).toEqual(["Dentist check-up"]);
+  });
+
   it("never changes or deletes a whole series that someone made from our event in Google", async () => {
     const id = await addHere("Piano");
     const other = await addHere("Swimming");
@@ -533,12 +551,10 @@ describe("turning sync on and off", () => {
   it("takes over what happened while another calendar was in use", async () => {
     await addHere("Birthday", day(100));
     const moved = await addHere("Piano");
-    const deleted = await addHere("Swimming");
     await sync();
     await turnOnCalendarSync(ownerId, "work");
     await sync();
     google.edit(google.find("Piano")!.id, timed(day(4)));
-    await editHere(deleted, { deletedAt: new Date().toISOString() });
     await sync();
     await turnOnCalendarSync(ownerId, "family");
     await sync();
@@ -547,6 +563,19 @@ describe("turning sync on and off", () => {
     expect((await shownHere()).map((event) => event.title).sort()).toEqual(["Birthday", "Piano"]);
     expect((await here(moved))!.startAt).toContain(day(4));
     expect(await db.select().from(calendarSyncConflicts)).toMatchObject([{ keptSide: "google" }]);
+  });
+
+  it("puts an edit made while another calendar was in use on the right day of a series", async () => {
+    const id = await addHere("Piano", day(9));
+    await sync();
+    google.edit(google.find("Piano")!.id, { recurrence: ["RRULE:FREQ=WEEKLY"], ...timed(day(2)) });
+    await turnOnCalendarSync(ownerId, "work");
+    await sync();
+    await editHere(id, { title: "Piano exam" });
+    await turnOnCalendarSync(ownerId, "family");
+    await sync();
+    const days = google.events("family").map((event) => [event.summary, event.start!.dateTime!.slice(0, 10)]);
+    expect(days.sort()).toEqual([["Piano", day(2)], ["Piano", day(16)], ["Piano", day(23)], ["Piano exam", day(9)]].sort());
   });
 
   it("keeps events of a removed family member when the calendar changes", async () => {
