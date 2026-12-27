@@ -11,7 +11,7 @@
 # fixed handful of known services doesn't need dynamic discovery anyway.
 services:
   traefik:
-    image: traefik:v3.6
+    image: traefik:v3.8
     container_name: home-cms-traefik
     command:
       - --providers.file.filename=/etc/traefik/dynamic.yml
