@@ -82,8 +82,8 @@ export function registerAssistantPaths(registry: OpenAPIRegistry) {
     tags: ["AI assistants"],
     summary: "List what AI assistants changed",
     description:
-      "Family manager or admin. Newest first. Only changes are logged, not what an assistant looked at. Entries are kept " +
-      "for 90 days, and at most 1,000 of them.",
+      "Family manager or admin. Newest first. Only changes are logged, not what an assistant looked at. A nightly job " +
+      "keeps 90 days and at most 1,000 entries.",
     security: bearerAuth,
     request: {
       query: z.object({

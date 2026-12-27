@@ -5,13 +5,15 @@ import { eq } from "drizzle-orm";
 import { ASSISTANT_ACTION_MAX_ROWS, ASSISTANT_ACTION_RETENTION_DAYS, type AssistantPermission } from "@home-cms/shared";
 import { signAccessToken } from "@/lib/auth/jwt";
 import { requireAuth } from "@/lib/auth/middleware";
+import { createPasswordResetToken } from "@/lib/auth/password-reset";
 import { db } from "@/lib/db/client";
 import { assistantActions, familyMembers, mcpConnections, users } from "@/lib/db/schema";
 import { runCleanupJob } from "@/lib/jobs/cleanup";
 import { GET as listRoute, POST as createRoute } from "@/app/api/mcp-connections/route";
 import { DELETE as revokeRoute, PATCH as updateRoute } from "@/app/api/mcp-connections/[id]/route";
 import { GET as actionsRoute } from "@/app/api/assistant-actions/route";
-import { DELETE as deleteUserRoute } from "@/app/api/users/[id]/route";
+import { DELETE as deleteUserRoute, PATCH as updateUserRoute } from "@/app/api/users/[id]/route";
+import { POST as resetPasswordRoute } from "@/app/api/auth/reset-password/route";
 import { DELETE as deleteMemberRoute } from "@/app/api/family-members/[id]/route";
 import {
   authenticateConnection,
@@ -173,7 +175,59 @@ describe("rights", () => {
   });
 });
 
+describe("the assistants someone connected for others", () => {
+  async function madeByManager() {
+    const make = async (memberId: string) => (await (await create(manager, memberId)).json()).data.secret as string;
+    return { own: await make(manager.memberId), others: await make(member.memberId) };
+  }
+
+  it("end with that person's login", async () => {
+    const secrets = await madeByManager();
+    await deleteUserRoute(request(`/api/users/${manager.userId}`, admin, "DELETE"), withId(manager.userId));
+    expect(await authenticateConnection(secrets.own)).toBeNull();
+    expect(await authenticateConnection(secrets.others)).toBeNull();
+  });
+
+  it("end when that person is removed from the family", async () => {
+    const { others } = await madeByManager();
+    await deleteMemberRoute(
+      request(`/api/family-members/${manager.memberId}`, admin, "DELETE"),
+      withId(manager.memberId),
+    );
+    expect(await authenticateConnection(others)).toBeNull();
+  });
+
+  it("end when their role is lowered, but not when it is raised", async () => {
+    const { own, others } = await madeByManager();
+    const setRole = (role: string) =>
+      updateUserRoute(request(`/api/users/${manager.userId}`, admin, "PATCH", { role }), withId(manager.userId));
+    expect((await setRole("admin")).status).toBe(200);
+    expect(await authenticateConnection(others)).not.toBeNull();
+    expect((await setRole("household_member")).status).toBe(200);
+    expect(await authenticateConnection(others)).toBeNull();
+    expect((await authenticateConnection(own))!.role).toBe("household_member");
+  });
+
+  it("end with a password reset, like every session", async () => {
+    const secrets = await madeByManager();
+    const { secret: unrelated } = await connect(admin.memberId);
+    const token = await createPasswordResetToken(manager.userId);
+    const res = await resetPasswordRoute(
+      request("/api/auth/reset-password", null, "POST", { token, newPassword: "a-new-password" }),
+    );
+    expect(res.status).toBe(200);
+    expect(await authenticateConnection(secrets.own)).toBeNull();
+    expect(await authenticateConnection(secrets.others)).toBeNull();
+    expect(await authenticateConnection(unrelated)).not.toBeNull();
+  });
+});
+
 describe("the activity log", () => {
+  it("answers a page far past the end", async () => {
+    const res = await actionsRoute(request("/api/assistant-actions?page=99999999999999999999", admin));
+    expect(res.status).toBe(200);
+  });
+
   it("outlives the member, whose connections are removed", async () => {
     const { connection, secret } = await connect(member.memberId);
     await recordAssistantAction((await authenticateConnection(secret))!, "add_task", 'Added the task "Bins"');

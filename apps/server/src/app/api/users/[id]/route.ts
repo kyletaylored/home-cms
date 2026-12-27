@@ -2,7 +2,7 @@ import { type NextRequest } from "next/server";
 import { eq, ne, and, sql } from "drizzle-orm";
 import { AdminUpdateUserSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
-import { requireRole } from "@/lib/auth/rbac";
+import { requireRole, roleCovers } from "@/lib/auth/rbac";
 import { hashPassword } from "@/lib/auth/password";
 import { revokeConnectionsOfMember } from "@/lib/mcp/connections";
 import { db } from "@/lib/db/client";
@@ -47,6 +47,12 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
 
   await db.update(users).set(updates).where(eq(users.id, params.id));
 
+  if (parsed.data.role && !roleCovers({ role: parsed.data.role }, existing.role)) {
+    // They were shown the secrets of the assistants they connected for others, whose rights they may no longer have.
+    const member = await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, params.id) });
+    if (member) revokeConnectionsOfMember(member.id, "made-for-others");
+  }
+
   const updated = await db.query.users.findFirst({ where: eq(users.id, params.id) });
   const { passwordHash: _passwordHash, googleRefreshToken: _googleRefreshToken, ...safeUser } = updated!;
   return ok(safeUser);
@@ -74,14 +80,14 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
   // explicitly rather than relying on an ON DELETE SET NULL that isn't
   // actually in effect at the DB level, or this delete throws a raw FK error.
   db.transaction((tx) => {
-    // An assistant has the rights of its member's login, so it goes with the login. Otherwise a later login for the same
-    // member would bring an old secret back to life.
+    // An assistant has the rights of its member's login, so it goes with the login, and so do the ones this person made
+    // for others: they were shown those secrets too.
     const members = tx
       .select({ id: familyMembers.id })
       .from(familyMembers)
       .where(eq(familyMembers.userId, params.id))
       .all();
-    for (const member of members) revokeConnectionsOfMember(member.id, tx);
+    for (const member of members) revokeConnectionsOfMember(member.id, "all", tx);
     tx.update(familyMembers).set({ userId: null }).where(eq(familyMembers.userId, params.id)).run();
     tx.delete(users).where(eq(users.id, params.id)).run();
   });

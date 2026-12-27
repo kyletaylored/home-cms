@@ -519,7 +519,7 @@ export interface paths {
         put?: never;
         /**
          * Complete a password reset using an emailed token
-         * @description On success, deletes all of the user's existing refresh tokens (forces re-login everywhere).
+         * @description Ends every session of this login, and the AI assistants connected as this person or by them.
          */
         post: {
             parameters: {
@@ -13872,7 +13872,7 @@ export interface paths {
         };
         /**
          * List what AI assistants changed
-         * @description Family manager or admin. Newest first. Only changes are logged, not what an assistant looked at. Entries are kept for 90 days, and at most 1,000 of them.
+         * @description Family manager or admin. Newest first. Only changes are logged, not what an assistant looked at. A nightly job keeps 90 days and at most 1,000 entries.
          */
         get: {
             parameters: {

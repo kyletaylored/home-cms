@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   if (roleCheck) return roleCheck;
 
   const { searchParams } = new URL(request.url);
-  const page = positiveInt(searchParams.get("page"), 1);
+  const page = Math.min(positiveInt(searchParams.get("page"), 1), 1_000_000); // a larger offset is more than SQLite takes
   const limit = Math.min(positiveInt(searchParams.get("limit"), 20), 100);
   const { items, total } = await listAssistantActions(page, limit);
   return paginated(items, total, page, limit);

@@ -67,8 +67,9 @@ a first-class design concern" section for the process to follow.
   as `memberId` → `family_members.id` (`ON DELETE CASCADE`), and only for a member with a login, because its rights are capped at that
   login's current role on every request (`lib/mcp/connections.ts`). `createdByMemberId` (`ON DELETE SET NULL`) is who made it.
   `permissions` is a JSON array of `ASSISTANT_PERMISSIONS`. `tokenHash` is the SHA-256 of the secret, which is shown once.
-  Disconnecting sets `revokedAt` and clears `tokenHash`; deleting the member's login does the same. The clean-up job removes the row
-  90 days later.
+  Disconnecting sets `revokedAt` and clears `tokenHash`. So does deleting a login or resetting its password, for the connections
+  that act as that member and the ones they made for others; lowering a role ends only the latter. The clean-up job removes the
+  row 90 days later.
 - **`assistant_actions`**: what assistants changed, one row per change; reads aren't logged. `connectionId` →
   `mcp_connections.id` and `memberId` → `family_members.id` are both `ON DELETE SET NULL`, and `connectionName` is copied, so an entry
   outlives the connection and the member. The clean-up job keeps 90 days and at most 1,000 rows. Both tables are emptied by

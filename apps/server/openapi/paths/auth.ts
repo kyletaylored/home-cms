@@ -128,7 +128,8 @@ export function registerAuthPaths(registry: OpenAPIRegistry) {
     path: "/auth/reset-password",
     tags: ["Auth"],
     summary: "Complete a password reset using an emailed token",
-    description: "On success, deletes all of the user's existing refresh tokens (forces re-login everywhere).",
+    description:
+      "Ends every session of this login, and the AI assistants connected as this person or by them.",
     request: { body: jsonBody(ResetPasswordRequestSchema) },
     responses: {
       200: jsonResponse(z.object({}), "Password reset"),

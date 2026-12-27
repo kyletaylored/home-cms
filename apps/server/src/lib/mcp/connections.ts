@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { and, count, desc, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, isNull, not, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import {
   ASSISTANT_PERMISSIONS,
@@ -136,10 +136,21 @@ export function revokeConnection(id: string): boolean {
   );
 }
 
-export function revokeConnectionsOfMember(memberId: string, tx: Db = db): void {
+/**
+ * Ends every connection a person could still hold the secret of: the ones that act as them, and the ones they made for
+ * someone else. For when their login is removed or its password is reset. "made-for-others" leaves their own, whose
+ * rights already follow their role; that is for when their role is lowered.
+ */
+export function revokeConnectionsOfMember(
+  memberId: string,
+  which: "all" | "made-for-others" = "all",
+  tx: Db = db,
+): void {
+  const own = eq(mcpConnections.memberId, memberId);
+  const madeByThem = eq(mcpConnections.createdByMemberId, memberId);
   tx.update(mcpConnections)
     .set({ revokedAt: new Date().toISOString(), tokenHash: null })
-    .where(and(eq(mcpConnections.memberId, memberId), isNull(mcpConnections.revokedAt)))
+    .where(and(which === "all" ? or(own, madeByThem) : and(madeByThem, not(own)), isNull(mcpConnections.revokedAt)))
     .run();
 }
 
