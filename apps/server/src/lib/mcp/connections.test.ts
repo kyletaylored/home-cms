@@ -220,6 +220,17 @@ describe("the assistants someone connected for others", () => {
     expect(await authenticateConnection(secrets.others)).toBeNull();
     expect(await authenticateConnection(unrelated)).not.toBeNull();
   });
+
+  it("end when an admin sets a new password for them", async () => {
+    const secrets = await madeByManager();
+    const { secret: unrelated } = await connect(admin.memberId);
+    const body = { password: "a-new-password" };
+    const res = await updateUserRoute(request(`/api/users/${manager.userId}`, admin, "PATCH", body), withId(manager.userId));
+    expect(res.status).toBe(200);
+    expect(await authenticateConnection(secrets.own)).toBeNull();
+    expect(await authenticateConnection(secrets.others)).toBeNull();
+    expect(await authenticateConnection(unrelated)).not.toBeNull();
+  });
 });
 
 describe("the activity log", () => {

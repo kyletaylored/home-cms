@@ -121,7 +121,7 @@ export default function ConnectScreen() {
         )}
       </View>
 
-      <Modal visible={scannerOpen} animationType="slide">
+      <Modal visible={scannerOpen} animationType="slide" onRequestClose={() => setScannerOpen(false)}>
         <CameraView
           style={StyleSheet.absoluteFill}
           barcodeScannerSettings={{ barcodeTypes: ["qr"] }}

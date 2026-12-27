@@ -33,16 +33,19 @@ updates:
         patterns: [next, eslint-config-next, "@next/*"]
         update-types: [minor, patch]
       opentelemetry:
-        # These packages only work together at matching versions, and their 0.x minors can break.
+        # These packages only work together at matching versions, and their 0.x minors can break. The two catch-all
+        # groups below exclude them by name: without that, #185 and #206 put them in the production group.
         patterns: ["@opentelemetry/*"]
       docs-site:
         patterns: [astro, "@astrojs/*"]
         update-types: [minor, patch]
       development:
         dependency-type: development
+        exclude-patterns: ["@opentelemetry/*"]
         update-types: [minor, patch]
       production:
         dependency-type: production
+        exclude-patterns: ["@opentelemetry/*"]
         update-types: [minor, patch]
     ignore:
       # The mobile app's versions are set by its Expo SDK. Move them with `npx expo install --fix`, not one by one.

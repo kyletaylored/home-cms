@@ -175,7 +175,8 @@ export async function authenticateConnection(secret: string): Promise<AssistantS
     .innerJoin(users, eq(familyMembers.userId, users.id))
     .where(and(eq(mcpConnections.tokenHash, hashConnectionSecret(secret)), isNull(mcpConnections.revokedAt)))
     .limit(1);
-  if (!row) return null;
+  // A role below household member may only do what its own list says, which has no assistants in it.
+  if (!row || !hasRole(row, "household_member")) return null;
 
   const { connection, memberName, userId, role } = row;
   if (!connection.lastUsedAt || Date.now() - Date.parse(connection.lastUsedAt) > LAST_USED_THROTTLE_MS) {
