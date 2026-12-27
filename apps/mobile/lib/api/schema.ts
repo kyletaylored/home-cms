@@ -13489,6 +13489,466 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mcp-connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the AI assistants that are connected
+         * @description Family manager or admin. Disconnected ones are left out. `effectivePermissions` is what is left of `permissions` under the member's current role.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Working connections, newest first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["McpConnection"][];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Connect an AI assistant and get its secret
+         * @description Family manager or admin. The assistant acts as `memberId`, who needs a login and can't have more rights than the person making the request. The secret is only in this response: the server keeps its hash. It works for the MCP endpoint and nowhere else in this API. Permission to change an area includes seeing it.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateMcpConnection"];
+                };
+            };
+            responses: {
+                /** @description The new connection and its secret */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["CreateMcpConnectionResponse"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mcp-connections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect an AI assistant
+         * @description Family manager or admin. The secret stops working at once and can't be restored.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Disconnected */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: Record<string, never>;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Rename a connection or change what it can do
+         * @description Family manager or admin, with at least the rights of the connection's family member. Applies from the assistant's next request.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateMcpConnection"];
+                };
+            };
+            responses: {
+                /** @description The changed connection */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["McpConnection"];
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/assistant-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List what AI assistants changed
+         * @description Family manager or admin. Newest first. Only changes are logged, not what an assistant looked at. Entries are kept for 90 days, and at most 1,000 of them.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of changes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                items: components["schemas"]["AssistantAction"][];
+                                total: number;
+                                page: number;
+                                limit: number;
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -13517,6 +13977,16 @@ export interface components {
                 id: "daily-basics" | "kitchen-helper" | "school-routine" | "bedroom-laundry" | "pet-care" | "outdoor" | "small-treats" | "big-goals" | "weekly-reset" | "weekend-trip" | "babysitter-notes";
                 items?: string[];
             }[];
+        };
+        AssistantAction: {
+            id: string;
+            connectionId: string | null;
+            connectionName: string;
+            memberId: string | null;
+            memberName: string | null;
+            tool: string;
+            summary: string;
+            createdAt: string;
         };
         AuthTokens: {
             accessToken: string;
@@ -13947,6 +14417,26 @@ export interface components {
             name: string;
             icon?: string;
         };
+        CreateMcpConnectionResponse: {
+            connection: {
+                id: string;
+                name: string;
+                memberId: string;
+                memberName: string;
+                permissions: ("calendar:read" | "meals:read" | "meals:write" | "recipes:read" | "recipes:write" | "lists:read" | "lists:write" | "tasks:read" | "tasks:write" | "chores:read" | "chores:write" | "balances:read" | "delete")[];
+                effectivePermissions: ("calendar:read" | "meals:read" | "meals:write" | "recipes:read" | "recipes:write" | "lists:read" | "lists:write" | "tasks:read" | "tasks:write" | "chores:read" | "chores:write" | "balances:read" | "delete")[];
+                createdByMemberId: string | null;
+                createdByName: string | null;
+                lastUsedAt: string | null;
+                createdAt: string;
+            };
+            secret: string;
+        };
+        CreateMcpConnection: {
+            name: string;
+            memberId: string;
+            permissions: ("calendar:read" | "meals:read" | "meals:write" | "recipes:read" | "recipes:write" | "lists:read" | "lists:write" | "tasks:read" | "tasks:write" | "chores:read" | "chores:write" | "balances:read" | "delete")[];
+        };
         CreateMealRating: {
             rating: number;
             ratedBy: string;
@@ -14351,6 +14841,18 @@ export interface components {
         LoginRequest: {
             username: string;
             password: string;
+        };
+        McpConnection: {
+            id: string;
+            name: string;
+            memberId: string;
+            memberName: string;
+            permissions: ("calendar:read" | "meals:read" | "meals:write" | "recipes:read" | "recipes:write" | "lists:read" | "lists:write" | "tasks:read" | "tasks:write" | "chores:read" | "chores:write" | "balances:read" | "delete")[];
+            effectivePermissions: ("calendar:read" | "meals:read" | "meals:write" | "recipes:read" | "recipes:write" | "lists:read" | "lists:write" | "tasks:read" | "tasks:write" | "chores:read" | "chores:write" | "balances:read" | "delete")[];
+            createdByMemberId: string | null;
+            createdByName: string | null;
+            lastUsedAt: string | null;
+            createdAt: string;
         };
         MealPlanEntry: {
             id: string;
@@ -14865,6 +15367,10 @@ export interface components {
             name?: string;
             icon?: string;
             active?: number;
+        };
+        UpdateMcpConnection: {
+            name?: string;
+            permissions?: ("calendar:read" | "meals:read" | "meals:write" | "recipes:read" | "recipes:write" | "lists:read" | "lists:write" | "tasks:read" | "tasks:write" | "chores:read" | "chores:write" | "balances:read" | "delete")[];
         };
         UpdateProfile: {
             name?: string;

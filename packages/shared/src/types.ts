@@ -91,6 +91,9 @@ import {
   UpdateCheckRunResponseSchema,
   DeviceSchema,
   CreateDeviceResponseSchema,
+  McpConnectionSchema,
+  CreateMcpConnectionResponseSchema,
+  AssistantActionSchema,
 } from "./schemas";
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
@@ -152,6 +155,9 @@ export type CreateList = z.infer<typeof CreateListSchema>;
 export type UpdateList = z.infer<typeof UpdateListSchema>;
 export type Device = z.infer<typeof DeviceSchema>;
 export type CreateDeviceResponse = z.infer<typeof CreateDeviceResponseSchema>;
+export type McpConnection = z.infer<typeof McpConnectionSchema>;
+export type CreateMcpConnectionResponse = z.infer<typeof CreateMcpConnectionResponseSchema>;
+export type AssistantAction = z.infer<typeof AssistantActionSchema>;
 export type ListItem = z.infer<typeof ListItemSchema>;
 export type CreateListItem = z.infer<typeof CreateListItemSchema>;
 export type UpdateListItem = z.infer<typeof UpdateListItemSchema>;

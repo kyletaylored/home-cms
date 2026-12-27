@@ -38,6 +38,8 @@ import {
   scheduledJobs,
   devices,
   devicePairingCodes,
+  mcpConnections,
+  assistantActions,
   DEFAULT_SETTINGS,
   SETTING_KEYS,
 } from "./schema";
@@ -93,6 +95,8 @@ const HOUSEHOLD_TABLES = [
   dashboardLayouts,
   uiPreferences,
   notifications,
+  assistantActions,
+  mcpConnections,
   familyMembers,
 ];
 

@@ -4,6 +4,7 @@ import { AdminUpdateUserSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { hashPassword } from "@/lib/auth/password";
+import { revokeConnectionsOfMember } from "@/lib/mcp/connections";
 import { db } from "@/lib/db/client";
 import { users, familyMembers } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
@@ -72,7 +73,17 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
   // added via a later ALTER TABLE migration (SQLite limitation) — null it out
   // explicitly rather than relying on an ON DELETE SET NULL that isn't
   // actually in effect at the DB level, or this delete throws a raw FK error.
-  await db.update(familyMembers).set({ userId: null }).where(eq(familyMembers.userId, params.id));
-  await db.delete(users).where(eq(users.id, params.id));
+  db.transaction((tx) => {
+    // An assistant has the rights of its member's login, so it goes with the login. Otherwise a later login for the same
+    // member would bring an old secret back to life.
+    const members = tx
+      .select({ id: familyMembers.id })
+      .from(familyMembers)
+      .where(eq(familyMembers.userId, params.id))
+      .all();
+    for (const member of members) revokeConnectionsOfMember(member.id, tx);
+    tx.update(familyMembers).set({ userId: null }).where(eq(familyMembers.userId, params.id)).run();
+    tx.delete(users).where(eq(users.id, params.id)).run();
+  });
   return ok({});
 }

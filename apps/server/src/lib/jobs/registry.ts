@@ -40,7 +40,7 @@ export const JOBS: readonly JobDefinition[] = [
   {
     id: "cleanup",
     name: "Database clean-up",
-    description: `Removes expired sessions, expired password reset links, and read notifications older than ${NOTIFICATION_RETENTION_DAYS} days`,
+    description: `Removes expired sessions, expired password reset links, read notifications older than ${NOTIFICATION_RETENTION_DAYS} days, and old entries in the AI assistant log`,
     schedule: { kind: "daily", hour: 3, minute: 0 },
     run: async (ctx) => {
       const result = await runCleanupJob(ctx.now);

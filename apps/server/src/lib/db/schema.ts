@@ -763,6 +763,50 @@ export const devicePairingCodes = sqliteTable(
   }),
 );
 
+// What an AI assistant signs in with. It acts as one family member, and never with more rights than that member's
+// login has now. Only the SHA-256 hash of the secret is stored. Disconnecting sets revokedAt and clears the hash; the row
+// stays for as long as the activity log can still name it (lib/jobs/cleanup.ts).
+export const mcpConnections = sqliteTable(
+  "mcp_connections",
+  {
+    id: text("id").primaryKey(), // uuid
+    memberId: text("member_id")
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: "cascade" }), // whose rights it has
+    createdByMemberId: text("created_by_member_id").references(() => familyMembers.id, {
+      onDelete: "set null",
+    }),
+    name: text("name").notNull(),
+    permissions: text("permissions").notNull(), // JSON AssistantPermission[]
+    tokenHash: text("token_hash").unique(), // SHA-256 hex; null once revoked
+    lastUsedAt: text("last_used_at"), // ISO datetime, UTC
+    revokedAt: text("revoked_at"), // ISO datetime, UTC
+    createdAt: text("created_at").notNull(), // ISO datetime, UTC
+  },
+  (table) => ({
+    memberIdx: index("mcp_connections_member_idx").on(table.memberId),
+  }),
+);
+
+// What assistants changed, newest kept (90 days or 1,000 rows, lib/jobs/cleanup.ts). Reads aren't logged. The
+// connection's name is copied, so an entry still says who made it after the connection or its member is gone.
+export const assistantActions = sqliteTable(
+  "assistant_actions",
+  {
+    id: text("id").primaryKey(), // uuid
+    connectionId: text("connection_id").references(() => mcpConnections.id, { onDelete: "set null" }),
+    connectionName: text("connection_name").notNull(),
+    memberId: text("member_id").references(() => familyMembers.id, { onDelete: "set null" }),
+    tool: text("tool").notNull(), // e.g. 'add_list_items'
+    summary: text("summary").notNull(),
+    createdAt: text("created_at").notNull(), // ISO datetime, UTC
+  },
+  (table) => ({
+    createdIdx: index("assistant_actions_created_idx").on(table.createdAt),
+    connectionIdx: index("assistant_actions_connection_idx").on(table.connectionId),
+  }),
+);
+
 export type User = typeof users.$inferSelect;
 export type Recipe = typeof recipes.$inferSelect;
 export type NewRecipe = typeof recipes.$inferInsert;
@@ -800,6 +844,8 @@ export type ShoppingListCheck = typeof shoppingListChecks.$inferSelect;
 export type ScheduledJobRow = typeof scheduledJobs.$inferSelect;
 export type Device = typeof devices.$inferSelect;
 export type DevicePairingCode = typeof devicePairingCodes.$inferSelect;
+export type McpConnectionRow = typeof mcpConnections.$inferSelect;
+export type AssistantActionRow = typeof assistantActions.$inferSelect;
 
 export const SETTING_KEYS = {
   HOUSEHOLD_NAME: "household_name",

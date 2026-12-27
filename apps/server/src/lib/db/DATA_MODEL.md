@@ -63,6 +63,17 @@ a first-class design concern" section for the process to follow.
   only accepts one if it opts in with `requireAuthOrDevice`; `screen-access.test.ts` lists those routes.
   Cleared by `factoryResetFull()`.
 
+- **`mcp_connections`**: what an AI assistant signs in with (MCP). First-class, because the activity log refers to it. It acts
+  as `memberId` → `family_members.id` (`ON DELETE CASCADE`), and only for a member with a login, because its rights are capped at that
+  login's current role on every request (`lib/mcp/connections.ts`). `createdByMemberId` (`ON DELETE SET NULL`) is who made it.
+  `permissions` is a JSON array of `ASSISTANT_PERMISSIONS`. `tokenHash` is the SHA-256 of the secret, which is shown once.
+  Disconnecting sets `revokedAt` and clears `tokenHash`; deleting the member's login does the same. The clean-up job removes the row
+  90 days later.
+- **`assistant_actions`**: what assistants changed, one row per change; reads aren't logged. `connectionId` →
+  `mcp_connections.id` and `memberId` → `family_members.id` are both `ON DELETE SET NULL`, and `connectionName` is copied, so an entry
+  outlives the connection and the member. The clean-up job keeps 90 days and at most 1,000 rows. Both tables are emptied by
+  either reset, since they go with the family members.
+
 ## Recipes
 
 - **`recipes`** — first-class. `createdByMemberId` (nullable — AI-generated recipes have no human
