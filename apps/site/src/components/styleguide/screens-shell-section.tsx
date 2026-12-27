@@ -141,7 +141,7 @@ export function SettingsScreenSection() {
     <Section
       id="settings"
       title="Settings"
-      description="One column of cards, each a group of related controls with a plain title. Admins only. Profile uses the same page header and the same field pattern."
+      description="One column of cards, each a group of related controls with a plain title. Family managers see only AI assistants. Profile uses the same page header and the same field pattern."
     >
       <ScreenShots screen="settings" title="Settings" />
       <div className="grid gap-6 md:grid-cols-2">

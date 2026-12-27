@@ -23,12 +23,12 @@ export interface NavLink {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** Shown only to admins. The page enforces this too; hiding the link avoids a dead end for everyone else. */
+  /** Shown only to admins and family managers. The page enforces this too; hiding the link avoids a dead end for everyone else. */
   managersOnly?: boolean;
 }
 
 // Daily destinations first, grouped by what a family does: plan the week, cook and shop, run the
-// house. Settings (admin-only) sits on its own at the bottom of the rail, still at full strength:
+// house. Settings (not for household members) sits on its own at the bottom of the rail, still at full strength:
 // it's a real destination, just not a daily one. "Users" is linked from inside Settings.
 export const NAV_GROUPS: NavLink[][] = [
   [{ href: "/dashboard", label: "Home", icon: LayoutDashboard }],

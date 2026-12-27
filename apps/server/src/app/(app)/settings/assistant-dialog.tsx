@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { ACCESS_AREAS, levelsOf, toAccess, toPermissions, type AccessLevel } from "@/lib/mcp/access";
+import { ACCESS_AREAS, levelsOf, mayAllowDeleting, toAccess, toPermissions, type AccessLevel } from "@/lib/mcp/access";
 
 /** Someone an assistant can act as, with the most their role lets it do. */
 export interface AssistantCandidate {
@@ -43,11 +43,14 @@ export function AssistantDialog({
   candidates,
   onSave,
   onClose,
+  returnFocus,
 }: {
   connection: McpConnection | null;
   candidates: AssistantCandidate[];
   onSave: (input: ConnectionInput) => Promise<string | null>;
   onClose: () => void;
+  /** Called once the dialog is gone. */
+  returnFocus: () => void;
 }) {
   const [name, setName] = useState(connection?.name ?? "");
   const [memberId, setMemberId] = useState(connection?.memberId ?? candidates[0]?.id ?? "");
@@ -58,7 +61,7 @@ export function AssistantDialog({
 
   const member = candidates.find((candidate) => candidate.id === memberId);
   const allowed = toAccess(member?.allowed ?? []).levels;
-  const canChangeSomething = Object.values(access.levels).includes("write");
+  const mayDelete = mayAllowDeleting(access.levels);
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -81,7 +84,12 @@ export function AssistantDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+      <DialogContent
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          returnFocus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{connection ? `Change ${connection.name}` : "Connect an assistant"}</DialogTitle>
           <DialogDescription>
@@ -174,14 +182,14 @@ export function AssistantDialog({
             <div>
               <Label htmlFor="assistant-delete">Allow deleting</Label>
               <p id="assistant-delete-note" className="text-sm text-muted-foreground">
-                For good, and only in the areas it can change
+                For good, in the meal plan, recipes, lists and tasks it can change
               </p>
             </div>
             <Switch
               id="assistant-delete"
               aria-describedby="assistant-delete-note"
-              checked={access.canDelete && canChangeSomething}
-              disabled={!canChangeSomething}
+              checked={access.canDelete && mayDelete}
+              disabled={!mayDelete}
               onCheckedChange={(canDelete) => setAccess((current) => ({ ...current, canDelete }))}
             />
           </div>

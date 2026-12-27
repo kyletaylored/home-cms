@@ -16,6 +16,9 @@ export const ACCESS_AREAS = [
 
 export type AccessArea = (typeof ACCESS_AREAS)[number]["id"];
 
+/** Where an assistant can delete something. There is no tool for deleting chores. */
+const DELETABLE: ReadonlySet<AccessArea> = new Set<AccessArea>(["meals", "recipes", "lists", "tasks"]);
+
 export interface Access {
   levels: Record<AccessArea, AccessLevel>;
   canDelete: boolean;
@@ -39,10 +42,14 @@ export function toAccess(permissions: readonly AssistantPermission[]): Access {
   };
 }
 
+/** Deleting only means something in an area that can be changed. */
+export function mayAllowDeleting(levels: Access["levels"]): boolean {
+  return [...DELETABLE].some((area) => levels[area] === "write");
+}
+
 export function toPermissions({ levels, canDelete }: Access): AssistantPermission[] {
-  const canChangeSomething = Object.values(levels).includes("write");
   return ASSISTANT_PERMISSIONS.filter((permission) => {
-    if (permission === "delete") return canDelete && canChangeSomething;
+    if (permission === "delete") return canDelete && mayAllowDeleting(levels);
     const [area, action] = permission.split(":") as [AccessArea, "read" | "write"];
     return levels[area] === "write" || levels[area] === action;
   });
@@ -55,10 +62,12 @@ function labels(areas: readonly { label: string }[]): string {
 /** For example "Can change: recipes, tasks. Can see: calendar". */
 export function describeAccess(permissions: readonly AssistantPermission[]): string {
   const { levels, canDelete } = toAccess(permissions);
-  const changes = ACCESS_AREAS.filter(({ id }) => levels[id] === "write");
+  const deletes = ACCESS_AREAS.filter(({ id }) => canDelete && levels[id] === "write" && DELETABLE.has(id));
+  const changes = ACCESS_AREAS.filter((area) => levels[area.id] === "write" && !deletes.includes(area));
   const sees = ACCESS_AREAS.filter(({ id }) => levels[id] === "read");
   const parts = [
-    changes.length > 0 && `change${canDelete ? " and delete" : ""}: ${labels(changes)}`,
+    deletes.length > 0 && `change and delete: ${labels(deletes)}`,
+    changes.length > 0 && `change: ${labels(changes)}`,
     sees.length > 0 && `see: ${labels(sees)}`,
   ].filter(Boolean);
   return parts.length > 0 ? `Can ${parts.join(". Can ")}` : "Can't do anything";

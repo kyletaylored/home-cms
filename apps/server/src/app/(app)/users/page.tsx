@@ -24,7 +24,7 @@ export default async function UsersPage() {
     <PageBody width="reading">
       <PageHeader
         title="Users"
-        description="Manage logins and roles. Admins have full system access; family managers can manage recipes and family members; household members can plan, rate, and pick meals."
+        description="Manage logins and roles. Admins have full system access; family managers can manage recipes and family members, and connect AI assistants; household members can plan, rate, and pick meals."
         parent={{ href: "/settings", label: "Settings" }}
       />
       <UsersTable

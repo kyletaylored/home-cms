@@ -23,7 +23,11 @@ test("an assistant is connected, changes a list, shows up in the log, and is dis
   await expect(dialog).toHaveCount(0);
 
   const setup = section.getByTestId("assistant-setup");
-  await expect(setup.getByLabel("Command", { exact: true })).toContainText(`claude mcp add --transport http --scope user home-cms ${baseURL}/api/mcp`);
+  await expect(setup.getByLabel("Command", { exact: true })).toContainText(`claude mcp add --transport http --scope user home-cms "${baseURL}/api/mcp"`);
+  // The secret can't be scrolled past, or replaced by connecting another one.
+  await expect(setup.getByText(`Connect ${name}`)).toBeFocused();
+  await expect(setup.getByText(`Connect ${name}`)).toBeInViewport();
+  await expect(section.getByRole("button", { name: "Connect an assistant" })).toHaveCount(0);
   const secret = secretIn(await setup.getByLabel("Command", { exact: true }).textContent());
   await setup.getByRole("tab", { name: "Claude Desktop" }).click();
   await expect(setup.getByLabel("Configuration", { exact: true })).toContainText("mcp-remote");
@@ -43,6 +47,9 @@ test("an assistant is connected, changes a list, shows up in the log, and is dis
 
     // Change what it can do.
     await row.getByRole("button", { name: `Change ${name}` }).click();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(row.getByRole("button", { name: `Change ${name}` })).toBeFocused();
+    await row.getByRole("button", { name: `Change ${name}` }).click();
     await dialog.getByRole("combobox", { name: "Shopping and lists" }).click();
     await page.getByRole("option", { name: "No access" }).click();
     await dialog.getByRole("button", { name: "Save" }).click();
@@ -58,6 +65,11 @@ test("an assistant is connected, changes a list, shows up in the log, and is dis
   } finally {
     await assistant.dispose();
     if (listId) await page.request.delete(`/api/lists/${listId}`);
+    // Still there when a step above failed.
+    const left = (await (await page.request.get("/api/mcp-connections")).json()).data as { id: string; name: string }[];
+    for (const connection of left.filter((other) => other.name === name)) {
+      await page.request.delete(`/api/mcp-connections/${connection.id}`);
+    }
   }
 });
 

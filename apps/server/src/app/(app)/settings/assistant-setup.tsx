@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Copy } from "lucide-react";
 import type { CreateMcpConnectionResponse } from "@home-cms/shared";
 import { Alert } from "@/components/ui/alert";
@@ -19,14 +20,29 @@ export function AssistantSetup({
   onDone: () => void;
 }) {
   const { connection, secret } = created;
-  const { hostname } = new URL(origin);
-  const onlyHere = hostname === "localhost" || hostname === "127.0.0.1";
+  const onlyHere = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin).hostname);
   const url = endpointUrl(origin);
+
+  // The dialog that made it closes and the page may be scrolled past this, so bring people here.
+  const heading = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: "center" });
+    }, 0); // after the dialog has given focus back
+    return () => clearTimeout(timer);
+  }, [connection.id]);
 
   return (
     <div className="space-y-4 rounded-lg border bg-secondary/50 p-4 text-sm" data-testid="assistant-setup">
       <div className="space-y-1">
-        <p className="font-medium">Connect {connection.name}</p>
+        <p
+          ref={heading}
+          tabIndex={-1}
+          className="rounded-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          Connect {connection.name}
+        </p>
         <p className="text-muted-foreground">
           Do this now: the secret is only shown once. Whoever has it can use this connection, so treat it like a password.
         </p>
@@ -96,6 +112,7 @@ function CopyBlock({ label, text }: { label: string; text: string }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
       <pre
+        role="group"
         tabIndex={0}
         aria-label={label}
         className="min-w-0 flex-1 select-all whitespace-pre-wrap break-all rounded-md border bg-background p-3 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"

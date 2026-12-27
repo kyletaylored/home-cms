@@ -44,7 +44,7 @@ connect it again.
 Run the command from Settings in a terminal. It is the same in PowerShell, Command Prompt, macOS and Linux:
 
 ```bash
-claude mcp add --transport http --scope user home-cms http://192.168.1.50:4663/api/mcp --header "Authorization: Bearer YOUR_SECRET"
+claude mcp add --transport http --scope user home-cms "http://192.168.1.50:4663/api/mcp" --header "Authorization: Bearer YOUR_SECRET"
 ```
 
 Then start Claude Code and enter `/mcp` to see that it's connected. Claude Code keeps the secret in a file in your user
@@ -125,7 +125,8 @@ last 1,000 changes. It doesn't list what an assistant only looked at.
 
 Select the bin next to an assistant. It loses access at once, and what it changed stays. These end access too:
 
-- resetting the password of the person it acts as, or of the person who connected it
+- resetting the password of the person it acts as, or of the person who connected it, by email or by an admin. Changing
+  your own password in Profile doesn't
 - removing that person's login, or deleting the family member
 - **Factory reset** and **Reset data**
 

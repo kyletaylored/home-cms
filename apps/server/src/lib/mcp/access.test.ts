@@ -23,6 +23,10 @@ describe("access levels", () => {
     expect(describeAccess(["calendar:read", "lists:read", "lists:write", "tasks:read", "tasks:write", "delete"])).toBe(
       "Can change and delete: shopping and lists, tasks. Can see: calendar",
     );
+    expect(describeAccess(["chores:read", "chores:write", "tasks:read", "tasks:write", "delete"])).toBe(
+      "Can change and delete: tasks. Can change: chores",
+    );
+    expect(toPermissions({ ...toAccess(["chores:write"]), canDelete: true })).not.toContain("delete");
     expect(describeAccess([])).toBe("Can't do anything");
     expect(describeWithheld(["recipes:read", "recipes:write"], ["recipes:read"])).toBe("recipes");
     expect(describeWithheld(["recipes:read"], ["recipes:read"])).toBeNull();
@@ -34,7 +38,7 @@ describe("connect steps", () => {
 
   it("give Claude Code a line that PowerShell, cmd and bash read the same way", () => {
     const command = claudeCodeCommand(url, "hcms_abc-_1");
-    expect(command).toContain('http://192.168.1.50:4663/api/mcp --header "Authorization: Bearer hcms_abc-_1"');
+    expect(command).toContain('"http://192.168.1.50:4663/api/mcp" --header "Authorization: Bearer hcms_abc-_1"');
     expect(command).not.toMatch(/['$`\\\n%]/);
   });
 

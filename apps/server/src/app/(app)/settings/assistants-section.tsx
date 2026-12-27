@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Pencil } from "lucide-react";
 import type { AssistantAction, CreateMcpConnectionResponse, McpConnection } from "@home-cms/shared";
 import { ConfirmDelete } from "@/components/confirm-delete";
@@ -51,6 +51,13 @@ export function AssistantsSection({
   const [connections, setConnections] = useState(initialConnections);
   const [editing, setEditing] = useState<McpConnection | "new" | null>(null);
   const [created, setCreated] = useState<CreateMcpConnectionResponse | null>(null);
+  /** The button that opened the dialog, to give focus back to. */
+  const opener = useRef<HTMLElement | null>(null);
+
+  function open(target: McpConnection | "new", event: React.MouseEvent<HTMLElement>) {
+    opener.current = event.currentTarget;
+    setEditing(target);
+  }
 
   const formatTime = (iso: string) =>
     new Date(iso).toLocaleString("en-US", {
@@ -109,7 +116,7 @@ export function AssistantsSection({
           title="No assistants connected"
           action={
             candidates.length > 0 && (
-              <Button type="button" variant="outline" onClick={() => setEditing("new")}>
+              <Button type="button" variant="outline" onClick={(event) => open("new", event)}>
                 Connect an assistant
               </Button>
             )
@@ -146,7 +153,7 @@ export function AssistantsSection({
                         variant="ghost"
                         size="icon"
                         aria-label={`Change ${connection.name}`}
-                        onClick={() => setEditing(connection)}
+                        onClick={(event) => open(connection, event)}
                       >
                         <Pencil className="h-4 w-4" />
                       </Button>
@@ -164,9 +171,12 @@ export function AssistantsSection({
               );
             })}
           </ul>
-          <Button type="button" variant="outline" onClick={() => setEditing("new")}>
-            Connect an assistant
-          </Button>
+          {/* Another one would take the place of a secret that is only shown once. */}
+          {!created && (
+            <Button type="button" variant="outline" onClick={(event) => open("new", event)}>
+              Connect an assistant
+            </Button>
+          )}
         </>
       )}
 
@@ -181,6 +191,7 @@ export function AssistantsSection({
           candidates={candidates}
           onSave={save}
           onClose={() => setEditing(null)}
+          returnFocus={() => opener.current?.focus()}
         />
       )}
     </SettingsSection>

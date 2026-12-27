@@ -6,7 +6,7 @@ export function endpointUrl(origin: string): string {
 
 /** The same line works in Terminal, PowerShell and Command Prompt. */
 export function claudeCodeCommand(url: string, secret: string): string {
-  return `claude mcp add --transport http --scope user home-cms ${url} --header "Authorization: Bearer ${secret}"`;
+  return `claude mcp add --transport http --scope user home-cms "${url}" --header "Authorization: Bearer ${secret}"`;
 }
 
 /**
