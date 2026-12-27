@@ -21,6 +21,8 @@ vi.mock("@/lib/calendar/googleCalendarApi", async (importOriginal) => {
     ...actual,
     listEvents: (...args: unknown[]) => listEventsMock(...args),
     insertEvent: (...args: unknown[]) => insertEventMock(...args),
+    getEvent: async (_token: string, _calendar: string, id: string) => ({ id, status: "confirmed" }),
+    findEventsByHomeCmsId: async () => [],
     updateEvent: (...args: unknown[]) => updateEventMock(...args),
     deleteEvent: (...args: unknown[]) => deleteEventMock(...args),
   };
@@ -38,15 +40,13 @@ async function linkGoogleUser(): Promise<string> {
     role: "admin",
     googleRefreshToken: "fake-refresh-token",
   });
+  await setSetting(SETTING_KEYS.GCAL_SYNC_USER_ID, id);
   return id;
 }
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  // The test DB is shared across every test in this file (set up once in
-  // src/test/setup.ts, not per-test) — without clearing these tables,
-  // getSyncOwnerId()'s "first linked user" query would pick up users
-  // inserted by earlier tests instead of the current test's own fixture.
+  // The test DB is shared by every test in this file (src/test/setup.ts).
   await db.delete(calendarSyncConflicts);
   await db.delete(calendarEvents);
   await db.delete(googleCalendarSyncState);
@@ -57,8 +57,11 @@ beforeEach(async () => {
   updateEventMock.mockResolvedValue({ id: "g-existing", updated: "2026-01-02T00:00:00.000Z" });
   deleteEventMock.mockResolvedValue(undefined);
   await setSetting(SETTING_KEYS.GCAL_ENABLED, "1");
-  await setSetting(SETTING_KEYS.GCAL_CALENDAR_ID, "primary");
+  await setSetting(SETTING_KEYS.GCAL_SYNC_CALENDAR_ID, "primary");
+  await setSetting(SETTING_KEYS.GCAL_SYNC_USER_ID, "");
 });
+
+const soon = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
 
 describe("runSyncCycle — gating", () => {
   it("no-ops when GCAL_ENABLED is not '1'", async () => {
@@ -84,8 +87,8 @@ describe("runSyncCycle — pull", () => {
           id: "g-1",
           status: "confirmed",
           summary: "Soccer practice",
-          start: { dateTime: "2026-07-15T16:00:00Z" },
-          end: { dateTime: "2026-07-15T17:00:00Z" },
+          start: { dateTime: `${soon}T16:00:00Z` },
+          end: { dateTime: `${soon}T17:00:00Z` },
           updated: "2026-07-10T00:00:00.000Z",
         },
       ],
@@ -109,6 +112,7 @@ describe("runSyncCycle — pull", () => {
       startAt: "2026-07-15T16:00:00",
       endAt: "2026-07-15T17:00:00",
       googleEventId: "g-cancelled",
+      googleSnapshot: JSON.stringify(["Old event", null, null, "2026-07-15T16:00:00", "2026-07-15T17:00:00"]),
       googleUpdatedAt: "2026-07-01T00:00:00.000Z",
       updatedAt: "2026-07-01T00:00:00.000Z",
     });
@@ -203,8 +207,8 @@ describe("runSyncCycle — push", () => {
     await db.insert(calendarEvents).values({
       id: eventId,
       title: "Birthday party",
-      startAt: "2026-07-20T14:00:00",
-      endAt: "2026-07-20T16:00:00",
+      startAt: `${soon}T14:00:00`,
+      endAt: `${soon}T16:00:00`,
     });
 
     await runSyncCycle();
@@ -224,8 +228,8 @@ describe("runSyncCycle — push", () => {
     await db.insert(calendarEvents).values({
       id: eventId,
       title: "Cancelled locally",
-      startAt: "2026-07-20T14:00:00",
-      endAt: "2026-07-20T16:00:00",
+      startAt: `${soon}T14:00:00`,
+      endAt: `${soon}T16:00:00`,
       googleEventId: "g-to-delete",
       deletedAt: new Date().toISOString(),
     });

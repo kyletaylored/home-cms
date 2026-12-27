@@ -169,6 +169,13 @@
       "when": 1798308552249,
       "tag": "0023_sharp_annihilus",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1798318688696,
+      "tag": "0024_tough_eddie_brock",
+      "breakpoints": true
     }
   ]
 }

@@ -78,6 +78,7 @@ export function SettingsForm({
   initialNavOrientation,
   otelStatus,
   screensSection,
+  calendarSyncSection,
   customCodeDisabled = false,
   backupsSection,
   scheduledJobsSection,
@@ -90,6 +91,7 @@ export function SettingsForm({
   initialNavOrientation: "auto" | "vertical" | "horizontal";
   otelStatus: OtelStatus;
   screensSection?: React.ReactNode;
+  calendarSyncSection?: React.ReactNode;
   /** The server ignores custom code (DISABLE_CUSTOM_CODE). */
   customCodeDisabled?: boolean;
   backupsSection?: React.ReactNode;
@@ -429,6 +431,7 @@ export function SettingsForm({
   }
 
   const hasScreens = Boolean(screensSection);
+  const hasCalendarSync = Boolean(calendarSyncSection);
   const hasBackups = Boolean(backupsSection);
   const hasScheduledJobs = Boolean(scheduledJobsSection);
   const hasUpdates = Boolean(updatesSection);
@@ -436,12 +439,13 @@ export function SettingsForm({
     () =>
       SETTINGS_SECTIONS.filter((section) => {
         if (section.id === "screens") return hasScreens;
+        if (section.id === "google-calendar") return hasCalendarSync;
         if (section.id === "backups") return hasBackups;
         if (section.id === "scheduled-jobs") return hasScheduledJobs;
         if (section.id === "updates") return hasUpdates;
         return true;
       }),
-    [hasScreens, hasBackups, hasScheduledJobs, hasUpdates],
+    [hasScreens, hasCalendarSync, hasBackups, hasScheduledJobs, hasUpdates],
   );
 
   return (
@@ -767,6 +771,8 @@ export function SettingsForm({
           )}
         </div>
       </SettingsSection>
+
+      {calendarSyncSection}
 
       <SettingsSection id="email" title="Email (SMTP)">
         <p className="text-sm text-muted-foreground">

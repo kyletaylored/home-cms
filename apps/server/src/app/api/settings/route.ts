@@ -4,10 +4,12 @@ import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { settings, SETTING_KEYS } from "@/lib/db/schema";
-import { setSetting } from "@/lib/db/settings";
+import { getSetting, setSetting } from "@/lib/db/settings";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 import { isValidTimeZone } from "@/lib/timezone";
+import { followTimeZone } from "@/lib/calendar/followTimeZone";
+import { isCalendarSyncRunning } from "@/lib/calendar/syncSettings";
 import {
   isValidBackupFrequency,
   isValidRetentionSettingString,
@@ -97,6 +99,10 @@ export async function PATCH(request: NextRequest) {
     }
   }
 
+  if ([SETTING_KEYS.GCAL_SYNC_USER_ID, SETTING_KEYS.GCAL_SYNC_CALENDAR_ID].some((key) => key in parsed.data)) {
+    return err(ErrorCodes.VALIDATION_ERROR, "Set up calendar sync with PUT /api/settings/calendar-sync", 400);
+  }
+
   if (parsed.data[SETTING_KEYS.UPDATE_CHECK_STATE] !== undefined) {
     return err(ErrorCodes.VALIDATION_ERROR, "Cannot set update_check_state via this endpoint", 400);
   }
@@ -104,6 +110,14 @@ export async function PATCH(request: NextRequest) {
   const updateCheckEnabled = parsed.data[SETTING_KEYS.UPDATE_CHECK_ENABLED];
   if (updateCheckEnabled !== undefined && updateCheckEnabled !== "0" && updateCheckEnabled !== "1") {
     return err(ErrorCodes.VALIDATION_ERROR, "update_check_enabled must be '0' or '1'", 400);
+  }
+
+  // Last, because it changes something: synced events move to the new time zone's clock.
+  if (timezone !== undefined && timezone !== (await getSetting(SETTING_KEYS.HOUSEHOLD_TIMEZONE))) {
+    if (await isCalendarSyncRunning()) {
+      return err(ErrorCodes.CONFLICT, "The calendar is syncing now. Try again in a minute", 409);
+    }
+    await followTimeZone(timezone);
   }
 
   for (const [key, value] of Object.entries(parsed.data)) {

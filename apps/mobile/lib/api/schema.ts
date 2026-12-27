@@ -9454,7 +9454,7 @@ export interface paths {
         head?: never;
         /**
          * Update non-sensitive settings (admin only)
-         * @description Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key (ending in `_encrypted`, `_iv` or `_hash`) through this generic endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a valid IANA time zone name, or when `custom_code` is longer than 50,000 characters. `custom_code` is HTML, scripts included, that the web app adds to its pages for everyone in the household.
+         * @description Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key (ending in `_encrypted`, `_iv` or `_hash`) through this generic endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a valid IANA time zone name, or when `custom_code` is longer than 50,000 characters. `custom_code` is HTML, scripts included, that the web app adds to its pages for everyone in the household. A new `household_timezone` also moves synced calendar events to that clock, so it is refused with 409 while a calendar sync runs.
          */
         patch: {
             parameters: {
@@ -9530,6 +9530,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description CONFLICT: the time zone can't change while the calendar syncs */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
                                 code: string;
                                 message: string;
                             };
@@ -10156,6 +10172,128 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings/calendar-sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Turn two-way Google Calendar sync on or off (admin only)
+         * @description Turning it on needs `calendarId`, one of the signed-in admin's own calendars from GET /calendar/list, and makes that admin's Google account the one sync uses. Choosing another calendar than last time removes the events that came from the old one from Home CMS, and leaves Google as it is. Turning it off keeps every event. The `calendar-sync` job does the syncing: call POST /jobs/calendar-sync/run to start it right away.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                        calendarId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The settings now in use */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                enabled: boolean;
+                                calendarId: string | null;
+                                ownerName: string | null;
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description VALIDATION_ERROR (no calendarId, or a calendar this admin can't change) or CALENDAR_ERROR (Google isn't connected, or refused the request) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description CONFLICT: a sync is running now */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
                                 code: string;
                                 message: string;
                             };
@@ -13473,6 +13611,10 @@ export interface components {
             code: "auth_expired" | "not_linked" | "not_configured" | "rate_limited" | "api_error" | "unknown";
             message: string;
             needsReconnect: boolean;
+        };
+        CalendarSyncSettingsRequest: {
+            enabled: boolean;
+            calendarId?: string;
         };
         CalendarSyncStatus: {
             enabled: boolean;

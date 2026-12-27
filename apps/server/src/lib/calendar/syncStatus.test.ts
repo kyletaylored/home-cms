@@ -21,6 +21,8 @@ afterEach(() => {
   resetJobRunnerStateForTests();
 });
 
+const OWNER_ID = randomUUID();
+
 beforeEach(async () => {
   await db.delete(calendarSyncConflicts);
   await db.delete(calendarEvents);
@@ -28,6 +30,8 @@ beforeEach(async () => {
   await db.delete(scheduledJobs);
   await db.delete(users);
   await setSetting(SETTING_KEYS.GCAL_ENABLED, "1");
+  await setSetting(SETTING_KEYS.GCAL_SYNC_CALENDAR_ID, "primary");
+  await setSetting(SETTING_KEYS.GCAL_SYNC_USER_ID, "");
 });
 
 describe("sanitizeCalendarSyncError", () => {
@@ -115,8 +119,9 @@ describe("getCalendarSyncStatus", () => {
   });
 
   it("reports sanitized error when the calendar-sync scheduled job failed", async () => {
+    await setSetting(SETTING_KEYS.GCAL_SYNC_USER_ID, OWNER_ID);
     await db.insert(users).values({
-      id: randomUUID(),
+      id: OWNER_ID,
       name: "Admin",
       username: `admin-${randomUUID().slice(0, 6)}`,
       passwordHash: "x",
@@ -148,8 +153,9 @@ describe("getCalendarSyncStatus", () => {
       "fetch",
       vi.fn(async () => Response.json({ error: "invalid_grant", error_description: "leaky detail" }, { status: 400 })),
     );
+    await setSetting(SETTING_KEYS.GCAL_SYNC_USER_ID, OWNER_ID);
     await db.insert(users).values({
-      id: randomUUID(),
+      id: OWNER_ID,
       name: "Admin",
       username: `admin-${randomUUID().slice(0, 6)}`,
       passwordHash: "x",
@@ -168,8 +174,9 @@ describe("getCalendarSyncStatus", () => {
 
   it("reports conflict status with event titles and parsed snapshots", async () => {
     const eventId = randomUUID();
+    await setSetting(SETTING_KEYS.GCAL_SYNC_USER_ID, OWNER_ID);
     await db.insert(users).values({
-      id: randomUUID(),
+      id: OWNER_ID,
       name: "Admin",
       username: `admin-${randomUUID().slice(0, 6)}`,
       passwordHash: "x",
@@ -208,7 +215,8 @@ describe("getCalendarSyncStatus", () => {
   });
 
   it("reports ok when enabled, connected, and last poll succeeded without conflicts", async () => {
-    const userId = randomUUID();
+    const userId = OWNER_ID;
+    await setSetting(SETTING_KEYS.GCAL_SYNC_USER_ID, OWNER_ID);
     await db.insert(users).values({
       id: userId,
       name: "Admin",
@@ -232,8 +240,9 @@ describe("getCalendarSyncStatus", () => {
   });
 
   it("stops reporting conflicts after a week, and those of deleted events", async () => {
+    await setSetting(SETTING_KEYS.GCAL_SYNC_USER_ID, OWNER_ID);
     await db.insert(users).values({
-      id: randomUUID(),
+      id: OWNER_ID,
       name: "Admin",
       username: `admin-${randomUUID().slice(0, 6)}`,
       passwordHash: "x",

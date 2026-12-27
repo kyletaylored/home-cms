@@ -2,7 +2,7 @@ import { requireUserOrDevice } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
 import { householdToday } from "@/lib/date-household";
 import { getUnifiedRange } from "@/lib/calendar/getUnifiedRange";
-import { getSyncOwnerId } from "@/lib/calendar/syncEngine";
+import { getSyncOwnerId } from "@/lib/calendar/syncSettings";
 import { addDays } from "@/lib/calendar/dateRange";
 import { db } from "@/lib/db/client";
 import { familyMembers } from "@/lib/db/schema";

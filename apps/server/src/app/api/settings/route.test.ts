@@ -7,6 +7,7 @@ import { signAccessToken } from "@/lib/auth/jwt";
 import * as settingsRoute from "./route";
 import * as activeProvider from "./active-provider/route";
 import * as anthropicKey from "./anthropic-key/route";
+import * as calendarSync from "./calendar-sync/route";
 import * as factoryReset from "./factory-reset/route";
 import * as geminiKey from "./gemini-key/route";
 import * as googleOauth from "./google-oauth/route";
@@ -24,6 +25,7 @@ const ADMIN_ROUTES: { path: string; mod: Record<string, unknown>; methods: strin
   { path: "/api/settings", mod: settingsRoute, methods: ["GET", "PATCH"] },
   { path: "/api/settings/active-provider", mod: activeProvider, methods: ["PUT"] },
   { path: "/api/settings/anthropic-key", mod: anthropicKey, methods: ["POST", "DELETE"] },
+  { path: "/api/settings/calendar-sync", mod: calendarSync, methods: ["PUT"] },
   { path: "/api/settings/factory-reset", mod: factoryReset, methods: ["POST"] },
   { path: "/api/settings/gemini-key", mod: geminiKey, methods: ["POST", "DELETE"] },
   { path: "/api/settings/google-oauth", mod: googleOauth, methods: ["GET", "POST", "DELETE"] },
