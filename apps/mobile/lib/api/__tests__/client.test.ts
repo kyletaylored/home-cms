@@ -134,6 +134,81 @@ describe("apiClient", () => {
     expect(retry.body).toBe(JSON.stringify({ memberId: "m1" }));
   });
 
+  describe("with an expired token", () => {
+    const stored: Record<string, string> = {};
+    const refreshes = () => mockFetch.mock.calls.filter(([url]) => url.endsWith("/auth/refresh")).length;
+    let duringRefresh = () => {};
+
+    // Like the server: an access token expires, and a refresh token works once.
+    beforeEach(() => {
+      Object.assign(stored, { SERVER_URL: "http://home", ACCESS_TOKEN: "expired", REFRESH_TOKEN: "refresh1" });
+      duringRefresh = () => {};
+      let validAccess = "none";
+      let validRefresh = "refresh1";
+      let issued = 1;
+      (SecureStore.getItemAsync as jest.Mock).mockImplementation(async (key: string) => stored[key] ?? null);
+      (SecureStore.setItemAsync as jest.Mock).mockImplementation(async (key: string, value: string) => {
+        stored[key] = value;
+      });
+      mockFetch.mockImplementation(async (url: string, init: { body: string; headers: Record<string, string> }) => {
+        const reply = (status: number, data: unknown) => ({
+          ok: status === 200,
+          status,
+          json: async () => ({ data, error: status === 200 ? null : { code: "UNAUTHORIZED", message: "" } }),
+        });
+        if (url.endsWith("/auth/refresh")) {
+          if (JSON.parse(init.body).refreshToken !== validRefresh) return reply(401, null);
+          duringRefresh();
+          issued += 1;
+          validAccess = `access${issued}`;
+          validRefresh = `refresh${issued}`;
+          return reply(200, { accessToken: validAccess, refreshToken: validRefresh });
+        }
+        // Read when the request is sent; the slow one hears back only after a refresh has finished.
+        const accepted = init.headers.Authorization === `Bearer ${validAccess}`;
+        if (url.endsWith("/rewards")) await new Promise((resolve) => setTimeout(resolve, 50));
+        return accepted ? reply(200, url) : reply(401, null);
+      });
+    });
+
+    it("refreshes once for requests sent together, and all get their data", async () => {
+      const results = await Promise.all([apiClient.get("/recipes"), apiClient.get("/family-members")]);
+      expect(results.map((r) => r.data)).toEqual(["http://home/api/recipes", "http://home/api/family-members"]);
+      expect(refreshes()).toBe(1);
+    });
+
+    it("uses the new token when its own 401 comes after the refresh", async () => {
+      const results = await Promise.all([apiClient.get("/recipes"), apiClient.get("/rewards")]);
+      expect(results.map((r) => r.data)).toEqual(["http://home/api/recipes", "http://home/api/rewards"]);
+      expect(refreshes()).toBe(1);
+    });
+
+    it("refreshes again when the next token expires", async () => {
+      await apiClient.get("/recipes");
+      stored.ACCESS_TOKEN = "expired again";
+      expect((await apiClient.get("/recipes")).data).toBe("http://home/api/recipes");
+      expect(refreshes()).toBe(2);
+    });
+
+    it("counts as offline, not signed out, when the connection drops during the refresh", async () => {
+      duringRefresh = () => {
+        throw new TypeError("Network request failed");
+      };
+      await expect(apiClient.get("/recipes")).rejects.toBeInstanceOf(ApiOfflineError);
+      duringRefresh = () => {};
+      expect((await apiClient.get("/recipes")).data).toBe("http://home/api/recipes");
+    });
+
+    it("stays signed out when disconnected during the refresh", async () => {
+      duringRefresh = () => {
+        delete stored.ACCESS_TOKEN;
+        delete stored.REFRESH_TOKEN;
+      };
+      expect((await apiClient.get("/recipes")).error?.code).toBe("UNAUTHORIZED");
+      expect(stored).toEqual({ SERVER_URL: "http://home" });
+    });
+  });
+
   it("throws ApiOfflineError when the server can't be reached", async () => {
     (SecureStore.getItemAsync as jest.Mock).mockResolvedValue("http://192.168.1.100:3000");
     mockFetch.mockRejectedValueOnce(new TypeError("Network request failed"));

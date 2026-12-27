@@ -16,6 +16,8 @@ export const SECURE_STORE_KEYS = {
 } as const;
 
 const TIMEOUT_MS = 5000;
+// Longer, because giving up on a refresh the server did accept signs the app out.
+const REFRESH_TIMEOUT_MS = 15000;
 
 export class ApiOfflineError extends Error {
   constructor(message = "Server unreachable") {
@@ -40,8 +42,28 @@ function unauthenticatedPath<M extends Method>(_method: M, path: PathFor<M>): st
   return apiPath(path);
 }
 
-async function refreshTokens(): Promise<boolean> {
+let refreshing: Promise<boolean> | null = null;
+
+/**
+ * Replaces an expired access token. The server accepts a refresh token once, so requests that fail together
+ * share one refresh. True means there is a different access token to try again with, false that the app is signed
+ * out. Throws when the server can't answer, since the session may still be good.
+ */
+function refreshTokens(expired: string | null): Promise<boolean> {
+  refreshing ??= requestTokens(expired).finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+async function requestTokens(expired: string | null): Promise<boolean> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REFRESH_TIMEOUT_MS);
   try {
+    // Another request may have finished a refresh while this one was still waiting for its 401.
+    const current = await SecureStore.getItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
+    if (current && current !== expired) return true;
+
     const serverUrl = await getServerUrl();
     const refreshToken = await SecureStore.getItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
     if (!refreshToken) return false;
@@ -51,17 +73,24 @@ async function refreshTokens(): Promise<boolean> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      signal: controller.signal,
     });
+    if (res.status >= 500) throw new ApiOfflineError();
     if (!res.ok) return false;
 
     const json: ApiEnvelope<ApiData<"post", "/auth/refresh">> = await res.json();
     if (!json.data) return false;
 
+    // Someone may have disconnected or signed in again meanwhile; don't undo that.
+    if ((await SecureStore.getItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN)) !== refreshToken) return false;
+
     await SecureStore.setItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN, json.data.accessToken);
     await SecureStore.setItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN, json.data.refreshToken);
     return true;
   } catch {
-    return false;
+    throw new ApiOfflineError();
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -89,7 +118,7 @@ async function request<T>(
     });
 
     if (res.status === 401 && !isRetry) {
-      const refreshed = await refreshTokens();
+      const refreshed = await refreshTokens(accessToken);
       if (refreshed) return request<T>(method, path, body, true);
     }
 
