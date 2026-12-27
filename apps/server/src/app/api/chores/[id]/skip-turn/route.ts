@@ -2,6 +2,7 @@ import { type NextRequest } from "next/server";
 import { and, eq, sql } from "drizzle-orm";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
+import { householdToday } from "@/lib/date-household";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments } from "@/lib/db/schema";
 import { resolveCurrentTurnMemberId } from "@/lib/chores/rotation";
@@ -19,7 +20,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   if (!chore) return err(ErrorCodes.NOT_FOUND, "Chore not found", 404);
   if (!chore.active) return err(ErrorCodes.VALIDATION_ERROR, "This chore is archived", 400);
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = await householdToday();
   const result = await db.transaction((tx) => {
     const [updated] = tx
       .update(chores)

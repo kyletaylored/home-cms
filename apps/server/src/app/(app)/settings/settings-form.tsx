@@ -29,12 +29,12 @@ const RESET_COPY: Record<Exclude<ResetMode, null>, { title: string; description:
   "data-only": {
     title: "Reset household data",
     description:
-      "Deletes all recipes, meal plans, family members, and their photos. Keeps your login and integrations (API keys, Google, etc).",
+      "Deletes recipes, ingredients, meal plans, chores, rewards and balances, lists, tasks, calendar events, notifications, family members and photos. Keeps logins, kitchen screens, integrations and settings. Turns Google Calendar sync off; nothing is deleted in Google.",
   },
   full: {
     title: "Full factory reset",
     description:
-      "Deletes everything — recipes, meal plans, family members, logins, and all settings — and returns the app to first-run setup.",
+      "Deletes everything the household has added, plus all logins, kitchen screens and settings, and returns the app to first-run setup. Nothing is deleted in Google.",
   },
 };
 
@@ -416,7 +416,8 @@ export function SettingsForm({
     });
     setResetting(false);
     if (!res.ok) {
-      toast({ title: "Reset failed", variant: "destructive" });
+      const json = await res.json().catch(() => null);
+      toast({ title: "Reset failed", description: json?.error?.message, variant: "destructive" });
       return;
     }
     const wasFullReset = resetMode === "full";
@@ -913,7 +914,7 @@ export function SettingsForm({
           <div>
             <p className="text-sm font-medium">Reset household data</p>
             <p className="text-sm text-muted-foreground">
-              Wipe recipes, meal plans, and family members. Keeps your login and integrations.
+              Delete everything the household has added. Keeps logins, kitchen screens and integrations.
             </p>
           </div>
           <Button variant="destructive" onClick={() => setResetMode("data-only")}>

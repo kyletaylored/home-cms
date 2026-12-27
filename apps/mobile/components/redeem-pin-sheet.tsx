@@ -17,7 +17,7 @@ export function RedeemPinSheet({
   onSubmit: (pin: string) => Promise<boolean>;
   onClose: () => void;
 }) {
-  const [incorrect, setIncorrect] = useState(false);
+  const [wrongTries, setWrongTries] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(pin: string) {
@@ -25,11 +25,7 @@ export function RedeemPinSheet({
     setSubmitting(true);
     const ok = await onSubmit(pin);
     setSubmitting(false);
-    if (ok) {
-      setIncorrect(false);
-    } else {
-      setIncorrect(true);
-    }
+    setWrongTries((n) => (ok ? 0 : n + 1));
   }
 
   return (
@@ -38,7 +34,7 @@ export function RedeemPinSheet({
         <View className="gap-4 rounded-t-lg border-t border-border bg-card p-6">
           <Text className="text-center text-lg font-semibold text-foreground">{title}</Text>
           <Text className="text-center text-sm text-muted-foreground">Enter the household PIN to confirm</Text>
-          <PinPad onSubmit={handleSubmit} incorrect={incorrect} />
+          <PinPad onSubmit={handleSubmit} wrongTries={wrongTries} />
           <Pressable onPress={onClose} className="items-center py-2" style={{ minHeight: 56, justifyContent: "center" }}>
             <Text className="text-muted-foreground">Cancel</Text>
           </Pressable>

@@ -253,6 +253,13 @@ a first-class design concern" section for the process to follow.
   rows left by a crash are recovered on restart. No foreign keys. Cleared by `factoryResetFull()`
   and kept by `factoryResetDataOnly()`.
 
+## Factory reset
+
+`lib/db/factory-reset.ts` lists the tables each reset empties. **Reset data** empties every table the household fills
+and turns two-way calendar sync off; it keeps logins, kitchen screens, settings and job state. **Factory reset** empties
+everything except `dashboard_widget_definitions`, which is part of the app. A new table goes in one of the two lists:
+`factory-reset.test.ts` fails until it does.
+
 ## Known soft spots
 
 - `getUnifiedRange`'s chore-occurrence projection is a known approximation (chores only show as

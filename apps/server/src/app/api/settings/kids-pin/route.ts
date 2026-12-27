@@ -1,6 +1,7 @@
 import { type NextRequest } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
+import { KIDS_PIN_MAX_LENGTH, KIDS_PIN_MIN_LENGTH } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { resetKidsPinLimiter } from "@/lib/auth/kids-pin";
@@ -9,7 +10,7 @@ import { SETTING_KEYS } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
-const SetPinSchema = z.object({ pin: z.string().min(4).max(6).regex(/^\d+$/) });
+const SetPinSchema = z.object({ pin: z.string().min(KIDS_PIN_MIN_LENGTH).max(KIDS_PIN_MAX_LENGTH).regex(/^\d+$/) });
 
 export async function POST(request: NextRequest) {
   const authResult = await requireAuth(request);

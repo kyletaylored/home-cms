@@ -846,11 +846,12 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     summary: "Wipe household data, optionally including logins/settings (admin only, destructive)",
     description:
       "Requires `confirm: \"RESET\"` as a guard against accidental calls. Two modes: `data-only` " +
-      "deletes all recipes, meal plans/ratings, ingredients, family members (and their uploaded " +
-      "avatar/recipe images), and kids' picks, then recreates family_members rows for existing " +
-      "logins — logins and settings (API keys, Google/OTel/RUM config) are preserved, so the " +
-      "household starts over without redoing setup or re-entering integrations. `full` does all of " +
-      "that plus deletes every refresh token, user login, and setting (resetting settings to " +
+      "deletes everything the household entered (recipes, ingredients, meal plans/ratings, kids' picks, chores, " +
+      "rewards and balances, lists, tasks, calendar events, notifications, per-person preferences, family members and " +
+      "uploaded images), then recreates family_members rows for existing logins. Logins, kitchen screens and settings " +
+      "(API keys, Google/OTel/RUM config) are preserved, except that two-way calendar sync is turned off so it can't " +
+      "bring deleted events back. Nothing is deleted in Google. `full` does all of " +
+      "that plus deletes every refresh token, user login, kitchen screen, and setting (resetting settings to " +
       "DEFAULT_SETTINGS) — genuinely back to a first-boot install; the next page load lands on " +
       "/setup. There is no undo.",
     security: bearerAuth,
@@ -860,6 +861,7 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
       400: errorResponse("Missing/invalid mode, or confirm wasn't exactly \"RESET\" (VALIDATION_ERROR)"),
       401: commonErrors[401],
       403: commonErrors[403],
+      409: errorResponse("A calendar sync is running, so nothing was deleted (CONFLICT)"),
     },
   });
 }

@@ -1,8 +1,10 @@
 import { readdirSync, unlinkSync } from "node:fs";
+import { eq } from "drizzle-orm";
 import { db } from "./client";
 import {
   users,
   refreshTokens,
+  passwordResetTokens,
   recipes,
   ingredientCatalog,
   ingredientGroups,
@@ -16,11 +18,28 @@ import {
   memberAvoidances,
   kidsPicks,
   shoppingListChecks,
+  chores,
+  choreAssignments,
+  choreCompletions,
+  rewards,
+  bankTransactions,
+  lists,
+  listItems,
+  tasks,
+  calendarEvents,
+  calendarSyncConflicts,
+  googleCalendarSyncState,
+  calendarViewPreferences,
+  dashboardLayouts,
+  dashboardLayoutWidgets,
+  uiPreferences,
+  notifications,
   settings,
   scheduledJobs,
   devices,
   devicePairingCodes,
   DEFAULT_SETTINGS,
+  SETTING_KEYS,
 } from "./schema";
 import { backfillAdminFamilyMembers } from "./backfill";
 import { UPLOADS_DIR, AVATAR_UPLOADS_DIR, MEMBER_AVATAR_UPLOADS_DIR } from "@/lib/images/uploads";
@@ -38,52 +57,85 @@ function emptyDir(dir: string): void {
   for (const file of files) unlinkSync(`${dir}/${file}`);
 }
 
-// Deletion order matters: several foreign keys added via later ALTER TABLE
-// migrations lost their ON DELETE action (a SQLite limitation — see the
-// comments in the users/family-members DELETE routes), and meal_plan_entries
-// -> recipes and ingredients -> ingredient_catalog are plain RESTRICT-style
-// (no action) by design. Deleting children before parents avoids relying on
-// any cascade at all.
-async function wipeHouseholdData(): Promise<void> {
-  await db.delete(kidsPicks);
-  await db.delete(shoppingListChecks);
-  await db.delete(mealPlanEntries);
-  await db.delete(mealPlans);
-  await db.delete(mealRatings);
-  await db.delete(ingredients);
-  await db.delete(recipeComponents);
-  await db.delete(recipes);
-  await db.delete(memberAvoidances);
-  await db.delete(ingredientGroupMemberships);
-  await db.delete(ingredientCatalog);
-  await db.delete(ingredientGroups);
-  await db.delete(familyMembers);
+// Everything the household entered or that follows from it. Deletion order
+// matters: several foreign keys added via later ALTER TABLE migrations lost
+// their ON DELETE action (a SQLite limitation — see the comments in the
+// users/family-members DELETE routes), and meal_plan_entries -> recipes and
+// ingredients -> ingredient_catalog are plain RESTRICT-style (no action) by
+// design. Deleting children before parents avoids relying on any cascade at
+// all. factory-reset.test.ts fails when a new table is missing here.
+const HOUSEHOLD_TABLES = [
+  kidsPicks,
+  shoppingListChecks,
+  mealPlanEntries,
+  mealPlans,
+  mealRatings,
+  ingredients,
+  recipeComponents,
+  recipes,
+  memberAvoidances,
+  ingredientGroupMemberships,
+  ingredientCatalog,
+  ingredientGroups,
+  choreCompletions,
+  choreAssignments,
+  chores,
+  bankTransactions,
+  rewards,
+  listItems,
+  lists,
+  tasks,
+  calendarSyncConflicts,
+  calendarEvents,
+  googleCalendarSyncState,
+  calendarViewPreferences,
+  dashboardLayoutWidgets,
+  dashboardLayouts,
+  uiPreferences,
+  notifications,
+  familyMembers,
+];
 
+const LOGIN_AND_SYSTEM_TABLES = [
+  devicePairingCodes,
+  devices,
+  refreshTokens,
+  passwordResetTokens,
+  users,
+  scheduledJobs,
+  settings,
+];
+
+function emptyUploads(): void {
   emptyDir(UPLOADS_DIR);
   emptyDir(AVATAR_UPLOADS_DIR);
   emptyDir(MEMBER_AVATAR_UPLOADS_DIR);
 }
 
-// Wipes recipes, meal plans, family members, and their uploaded images —
-// keeps logins, paired kitchen screens and settings (API keys, Google/OTel/RUM config) intact, so
-// the household starts over without redoing setup or re-entering integrations.
+// Deletes everything the household entered, and its uploaded images. Keeps
+// logins, paired kitchen screens and settings (API keys, Google/OTel/RUM
+// config) intact, so the household starts over without redoing setup or
+// re-entering integrations. Two-way calendar sync is turned off, or it would
+// bring the deleted events back from Google. Nothing is deleted in Google.
 export async function factoryResetDataOnly(): Promise<void> {
-  await wipeHouseholdData();
+  db.transaction((tx) => {
+    for (const table of HOUSEHOLD_TABLES) tx.delete(table).run();
+    tx.update(settings).set({ value: "0" }).where(eq(settings.key, SETTING_KEYS.GCAL_ENABLED)).run();
+  });
+  emptyUploads();
   await backfillAdminFamilyMembers();
 }
 
 // Everything data-only does, plus wipes every login and setting — genuinely
-// back to a first-boot install. The next page load lands on /setup.
+// back to a first-boot install. The next page load lands on /setup. Only the
+// dashboard's list of available widgets stays: it is part of the app.
 export async function factoryResetFull(): Promise<void> {
-  await wipeHouseholdData();
-  await db.delete(devicePairingCodes);
-  await db.delete(devices);
-  await db.delete(refreshTokens);
-  await db.delete(users);
-  await db.delete(scheduledJobs);
+  db.transaction((tx) => {
+    for (const table of [...HOUSEHOLD_TABLES, ...LOGIN_AND_SYSTEM_TABLES]) tx.delete(table).run();
+    tx.insert(settings).values(DEFAULT_SETTINGS).run();
+  });
   clearJobRunnerAnchors();
-  await db.delete(settings);
-  await db.insert(settings).values(DEFAULT_SETTINGS);
+  emptyUploads();
 }
 
 export async function runFactoryReset(mode: FactoryResetMode): Promise<void> {

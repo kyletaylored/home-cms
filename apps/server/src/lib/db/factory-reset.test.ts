@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { eq } from "drizzle-orm";
+import { eq, getTableName, is } from "drizzle-orm";
+import { getTableConfig, SQLiteTable } from "drizzle-orm/sqlite-core";
 import { db } from "@/lib/db/client";
+import * as schema from "@/lib/db/schema";
 import {
   users,
   refreshTokens,
@@ -77,7 +79,72 @@ beforeEach(() => {
   vi.stubEnv("ENCRYPTION_KEY", "e".repeat(64));
 });
 
+const ALL_TABLES = Object.values(schema).filter((value): value is SQLiteTable => is(value, SQLiteTable));
+
+/** Puts one row in every table, whatever its columns are, so a table added later is covered without changing this. */
+function fillEveryTable() {
+  const sqlite = db.$client;
+  sqlite.pragma("foreign_keys = OFF"); // the rows don't refer to each other
+  sqlite.pragma("ignore_check_constraints = ON");
+  try {
+    for (const table of ALL_TABLES) {
+      const columns = getTableConfig(table).columns.filter((c) => c.primary || (c.notNull && !c.hasDefault));
+      const values = columns.map((c) => (c.getSQLType() === "integer" ? 1 : `fill-${randomUUID()}`));
+      sqlite
+        .prepare(
+          `INSERT INTO "${getTableName(table)}" (${columns.map((c) => `"${c.name}"`).join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`,
+        )
+        .run(...values);
+    }
+  } finally {
+    sqlite.pragma("foreign_keys = ON");
+    sqlite.pragma("ignore_check_constraints = OFF");
+  }
+}
+
+async function tablesWithRows() {
+  const names: string[] = [];
+  for (const table of ALL_TABLES) {
+    if ((await db.select().from(table)).length > 0) names.push(getTableName(table));
+  }
+  return names.sort();
+}
+
+describe("every table", () => {
+  // A new table that fails here belongs in one of the two lists in factory-reset.ts, or, if it is part of the app and
+  // holds nothing of the household's, in the expected list below.
+  it("is emptied by a full reset, except the app's own widget list and the default settings", async () => {
+    fillEveryTable();
+    expect(await tablesWithRows()).toHaveLength(ALL_TABLES.length);
+    await factoryResetFull();
+    expect(await tablesWithRows()).toEqual(["dashboard_widget_definitions", "settings"]);
+  });
+
+  it("is emptied by a data-only reset, except logins, kitchen screens and settings", async () => {
+    fillEveryTable();
+    await factoryResetDataOnly();
+    expect(await tablesWithRows()).toEqual([
+      "dashboard_widget_definitions",
+      "device_pairing_codes",
+      "devices",
+      "family_members", // made again for each login
+      "password_reset_tokens",
+      "refresh_tokens",
+      "scheduled_jobs",
+      "settings",
+      "users",
+    ]);
+    await factoryResetFull();
+  });
+});
+
 describe("factoryResetDataOnly", () => {
+  it("turns calendar sync off, so it can't bring the deleted events back", async () => {
+    await setSetting(SETTING_KEYS.GCAL_ENABLED, "1");
+    await factoryResetDataOnly();
+    expect(await getSetting(SETTING_KEYS.GCAL_ENABLED)).toBe("0");
+  });
+
   it("removes recipes, meal plans and family members (including kids)", async () => {
     const admin = await createLoginUser();
     const kid = randomUUID();

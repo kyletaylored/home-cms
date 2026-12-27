@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { users, familyMembers, recipes } from "@/lib/db/schema";
+import { users, familyMembers, recipes, scheduledJobs } from "@/lib/db/schema";
 import { hashPassword } from "@/lib/auth/password";
 import { signAccessToken } from "@/lib/auth/jwt";
 import { createRecipe } from "@/test/fixtures";
@@ -136,5 +136,21 @@ describe("POST /api/settings/factory-reset success", () => {
       }),
     );
     expect(after.status).toBe(401);
+  });
+});
+
+describe("POST /api/settings/factory-reset during a calendar sync", () => {
+  it.each(["data-only", "full"])("refuses a %s reset with 409 and deletes nothing", async (mode) => {
+    const admin = await createUser("admin");
+    const recipeId = await createRecipe({ name: `Survivor ${randomUUID()}` });
+    await db.insert(scheduledJobs).values({ id: "calendar-sync", lastStatus: "running" });
+    try {
+      const res = await POST(resetReq({ mode, confirm: "RESET" }, admin.token));
+      expect(res.status).toBe(409);
+      expect((await res.json()).error.code).toBe("CONFLICT");
+      expect(await recipeExists(recipeId)).toBe(true);
+    } finally {
+      await db.delete(scheduledJobs).where(eq(scheduledJobs.id, "calendar-sync"));
+    }
   });
 });
