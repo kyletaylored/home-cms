@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/page-header";
 import { RecipeCard } from "@/components/recipe-card";
 import { Button } from "@/components/ui/button";
 import { requireUserOrDevice } from "@/lib/auth/session";
-import { hasRole } from "@/lib/auth/rbac";
+import { hasRole, isChild } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { recipes as recipesTable } from "@/lib/db/schema";
 import { retrievePexelsKey } from "@/lib/images/pexels";
@@ -30,6 +30,8 @@ export default async function RecipesPage(
   const searchParams = await props.searchParams;
   const actor = await requireUserOrDevice();
   const canManage = actor.kind === "user" && hasRole(actor.user, "family_manager");
+
+  const canAdd = actor.kind === "user" && !isChild(actor.user);
 
   const conditions = [];
   if (searchParams.search) conditions.push(like(recipesTable.name, `%${searchParams.search}%`));
@@ -92,7 +94,7 @@ export default async function RecipesPage(
               missingCount={missingImageCount}
               canManage={canManage}
             />
-            {actor.kind === "user" && (
+            {canAdd && (
               <>
                 <Button asChild variant="outline">
                   <Link href="/recipes/generate">Generate with AI</Link>
@@ -143,12 +145,12 @@ export default async function RecipesPage(
           variant="first-use"
           title="No recipes yet"
           description={
-            actor.kind === "user"
+            canAdd
               ? "Add a family favourite, or generate one from what's in the pantry."
               : "Recipes added on another device show up here."
           }
           action={
-            actor.kind === "user" && (
+            canAdd && (
               <Button asChild>
                 <Link href="/recipes/new">Add a recipe</Link>
               </Button>

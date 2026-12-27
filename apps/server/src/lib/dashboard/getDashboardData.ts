@@ -41,8 +41,10 @@ async function screenLayoutMember(memberId: string | null): Promise<{ id: string
 // A paired kitchen screen shows the widgets of the member who added it. If that member is gone, it shows the
 // household's oldest layout.
 export async function getDashboardData(
-  viewer: { userId: string } | { screenOfMemberId: string | null },
+  viewer: { userId: string; isChild?: boolean } | { screenOfMemberId: string | null },
 ): Promise<DashboardData> {
+  // Everything here reaches the browser, so a child only gets their own balance.
+  const ownBalanceOnly = "userId" in viewer && viewer.isChild;
   const member =
     "userId" in viewer
       ? await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, viewer.userId) })
@@ -87,7 +89,7 @@ export async function getDashboardData(
     monthDates ? getUnifiedRange(monthDates[0], monthDates[monthDates.length - 1]) : Promise.resolve(null),
     getChoreBoard(),
     getForecast(),
-    Promise.all(allMembers.map((m) => getBalance(m.id))),
+    Promise.all(allMembers.filter((m) => !ownBalanceOnly || m.id === member?.id).map((m) => getBalance(m.id))),
     getActiveListsWithItems(),
   ]);
   // The calendar-summary widget is a quick glance at events/meals/tasks —

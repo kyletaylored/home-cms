@@ -193,7 +193,7 @@ export function registerAuthPaths(registry: OpenAPIRegistry) {
     path: "/users/{id}",
     tags: ["Users"],
     summary: "Update another user's account (admin only)",
-    description: "Refuses to demote the last remaining admin.",
+    description: "Refuses to demote the last remaining admin. A new password for someone else signs them out everywhere.",
     security: bearerAuth,
     request: {
       params: z.object({ id: z.string() }),
@@ -206,6 +206,22 @@ export function registerAuthPaths(registry: OpenAPIRegistry) {
       403: commonErrors[403],
       404: notFound,
       409: jsonResponse(z.null(), "Would demote the last remaining admin"),
+    },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/users/{id}/sign-out",
+    tags: ["Users"],
+    summary: "Sign a user out everywhere (admin only)",
+    description: "Ends every session, for example when a device is lost. An access token already issued works until it expires.",
+    security: bearerAuth,
+    request: { params: z.object({ id: z.string() }) },
+    responses: {
+      200: jsonResponse(z.object({}), "Signed out"),
+      401: commonErrors[401],
+      403: commonErrors[403],
+      404: notFound,
     },
   });
 

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, KeyRound } from "lucide-react";
+import { Plus, KeyRound, LogOut } from "lucide-react";
+import { ROLE_LABELS, ROLES, type Role } from "@home-cms/shared";
 import { Input } from "@/components/ui/input";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { Button } from "@/components/ui/button";
@@ -17,13 +18,12 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
-
-type Role = "admin" | "family_manager" | "household_member";
 
 interface UserRow {
   id: string;
@@ -33,12 +33,6 @@ interface UserRow {
   role: string;
   familyMember: { id: string; name: string } | null;
 }
-
-const ROLE_LABELS: Record<Role, string> = {
-  admin: "Admin",
-  family_manager: "Family manager",
-  household_member: "Household member",
-};
 
 const EMPTY_ADD_DRAFT = {
   name: "",
@@ -63,6 +57,7 @@ export function UsersTable({
   const [addDraft, setAddDraft] = useState(EMPTY_ADD_DRAFT);
   const [resettingId, setResettingId] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState("");
+  const [signingOut, setSigningOut] = useState<UserRow | null>(null);
   const [saving, setSaving] = useState(false);
 
   async function changeRole(userId: string, role: string) {
@@ -132,6 +127,19 @@ export function UsersTable({
     setNewPassword("");
   }
 
+  async function signOutEverywhere() {
+    if (!signingOut) return;
+    setSaving(true);
+    const res = await fetch(`/api/users/${signingOut.id}/sign-out`, { method: "POST" }).catch(() => null);
+    setSaving(false);
+    if (!res?.ok) {
+      toast({ title: `Couldn't sign ${signingOut.name} out`, variant: "destructive" });
+      return;
+    }
+    toast({ title: `${signingOut.name} is being signed out`, description: "It can take up to an hour on each device" });
+    setSigningOut(null);
+  }
+
   return (
     <div className="space-y-4">
       <div className="overflow-x-auto rounded-xl border">
@@ -163,7 +171,7 @@ export function UsersTable({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {(Object.keys(ROLE_LABELS) as Role[]).map((role) => (
+                      {ROLES.map((role) => (
                         <SelectItem key={role} value={role}>
                           {ROLE_LABELS[role]}
                         </SelectItem>
@@ -187,6 +195,10 @@ export function UsersTable({
                     >
                       <KeyRound className="h-4 w-4" />
                       <span className="sr-only">Reset password for {user.name}</span>
+                    </Button>
+                    <Button variant="ghost" size="icon" className="h-10 w-10" onClick={() => setSigningOut(user)}>
+                      <LogOut className="h-4 w-4" />
+                      <span className="sr-only">Sign {user.name} out everywhere</span>
                     </Button>
                     <ConfirmDelete
                       className="h-10 w-10"
@@ -247,7 +259,7 @@ export function UsersTable({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {(Object.keys(ROLE_LABELS) as Role[]).map((role) => (
+                  {ROLES.map((role) => (
                     <SelectItem key={role} value={role}>
                       {ROLE_LABELS[role]}
                     </SelectItem>
@@ -287,6 +299,26 @@ export function UsersTable({
               }
             >
               {saving ? "Creating..." : "Create user"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={signingOut !== null} onOpenChange={(open) => !open && setSigningOut(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Sign {signingOut?.name} out everywhere</DialogTitle>
+            <DialogDescription>
+              For a lost or handed-down device. Every phone, tablet and browser {signingOut?.name} uses will need the
+              password again within an hour. If someone else may know the password, reset it too.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setSigningOut(null)}>
+              Cancel
+            </Button>
+            <Button onClick={signOutEverywhere} disabled={saving}>
+              {saving ? "Signing out..." : "Sign out"}
             </Button>
           </DialogFooter>
         </DialogContent>

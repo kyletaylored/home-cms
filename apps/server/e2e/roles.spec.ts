@@ -177,3 +177,91 @@ test.describe("household_member cannot reach admin pages", () => {
     }
   });
 });
+
+test.describe("a child's login", () => {
+  test("is set up on the Family page and opens only what a child may use", async ({ page, browser, request, baseURL }) => {
+    test.setTimeout(90_000);
+    const admin = await loginTokens(request, DEMO_USERNAME, DEMO_PASSWORD);
+    const suffix = randomUUID().slice(0, 8);
+    const name = `Robin ${suffix}`;
+    const username = `child-e2e-${suffix}`;
+    const password = randomBytes(18).toString("base64url");
+    const item = `Shampoo ${suffix}`;
+
+    const list = await request.post("/api/lists", { headers: bearer(admin), data: { name: `Holiday ${suffix}` } });
+    const listId = ((await list.json()) as { data: { id: string } }).data.id;
+
+    const getUser = async () => {
+      const res = await request.get("/api/users", { headers: bearer(admin) });
+      return ((await res.json()) as { data: { id: string; username: string; role: string }[] }).data.find(
+        (user) => user.username === username,
+      );
+    };
+
+    try {
+      await page.goto("/family");
+      await page.waitForLoadState("networkidle");
+      await page.getByRole("button", { name: "Add family member" }).click();
+      await page.getByLabel("Name").fill(name);
+      await page.getByRole("switch", { name: /^Kid/ }).click();
+      await page.getByRole("switch", { name: /^Give them a login/ }).click();
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(page.getByRole("heading", { name: `Give ${name} a login` })).toBeVisible();
+      await expect(page.getByRole("combobox")).toHaveText("Child");
+      await page.getByLabel("Username").fill(username);
+      await page.getByLabel("Password").fill(password);
+      await page.getByRole("button", { name: "Create login" }).click();
+      await expect(page.getByRole("heading", { name: `Give ${name} a login` })).toHaveCount(0);
+      expect((await getUser())?.role).toBe("child");
+
+      const tokens = await loginTokens(request, username, password);
+      const context = await browser.newContext({ storageState: EMPTY_STORAGE, viewport: page.viewportSize(), baseURL });
+      try {
+        await context.addCookies(sessionCookies(baseURL!, tokens));
+        const kid = await context.newPage();
+
+        for (const path of ["/planner", "/family", "/settings", "/users", "/profile", "/recipes/new"]) {
+          await kid.goto(path);
+          await expect(kid, `${path} sends a child Home`).toHaveURL(/\/dashboard$/);
+        }
+        await expect(kid.locator('a[href="/planner"], a[href="/family"], a[href="/settings"], a[href="/profile"]')).toHaveCount(0);
+
+        await kid.goto("/lists");
+        await kid.waitForLoadState("networkidle");
+        await expect(kid.getByRole("button", { name: "New list" })).toHaveCount(0);
+        const card = kid.getByTestId("list-card").filter({ hasText: `Holiday ${suffix}` });
+        await card.getByPlaceholder("Add item").fill(item);
+        await card.getByRole("button", { name: "Add", exact: true }).click();
+        await expect(kid.getByText(item)).toBeVisible();
+        // Theirs to remove, and nobody else's.
+        await expect(kid.getByRole("button", { name: /^Remove / })).toHaveCount(1);
+        await kid.getByRole("button", { name: `Remove ${item}` }).click();
+        await expect(kid.getByText(item)).toHaveCount(0);
+
+        await kid.goto("/rewards");
+        await expect(kid.getByRole("button", { name: new RegExp(`${name}`) })).toHaveAttribute("aria-pressed", "true");
+        await expect(kid.getByRole("link", { name: /Manage rewards/ })).toHaveCount(0);
+      } finally {
+        await context.close();
+      }
+
+      await page.goto("/users");
+      await page.waitForLoadState("networkidle");
+      await page.getByRole("button", { name: `Sign ${name} out everywhere` }).click();
+      await page.getByRole("button", { name: "Sign out", exact: true }).click();
+      await expect(page.getByText(`${name} is being signed out`, { exact: true })).toBeVisible();
+      const refreshed = await request.post("/api/auth/refresh", { data: { refreshToken: tokens.refreshToken } });
+      expect(refreshed.status(), "the old session can't be renewed").toBe(401);
+    } finally {
+      await request.delete(`/api/lists/${listId}`, { headers: bearer(admin) });
+      const user = await getUser();
+      if (user) await removeUser(request, admin, user.id);
+      else {
+        const members = await request.get("/api/family-members", { headers: bearer(admin) });
+        const rows = ((await members.json()) as { data: { id: string; name: string }[] }).data;
+        const member = rows.find((row) => row.name === name);
+        if (member) await request.delete(`/api/family-members/${member.id}`, { headers: bearer(admin) });
+      }
+    }
+  });
+});

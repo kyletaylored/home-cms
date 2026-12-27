@@ -1,13 +1,18 @@
 import { eq } from "drizzle-orm";
+import { isChild } from "@/lib/auth/rbac";
 import { requireUserOrDevice } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
-import { lists, listItems } from "@/lib/db/schema";
+import { familyMembers, lists, listItems } from "@/lib/db/schema";
 import { ListsView } from "./lists-view";
 import { PageBody } from "@/components/page-body";
 import { PageHeader } from "@/components/page-header";
 
 export default async function ListsPage() {
-  await requireUserOrDevice();
+  const actor = await requireUserOrDevice();
+  const childMember =
+    actor.kind === "user" && isChild(actor.user)
+      ? await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, actor.user.id), columns: { id: true } })
+      : undefined;
 
   const allLists = await db.select().from(lists).where(eq(lists.active, 1));
   const withItems = await Promise.all(
@@ -23,7 +28,7 @@ export default async function ListsPage() {
         title="Lists"
         description="Packing lists, wishlists, anything that isn't the weekly shopping list."
       />
-      <ListsView lists={withItems} />
+      <ListsView lists={withItems} childMemberId={childMember?.id ?? null} />
     </PageBody>
   );
 }

@@ -15,7 +15,7 @@ export const users = sqliteTable("users", {
   name: text("name").notNull(),
   username: text("username").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
-  role: text("role").notNull().default("admin"), // 'admin' | 'member'
+  role: text("role").notNull().default("admin"), // ROLES in @home-cms/shared
   email: text("email").unique(), // nullable — not required for existing installs
   avatarUrl: text("avatar_url"), // nullable — custom upload; falls back to Gravatar(email), then initials
   googleRefreshToken: text("google_refresh_token"), // null unless Calendar linked

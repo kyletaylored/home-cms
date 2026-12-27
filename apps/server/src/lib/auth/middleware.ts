@@ -4,6 +4,8 @@ import { db } from "@/lib/db/client";
 import { users, type Device, type User } from "@/lib/db/schema";
 import { userIdForRefreshToken, verifyAccessToken } from "./jwt";
 import { authenticateDeviceToken, DEVICE_COOKIE_NAME } from "./devices";
+import { childMayCall } from "./child-calls";
+import { isChild } from "./rbac";
 
 export async function requireAuth(
   request: NextRequest,
@@ -42,6 +44,13 @@ export async function requireAuth(
     return NextResponse.json(
       { data: null, error: { code: "UNAUTHORIZED", message: "User not found" } },
       { status: 401 },
+    );
+  }
+
+  if (isChild(user) && !childMayCall(request.method, request.nextUrl.pathname)) {
+    return NextResponse.json(
+      { data: null, error: { code: "FORBIDDEN", message: "A child's login can't do this" } },
+      { status: 403 },
     );
   }
 

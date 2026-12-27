@@ -1,7 +1,9 @@
 import { type NextRequest } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { UpdateListItemSchema } from "@home-cms/shared";
+import { childActsForOther } from "@/lib/auth/child-access";
 import { requireAuth, requireAuthOrDevice } from "@/lib/auth/middleware";
+import { isChild } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { listItems } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
@@ -29,8 +31,9 @@ export async function PATCH(
   if (!parsed.success) {
     return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
   }
-  if (authResult.kind === "device" && Object.keys(parsed.data).some((field) => field !== "checked")) {
-    return err(ErrorCodes.FORBIDDEN, "A kitchen screen can only check items off", 403);
+  const onlyChecks = authResult.kind === "device" || isChild(authResult.user);
+  if (onlyChecks && Object.keys(parsed.data).some((field) => field !== "checked")) {
+    return err(ErrorCodes.FORBIDDEN, "A kitchen screen or a child can only check items off", 403);
   }
 
   await db.update(listItems).set(parsed.data).where(eq(listItems.id, params.itemId));
@@ -49,6 +52,10 @@ export async function DELETE(
 
   const existing = await findItem(params.id, params.itemId);
   if (!existing) return err(ErrorCodes.NOT_FOUND, "Item not found", 404);
+
+  if (await childActsForOther(authResult.user, existing.addedByMemberId)) {
+    return err(ErrorCodes.FORBIDDEN, "You can only remove items you added", 403);
+  }
 
   await db.delete(listItems).where(eq(listItems.id, params.itemId));
   return ok({});

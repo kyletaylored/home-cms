@@ -329,7 +329,7 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     path: "/lists/{id}/items/{itemId}",
     tags: ["Lists"],
     summary: "Update a list item (label, checked, sortOrder)",
-    description: "A kitchen screen can only send `checked`.",
+    description: "A kitchen screen or a child's login can only send `checked`.",
     security: bearerOrScreen,
     request: {
       params: z.object({ id: z.string(), itemId: z.string() }),
@@ -349,11 +349,13 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     path: "/lists/{id}/items/{itemId}",
     tags: ["Lists"],
     summary: "Delete a list item",
+    description: "A child's login can only delete items they added.",
     security: bearerAuth,
     request: { params: z.object({ id: z.string(), itemId: z.string() }) },
     responses: {
       200: jsonResponse(z.object({}), "Deleted"),
       401: commonErrors[401],
+      403: commonErrors[403],
       404: errorResponse("Item not found (wrong id/itemId pair, or doesn't belong to that list)", "NOT_FOUND"),
     },
   });

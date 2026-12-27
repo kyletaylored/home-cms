@@ -94,6 +94,11 @@ export async function invalidateRefreshToken(token: string): Promise<void> {
   await db.delete(refreshTokens).where(eq(refreshTokens.token, token));
 }
 
+/** Ends every session of a user. An access token that is already out still works until it expires (an hour by default). */
+export async function endAllSessions(userId: string): Promise<void> {
+  await db.delete(refreshTokens).where(eq(refreshTokens.userId, userId));
+}
+
 /**
  * SQLite's `datetime('now')` stores UTC as "YYYY-MM-DD HH:MM:SS" with no zone, which `new Date()` reads as local
  * time. Parse it as UTC; strings that already carry a zone (ISO with `Z` or an offset) pass through unchanged.

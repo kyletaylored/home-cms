@@ -38,7 +38,7 @@ a first-class design concern" section for the process to follow.
 
 ## Identity
 
-- **`users`** — login/auth identity only: `username`, `passwordHash`, `role` (`admin`|`member`),
+- **`users`** — login/auth identity only: `username`, `passwordHash`, `role` (`admin`|`family_manager`|`household_member`|`child`, see `ROLES` in shared; `child` is limited to `lib/auth/child-calls.ts`),
   optional `email`/`avatarUrl`/`googleRefreshToken`. Not referenced by feature data.
 - **`family_members`** — the household roster; the first-class identity for authorship/assignment
   across the app. `avatarColor` (default `#6366f1`), `icon`, and optional `avatarUrl` (uploaded
