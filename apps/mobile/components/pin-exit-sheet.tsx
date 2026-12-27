@@ -12,12 +12,8 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
   const router = useRouter();
   const clearKidSession = useKidSession((s) => s.clear);
   const [attempts, setAttempts] = useState(0);
-  const checking = useRef(false);
   const [lockedUntil, setLockedUntil] = useState<number | null>(null);
   const [remainingLockSeconds, setRemainingLockSeconds] = useState(0);
-  // Set when the server's own PIN limiter (429 PIN_LOCKED) refuses the
-  // attempt — that's not a wrong PIN, so it must not read as one.
-  const [serverLockMessage, setServerLockMessage] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -38,23 +34,16 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
     };
   }, [lockedUntil]);
 
-  async function submitPin(candidate: string) {
-    if (lockedUntil || checking.current) return;
-    checking.current = true;
-    const res = await apiClient
-      .post("/auth/verify-pin", { body: { pin: candidate } })
-      .finally(() => (checking.current = false));
-    if (res.error?.code === "PIN_LOCKED") {
-      setServerLockMessage(res.error.message);
-      return;
-    }
-    setServerLockMessage(null);
+  async function submitPin(pin: string): Promise<string | null> {
+    const res = await apiClient.post("/auth/verify-pin", { body: { pin } });
+    // The server's own PIN limiter (429 PIN_LOCKED), a session that ended: not a wrong PIN, so it doesn't count as one.
+    if (res.error) return res.error.message;
     if (res.data?.valid) {
       setAttempts(0);
       onClose();
       clearKidSession();
       router.replace("/(tabs)/planner");
-      return;
+      return null;
     }
 
     const nextAttempts = attempts + 1;
@@ -62,6 +51,7 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
     if (nextAttempts >= MAX_ATTEMPTS) {
       setLockedUntil(Date.now() + LOCKOUT_SECONDS * 1000);
     }
+    return "Incorrect PIN, try again";
   }
 
   return (
@@ -70,10 +60,8 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
         <View className="gap-4 rounded-t-lg border-t border-border bg-card p-6">
           <Text className="text-center text-lg font-semibold text-foreground">Enter parent PIN</Text>
 
-          {serverLockMessage && <Text className="text-center text-destructive">{serverLockMessage}</Text>}
           <PinPad
             onSubmit={submitPin}
-            wrongTries={serverLockMessage ? 0 : attempts}
             locked={!!lockedUntil}
             lockedMessage={`Try again in ${remainingLockSeconds}s`}
           />

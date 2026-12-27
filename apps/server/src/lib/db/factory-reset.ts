@@ -122,8 +122,9 @@ export async function factoryResetDataOnly(): Promise<void> {
     for (const table of HOUSEHOLD_TABLES) tx.delete(table).run();
     tx.update(settings).set({ value: "0" }).where(eq(settings.key, SETTING_KEYS.GCAL_ENABLED)).run();
   });
-  emptyUploads();
+  // Before the files: a login without a family member is worse than a photo that can't be deleted.
   await backfillAdminFamilyMembers();
+  emptyUploads();
 }
 
 // Everything data-only does, plus wipes every login and setting — genuinely

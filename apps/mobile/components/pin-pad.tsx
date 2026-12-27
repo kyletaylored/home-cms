@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import Animated, { useSharedValue, useAnimatedStyle, withSequence, withTiming } from "react-native-reanimated";
 import { KIDS_PIN_MAX_LENGTH, KIDS_PIN_MIN_LENGTH } from "@home-cms/shared";
@@ -11,36 +11,26 @@ const KEYPAD = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"];
 // submits by itself: it would try the first 4 digits of a longer PIN.
 export function PinPad({
   onSubmit,
-  wrongTries,
   locked,
   lockedMessage,
 }: {
-  onSubmit: (pin: string) => void;
-  /** Wrong PINs so far. The pad shakes each time this goes up. */
-  wrongTries: number;
+  /** Resolves to null when the PIN was accepted, or to the message to show. */
+  onSubmit: (pin: string) => Promise<string | null>;
   locked?: boolean;
   lockedMessage?: string;
 }) {
   const [pin, setPin] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
   const shakeX = useSharedValue(0);
-
-  useEffect(() => {
-    if (wrongTries > 0) {
-      shakeX.value = withSequence(
-        withTiming(-10, { duration: 50 }),
-        withTiming(10, { duration: 50 }),
-        withTiming(-10, { duration: 50 }),
-        withTiming(0, { duration: 50 }),
-      );
-    }
-  }, [wrongTries, shakeX]);
 
   const shakeStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: shakeX.value }],
   }));
 
   function handleKeyPress(key: string) {
-    if (locked) return;
+    if (locked || checking) return;
+    setError(null);
     if (key === "⌫") {
       setPin((p) => p.slice(0, -1));
       return;
@@ -49,12 +39,23 @@ export function PinPad({
     setPin((p) => (p.length < KIDS_PIN_MAX_LENGTH ? p + key : p));
   }
 
-  const canConfirm = pin.length >= KIDS_PIN_MIN_LENGTH && !locked;
+  const canConfirm = pin.length >= KIDS_PIN_MIN_LENGTH && !locked && !checking;
 
-  function confirm() {
+  async function confirm() {
     if (!canConfirm) return;
+    setChecking(true);
+    // Only a lost connection throws.
+    const problem = await onSubmit(pin).catch(() => "Can't reach the server. Try again.");
+    setChecking(false);
     setPin("");
-    onSubmit(pin);
+    setError(problem);
+    if (!problem) return;
+    shakeX.value = withSequence(
+      withTiming(-10, { duration: 50 }),
+      withTiming(10, { duration: 50 }),
+      withTiming(-10, { duration: 50 }),
+      withTiming(0, { duration: 50 }),
+    );
   }
 
   return (
@@ -73,7 +74,7 @@ export function PinPad({
       {locked ? (
         <Text className="text-center text-destructive">{lockedMessage ?? "Try again shortly"}</Text>
       ) : (
-        wrongTries > 0 && <Text className="text-center text-destructive">Incorrect PIN, try again</Text>
+        error && <Text className="text-center text-destructive">{error}</Text>
       )}
 
       <View className="flex-row flex-wrap justify-center">

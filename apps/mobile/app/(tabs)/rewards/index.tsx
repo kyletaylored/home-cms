@@ -39,16 +39,16 @@ export default function RewardsScreen() {
     }, [load]),
   );
 
-  async function submitRedeem(pin: string): Promise<boolean> {
-    if (!redeeming) return false;
+  async function submitRedeem(pin: string): Promise<string | null> {
+    if (!redeeming) return null;
     const res = await apiClient.post("/rewards/{id}/redeem", {
       path: { id: redeeming.reward.id },
       body: { memberId: redeeming.memberId, pin },
     });
-    if (res.error) return false;
+    if (res.error) return res.error.message;
     setRedeeming(null);
     load();
-    return true;
+    return null;
   }
 
   if (loading) {

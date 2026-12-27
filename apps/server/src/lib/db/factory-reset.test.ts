@@ -120,6 +120,56 @@ describe("every table", () => {
     expect(await tablesWithRows()).toEqual(["dashboard_widget_definitions", "settings"]);
   });
 
+  it.each(["data-only", "full"] as const)("%s reset deletes rows that refer to each other", async (mode) => {
+    const admin = await createLoginUser();
+    const kid = await createFamilyMember(`Kid ${randomUUID()}`, 1);
+    const [choreId, rewardId, listId, eventId] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+    const by = { createdByMemberId: admin.memberId };
+    await db.insert(schema.devices).values({ id: randomUUID(), name: "Kitchen", addedByMemberId: admin.memberId });
+    await db.insert(schema.chores).values({ id: choreId, name: "Dishes", pointsValue: 1, ...by });
+    await db.insert(schema.choreAssignments).values({ id: randomUUID(), choreId, memberId: kid });
+    await db.insert(schema.choreCompletions).values({
+      id: randomUUID(),
+      choreId,
+      completedByMemberId: kid,
+      completedOn: "2026-01-01",
+      rewardType: "points",
+      rewardAmount: 1,
+    });
+    await db.insert(schema.rewards).values({ id: rewardId, name: "Film", costType: "points", cost: 1, ...by });
+    await db.insert(schema.bankTransactions).values({
+      id: randomUUID(),
+      memberId: kid,
+      currency: "points",
+      amount: -1,
+      transactionType: "redemption",
+      rewardId,
+      recordedByMemberId: admin.memberId,
+    });
+    await db.insert(schema.lists).values({ id: listId, name: "Packing", ...by });
+    await db.insert(schema.listItems).values({ id: randomUUID(), listId, label: "Socks", addedByMemberId: kid });
+    await db.insert(schema.tasks).values({ id: randomUUID(), title: "Call", assignedMemberId: kid, ...by });
+    await db.insert(schema.calendarEvents).values({
+      id: eventId,
+      title: "Play",
+      startAt: "2026-01-01T10:00:00",
+      endAt: "2026-01-01T11:00:00",
+      assignedMemberId: kid,
+      ...by,
+    });
+    await db
+      .insert(schema.calendarSyncConflicts)
+      .values({ id: randomUUID(), calendarEventId: eventId, keptSide: "local", discardedSnapshot: "{}" });
+
+    await runFactoryReset(mode);
+    const left = await tablesWithRows();
+    for (const name of ["chores", "chore_completions", "rewards", "bank_transactions", "lists", "tasks", "calendar_events"]) {
+      expect(left).not.toContain(name);
+    }
+    expect(left.includes("devices")).toBe(mode === "data-only");
+    await factoryResetFull();
+  });
+
   it("is emptied by a data-only reset, except logins, kitchen screens and settings", async () => {
     fillEveryTable();
     await factoryResetDataOnly();
