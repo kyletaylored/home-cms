@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiClient, ApiOfflineError } from "@/lib/api/client";
 import { apiPath, type ApiData, type ApiParams, type ApiRequest, type PathFor, type RequestArgs } from "@/lib/api/contract";
 import { getCacheAge } from "@/lib/cache/local-cache";
@@ -33,13 +33,19 @@ export function useApi<P extends PathFor<"get">>(
   // `params` is a new object on every render, so the callback depends on the URL it produces.
   const url = params ? apiPath(path, params) : null;
 
+  // An answer for an earlier URL, such as last week's plan, is dropped.
+  const currentUrl = useRef(url);
+  currentUrl.current = url;
+
   const fetchData = useCallback(async () => {
     if (!params) return;
+    const isCurrent = () => currentUrl.current === url;
     setLoading(true);
     setError(null);
     try {
       // TypeScript can't resolve the argument list while `P` is generic; the caller's `params` are checked above.
       const res = await apiClient.get(path, ...([params] as unknown as RequestArgs<ApiRequest<"get", P>>));
+      if (!isCurrent()) return;
       if (res.error) {
         setError(res.error.message);
       } else if (res.data !== null) {
@@ -48,25 +54,28 @@ export function useApi<P extends PathFor<"get">>(
         if (options.saveToCache) await options.saveToCache(res.data);
       }
     } catch (e) {
+      if (!isCurrent()) return;
       if (e instanceof ApiOfflineError) {
         setOffline(true);
         if (options.loadFromCache) {
           const cached = await options.loadFromCache();
-          if (cached) setData(cached);
+          if (cached && isCurrent()) setData(cached);
         }
         if (options.cacheKey) {
-          setCacheAgeMs(await getCacheAge(options.cacheKey));
+          const age = await getCacheAge(options.cacheKey);
+          if (isCurrent()) setCacheAgeMs(age);
         }
       } else {
         setError(e instanceof Error ? e.message : "Unknown error");
       }
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
 
   useEffect(() => {
+    setData(null);
     fetchData();
   }, [fetchData]);
 

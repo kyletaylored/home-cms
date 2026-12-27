@@ -30,7 +30,11 @@ jest.mock("@/lib/api/client", () => ({
     return { success: true };
   }),
 }));
-jest.mock("@/lib/cache/local-cache", () => ({ cacheRecipes: jest.fn(), getCachedRecipes: jest.fn(async () => []) }));
+jest.mock("@/lib/cache/local-cache", () => ({
+  cacheRecipes: jest.fn(),
+  getCachedRecipes: jest.fn(async () => []),
+  cacheTimeZone: jest.fn(),
+}));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [null, jest.fn()] }));
 jest.mock("react-native-gesture-handler", () => ({ GestureHandlerRootView: "View" }));
 jest.mock("../../global.css", () => ({}), { virtual: true });

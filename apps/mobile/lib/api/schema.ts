@@ -3576,7 +3576,7 @@ export interface paths {
                         ratedBy: string;
                         ratedByMemberId?: string | null;
                         notes?: string;
-                        cookedOn: string;
+                        cookedOn?: string;
                     };
                 };
             };
@@ -8074,6 +8074,70 @@ export interface paths {
                                 code: string;
                                 message: string;
                             } | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/household": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Household details every signed-in person's app needs
+         * @description Any signed-in person, whatever their role. Work out "today" and the current week in `timeZone`, not in UTC or the device's own zone. `UTC` when no zone is saved.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Household details */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                timeZone: string;
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
                         };
                     };
                 };
@@ -13888,7 +13952,7 @@ export interface components {
             ratedBy: string;
             ratedByMemberId?: string | null;
             notes?: string;
-            cookedOn: string;
+            cookedOn?: string;
         };
         CreatePayoutRequest: {
             memberId: string;
@@ -14027,6 +14091,9 @@ export interface components {
                 optional: boolean;
             }[];
             instructions: string;
+        };
+        Household: {
+            timeZone: string;
         };
         ImportRecipeUrlAiResponse: {
             recipe: {

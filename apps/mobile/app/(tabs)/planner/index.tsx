@@ -6,24 +6,15 @@ import { RecipeCard } from "@/components/recipe-card";
 import { useApi } from "@/lib/hooks/use-api";
 import { useTabletLayout } from "@/lib/hooks/use-tablet-layout";
 import { apiClient, ApiOfflineError } from "@/lib/api/client";
+import { useHouseholdDates } from "@/lib/household-dates";
 import { cachePlan, getCachedPlan } from "@/lib/cache/local-cache";
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-function currentWeekStart(): string {
-  const now = new Date();
-  const day = now.getUTCDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  const monday = new Date(now);
-  monday.setUTCDate(now.getUTCDate() + diff);
-  monday.setUTCHours(0, 0, 0, 0);
-  return monday.toISOString().slice(0, 10);
-}
-
 export default function PlannerScreen() {
   const router = useRouter();
   const { isTablet } = useTabletLayout();
-  const [weekStart] = useState(currentWeekStart());
+  const weekStart = useHouseholdDates()?.weekStart;
   const [pickerDay, setPickerDay] = useState<number | null>(null);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [busy, setBusy] = useState(false);
@@ -32,19 +23,26 @@ export default function PlannerScreen() {
   const [addToPlanPick, setAddToPlanPick] = useState<KidsPickWithRecipe | null>(null);
 
   useEffect(() => {
+    if (!weekStart) return;
+    let current = true;
     (async () => {
       const res = await apiClient.get("/kids-picks", { query: { week_start: weekStart } });
-      setKidPicks(res.data ?? []);
+      if (current) setKidPicks(res.data ?? []);
     })();
+    return () => {
+      current = false;
+    };
   }, [weekStart]);
 
   const { data: plan, loading, offline, cacheAgeMs, refetch } = useApi(
     "/meal-plans",
-    { query: { week_start: weekStart } },
+    weekStart ? { query: { week_start: weekStart } } : null,
     {
       cacheKey: `plan:${weekStart}`,
-      saveToCache: (data) => cachePlan(weekStart, data),
-      loadFromCache: () => getCachedPlan(weekStart),
+      saveToCache: async (data) => {
+        if (weekStart) await cachePlan(weekStart, data);
+      },
+      loadFromCache: async () => (weekStart ? getCachedPlan(weekStart) : null),
     },
   );
 
@@ -101,6 +99,7 @@ export default function PlannerScreen() {
   }
 
   async function publishToCalendar() {
+    if (!weekStart) return;
     setBusy(true);
     try {
       await apiClient.post("/calendar/sync", { body: { weekStart } });

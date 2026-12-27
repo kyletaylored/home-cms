@@ -218,7 +218,14 @@ export const CreateMealRatingSchema = z.object({
   ratedBy: z.string(),
   ratedByMemberId: z.string().nullable().optional(),
   notes: z.string().optional(),
-  cookedOn: z.string(),
+  /** Left out, the server uses today's date in the household time zone. */
+  cookedOn: z.string().optional(),
+});
+
+// Household
+export const HouseholdSchema = z.object({
+  /** IANA name, like America/Chicago. */
+  timeZone: z.string(),
 });
 
 // Meal plans

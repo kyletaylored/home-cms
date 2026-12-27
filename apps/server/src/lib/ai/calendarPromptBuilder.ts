@@ -6,8 +6,8 @@ const SYSTEM_INSTRUCTION =
   "Resolve any relative dates (\"next Tuesday\", \"this Friday\") against the reference date given below. " +
   "No explanation, no markdown fences, no preamble, no trailing text. Your entire response must be parseable by JSON.parse() with no preprocessing.";
 
-export function buildDigitizeEventPrompt(userText: string | undefined): { system: string; user: string } {
-  const today = new Date().toISOString().slice(0, 10);
+/** `today` is a calendar date (YYYY-MM-DD) in the household time zone: see householdToday(). */
+export function buildDigitizeEventPrompt(userText: string | undefined, today: string): { system: string; user: string } {
   const user = `Reference date (today): ${today}\n\n${userText?.trim() ? `Text: ${userText.trim()}` : "Extract the event from the attached image."}`;
   return { system: SYSTEM_INSTRUCTION, user };
 }

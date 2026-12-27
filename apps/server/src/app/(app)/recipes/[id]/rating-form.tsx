@@ -32,7 +32,6 @@ export function RatingForm({
         ratedBy: member?.name ?? "family",
         ratedByMemberId: member?.id ?? null,
         notes: notes || undefined,
-        cookedOn: new Date().toISOString().slice(0, 10),
       }),
     });
     setSubmitting(false);

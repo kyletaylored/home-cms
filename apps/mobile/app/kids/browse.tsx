@@ -8,16 +8,8 @@ import { CUISINES, DEFAULT_MEMBER_COLOR, THEME } from "@home-cms/shared";
 import type { Recipe, FamilyMember } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
 import { apiClient } from "@/lib/api/client";
+import { getHouseholdDates } from "@/lib/household-dates";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
-
-function currentWeekStart(): string {
-  const now = new Date();
-  const day = now.getUTCDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  const monday = new Date(now);
-  monday.setUTCDate(now.getUTCDate() + diff);
-  return monday.toISOString().slice(0, 10);
-}
 
 export default function KidsBrowseScreen() {
   const router = useRouter();
@@ -64,9 +56,8 @@ export default function KidsBrowseScreen() {
   async function pickRecipe(recipeId: string) {
     if (!memberId) return;
     burstScale.value = withSequence(withTiming(1.5, { duration: 200 }), withTiming(0, { duration: 300 }));
-    await apiClient.post("/kids-picks", {
-      body: { recipeId, memberId, weekStart: currentWeekStart() },
-    });
+    const { weekStart } = await getHouseholdDates();
+    await apiClient.post("/kids-picks", { body: { recipeId, memberId, weekStart } });
     setToast("Added to your picks");
     setTimeout(() => setToast(null), 2000);
   }

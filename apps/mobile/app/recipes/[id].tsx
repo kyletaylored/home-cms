@@ -7,6 +7,7 @@ import { ComplexityBadge } from "@/components/complexity-badge";
 import { AvoidanceFlagList } from "@/components/avoidance-flag";
 import { useApi } from "@/lib/hooks/use-api";
 import { apiClient, ApiOfflineError } from "@/lib/api/client";
+import { getHouseholdDates } from "@/lib/household-dates";
 
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -28,9 +29,10 @@ export default function RecipeDetailScreen() {
 
   async function submitRating() {
     try {
+      const { today } = await getHouseholdDates();
       await apiClient.post("/recipes/{id}/ratings", {
         path: { id },
-        body: { rating, ratedBy: ratedBy || "family", cookedOn: new Date().toISOString().slice(0, 10) },
+        body: { rating, ratedBy: ratedBy || "family", cookedOn: today },
       });
       await refetch();
     } catch (e) {

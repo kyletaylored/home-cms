@@ -3,16 +3,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { THEME, type ShoppingItem } from "@home-cms/shared";
 import { useApi } from "@/lib/hooks/use-api";
 import { useShoppingChecks } from "@/lib/hooks/use-shopping-checks";
+import { useHouseholdDates } from "@/lib/household-dates";
 import { useTabletLayout } from "@/lib/hooks/use-tablet-layout";
-
-function currentWeekStart(): string {
-  const now = new Date();
-  const day = now.getUTCDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  const monday = new Date(now);
-  monday.setUTCDate(now.getUTCDate() + diff);
-  return monday.toISOString().slice(0, 10);
-}
 
 function ItemRow({ item, weekStart }: { item: ShoppingItem; weekStart: string }) {
   const checked = useShoppingChecks((s) => (s.weekStart === weekStart ? !!s.checked[item.name] : false));
@@ -48,23 +40,21 @@ function ItemRow({ item, weekStart }: { item: ShoppingItem; weekStart: string })
 
 export default function ShoppingScreen() {
   const { isTablet } = useTabletLayout();
-  const weekStart = currentWeekStart();
-  const { data: list } = useApi("/shopping-list", { query: { week_start: weekStart } });
+  const weekStart = useHouseholdDates()?.weekStart;
+  const { data: list } = useApi("/shopping-list", weekStart ? { query: { week_start: weekStart } } : null);
 
   return (
     <ScrollView className="flex-1 bg-background">
       <View className={`gap-4 p-4 ${isTablet ? "flex-row" : ""}`}>
         <View className="flex-1 gap-1 rounded-lg border border-border bg-card p-4">
           <Text className="font-medium text-foreground">Need to buy ({list?.needToBuy.length ?? 0})</Text>
-          {list?.needToBuy.map((item) => (
-            <ItemRow key={item.name} item={item} weekStart={weekStart} />
-          ))}
+          {weekStart &&
+            list?.needToBuy.map((item) => <ItemRow key={item.name} item={item} weekStart={weekStart} />)}
         </View>
         <View className="flex-1 gap-1 rounded-lg border border-border bg-card p-4">
           <Text className="font-medium text-foreground">Check pantry ({list?.checkPantry.length ?? 0})</Text>
-          {list?.checkPantry.map((item) => (
-            <ItemRow key={item.name} item={item} weekStart={weekStart} />
-          ))}
+          {weekStart &&
+            list?.checkPantry.map((item) => <ItemRow key={item.name} item={item} weekStart={weekStart} />)}
         </View>
       </View>
     </ScrollView>
