@@ -1,6 +1,26 @@
 "use client";
 
 import { useEffect } from "react";
+import { RADIUS, SPACING, THEME, TOUCH_TARGET, TYPE_SCALE } from "@home-cms/shared";
+
+const font = ([size, line]: readonly [number, number], weight = 400) => `font: ${weight} ${size}px/${line}px system-ui, sans-serif;`;
+const colors = (mode: "light" | "dark") => {
+  const c = THEME[mode];
+  return `--background: ${c.background}; --foreground: ${c.foreground}; --muted: ${c.mutedForeground}; --card: ${c.card}; --input: ${c.input}; --ring: ${c.primary};`;
+};
+
+// The design tokens as plain CSS, because globals.css may be part of what failed. Follows the device's light or
+// dark setting: the app's own choice is applied by the layout this page replaces.
+const CSS = `
+:root { color-scheme: light dark; ${colors("light")} }
+@media (prefers-color-scheme: dark) { :root { ${colors("dark")} } }
+body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: ${SPACING[3]}px; min-height: 100vh; margin: 0; padding: ${SPACING[3]}px; box-sizing: border-box; text-align: center; background: var(--background); color: var(--foreground); }
+h1 { margin: 0; ${font(TYPE_SCALE.pageTitle, 600)} }
+p { max-width: 24rem; margin: 0; color: var(--muted); ${font(TYPE_SCALE.secondary)} }
+small { color: var(--muted); ${font(TYPE_SCALE.meta)} }
+button { min-height: ${TOUCH_TARGET.default}px; padding: 0 ${SPACING[3]}px; border: 1px solid var(--input); border-radius: ${RADIUS.control}px; background: var(--card); color: var(--foreground); cursor: pointer; ${font(TYPE_SCALE.secondary, 500)} }
+button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+`;
 
 // Only fires when the root layout itself throws — every other error is
 // caught by app/error.tsx instead. Needs its own <html>/<body> since this
@@ -13,37 +33,15 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
 
   return (
     <html lang="en">
-      <body
-        style={{
-          display: "flex",
-          minHeight: "100vh",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "1rem",
-          textAlign: "center",
-          fontFamily: "system-ui, sans-serif",
-        }}
-      >
-        
-        <h1 style={{ fontSize: "1.125rem", fontWeight: 600 }}>Something went wrong</h1>
-        <p style={{ maxWidth: "24rem", fontSize: "0.875rem", color: "#6b7280" }}>
-          Home CMS hit an unexpected error while loading. Try reloading the page.
-        </p>
-        {error.digest && (
-          <p style={{ margin: 0, fontSize: "0.75rem", color: "#6b7280" }}>Error code: {error.digest}</p>
-        )}
-        <button
-          // A full reload: reset() alone would render the same failed layout data again.
-          onClick={() => window.location.reload()}
-          style={{
-            borderRadius: "0.375rem",
-            border: "1px solid #d1d5db",
-            padding: "0.5rem 1rem",
-            fontSize: "0.875rem",
-            cursor: "pointer",
-          }}
-        >
+      <head>
+        <style>{CSS}</style>
+      </head>
+      <body>
+        <h1>Something went wrong</h1>
+        <p>Home CMS hit an unexpected error while loading. Try reloading the page.</p>
+        {error.digest && <small>Error code: {error.digest}</small>}
+        {/* A full reload: reset() alone would render the same failed layout data again. */}
+        <button type="button" onClick={() => window.location.reload()}>
           Reload the page
         </button>
       </body>
