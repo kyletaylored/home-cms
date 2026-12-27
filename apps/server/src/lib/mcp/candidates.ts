@@ -16,5 +16,6 @@ export async function listAssistantCandidates(
   return rows
     .filter((row) => roleCovers(user, row.role))
     .sort((a, b) => Number(b.userId === user.id) - Number(a.userId === user.id) || a.name.localeCompare(b.name))
-    .map(({ id, name, role }) => ({ id, name, allowed: capToRole([...ASSISTANT_PERMISSIONS], role) }));
+    .map(({ id, name, role }) => ({ id, name, allowed: capToRole([...ASSISTANT_PERMISSIONS], role) }))
+    .filter(({ allowed }) => allowed.length > 0);
 }
