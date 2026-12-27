@@ -79,7 +79,7 @@ beforeEach(() => {
   vi.stubEnv("ENCRYPTION_KEY", "e".repeat(64));
 });
 
-const ALL_TABLES = Object.values(schema).filter((value): value is SQLiteTable => is(value, SQLiteTable));
+const ALL_TABLES = Object.values(schema).flatMap((value: unknown) => (is(value, SQLiteTable) ? [value] : []));
 
 /** Puts one row in every table, whatever its columns are, so a table added later is covered without changing this. */
 function fillEveryTable() {
