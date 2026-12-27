@@ -150,7 +150,8 @@ a first-class design concern" section for the process to follow.
   Before each sync `materializeCalendarEvents()` also brings the rows for meals and tasks in line with their source, so
   edits to those in Google are undone; only standalone events sync both ways. `googleSnapshot` is the content both sides last agreed on, and a
   side that differs from it has changed. Every event sent to Google carries its Home CMS id (`lib/calendar/eventContent.ts`),
-  so it is recognised when the link is missing. `fromGoogle` marks events made in Google. `settings.gcal_sync_time_zone`
+  so it is recognised when the link is missing, and its own Google id, so a copy someone makes in Google isn't taken for it.
+  `fromGoogle` marks events made in Google. `settings.gcal_sync_time_zone`
   is the zone the stored times were last written in: when the household's changes, the sync moves them
   (`followTimeZone`). `googleEventId` is cleared once Google has
   been told about a deletion, so a deleted row that still has one is waiting to be sent. `startAt`/`endAt` are the

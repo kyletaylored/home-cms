@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import {
   calendarEvents,
@@ -11,6 +11,7 @@ import {
   mealPlans,
   recipes,
   SETTING_KEYS,
+  settings,
   tasks,
   users,
 } from "@/lib/db/schema";
@@ -160,6 +161,99 @@ describe("two-way sync", () => {
     await sync();
     expect(google.events()).toHaveLength(1);
     expect((await shownHere())[0]!.googleEventId).toBe(google.events()[0]!.id);
+  });
+
+  it("looks past an empty first page for an event whose answer got lost", async () => {
+    await addHere("Birthday", day(150));
+    google.loseNextReply = true;
+    await expect(sync()).rejects.toThrow("fetch failed");
+    google.emptyFirstPage = true;
+    await sync();
+    expect(google.events()).toHaveLength(1);
+  });
+
+  it("never takes a copy someone made in Google for the event that was deleted there", async () => {
+    const id = await addHere("Dentist");
+    await sync();
+    const original = google.find("Dentist")!;
+    google.edit("g-copy", { summary: "Dentist check-up", extendedProperties: original.extendedProperties, ...timed(day(100)) });
+    await sync();
+    google.remove(original.id);
+    await editHere(id, { title: "Dentist at 5" });
+    await sync();
+    await sync();
+    const days = google.events().map((event) => [event.summary, event.start!.dateTime!.slice(0, 10)]);
+    expect(days.sort()).toEqual([["Dentist at 5", day(2)], ["Dentist check-up", day(100)]]);
+  });
+
+  it("compares first when an event was edited in Google and no sync has read that", async () => {
+    const id = await addHere("Birthday", day(100));
+    await sync();
+    google.edit(google.find("Birthday")!.id, timed(day(110)));
+    await db.update(googleCalendarSyncState).set({ syncToken: null }); // too far ahead for the full read
+    await later();
+    await editHere(id, { title: "Birthday party" });
+    await sync();
+    expect(await db.select().from(calendarSyncConflicts)).toMatchObject([{ keptSide: "local" }]);
+
+    await editHere(id, { title: "Party" });
+    await later();
+    google.edit((await here(id))!.googleEventId!, { summary: "Birthday", ...timed(day(110)) });
+    await db.update(googleCalendarSyncState).set({ syncToken: null });
+    await sync();
+    expect(google.events()).toMatchObject([{ summary: "Birthday", start: { dateTime: `${day(110)}T21:00:00Z` } }]);
+    expect((await here(id))!.startAt).toContain(day(110));
+  });
+
+  it("sends an edit to the right event of a far-off series that no sync has read", async () => {
+    const ours = await addHere("Birthday", day(100));
+    google.edit("g-trip", { summary: "Trip", ...timed(day(3)) });
+    await sync();
+    const trip = (await shownHere()).find((event) => event.title === "Trip")!;
+    google.edit("g-trip", timed(day(120)));
+    await sync();
+    const birthday = google.find("Birthday")!.id;
+    for (const id of [birthday, "g-trip"]) google.edit(id, { recurrence: ["RRULE:FREQ=WEEKLY"] });
+    await db.update(googleCalendarSyncState).set({ syncToken: null });
+    await later();
+    await editHere(ours, { title: "Birthday party" });
+    await editHere(trip.id, { title: "Trip to the sea" });
+    await sync();
+    expect((await here(ours))!.googleEventId).toBe(`${birthday}_0`);
+    expect((await here(trip.id))!.googleEventId).toBe("g-trip_0");
+    expect(google.events().map((event) => event.summary).sort()).toEqual(
+      ["Birthday", "Birthday", "Birthday", "Birthday party", "Trip", "Trip", "Trip", "Trip to the sea"],
+    );
+  });
+
+  it("deletes one event of a far-off series, and never the series when the time zone changes meanwhile", async () => {
+    const id = await addHere("Concert", day(100), { startAt: `${day(100)}T21:00:00`, endAt: `${day(100)}T22:00:00` });
+    await sync();
+    const series = google.find("Concert")!.id;
+    google.edit(series, { recurrence: ["RRULE:FREQ=WEEKLY"] });
+    await db.update(googleCalendarSyncState).set({ syncToken: null });
+    await editHere(id, { deletedAt: new Date().toISOString() });
+    const answer = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      if (url.includes("/instances")) await followTimeZone("Europe/London");
+      return answer(url, init);
+    });
+    await sync();
+    expect(google.events()).toMatchObject([{ id: series }]);
+
+    vi.stubGlobal("fetch", answer);
+    await sync();
+    expect(google.events().map((event) => event.id)).toEqual([`${series}_1`, `${series}_2`, `${series}_3`]);
+  });
+
+  it("still deletes an event that was edited in Google just before", async () => {
+    const id = await addHere("Birthday", day(100));
+    await sync();
+    google.edit(google.find("Birthday")!.id, { summary: "Party" });
+    await db.update(googleCalendarSyncState).set({ syncToken: null });
+    await editHere(id, { deletedAt: new Date().toISOString() });
+    await sync();
+    expect(google.events()).toHaveLength(0);
   });
 
   it("goes on past an event with a date that can't be read", async () => {
@@ -378,6 +472,12 @@ describe("two-way sync", () => {
     expect(google.find("Piano exam")).toBeDefined();
   });
 
+  it("keeps a past event out of Google that has a link from before there were snapshots", async () => {
+    await addHere("Last year", day(-300), { googleEventId: "g-old" });
+    await sync();
+    expect(google.events()).toHaveLength(0);
+  });
+
   it("leaves events that were over before sync was turned on out of Google", async () => {
     await addHere("Last year", day(-300));
     await sync();
@@ -448,6 +548,64 @@ describe("meals and tasks", () => {
     await db.update(tasks).set({ dueAt });
     await sync();
     expect(google.events().map((event) => event.summary)).toEqual(["Return books"]);
+  });
+
+  it("leaves a copy of a task alone when the task gets another date", async () => {
+    await db.insert(tasks).values({ id: "t-4", title: "Return books", dueAt: `${day(2)}T09:00:00` });
+    await sync();
+    const { extendedProperties } = google.find("Return books")!;
+    google.edit("g-copy", { summary: "Return more books", extendedProperties, ...timed(day(20)) });
+    await sync();
+    await db.update(tasks).set({ dueAt: null });
+    await sync();
+    await db.update(tasks).set({ dueAt: `${day(3)}T09:00:00` });
+    await sync();
+    await sync();
+    const days = google.events().map((event) => [event.summary, event.start!.dateTime!.slice(0, 10)]);
+    expect(days.sort()).toEqual([["Return books", day(3)], ["Return more books", day(20)]]);
+  });
+
+  it("leaves a copy of a meal alone that is edited after the meal was deleted in Google", async () => {
+    await planDinner("Tacos");
+    await sync();
+    const original = google.find("Tacos")!;
+    google.remove(original.id);
+    await sync();
+    google.edit("g-copy", { summary: "Taco party", extendedProperties: original.extendedProperties, ...timed(day(20)) });
+    await sync();
+    expect(google.events()).toMatchObject([{ summary: "Taco party", start: { dateTime: `${day(20)}T21:00:00Z` } }]);
+  });
+
+  it("moves no event of a series someone made from a dinner, on another day", async () => {
+    await planDinner("Tacos");
+    await sync();
+    const series = google.find("Tacos")!.id;
+    google.edit(series, { recurrence: ["RRULE:FREQ=WEEKLY"], ...timed(day(3)) });
+    for (const calendar of ["work", "family"]) {
+      await turnOnCalendarSync(ownerId, calendar);
+      await sync();
+      await sync();
+    }
+    expect(google.events().find((event) => event.id === series)).toMatchObject({
+      recurrence: ["RRULE:FREQ=WEEKLY"],
+      start: { dateTime: `${day(3)}T21:00:00Z` },
+    });
+  });
+
+  it("never deletes a series someone made from a dinner that is then published", async () => {
+    const recipeId = await createRecipe({ name: "Lasagna" });
+    await planDinner("", { entryKind: "recipe", recipeId, freeformLabel: null });
+    await sync();
+    const series = google.find("Lasagna")!.id;
+    await setSetting(SETTING_KEYS.GCAL_CALENDAR_ID, "family");
+    await syncWeekToCalendar((await db.select().from(mealPlans))[0]!.weekStart, ownerId);
+    google.edit(series, { recurrence: ["RRULE:FREQ=WEEKLY"] }); // listed after the published one
+    const calendar = google.calendars.get("family")!;
+    const first = calendar.get(series)!;
+    calendar.delete(series);
+    calendar.set(series, first);
+    await sync();
+    expect(google.events().find((event) => event.id === series)?.recurrence).toBeDefined();
   });
 
   it("keeps dinners in the synced calendar when they are published to another one", async () => {
@@ -563,6 +721,30 @@ describe("turning sync on and off", () => {
     expect((await shownHere()).map((event) => event.title).sort()).toEqual(["Birthday", "Piano"]);
     expect((await here(moved))!.startAt).toContain(day(4));
     expect(await db.select().from(calendarSyncConflicts)).toMatchObject([{ keptSide: "google" }]);
+  });
+
+  it("finds a far-off event again that became a series", async () => {
+    const id = await addHere("Birthday", day(100));
+    await sync();
+    const series = google.find("Birthday")!.id;
+    google.edit(series, { recurrence: ["RRULE:FREQ=WEEKLY"] });
+    for (const calendar of ["work", "family"]) {
+      await turnOnCalendarSync(ownerId, calendar);
+      await sync();
+    }
+    expect((await here(id))!.googleEventId).toBe(`${series}_0`);
+    expect(google.events("family")).toHaveLength(1);
+  });
+
+  it("stays off after an upgrade, also for a household that had linked Google and the old setting on", async () => {
+    await db.delete(settings).where(inArray(settings.key, [SETTING_KEYS.GCAL_SYNC_CALENDAR_ID, SETTING_KEYS.GCAL_SYNC_USER_ID]));
+    await setSetting(SETTING_KEYS.GCAL_ENABLED, "1");
+    await setSetting(SETTING_KEYS.GCAL_CALENDAR_ID, "family");
+    await addHere("Piano");
+    await addHere("Swimming", day(3), { googleEventId: "g-old" });
+    const request = vi.spyOn(globalThis, "fetch");
+    expect(await sync()).toEqual({ ran: false, reason: "no linked Google account" });
+    expect(request).not.toHaveBeenCalled();
   });
 
   it("puts an edit made while another calendar was in use on the right day of a series", async () => {

@@ -15,6 +15,8 @@ export class FakeGoogleCalendar {
   readonly refusals = new Map<string, { status: number; reason: string }>();
   /** The next event is made, but the answer never arrives. */
   loseNextReply = false;
+  /** Google may answer a search with an empty page first. */
+  emptyFirstPage = false;
   private seq = 0;
   private clock = 0;
 
@@ -72,9 +74,23 @@ export class FakeGoogleCalendar {
 
     const calendar = this.calendar(calendarId);
     if (method === "GET" && !eventId) return this.list(calendar, url.searchParams);
+    if (eventId.endsWith("/instances")) {
+      const series = calendar.get(eventId.split("/")[0]!);
+      if (!series) return new Response(null, { status: 404 });
+      const [from, to] = [url.searchParams.get("timeMin")!, url.searchParams.get("timeMax")!];
+      const items = this.expand(series).filter((event) => {
+        const start = event.start?.dateTime ?? event.start?.date ?? "";
+        const end = event.end?.dateTime ?? event.end?.date ?? "";
+        return end > from && start < to;
+      });
+      return Response.json({ items });
+    }
     if (method === "POST") {
-      const id = `g-${this.seq + 1}`;
-      const reply = this.save(calendarId, id, JSON.parse(String(init!.body)));
+      const body = JSON.parse(String(init!.body));
+      const id: string = body.id ?? `g-${this.seq + 1}`;
+      if (!/^[0-9a-v]{5,1024}$/.test(id) && body.id) return new Response(null, { status: 400 });
+      if (calendar.has(id)) return new Response(null, { status: 409 });
+      const reply = this.save(calendarId, id, body);
       if (!this.loseNextReply) return reply;
       this.loseNextReply = false;
       throw new TypeError("fetch failed");
@@ -128,6 +144,7 @@ export class FakeGoogleCalendar {
   private list(calendar: Map<string, Stored>, params: URLSearchParams): Response {
     const property = params.get("privateExtendedProperty");
     if (property) {
+      if (this.emptyFirstPage && !params.get("pageToken")) return Response.json({ items: [], nextPageToken: "2" });
       const found = [...calendar.values()].filter(
         (event) => event.status !== "cancelled" && `homeCmsId=${event.extendedProperties?.private?.homeCmsId}` === property,
       );

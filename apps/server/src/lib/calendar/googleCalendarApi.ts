@@ -3,6 +3,8 @@
 // resolution) can be unit-tested by mocking these few functions instead of
 // mocking global fetch call-by-call.
 
+import { randomUUID } from "node:crypto";
+import { addDays } from "./dateRange";
 import { allDayExclusiveEnd } from "./ical";
 
 export interface GoogleEvent {
@@ -14,7 +16,10 @@ export interface GoogleEvent {
   start?: { dateTime?: string; date?: string };
   end?: { dateTime?: string; date?: string };
   updated?: string; // RFC3339
-  /** Ours: which event, meal or task in Home CMS this is (see homeCmsId). Google keeps it out of sight. */
+  /**
+   * Ours: which event, meal or task in Home CMS this is (`homeCmsId`), and the id we gave the event in Google
+   * (`homeCmsEventId`). Google keeps them out of sight.
+   */
   extendedProperties?: { private?: Record<string, string> };
   /** Only on a repeating series itself, which the sync never links to: `listEvents` gives its events one by one. */
   recurrence?: string[];
@@ -94,14 +99,50 @@ export async function listEvents(
   return { items: json.items ?? [], nextSyncToken: json.nextSyncToken, nextPageToken: json.nextPageToken };
 }
 
-/** The events we sent for one Home CMS id, however far ahead they are, and copies someone made of them. */
+/** What marks an event we make in Google. We choose its id, so that a copy, which gets another one, can be told apart. */
+export function ownMark(homeCmsId: string, googleEventId: string) {
+  return { id: googleEventId, extendedProperties: { private: { homeCmsId, homeCmsEventId: googleEventId } } };
+}
+
+/** Google takes 5 to 1024 of the characters 0-9 and a-v. */
+export const newGoogleEventId = () => randomUUID().replaceAll("-", "");
+
+/** Whether we made this event, or the series it is part of. A copy someone made in Google carries our marks too. */
+export function isMadeByUs(event: GoogleEvent): boolean {
+  return event.extendedProperties?.private?.homeCmsEventId === (event.recurringEventId ?? event.id);
+}
+
+async function findAll(accessToken: string, url: string, params: URLSearchParams): Promise<GoogleEvent[]> {
+  const found: GoogleEvent[] = [];
+  let pageToken: string | undefined;
+  do {
+    if (pageToken) params.set("pageToken", pageToken);
+    const res = await fetch(`${url}?${params.toString()}`, { headers: { Authorization: `Bearer ${accessToken}` } });
+    if (!res.ok) throw await googleApiError("find event", res);
+    const json = await res.json();
+    found.push(...(json.items ?? []));
+    pageToken = json.nextPageToken; // a page can be empty and still have a next one
+  } while (pageToken);
+  return found;
+}
+
+/** The events with one Home CMS id, however far ahead they are: ours, and copies someone made. A series comes as itself. */
 export async function findEventsByHomeCmsId(accessToken: string, calendarId: string, id: string): Promise<GoogleEvent[]> {
-  const params = new URLSearchParams({ privateExtendedProperty: `homeCmsId=${id}` });
-  const res = await fetch(`${baseUrl(calendarId)}?${params.toString()}`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
+  return findAll(accessToken, baseUrl(calendarId), new URLSearchParams({ privateExtendedProperty: `homeCmsId=${id}` }));
+}
+
+/** The events of one repeating series around a day: a day too many on both sides, so that it holds in every time zone. */
+export async function findEventsOfSeries(
+  accessToken: string,
+  calendarId: string,
+  seriesId: string,
+  day: string,
+): Promise<GoogleEvent[]> {
+  const params = new URLSearchParams({
+    timeMin: `${addDays(day, -1)}T00:00:00Z`,
+    timeMax: `${addDays(day, 2)}T00:00:00Z`,
   });
-  if (!res.ok) throw await googleApiError("find event", res);
-  return (await res.json()).items ?? [];
+  return findAll(accessToken, `${baseUrl(calendarId)}/${encodeURIComponent(seriesId)}/instances`, params);
 }
 
 /** Null when the calendar doesn't have it (any more). */
@@ -164,7 +205,7 @@ export async function insertEvent(
       description: event.description ?? undefined,
       location: event.location ?? undefined,
       ...googleTimes(event, event.timeZone),
-      extendedProperties: { private: { homeCmsId: event.homeCmsId } },
+      ...ownMark(event.homeCmsId, newGoogleEventId()),
     }),
   });
   if (!res.ok) throw await googleApiError("insert event", res);

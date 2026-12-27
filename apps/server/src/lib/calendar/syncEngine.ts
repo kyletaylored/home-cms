@@ -30,7 +30,9 @@ import {
   listEvents,
   getEvent,
   findEventsByHomeCmsId,
+  findEventsOfSeries,
   insertEvent,
+  isMadeByUs,
   updateEvent,
   deleteEvent,
   GoogleApiError,
@@ -42,9 +44,10 @@ import {
  * How two-way sync decides what to do:
  *  - `google_snapshot` holds the version both sides last agreed on. A side that differs from it has changed. Nothing is
  *    decided by when the last sync ran, so a sync that stops halfway loses nothing: the next one sees the same differences.
- *  - Every event we send carries its Home CMS id, so an event we made is recognised even if we never heard back.
+ *  - Every event we send carries its Home CMS id and its own Google id, so an event we made is recognised even if we never
+ *    heard back. A copy someone makes of it has another Google id, and is never taken for ours.
  *  - `google_event_id` on a deleted row means Google still has to be told. Nothing else
- *    deletes in Google: people copy events there, and a copy carries the same Home CMS id.
+ *    deletes in Google.
  *  - A row stands for one event, never for a repeating series: changing or deleting that would change every event in it.
  */
 
@@ -130,15 +133,18 @@ async function findOwn(gEvent: GoogleEvent, timeZone: string): Promise<HomeCmsMa
   if (!ownId) return { kind: "none" };
 
   const [sourceType, sourceId] = ownId.split(":");
+  // A copy somebody made in Google: of an event it is one of its own, of a meal or task it stays out of Home CMS.
+  if (!published && !isMadeByUs(gEvent)) return { kind: sourceId ? "stale" : "none" };
+  // Only the event on the row's own day can take its place in a series.
+  const start = gEvent.start?.dateTime ?? gEvent.start?.date ?? "";
+  const isOnDayOf = (row: CalendarEvent) =>
+    !gEvent.recurringEventId || dateOnly(toWallTime(start, timeZone)) === dateOnly(row.startAt);
   if (!sourceId) {
     const row = await db.query.calendarEvents.findFirst({ where: eq(calendarEvents.id, ownId) });
-    // Linked to another one already: this is a copy somebody made in Google.
     if (!row || row.googleEventId) return { kind: "none" };
-    // Deleted here or in Google, and this is a copy that was left. It is an event of its own.
+    // Deleted here while it wasn't linked. Shown again, because deleting in Google needs a link.
     if (row.deletedAt && (gEvent.recurringEventId || !isNewer(gEvent, row.deletedAt))) return { kind: "none" };
-    // Only the event on the row's own day can take its place in a series.
-    const start = gEvent.start?.dateTime ?? gEvent.start?.date ?? "";
-    if (gEvent.recurringEventId && dateOnly(toWallTime(start, timeZone)) !== dateOnly(row.startAt)) return { kind: "none" };
+    if (!isOnDayOf(row)) return { kind: "none" };
     return { kind: "row", row };
   }
 
@@ -151,8 +157,8 @@ async function findOwn(gEvent: GoogleEvent, timeZone: string): Promise<HomeCmsMa
     where: and(eq(calendarEvents.sourceType, sourceType!), eq(calendarEvents.sourceId, sourceId)),
   });
   if (row && !row.googleEventId) {
-    // Deleted in Google, and this is a copy that was left.
-    return row.deletedAt && !isNewer(gEvent, row.deletedAt) ? { kind: "stale" } : { kind: "row", row };
+    const stayedAway = row.deletedAt && !isNewer(gEvent, row.deletedAt);
+    return stayedAway || !isOnDayOf(row) ? { kind: "stale" } : { kind: "row", row };
   }
   // The planner's published event has the shopping list, so it takes the place of the plain one.
   if (row) return published ? { kind: "row", row, replaces: row.googleEventId! } : { kind: "stale" };
@@ -212,7 +218,10 @@ async function applyGoogleEvent(gEvent: GoogleEvent, ctx: SyncContext): Promise<
     const own = await findOwn(gEvent, timeZone);
     if (own.kind === "stale") return false;
     if (own.kind === "row") {
-      if (own.replaces) await deleteEvent(ctx.accessToken, ctx.calendarId, own.replaces);
+      if (own.replaces) {
+        const replaced = await getEvent(ctx.accessToken, ctx.calendarId, own.replaces);
+        if (replaced && !replaced.recurrence) await deleteEvent(ctx.accessToken, ctx.calendarId, own.replaces);
+      }
       const { row } = own;
       if (row.sourceType) {
         await updateRow(row.id, { ...link, ...notes, deletedAt: null });
@@ -315,12 +324,29 @@ async function checkMissing(ctx: SyncContext, seen: Set<string>): Promise<number
   return pulled;
 }
 
+/** The event of a repeating series that is on this day and that no row is linked to. */
+async function findInSeries(seriesId: string, day: string, ctx: SyncContext): Promise<GoogleEvent | undefined> {
+  for (const gEvent of await findEventsOfSeries(ctx.accessToken, ctx.calendarId, seriesId, day)) {
+    const content = gEvent.status === "cancelled" ? null : contentFromGoogle(gEvent, ctx.timeZone);
+    if (content && dateOnly(content.startAt) === day && (await isUnlinked(gEvent))) return gEvent;
+  }
+  return undefined;
+}
+
+const isUnlinked = async (gEvent: GoogleEvent) =>
+  !(await db.query.calendarEvents.findFirst({ where: eq(calendarEvents.googleEventId, gEvent.id) }));
+
 /** An event we made before, whose link was lost: Google's answer never came, or another calendar was used in between. */
 async function findLostEvent(event: CalendarEvent, ctx: SyncContext): Promise<GoogleEvent | undefined> {
-  for (const gEvent of await findEventsByHomeCmsId(ctx.accessToken, ctx.calendarId, homeCmsId(event))) {
-    if (gEvent.status === "cancelled" || gEvent.recurrence || gEvent.recurringEventId) continue;
-    const linked = await db.query.calendarEvents.findFirst({ where: eq(calendarEvents.googleEventId, gEvent.id) });
-    if (!linked) return gEvent;
+  const found = await findEventsByHomeCmsId(ctx.accessToken, ctx.calendarId, homeCmsId(event));
+  const ours = found.filter((gEvent) => gEvent.status !== "cancelled" && isMadeByUs(gEvent));
+  for (const gEvent of ours) {
+    if (!gEvent.recurrence && !gEvent.recurringEventId && (await isUnlinked(gEvent))) return gEvent;
+  }
+  for (const gEvent of ours) {
+    if (!gEvent.recurrence) continue;
+    const inSeries = await findInSeries(gEvent.id, dateOnly(event.startAt), ctx);
+    if (inSeries) return inSeries;
   }
   return undefined;
 }
@@ -328,13 +354,23 @@ async function findLostEvent(event: CalendarEvent, ctx: SyncContext): Promise<Go
 async function pushOne(waiting: CalendarEvent, ctx: SyncContext): Promise<void> {
   let event = waiting;
   // First look at what is there: an event that became a series must not be changed or deleted as a whole.
-  const current = event.googleEventId
+  let current = event.googleEventId
     ? await getEvent(ctx.accessToken, ctx.calendarId, event.googleEventId)
     : await findLostEvent(event, ctx);
-  if (current && (current.recurrence || !event.googleEventId)) {
+  // Someone made it repeat, and no sync has read that: the event of the series on its day is the one.
+  const seriesId = current?.recurrence ? current.id : null;
+  if (current?.recurrence && event.googleSnapshot) {
+    const day = dateOnly(contentOfSnapshot(event.googleSnapshot).startAt);
+    current = (await findInSeries(current.id, day, ctx)) ?? current;
+  }
+  // And one that was edited there since the last sync read it must not be overwritten without comparing the two.
+  const isUnread = !event.deletedAt && current?.updated !== event.googleUpdatedAt;
+  if (current && (current.id !== event.googleEventId || current.recurrence || isUnread)) {
     await applyGoogleEvent(current, ctx);
     const row = await db.query.calendarEvents.findFirst({ where: eq(calendarEvents.id, event.id) });
-    if (!row || (row.deletedAt && !row.googleEventId) || (row.googleEventId && !changedHere(row, ctx.timeZone))) return;
+    if (!row || (row.deletedAt ? !row.googleEventId : row.googleEventId && !changedHere(row, ctx.timeZone))) return;
+    // Still linked to the whole series, because the row changed meanwhile. The next sync tries again.
+    if (seriesId && row.googleEventId === seriesId) return;
     event = row;
   }
 
@@ -373,8 +409,10 @@ async function pushToGoogle(ctx: SyncContext): Promise<{ pushed: number; failed:
     .select()
     .from(calendarEvents)
     .where(or(isNull(calendarEvents.deletedAt), isNotNull(calendarEvents.googleEventId)));
-  // Events that were over before sync was turned on stay out of Google.
-  const candidates = rows.filter((event) => event.googleEventId || dateOnly(event.endAt) >= ctx.today);
+  // Events that were over before sync was turned on stay out of Google, also with a link from before there were snapshots.
+  const candidates = rows.filter(
+    (event) => event.googleSnapshot || event.deletedAt || dateOnly(event.endAt) >= ctx.today,
+  );
 
   let pushed = 0;
   let failed = 0;

@@ -5,6 +5,7 @@ import { getSetting } from "@/lib/db/settings";
 import { SETTING_KEYS } from "@/lib/db/schema";
 import { isValidTimeZone } from "@/lib/timezone";
 import { homeCmsId } from "@/lib/calendar/eventContent";
+import { newGoogleEventId, ownMark } from "@/lib/calendar/googleCalendarApi";
 import { getGoogleOAuthCredentials } from "@/lib/auth/google-oauth-settings";
 import { aggregateShoppingList } from "@/lib/shopping/aggregate";
 
@@ -114,7 +115,10 @@ export async function syncWeekToCalendar(
           overrides: [{ method: "popup", minutes: reminderMins }],
         },
         // Two-way sync recognises the event by this, and doesn't add the meal a second time.
-        extendedProperties: { private: { homeCmsId: homeCmsId({ sourceType: "meal_plan_entry", sourceId: entry.id }) } },
+        ...ownMark(
+          homeCmsId({ sourceType: "meal_plan_entry", sourceId: entry.id }),
+          entry.gcalEventId ?? newGoogleEventId(),
+        ),
       };
 
       const url = entry.gcalEventId
