@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { eq, getTableName, is } from "drizzle-orm";
-import { getTableConfig, SQLiteTable } from "drizzle-orm/sqlite-core";
+import { eq, getTableColumns, getTableName, is } from "drizzle-orm";
+import { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { db } from "@/lib/db/client";
 import * as schema from "@/lib/db/schema";
 import {
@@ -88,13 +88,10 @@ function fillEveryTable() {
   sqlite.pragma("ignore_check_constraints = ON");
   try {
     for (const table of ALL_TABLES) {
-      const columns = getTableConfig(table).columns.filter((c) => c.primary || (c.notNull && !c.hasDefault));
-      const values = columns.map((c) => (c.getSQLType() === "integer" ? 1 : `fill-${randomUUID()}`));
-      sqlite
-        .prepare(
-          `INSERT INTO "${getTableName(table)}" (${columns.map((c) => `"${c.name}"`).join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`,
-        )
-        .run(...values);
+      const row = Object.entries(getTableColumns(table))
+        .filter(([, column]) => column.primary || (column.notNull && !column.hasDefault))
+        .map(([name, column]) => [name, column.dataType === "number" ? 1 : `fill-${randomUUID()}`]);
+      db.insert(table).values(Object.fromEntries(row)).run();
     }
   } finally {
     sqlite.pragma("foreign_keys = ON");
