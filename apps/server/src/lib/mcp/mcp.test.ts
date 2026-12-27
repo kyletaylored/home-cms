@@ -6,6 +6,8 @@ import { eq } from "drizzle-orm";
 import { ASSISTANT_PERMISSIONS, type AssistantPermission } from "@home-cms/shared";
 import { POST } from "@/app/api/mcp/route";
 import { GET as getUsers } from "@/app/api/users/route";
+import { eachDate } from "@/lib/calendar/dateRange";
+import { completeChore } from "@/lib/chores/completeChore";
 import { signAccessToken } from "@/lib/auth/jwt";
 import { householdToday, householdWeekStart } from "@/lib/date-household";
 import { db } from "@/lib/db/client";
@@ -298,6 +300,64 @@ describe("tools", () => {
     expect(data).toMatchObject([{ kind: "event", title: "Recital", location: "School", startAt: "2027-01-05T18:00:00" }]);
   });
 
+  it("show meals, tasks and chores on the calendar only where those are allowed", async () => {
+    const day = await householdToday();
+    await db.insert(tasks).values({ id: "t1", title: "Bins", dueAt: day });
+    await db.insert(chores).values({ id: "c1", name: "Dishes", pointsValue: 1 });
+    await db.insert(choreAssignments).values({ id: "a1", choreId: "c1", memberId: kidId, recurrence: "daily" });
+    const kinds = async (permissions: AssistantPermission[]) => {
+      const { data } = await (await connected(permissions)).call("get_calendar", { start: day, end: day });
+      return data.map((item: { kind: string }) => item.kind).sort();
+    };
+    expect(await kinds(["calendar:read"])).toEqual([]);
+    expect(await kinds(["calendar:read", "tasks:read"])).toEqual(["task"]);
+    expect(await kinds(["calendar:read", "tasks:read", "chores:read"])).toEqual(["chore", "task"]);
+  });
+
+  it("refuse dates so far away that counting days would never end", async () => {
+    await db.insert(chores).values({ id: "c1", name: "Dishes", pointsValue: 1 });
+    const far = { start: "9999-10-30", end: "9999-12-31" };
+    expect((await (await connected()).call("get_calendar", far)).isError).toBe(true);
+    expect(eachDate("9999-12-30", "9999-12-31")).toEqual(["9999-12-30", "9999-12-31"]);
+  });
+
+  it("warn about leftovers as about the meal they come from, and say when nobody knows", async () => {
+    const shrimpId = await createCatalogItem("shrimp", "protein");
+    await addAvoidance(kidId, "shrimp");
+    const mcp = await connected();
+    const recipe = { name: "Shrimp skillet", instructions: "Fry", ingredients: [{ name: "shrimp", catalogId: shrimpId }] };
+    const { recipeId } = (await mcp.call("add_recipe", recipe)).data;
+    const { entryId } = (await mcp.call("plan_meal", { date: "2027-01-04", recipeId })).data;
+    const [monday] = await db.select().from(mealPlanEntries).where(eq(mealPlanEntries.id, entryId));
+    await db.insert(mealPlanEntries).values([
+      { ...monday!, id: "left", dayOfWeek: 1, entryKind: "leftovers", recipeId: null, leftoverSourceEntryId: entryId },
+      { ...monday!, id: "left2", dayOfWeek: 2, entryKind: "leftovers", recipeId: null, leftoverSourceEntryId: "left" },
+      { ...monday!, id: "out", dayOfWeek: 3, entryKind: "freeform", recipeId: null, freeformLabel: "Pizza out" },
+    ]);
+    const { meals } = (await mcp.call("get_meal_plan", { date: "2027-01-04" })).data;
+    const byId = new Map(meals.map((meal: { entryId: string }) => [meal.entryId, meal]));
+    expect(byId.get("left")).toMatchObject({ name: "Leftovers of Shrimp skillet", avoidanceFlags: [{}] });
+    expect(byId.get("left2")).toMatchObject({ name: "Leftovers of Shrimp skillet", avoidanceFlags: [{}] });
+    expect(byId.get("out")).toMatchObject({ name: "Pizza out", avoidanceFlags: null });
+
+    expect((await mcp.call("get_shopping_list", { date: "2027-01-04" })).text).toContain("Shrimp skillet");
+    const listsOnly = await (await connected(["lists:read"])).call("get_shopping_list", { date: "2027-01-04" });
+    expect(listsOnly.text).toContain("shrimp");
+    expect(listsOnly.text).not.toContain("Shrimp skillet");
+  });
+
+  it("don't drop the words that make an ingredient another food", async () => {
+    await createCatalogItem("milk");
+    await createCatalogItem("butter");
+    const { data } = await (await connected()).call("add_recipe", {
+      name: "Shake",
+      instructions: "Mix",
+      ingredients: [{ name: "milk (almond)" }, { name: "butter, peanut" }],
+    });
+    expect(data.saved).toBe(false);
+    expect(data.unmatchedIngredients.map((item: { name: string }) => item.name)).toEqual(["milk (almond)", "butter, peanut"]);
+  });
+
   it("don't guess ingredients: they come back unsaved, with similar ones to choose from", async () => {
     const onionId = await createCatalogItem("onion");
     const shrimpId = await createCatalogItem("shrimp", "protein");
@@ -369,6 +429,29 @@ describe("tools", () => {
     expect(await db.select().from(choreCompletions)).toHaveLength(1);
     const { balances } = (await mcp.call("get_balances")).data;
     expect(balances.find((balance: { name: string }) => balance.name === "Kid").points).toBe(5);
+  });
+
+  it("only reward a chore that is due and theirs, or anyone's", async () => {
+    await db.insert(chores).values([
+      { id: "c1", name: "Dishes", pointsValue: 5 },
+      { id: "c2", name: "Windows", pointsValue: 5 },
+      { id: "c3", name: "Post", pointsValue: 5 },
+    ]);
+    const weekday = (new Date(`${await householdToday()}T00:00:00Z`).getUTCDay() + 6) % 7;
+    await db.insert(choreAssignments).values([
+      { id: "a1", choreId: "c1", memberId: kidId, recurrence: "daily" },
+      { id: "a2", choreId: "c2", memberId: kidId, recurrence: "weekly", recurrenceDays: JSON.stringify([(weekday + 1) % 7]) },
+    ]);
+    const mcp = await connected();
+    expect((await mcp.call("complete_chore", { choreId: "c1", memberId })).text).toBe("This chore isn't Ann's to do today");
+    expect((await mcp.call("complete_chore", { choreId: "c2", memberId: kidId })).isError).toBe(true);
+    expect(await db.select().from(choreCompletions)).toEqual([]);
+    expect((await mcp.call("complete_chore", { choreId: "c1", memberId: kidId })).isError).toBe(false);
+    expect((await mcp.call("complete_chore", { choreId: "c3", memberId })).isError).toBe(false);
+    expect((await mcp.call("complete_chore", { choreId: "c3", memberId: kidId })).isError).toBe(true);
+
+    await expect(completeChore("c1", { memberId: kidId }, { oncePerDay: true })).rejects.toThrow("already done");
+    expect(await db.select().from(choreCompletions)).toHaveLength(2);
   });
 
   it("hide what each person avoids unless food is allowed", async () => {

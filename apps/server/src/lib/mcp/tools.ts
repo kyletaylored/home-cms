@@ -1,6 +1,6 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { FOOD_GROUPS, MEAL_SLOTS, type AssistantPermission } from "@home-cms/shared";
+import { FOOD_GROUPS, MEAL_SLOTS, type AssistantPermission, type UnifiedCalendarItem } from "@home-cms/shared";
 import { invalidError, notFoundError } from "@/lib/api/errors";
 import { addDays } from "@/lib/calendar/dateRange";
 import { getUnifiedRange } from "@/lib/calendar/getUnifiedRange";
@@ -10,7 +10,7 @@ import { getChoreBoard } from "@/lib/chores/getChoreBoard";
 import { currentWeekStart } from "@/lib/date";
 import { householdTimeZone, householdToday, householdWeekStart } from "@/lib/date-household";
 import { db } from "@/lib/db/client";
-import { calendarEvents, choreCompletions, familyMembers } from "@/lib/db/schema";
+import { calendarEvents, familyMembers, mealPlanEntries, recipes } from "@/lib/db/schema";
 import { getActiveListsWithItems } from "@/lib/lists/getListsWithItems";
 import { addListItem, createList, deleteList, deleteListItem, updateListItem } from "@/lib/lists/service";
 import {
@@ -52,6 +52,14 @@ function tool<T extends z.ZodObject>(definition: AssistantTool<T>): AssistantToo
 
 const MAX_CALENDAR_DAYS = 62;
 
+/** The calendar shows other areas too. Each needs its own permission. */
+const CALENDAR_NEEDS: Record<UnifiedCalendarItem["kind"], AssistantPermission> = {
+  event: "calendar:read",
+  meal: "meals:read",
+  task: "tasks:read",
+  chore: "chores:read",
+};
+
 const id = z.string().min(1).max(100);
 const date = z
   .string()
@@ -59,7 +67,8 @@ const date = z
   .refine((value) => {
     const parsed = new Date(`${value}T00:00:00Z`);
     return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
-  }, "Use a date that exists");
+  }, "Use a date that exists")
+  .refine((value) => value >= "2000" && value < "2100", "Use a year from 2000 to 2099");
 const label = z.string().trim().min(1).max(200);
 const text = z.string().trim().max(20_000);
 
@@ -79,15 +88,32 @@ async function requireMember(memberId: string): Promise<string> {
 
 type PlanEntry = NonNullable<Awaited<ReturnType<typeof findMealPlan>>>["entries"][number];
 
-function describeMeal(weekStart: string, entry: PlanEntry) {
+/** The recipe leftovers come from, also when they are leftovers of leftovers. */
+async function leftoverRecipe(entry: Pick<PlanEntry, "leftoverSourceEntryId">) {
+  let sourceId = entry.leftoverSourceEntryId;
+  for (let step = 0; sourceId && step < 10; step++) {
+    const source = await db.query.mealPlanEntries.findFirst({ where: eq(mealPlanEntries.id, sourceId) });
+    if (source?.recipeId) return getRecipeDetail(source.recipeId);
+    sourceId = source?.leftoverSourceEntryId ?? null;
+  }
+  return null;
+}
+
+async function describeMeal(weekStart: string, entry: PlanEntry) {
+  const leftoversOf = entry.entryKind === "leftovers" ? await leftoverRecipe(entry) : null;
+  const recipe = entry.recipe ?? leftoversOf;
   return {
     entryId: entry.id,
     date: addDays(weekStart, entry.dayOfWeek),
     mealSlot: entry.mealSlot,
     kind: entry.entryKind,
     recipeId: entry.recipeId,
-    name: entry.recipe?.name ?? entry.freeformLabel ?? (entry.entryKind === "leftovers" ? "Leftovers" : "Meal"),
-    avoidanceFlags: entry.recipe?.avoidanceFlags ?? [],
+    name:
+      entry.recipe?.name ??
+      entry.freeformLabel ??
+      (entry.entryKind === "leftovers" ? (leftoversOf ? `Leftovers of ${leftoversOf.name}` : "Leftovers") : "Meal"),
+    // Not an empty list: without a recipe nobody knows what is in it.
+    avoidanceFlags: recipe ? (recipe.avoidanceFlags ?? []) : null,
   };
 }
 
@@ -138,14 +164,16 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
   tool({
     name: "get_calendar",
     title: "Calendar",
-    description: `Events, meals, dated tasks and chores between two dates, up to ${MAX_CALENDAR_DAYS} days. Times are in the household's time zone.`,
+    description:
+      `Events between two dates, up to ${MAX_CALENDAR_DAYS} days, with the meals, dated tasks and chores this connection ` +
+      "may see. Times are in the household's time zone.",
     needs: ["calendar:read"],
     kind: "read",
     input: z.object({ start: date, end: date.describe("Last day, included") }),
-    run: async (_session, { start, end }) => {
+    run: async (session, { start, end }) => {
       if (end < start) throw invalidError("end must not be before start");
       if (end > addDays(start, MAX_CALENDAR_DAYS)) throw invalidError(`Ask for ${MAX_CALENDAR_DAYS} days or fewer`);
-      const items = await getUnifiedRange(start, end);
+      const items = (await getUnifiedRange(start, end)).filter(({ kind }) => session.permissions.has(CALENDAR_NEEDS[kind]));
       const eventIds = items.filter((item) => item.kind === "event").map((item) => item.id);
       const events = eventIds.length
         ? await db.select().from(calendarEvents).where(inArray(calendarEvents.id, eventIds))
@@ -169,7 +197,9 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
   tool({
     name: "get_meal_plan",
     title: "Meal plan",
-    description: "The meals planned in the week of a date (this week if left out), with anyone who avoids something in them.",
+    description: 
+      "The meals planned in the week of a date (this week if left out), with anyone who avoids something in them. " +
+      "avoidanceFlags null means the app doesn't know what is in the meal, so don't call it safe for anyone.",
     needs: ["meals:read"],
     kind: "read",
     input: z.object({ date: date.optional() }),
@@ -177,7 +207,11 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
       const weekStart = mondayOf(input.date ?? (await householdToday()));
       const plan = await findMealPlan(weekStart);
       return {
-        data: { weekStart, notes: plan?.notes ?? null, meals: (plan?.entries ?? []).map((e) => describeMeal(weekStart, e)) },
+        data: {
+          weekStart,
+          notes: plan?.notes ?? null,
+          meals: await Promise.all((plan?.entries ?? []).map((entry) => describeMeal(weekStart, entry))),
+        },
       };
     },
   }),
@@ -269,9 +303,12 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
     needs: ["lists:read"],
     kind: "read",
     input: z.object({ date: date.optional().describe("Any day in the week. This week if left out") }),
-    run: async (_session, input) => ({
-      data: await aggregateShoppingList(mondayOf(input.date ?? (await householdToday()))),
-    }),
+    run: async (session, input) => {
+      const list = await aggregateShoppingList(mondayOf(input.date ?? (await householdToday())));
+      // Which dinner an item is for is part of the meal plan.
+      if (session.permissions.has("meals:read")) return { data: list };
+      return { data: JSON.parse(JSON.stringify(list, (key, value) => (key === "sourceRecipes" ? undefined : value))) };
+    },
   }),
   tool({
     name: "get_lists",
@@ -496,7 +533,7 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
           : { ...placement, entryKind: "freeform", freeformLabel: input.name },
       );
       const saved = (await findMealPlan(weekStart))!.entries.find((entry) => entry.id === entryId)!;
-      const meal = describeMeal(weekStart, saved);
+      const meal = await describeMeal(weekStart, saved);
       return { data: meal, summary: `Planned ${quoted(meal.name)} for ${input.mealSlot} on ${input.date}` };
     },
   }),
@@ -544,7 +581,7 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
       const matched = await Promise.all(
         input.ingredients.map(async (ingredient) => ({
           ...ingredient,
-          catalogId: ingredient.catalogId ?? (await findCatalogMatch(ingredient.name))?.id,
+          catalogId: ingredient.catalogId ?? (await findCatalogMatch(ingredient.name, { stripNotes: false }))?.id,
         })),
       );
       const unmatched = matched.filter((ingredient) => !ingredient.catalogId);
@@ -593,6 +630,8 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
           recipeId: recipe.id,
           name: recipe.name,
           avoidanceFlags: recipe.avoidanceFlags ?? [],
+          // What each one was saved as, so a wrong catalogId shows.
+          ingredients: (await getRecipeDetail(recipe.id)).ingredients?.map(({ name, quantity }) => ({ name, quantity })),
           unmatchedIngredients: unmatched.map(({ name }) => name),
         },
         summary: `Added the recipe ${quoted(recipe.name)}`,
@@ -602,32 +641,21 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
   tool({
     name: "complete_chore",
     title: "Mark a chore done",
-    description: "Marks a chore done today by a family member, who earns its points or money. Only do this when someone says it is done.",
+    description: 
+      "Marks a chore done today by a family member, who earns its points or money. It must be due and theirs, or anyone's: " +
+      "see get_chores. Only do this when someone says it is done.",
     needs: ["chores:write"],
     kind: "change",
     input: z.object({ choreId: id, memberId: id }),
     run: async (_session, { choreId, memberId }) => {
       const memberName = await requireMember(memberId);
-      // An assistant that repeats a call must not earn someone the reward twice.
-      const today = await householdToday();
-      const [doneToday] = await db
-        .select({ id: choreCompletions.id })
-        .from(choreCompletions)
-        .where(
-          and(
-            eq(choreCompletions.choreId, choreId),
-            eq(choreCompletions.completedByMemberId, memberId),
-            eq(choreCompletions.completedOn, today),
-          ),
-        )
-        .limit(1);
+      // Only what the board offers this person: a reward for a chore that is someone else's or isn't due is a mistake.
       const onBoard = (await getChoreBoard()).filter((item) => item.chore.id === choreId);
-      const already =
-        doneToday ||
-        onBoard.some((item) => item.done && (item.memberId === null || item.completedByMemberId === memberId));
-      if (already) throw invalidError("This chore is already done");
-      const completion = await completeChore(choreId, { memberId, completedOn: today });
-      const chore = onBoard[0]?.chore.name ?? "a chore";
+      const theirs = onBoard.find((item) => item.memberId === memberId || item.memberId === null);
+      if (theirs?.done) throw invalidError("This chore is already done");
+      if (!theirs?.due) throw invalidError(`This chore isn't ${memberName}'s to do today`);
+      const completion = await completeChore(choreId, { memberId }, { oncePerDay: true });
+      const chore = theirs.chore.name;
       return {
         data: {
           chore,
@@ -685,8 +713,13 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
     kind: "delete",
     input: z.object({ entryId: id }),
     run: async (session, { entryId }) => {
-      const entry = await deleteMealPlanEntry(entryId, session.userId);
-      const name = entry.recipeId ? (await getRecipeDetail(entry.recipeId)).name : (entry.freeformLabel ?? "Leftovers");
+      const [planned] = await db
+        .select({ recipeName: recipes.name, label: mealPlanEntries.freeformLabel })
+        .from(mealPlanEntries)
+        .leftJoin(recipes, eq(mealPlanEntries.recipeId, recipes.id))
+        .where(eq(mealPlanEntries.id, entryId));
+      await deleteMealPlanEntry(entryId, session.userId);
+      const name = planned?.recipeName ?? planned?.label ?? "Leftovers";
       return { data: { removed: name }, summary: `Took ${quoted(name)} off the meal plan` };
     },
   }),

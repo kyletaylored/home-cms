@@ -9,8 +9,11 @@ import { db } from "@/lib/db/client";
 import { chores, choreAssignments, choreCompletions, familyMembers, users } from "@/lib/db/schema";
 import { emitNotification } from "@/lib/notifications/emit";
 
-/** Records that a member did a chore, with the reward it earns them, and tells the parents. */
-export async function completeChore(choreId: string, input: unknown) {
+/**
+ * Records that a member did a chore, with the reward it earns them, and tells the parents. `oncePerDay` refuses a second
+ * completion by the same member on the same day, for callers that may repeat themselves.
+ */
+export async function completeChore(choreId: string, input: unknown, { oncePerDay = false } = {}) {
   const chore = await db.query.chores.findFirst({ where: eq(chores.id, choreId) });
   if (!chore) throw notFoundError("Chore not found");
   if (!chore.active) throw invalidError("This chore is archived");
@@ -36,6 +39,20 @@ export async function completeChore(choreId: string, input: unknown) {
     rewardAmount,
   };
   await db.transaction((tx) => {
+    if (oncePerDay) {
+      const done = tx
+        .select({ id: choreCompletions.id })
+        .from(choreCompletions)
+        .where(
+          and(
+            eq(choreCompletions.choreId, choreId),
+            eq(choreCompletions.completedByMemberId, member.id),
+            eq(choreCompletions.completedOn, completion.completedOn),
+          ),
+        )
+        .get();
+      if (done) throw invalidError("This chore is already done");
+    }
     tx.insert(choreCompletions).values(completion).run();
 
     if (chore.rotationMode === "per_completion") {

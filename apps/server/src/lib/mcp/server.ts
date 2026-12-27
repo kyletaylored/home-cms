@@ -61,6 +61,7 @@ export function serveMcp(request: Request, session: AssistantSession, body: unkn
       responseMode: "json",
       // A stream of change events would outlive a connection that is ended while it is open.
       maxSubscriptions: 0,
+      logger: {}, // or the SDK warns about responseMode on every request
       onerror: (error) => console.error("[mcp]", redactErrorMessage(error)),
     },
   );

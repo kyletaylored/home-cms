@@ -16,11 +16,12 @@ export function addDays(dateStr: string, days: number): string {
 export function eachDate(start: string, end: string): string[] {
   const dates: string[] = [];
   let cur = start;
-  // Bounded by construction — callers pass a start/end already validated to
-  // be a sane range (a week or so), not user-controlled arbitrary spans.
+  // Callers keep the range short. This only makes sure it ends: after 9999-12-31 the text stops sorting by date.
   while (cur <= end) {
     dates.push(cur);
-    cur = addDays(cur, 1);
+    const next = addDays(cur, 1);
+    if (next <= cur) break;
+    cur = next;
   }
   return dates;
 }
