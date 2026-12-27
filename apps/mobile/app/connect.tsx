@@ -1,12 +1,15 @@
 import { useState } from "react";
-import { useRouter } from "expo-router";
 import { View, Text, TextInput, Pressable, Modal, StyleSheet } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { THEME } from "@home-cms/shared";
 import { checkServerHealth, loginToServer } from "@/lib/api/client";
+import { useKidSession } from "@/lib/hooks/use-kid-session";
+import { useKidsMode } from "@/lib/hooks/use-kids-mode";
+import { useResetTo } from "@/lib/hooks/use-reset-to";
 
 export default function ConnectScreen() {
-  const router = useRouter();
+  const resetTo = useResetTo();
+  const kidsModeOn = useKidsMode((s) => s.on);
   const [serverUrl, setServerUrl] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -33,7 +36,9 @@ export default function ConnectScreen() {
         return;
       }
 
-      router.replace("/(tabs)/planner");
+      useKidSession.getState().clear();
+      useKidsMode.getState().leave();
+      resetTo("(tabs)");
     } finally {
       setConnecting(false);
     }
@@ -102,6 +107,18 @@ export default function ConnectScreen() {
         >
           <Text className="font-medium text-primary-foreground">{connecting ? "Connecting" : "Connect"}</Text>
         </Pressable>
+
+        {kidsModeOn && (
+          <Pressable
+            onPress={() => resetTo("kids")}
+            disabled={connecting} // a sign-in that finishes later would open the main app
+            className="items-center justify-center"
+            style={{ minHeight: 56 }}
+            accessibilityRole="button"
+          >
+            <Text className="text-foreground">Back to Kids Mode</Text>
+          </Pressable>
+        )}
       </View>
 
       <Modal visible={scannerOpen} animationType="slide">

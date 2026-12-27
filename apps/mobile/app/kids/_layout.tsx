@@ -1,22 +1,27 @@
-import { useEffect, useState } from "react";
-import { Stack } from "expo-router";
+import { useCallback, useState } from "react";
+import { Stack, useFocusEffect } from "expo-router";
 import { BackHandler, Pressable, Text } from "react-native";
 import { THEME } from "@home-cms/shared";
 import { PinExitSheet } from "@/components/pin-exit-sheet";
+import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 
 const t = THEME.light;
 
 export default function KidsLayout() {
   const [exitOpen, setExitOpen] = useState(false);
+  const enter = useKidsMode((s) => s.enter);
 
   // Android's back button would step out of Kids Mode into the app it was opened from, so it asks for the PIN instead.
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      setExitOpen(true);
-      return true;
-    });
-    return () => subscription.remove();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      enter();
+      const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+        setExitOpen(true);
+        return true;
+      });
+      return () => subscription.remove();
+    }, [enter]),
+  );
 
   return (
     <>
