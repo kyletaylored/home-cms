@@ -1,5 +1,6 @@
 import { eq, and, inArray } from "drizzle-orm";
 import type { ChoreRotationMode } from "@home-cms/shared";
+import { householdToday } from "@/lib/date-household";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments, choreCompletions, type Chore } from "@/lib/db/schema";
 import { isDueToday } from "@/lib/chores/isDueToday";
@@ -34,7 +35,7 @@ export async function getChoreBoard(): Promise<ChoreBoardItem[]> {
         .where(and(eq(choreAssignments.active, 1), inArray(choreAssignments.choreId, choreIds)))
     : [];
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = await householdToday();
   const todaysCompletions = choreIds.length
     ? await db
         .select()
@@ -77,7 +78,7 @@ export async function getChoreBoard(): Promise<ChoreBoardItem[]> {
         : [{ assignment: null, memberId: null }]; // unassigned = open "Anyone" pool
 
     return targets.map(({ assignment, memberId }) => {
-      const due = assignment ? isDueToday(assignment) : true;
+      const due = assignment ? isDueToday(assignment, todayIso) : true;
       const isOnce = assignment?.recurrence === "once";
       const matching = isOnce
         ? memberId

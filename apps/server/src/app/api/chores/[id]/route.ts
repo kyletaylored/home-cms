@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { UpdateChoreSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
+import { householdToday } from "@/lib/date-household";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
@@ -70,7 +71,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
     updateValues.rotationAnchorDate === undefined &&
     !existing.rotationAnchorDate
   ) {
-    updateValues.rotationAnchorDate = new Date().toISOString().slice(0, 10);
+    updateValues.rotationAnchorDate = await householdToday();
   }
 
   await db.update(chores).set(updateValues).where(eq(chores.id, params.id));

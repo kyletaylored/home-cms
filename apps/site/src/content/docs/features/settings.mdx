@@ -7,9 +7,8 @@ Only admins see Settings. Each person's own details are on their [Profile](/feat
 
 ## Your household
 
-- **Name and time zone.** The time zone decides what "today" is in the calendar, planner and shopping list, and when
-  backups run. It's set from your browser during setup. Chores change day at midnight UTC instead, which is
-  [a known bug](https://github.com/kyletaylored/home-cms/issues/225)
+- **Name and time zone.** The time zone decides what "today" is in the calendar, planner, shopping list and chores, and
+  when backups run. It's set from your browser during setup
 - **ZIP code**, for the weather widget. It only works in the United States
 - **Temperature, currency and time format**
 - **Weekday and weekend complexity**, which limit what [Fill my week](/features/meal-planner/#fill-my-week) picks
@@ -35,7 +34,7 @@ Add your own scripts and styles to the web app. See [Custom code](/features/cust
 
 ## Kids mode PIN
 
-Choose a PIN of **exactly 4 digits**. Settings accepts up to 6, but the mobile app [can't use a longer one yet](https://github.com/kyletaylored/home-cms/issues/224).
+Choose a PIN of 4 to 6 digits.
 
 The PIN is needed to leave [Kids Mode](/features/kids-mode/), and to
 [spend points or money](/features/chores-and-rewards/#spend-it).
@@ -54,12 +53,12 @@ now.
 
 Under **Danger zone**:
 
-- **Reset data** deletes recipes, meal plans, family members and photos. It keeps logins, kitchen screens, connected
-  services and custom code.
+- **Reset data** deletes everything your household has added: recipes, ingredients, meal plans, chores, rewards and
+  balances, lists, tasks, calendar events, notifications, family members and photos. It keeps logins, kitchen screens,
+  connected services, custom code and other settings. Each login gets a new, empty family member.
 - **Factory reset** also deletes every login and setting, and opens the setup wizard again.
 
-Neither can be undone, so [back up](/self-hosting/backups/) first.
+Both turn Google Calendar sync off, and neither deletes anything in Google. If you turn sync on again with the same
+calendar, its events for the next 60 days come back. Old meals and tasks stay in Google until you delete them there.
 
-Chores, rewards, lists and calendar events are currently left behind by both. This is
-[a known bug](https://github.com/kyletaylored/home-cms/issues/223). For a truly fresh start, download the backups
-you want to keep, because they are in the data folder too. Then stop Home CMS and empty that folder.
+Neither can be undone, so [back up](/self-hosting/backups/) first. Backups stay in the data folder after a reset.

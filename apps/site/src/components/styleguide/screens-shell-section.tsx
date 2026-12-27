@@ -210,7 +210,7 @@ export function SettingsScreenSection() {
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
               <div>
                 <p className="text-sm font-medium">Reset household data</p>
-                <p className="text-sm text-muted-foreground">Wipe recipes, meal plans and family members.</p>
+                <p className="text-sm text-muted-foreground">Delete everything the household has added.</p>
               </div>
               <Button variant="destructive">Reset data</Button>
             </div>

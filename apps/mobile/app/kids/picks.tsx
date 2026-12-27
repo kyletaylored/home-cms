@@ -68,7 +68,7 @@ export default function KidsPicksScreen() {
       </View>
 
       <Pressable
-        onPress={() => router.push("/(tabs)/planner")}
+        onPress={() => router.push("/kids/browse")}
         className="m-4 items-center justify-center rounded-md bg-primary py-4"
         style={{ minHeight: 56 }}
         accessibilityRole="button"

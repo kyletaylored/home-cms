@@ -165,3 +165,7 @@ export const DEVICE_PAIRING_TTL_MINUTES = 10;
 
 /** Settings > Custom code. Room for several tools' snippets and a long stylesheet, but it is sent with every page. */
 export const CUSTOM_CODE_MAX_LENGTH = 50_000;
+
+/** The Kids Mode PIN is this many digits, so a keypad can't know when it is complete: it needs a Confirm button. */
+export const KIDS_PIN_MIN_LENGTH = 4;
+export const KIDS_PIN_MAX_LENGTH = 6;

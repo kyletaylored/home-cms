@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { eq } from "drizzle-orm";
+import { eq, getTableColumns, getTableName, is } from "drizzle-orm";
+import { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { db } from "@/lib/db/client";
+import * as schema from "@/lib/db/schema";
 import {
   users,
   refreshTokens,
@@ -77,7 +79,119 @@ beforeEach(() => {
   vi.stubEnv("ENCRYPTION_KEY", "e".repeat(64));
 });
 
+const ALL_TABLES = Object.values(schema).flatMap((value: unknown) => (is(value, SQLiteTable) ? [value] : []));
+
+/** Puts one row in every table, whatever its columns are, so a table added later is covered without changing this. */
+function fillEveryTable() {
+  const sqlite = db.$client;
+  sqlite.pragma("foreign_keys = OFF"); // the rows don't refer to each other
+  sqlite.pragma("ignore_check_constraints = ON");
+  try {
+    for (const table of ALL_TABLES) {
+      const row = Object.entries(getTableColumns(table))
+        .filter(([, column]) => column.primary || (column.notNull && !column.hasDefault))
+        .map(([name, column]) => [name, column.dataType === "number" ? 1 : `fill-${randomUUID()}`]);
+      db.insert(table).values(Object.fromEntries(row)).run();
+    }
+  } finally {
+    sqlite.pragma("foreign_keys = ON");
+    sqlite.pragma("ignore_check_constraints = OFF");
+  }
+}
+
+async function tablesWithRows() {
+  const names: string[] = [];
+  for (const table of ALL_TABLES) {
+    if ((await db.select().from(table)).length > 0) names.push(getTableName(table));
+  }
+  return names.sort();
+}
+
+describe("every table", () => {
+  // A new table that fails here belongs in one of the two lists in factory-reset.ts, or, if it is part of the app and
+  // holds nothing of the household's, in the expected list below.
+  it("is emptied by a full reset, except the app's own widget list and the default settings", async () => {
+    fillEveryTable();
+    expect(await tablesWithRows()).toHaveLength(ALL_TABLES.length);
+    await factoryResetFull();
+    expect(await tablesWithRows()).toEqual(["dashboard_widget_definitions", "settings"]);
+  });
+
+  it.each(["data-only", "full"] as const)("%s reset deletes rows that refer to each other", async (mode) => {
+    const admin = await createLoginUser();
+    const kid = await createFamilyMember(`Kid ${randomUUID()}`, 1);
+    const [choreId, rewardId, listId, eventId] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+    const by = { createdByMemberId: admin.memberId };
+    await db.insert(schema.devices).values({ id: randomUUID(), name: "Kitchen", addedByMemberId: admin.memberId });
+    await db.insert(schema.chores).values({ id: choreId, name: "Dishes", pointsValue: 1, ...by });
+    await db.insert(schema.choreAssignments).values({ id: randomUUID(), choreId, memberId: kid });
+    await db.insert(schema.choreCompletions).values({
+      id: randomUUID(),
+      choreId,
+      completedByMemberId: kid,
+      completedOn: "2026-01-01",
+      rewardType: "points",
+      rewardAmount: 1,
+    });
+    await db.insert(schema.rewards).values({ id: rewardId, name: "Film", costType: "points", cost: 1, ...by });
+    await db.insert(schema.bankTransactions).values({
+      id: randomUUID(),
+      memberId: kid,
+      currency: "points",
+      amount: -1,
+      transactionType: "redemption",
+      rewardId,
+      recordedByMemberId: admin.memberId,
+    });
+    await db.insert(schema.lists).values({ id: listId, name: "Packing", ...by });
+    await db.insert(schema.listItems).values({ id: randomUUID(), listId, label: "Socks", addedByMemberId: kid });
+    await db.insert(schema.tasks).values({ id: randomUUID(), title: "Call", assignedMemberId: kid, ...by });
+    await db.insert(schema.calendarEvents).values({
+      id: eventId,
+      title: "Play",
+      startAt: "2026-01-01T10:00:00",
+      endAt: "2026-01-01T11:00:00",
+      assignedMemberId: kid,
+      ...by,
+    });
+    await db
+      .insert(schema.calendarSyncConflicts)
+      .values({ id: randomUUID(), calendarEventId: eventId, keptSide: "local", discardedSnapshot: "{}" });
+
+    await runFactoryReset(mode);
+    const left = await tablesWithRows();
+    for (const name of ["chores", "chore_completions", "rewards", "bank_transactions", "lists", "tasks", "calendar_events"]) {
+      expect(left).not.toContain(name);
+    }
+    expect(left.includes("devices")).toBe(mode === "data-only");
+    await factoryResetFull();
+  });
+
+  it("is emptied by a data-only reset, except logins, kitchen screens and settings", async () => {
+    fillEveryTable();
+    await factoryResetDataOnly();
+    expect(await tablesWithRows()).toEqual([
+      "dashboard_widget_definitions",
+      "device_pairing_codes",
+      "devices",
+      "family_members", // made again for each login
+      "password_reset_tokens",
+      "refresh_tokens",
+      "scheduled_jobs",
+      "settings",
+      "users",
+    ]);
+    await factoryResetFull();
+  });
+});
+
 describe("factoryResetDataOnly", () => {
+  it("turns calendar sync off, so it can't bring the deleted events back", async () => {
+    await setSetting(SETTING_KEYS.GCAL_ENABLED, "1");
+    await factoryResetDataOnly();
+    expect(await getSetting(SETTING_KEYS.GCAL_ENABLED)).toBe("0");
+  });
+
   it("removes recipes, meal plans and family members (including kids)", async () => {
     const admin = await createLoginUser();
     const kid = randomUUID();

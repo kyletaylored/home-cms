@@ -4,6 +4,7 @@ import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { CreateChoreCompletionSchema } from "@home-cms/shared";
 import { requireAuthOrDevice } from "@/lib/auth/middleware";
 import { hasRole } from "@/lib/auth/rbac";
+import { householdToday } from "@/lib/date-household";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments, choreCompletions, familyMembers, users } from "@/lib/db/schema";
 import { resolveReward } from "@/lib/chores/resolveReward";
@@ -40,7 +41,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     id: randomUUID(),
     choreId: params.id,
     completedByMemberId: member.id,
-    completedOn: parsed.data.completedOn ?? new Date().toISOString().slice(0, 10),
+    completedOn: parsed.data.completedOn ?? (await householdToday()),
     rewardType,
     rewardAmount,
   };

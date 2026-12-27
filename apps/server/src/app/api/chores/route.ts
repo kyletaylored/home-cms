@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { CreateChoreSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
+import { householdToday } from "@/lib/date-household";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments, familyMembers } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest) {
     parsed.data.rotationAnchorDate !== undefined
       ? parsed.data.rotationAnchorDate
       : rotationMode === "weekly"
-        ? new Date().toISOString().slice(0, 10)
+        ? await householdToday()
         : null;
 
   const chore = {

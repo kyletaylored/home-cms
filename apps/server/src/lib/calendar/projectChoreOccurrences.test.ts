@@ -3,6 +3,8 @@ import { describe, it, expect } from "vitest";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments, choreCompletions } from "@/lib/db/schema";
 import { createFamilyMember } from "@/test/fixtures";
+import { SETTING_KEYS } from "@/lib/db/schema";
+import { setSetting } from "@/lib/db/settings";
 import { projectChoreOccurrences } from "./projectChoreOccurrences";
 import { addDays } from "./dateRange";
 
@@ -44,6 +46,24 @@ describe("projectChoreOccurrences", () => {
     for (const occurrence of mine) {
       const isoWeekday = (new Date(`${occurrence.date}T00:00:00Z`).getUTCDay() + 6) % 7;
       expect([0, 2, 4]).toContain(isoWeekday);
+    }
+  });
+
+  it("puts a one-time chore on the household's date, not the UTC date", async () => {
+    await setSetting(SETTING_KEYS.HOUSEHOLD_TIMEZONE, "America/New_York");
+    try {
+      const memberId = await createFamilyMember(`Member ${randomUUID().slice(0, 8)}`);
+      const choreId = randomUUID();
+      await db.insert(chores).values({ id: choreId, name: "Clean the car", pointsValue: 5 });
+      // 8 PM on January 14 in New York.
+      await db
+        .insert(choreAssignments)
+        .values({ id: randomUUID(), choreId, memberId, recurrence: "once", createdAt: "2026-01-15 01:00:00" });
+
+      const mine = (await projectChoreOccurrences("2026-01-12", "2026-01-18")).filter((o) => o.chore.id === choreId);
+      expect(mine.map((o) => o.date)).toEqual(["2026-01-14"]);
+    } finally {
+      await setSetting(SETTING_KEYS.HOUSEHOLD_TIMEZONE, "UTC");
     }
   });
 

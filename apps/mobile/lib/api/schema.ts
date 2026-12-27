@@ -11283,7 +11283,7 @@ export interface paths {
         put?: never;
         /**
          * Wipe household data, optionally including logins/settings (admin only, destructive)
-         * @description Requires `confirm: "RESET"` as a guard against accidental calls. Two modes: `data-only` deletes all recipes, meal plans/ratings, ingredients, family members (and their uploaded avatar/recipe images), and kids' picks, then recreates family_members rows for existing logins — logins and settings (API keys, Google/OTel/RUM config) are preserved, so the household starts over without redoing setup or re-entering integrations. `full` does all of that plus deletes every refresh token, user login, and setting (resetting settings to DEFAULT_SETTINGS) — genuinely back to a first-boot install; the next page load lands on /setup. There is no undo.
+         * @description Requires `confirm: "RESET"` as a guard against accidental calls. Two modes: `data-only` deletes everything the household entered (recipes, ingredients, meal plans/ratings, kids' picks, chores, rewards and balances, lists, tasks, calendar events, notifications, per-person preferences, family members and uploaded images), then recreates family_members rows for existing logins. Logins, kitchen screens and settings (API keys, Google/OTel/RUM config) are preserved, except that two-way calendar sync is turned off so it can't bring deleted events back. Nothing is deleted in Google. `full` does all of that plus deletes every refresh token, user login, kitchen screen, and setting (resetting settings to DEFAULT_SETTINGS) — genuinely back to a first-boot install; the next page load lands on /setup. There is no undo.
          */
         post: {
             parameters: {
@@ -11365,6 +11365,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description A calendar sync is running, so nothing was deleted (CONFLICT) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
                                 code: string;
                                 message: string;
                             };

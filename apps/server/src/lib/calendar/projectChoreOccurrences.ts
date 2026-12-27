@@ -2,7 +2,9 @@ import { eq, and, gte, lte, inArray } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments, choreCompletions, type Chore } from "@/lib/db/schema";
 import { isDueToday } from "@/lib/chores/isDueToday";
-import { dateOnly, eachDate } from "./dateRange";
+import { householdToday } from "@/lib/date-household";
+import { eachDate } from "./dateRange";
+import { toIsoUtc } from "./wallTime";
 
 export interface ChoreOccurrence {
   chore: Chore;
@@ -39,6 +41,13 @@ export async function projectChoreOccurrences(start: string, end: string): Promi
       ),
     );
 
+  // created_at is SQLite's datetime('now'): UTC, without a "Z".
+  const createdOn = new Map<string, string>();
+  for (const { id, recurrence, createdAt } of assignments) {
+    if (recurrence !== "once" || !createdAt) continue;
+    createdOn.set(id, await householdToday(new Date(toIsoUtc(createdAt))));
+  }
+
   const dates = eachDate(start, end);
   const occurrences: ChoreOccurrence[] = [];
 
@@ -54,12 +63,8 @@ export async function projectChoreOccurrences(start: string, end: string): Promi
       for (const date of dates) {
         const due = assignment
           ? assignment.recurrence === "once"
-            ? dateOnly(assignment.createdAt ?? date) === date // 'once' only ever occurs on its creation date
-            // isDueToday reads the weekday via Date#getDay(), which is
-            // timezone-local — construct without a "Z" so `date`'s
-            // calendar day is interpreted in local time, not shifted by
-            // being parsed as UTC midnight.
-            : isDueToday(assignment, new Date(`${date}T00:00:00`))
+            ? (createdOn.get(assignment.id) ?? date) === date // 'once' only ever occurs on its creation date
+            : isDueToday(assignment, date)
           : true; // unassigned "Anyone" chores are due every day
         if (!due) continue;
 
