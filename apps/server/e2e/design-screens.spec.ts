@@ -164,6 +164,7 @@ test.describe("design screens", () => {
   // Settings > AI assistants once one is connected and has done something.
   test("design screens assistants", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium-desktop", "captured once, in chromium-desktop");
+    await page.emulateMedia({ reducedMotion: "reduce" });
     const people = (await (await page.request.get("/api/users")).json()).data as { familyMember: { id: string } | null }[];
     const created = await page.request.post("/api/mcp-connections", {
       data: {
