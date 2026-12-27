@@ -158,6 +158,8 @@ test.describe("login and logout journey", () => {
 
     const logout = page.getByRole("button", { name: "Log out", exact: true });
     await expect(logout).toBeVisible();
+    // The same as on /login: a click before React hydrates the button does nothing.
+    await page.waitForLoadState("networkidle");
     await logout.click();
     await expect(page).toHaveURL(/\/login$/);
     // Logout's own redirect and refresh can still be in flight once the URL changes; navigating now would
