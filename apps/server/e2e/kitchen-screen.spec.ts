@@ -7,6 +7,7 @@ import { test, expect } from "./fixtures";
 test("a tablet is set up with a link, shows the everyday pages, and stops when it is removed", async ({ page, browser, baseURL }, testInfo) => {
   const name = `Kitchen ${testInfo.project.name} ${Date.now()}`;
   await page.goto("/settings");
+  await page.waitForLoadState("networkidle"); // before that, React may still clear what is typed
   const section = page.locator("#screens");
   await section.getByLabel("Screen name").fill(name);
   await section.getByRole("button", { name: "Add screen" }).click();
@@ -73,6 +74,7 @@ test("a tablet is set up with a link, shows the everyday pages, and stops when i
 test("a setup code typed on the tablet works, and a wrong one says so", async ({ page, browser, baseURL }, testInfo) => {
   const name = `Code ${testInfo.project.name} ${Date.now()}`;
   await page.goto("/settings");
+  await page.waitForLoadState("networkidle"); // before that, React may still clear what is typed
   const section = page.locator("#screens");
   await section.getByLabel("Screen name").fill(name);
   await section.getByRole("button", { name: "Add screen" }).click();

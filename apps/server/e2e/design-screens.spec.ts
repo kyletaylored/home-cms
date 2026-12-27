@@ -13,6 +13,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
+import { callTool } from "./assistants";
 import { test, expect } from "./fixtures";
 
 const ENABLED = process.env.DESIGN_SCREENS === "1";
@@ -158,5 +159,42 @@ test.describe("design screens", () => {
     await section.getByRole("button", { name: "Add screen" }).click();
     await expect(section.getByTestId("screen-setup")).toBeVisible();
     await section.screenshot({ path: join(OUT_DIR, "screens-setup-1280.jpg"), type: "jpeg", quality: 85 });
+  });
+
+  // Settings > AI assistants once one is connected and has done something.
+  test("design screens assistants", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium-desktop", "captured once, in chromium-desktop");
+    const people = (await (await page.request.get("/api/users")).json()).data as { familyMember: { id: string } | null }[];
+    const created = await page.request.post("/api/mcp-connections", {
+      data: {
+        name: "Claude on the laptop",
+        memberId: people.find((user) => user.familyMember)!.familyMember!.id,
+        permissions: ["calendar:read", "meals:write", "recipes:write", "lists:write", "tasks:write", "chores:read"],
+      },
+    });
+    expect(created.status()).toBe(201);
+    const { connection, secret } = (await created.json()).data;
+    let listId: string | undefined;
+    try {
+      const list = await callTool(page.request, secret, "create_list", { name: "Birthday party" });
+      listId = list.id;
+      await callTool(page.request, secret, "add_list_items", { listId: list.id, items: ["Balloons", "Candles", "Paper plates"] });
+      const { items } = (await callTool(page.request, secret, "get_lists")).find((other: { id: string }) => other.id === list.id);
+      await callTool(page.request, secret, "check_list_item", { listId: list.id, itemId: items[0].id, checked: true });
+
+      for (const { width, height } of VIEWPORTS) {
+        await page.setViewportSize({ width, height });
+        await page.goto("/settings#assistants");
+        await page.reload(); // so the browser scrolls to the section again at this size
+        await page.waitForLoadState("networkidle");
+        await page.evaluate(() => document.fonts.ready);
+        await page.locator("#assistants").evaluate((element) => element.scrollIntoView({ behavior: "instant", block: "start" }));
+        if (width >= 1024) await expect(page.locator('nav a[href="#assistants"]')).toHaveAttribute("aria-current", "location");
+        await page.screenshot({ path: join(OUT_DIR, `assistants-${width}.jpg`), type: "jpeg", quality: 80 });
+      }
+    } finally {
+      await page.request.delete(`/api/mcp-connections/${connection.id}`);
+      if (listId) await page.request.delete(`/api/lists/${listId}`);
+    }
   });
 });

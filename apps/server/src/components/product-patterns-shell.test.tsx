@@ -14,14 +14,14 @@ describe("app navigation", () => {
     expect(html).toMatch(/aria-current="page"[^>]*href="\/recipes"|href="\/recipes"[^>]*aria-current="page"/);
   });
 
-  it("hides Settings from a non-admin and from kiosk mode", () => {
+  it("hides Settings from a household member and from kiosk mode", () => {
     expect(renderToStaticMarkup(<SidebarNavView pathname="/" />)).not.toContain("/settings");
-    expect(renderToStaticMarkup(<SidebarNavView pathname="/" isAdmin kiosk />)).not.toContain("/settings");
-    expect(renderToStaticMarkup(<SidebarNavView pathname="/" isAdmin />)).toContain("/settings");
+    expect(renderToStaticMarkup(<SidebarNavView pathname="/" canOpenSettings kiosk />)).not.toContain("/settings");
+    expect(renderToStaticMarkup(<SidebarNavView pathname="/" canOpenSettings />)).toContain("/settings");
   });
 
   it("phone bar shows four daily tabs plus More", () => {
-    const html = renderToStaticMarkup(<BottomNavView pathname="/calendar" isAdmin />);
+    const html = renderToStaticMarkup(<BottomNavView pathname="/calendar" canOpenSettings />);
     expect(html.match(/<a /g)).toHaveLength(4);
     expect(html).toContain("More");
   });

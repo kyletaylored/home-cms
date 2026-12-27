@@ -24,7 +24,7 @@ export interface NavLink {
   label: string;
   icon: LucideIcon;
   /** Shown only to admins. The page enforces this too; hiding the link avoids a dead end for everyone else. */
-  adminOnly?: boolean;
+  managersOnly?: boolean;
 }
 
 // Daily destinations first, grouped by what a family does: plan the week, cook and shop, run the
@@ -47,7 +47,7 @@ export const NAV_GROUPS: NavLink[][] = [
     { href: "/family", label: "Family", icon: Users },
   ],
 ];
-export const SETTINGS_LINK: NavLink = { href: "/settings", label: "Settings", icon: Settings, adminOnly: true };
+export const SETTINGS_LINK: NavLink = { href: "/settings", label: "Settings", icon: Settings, managersOnly: true };
 
 // On a phone the bottom bar holds the four daily tabs plus "More"; everything else opens in a sheet.
 export const PHONE_TABS = new Set(["/dashboard", "/calendar", "/planner", "/chores"]);
@@ -57,8 +57,8 @@ export const PHONE_TABS = new Set(["/dashboard", "/calendar", "/planner", "/chor
 // this list, but there's no reason to show a dead-end icon for it either).
 export const KIOSK_HREFS = new Set(["/dashboard", "/calendar", "/chores", "/rewards", "/recipes"]);
 
-export function filterGroups(groups: NavLink[][], kiosk: boolean, isAdmin: boolean): NavLink[][] {
-  const visible = (link: NavLink) => (isAdmin || !link.adminOnly) && (!kiosk || KIOSK_HREFS.has(link.href));
+export function filterGroups(groups: NavLink[][], kiosk: boolean, canOpenSettings: boolean): NavLink[][] {
+  const visible = (link: NavLink) => (canOpenSettings || !link.managersOnly) && (!kiosk || KIOSK_HREFS.has(link.href));
   return groups.map((group) => group.filter(visible)).filter((group) => group.length > 0);
 }
 
@@ -84,19 +84,19 @@ function NavButton({ link, active, kiosk }: { link: NavLink; active: boolean; ki
   );
 }
 
-// isAdmin hides adminOnly links (Settings, which only admins can open). `pathname` is passed in so
+// canOpenSettings hides managersOnly links (Settings, which household members cannot open). `pathname` is passed in so
 // the design page can render this without a router; nav-links.tsx in the app route reads it from Next.
 export function SidebarNavView({
   pathname,
-  isAdmin = false,
+  canOpenSettings = false,
   kiosk = false,
 }: {
   pathname: string;
-  isAdmin?: boolean;
+  canOpenSettings?: boolean;
   kiosk?: boolean;
 }) {
-  const groups = filterGroups(NAV_GROUPS, kiosk, isAdmin);
-  const [settings] = filterGroups([[SETTINGS_LINK]], kiosk, isAdmin);
+  const groups = filterGroups(NAV_GROUPS, kiosk, canOpenSettings);
+  const [settings] = filterGroups([[SETTINGS_LINK]], kiosk, canOpenSettings);
 
   return (
     // overflow-y-auto + min-h-0 lets a long link list scroll inside the rail instead of pushing
@@ -146,16 +146,16 @@ function TabLink({ link, active, kiosk }: { link: NavLink; active: boolean; kios
 export function BottomNavView({
   pathname,
   className,
-  isAdmin = false,
+  canOpenSettings = false,
   kiosk = false,
 }: {
   pathname: string;
   className?: string;
-  isAdmin?: boolean;
+  canOpenSettings?: boolean;
   kiosk?: boolean;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
-  const links = [...filterGroups(NAV_GROUPS, kiosk, isAdmin).flat(), ...filterGroups([[SETTINGS_LINK]], kiosk, isAdmin).flat()];
+  const links = [...filterGroups(NAV_GROUPS, kiosk, canOpenSettings).flat(), ...filterGroups([[SETTINGS_LINK]], kiosk, canOpenSettings).flat()];
   const tabs = kiosk ? links : links.filter((link) => PHONE_TABS.has(link.href));
   const rest = kiosk ? [] : links.filter((link) => !PHONE_TABS.has(link.href));
   const restActive = rest.some((link) => isActive(pathname, link.href));

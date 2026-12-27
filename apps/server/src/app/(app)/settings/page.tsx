@@ -16,6 +16,7 @@ import { DEFAULT_SERVICE_NAME, isOtelEnabled } from "@/lib/telemetry/config";
 import { PageHeader } from "@/components/page-header";
 import { SettingsForm } from "./settings-form";
 import { CalendarSyncSection } from "./calendar-sync-section";
+import { AssistantsSettings } from "./assistants-settings";
 import { ScreensSection } from "./screens-section";
 import { BackupsSection } from "./backups-section";
 import { ScheduledJobsSection } from "./scheduled-jobs-section";
@@ -42,7 +43,16 @@ const NEVER_SEND_TO_CLIENT: string[] = [
 
 export default async function SettingsPage() {
   const user = await requireUser();
-  if (!hasRole(user, "admin")) redirect("/planner");
+  if (!hasRole(user, "family_manager")) redirect("/planner");
+  // Family managers can connect assistants, and that is all of Settings they get.
+  if (!hasRole(user, "admin")) {
+    return (
+      <PageBody width="reading" className="space-y-8">
+        <PageHeader title="Settings" description="Only an admin can change the other settings" />
+        <AssistantsSettings user={user} />
+      </PageBody>
+    );
+  }
 
   const allSettings = await db.select().from(settingsTable);
 
@@ -98,6 +108,7 @@ export default async function SettingsPage() {
         screensSection={
           <ScreensSection initialDevices={devices} timeZone={timeZone} hour12={hour12} />
         }
+        assistantsSection={<AssistantsSettings user={user} />}
         calendarSyncSection={
           <CalendarSyncSection
             oauthConfigured={googleOAuthSource !== "none"}

@@ -46,7 +46,7 @@ export function AppShellSection() {
         >
           <div className="flex h-[26rem] overflow-hidden rounded-lg">
             <AppSidebar className="h-full">
-              <SidebarNavView pathname="/recipes/12" isAdmin />
+              <SidebarNavView pathname="/recipes/12" canOpenSettings />
             </AppSidebar>
             <div className="min-w-0 flex-1 bg-background">
               <AppHeader
@@ -84,7 +84,7 @@ export function AppShellSection() {
           stageClassName="flex h-[26rem] justify-center"
         >
           <div className="w-24">
-            <SidebarNavView pathname="/chores" kiosk isAdmin />
+            <SidebarNavView pathname="/chores" kiosk canOpenSettings />
           </div>
         </Specimen>
       </div>
@@ -96,7 +96,7 @@ export function AppShellSection() {
           rule="On a phone the bar holds four daily tabs and More, five targets at least 56px tall. Five is what fits at 375px with a label under each icon, so every other link goes in More."
         >
           <PhoneFrame>
-            <BottomNavView pathname="/calendar" className="flex" isAdmin />
+            <BottomNavView pathname="/calendar" className="flex" canOpenSettings />
           </PhoneFrame>
         </Specimen>
         <Specimen
@@ -105,7 +105,7 @@ export function AppShellSection() {
           rule="When the current page lives in More (Recipes, Settings), the More tab takes the current style so the bar never shows nothing lit."
         >
           <PhoneFrame>
-            <BottomNavView pathname="/recipes" className="flex" isAdmin />
+            <BottomNavView pathname="/recipes" className="flex" canOpenSettings />
           </PhoneFrame>
         </Specimen>
         <Specimen
@@ -114,13 +114,13 @@ export function AppShellSection() {
           rule="The trimmed kiosk set fits as five tabs on its own, so there is no More."
         >
           <PhoneFrame>
-            <BottomNavView pathname="/dashboard" className="flex" kiosk isAdmin />
+            <BottomNavView pathname="/dashboard" className="flex" kiosk canOpenSettings />
           </PhoneFrame>
         </Specimen>
         <Specimen
-          label="Not an admin"
-          source="adminOnly"
-          rule="Links a person cannot open are hidden, not disabled. Settings is admin only, so a member sees four tabs and More with no Settings in it."
+          label="Household member"
+          source="managersOnly"
+          rule="Links a person cannot open are hidden, not disabled. Settings is for admins and family managers, so a household member sees four tabs and More with no Settings in it."
         >
           <PhoneFrame>
             <BottomNavView pathname="/planner" className="flex" />
@@ -224,7 +224,7 @@ export function SettingsScreenSection() {
           <PageSkeleton narrow blocks={1} />
         </Specimen>
         <Specimen
-          label="Not an admin"
+          label="Household member"
           source="components/empty-state.tsx"
           rule="Settings redirects a member to the planner. Where a person can see a screen but not use it, say who can."
         >

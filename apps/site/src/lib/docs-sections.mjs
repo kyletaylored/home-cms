@@ -8,6 +8,7 @@ export const DOCS_SECTIONS = [
       "features/meal-planner",
       "features/recipe-library",
       "features/ai-generation",
+      "features/ai-assistants",
       "features/shopping-list",
       "features/chores-and-rewards",
       "features/family",
