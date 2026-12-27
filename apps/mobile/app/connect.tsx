@@ -6,10 +6,12 @@ import { checkServerHealth, loginToServer } from "@/lib/api/client";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 import { useResetTo } from "@/lib/hooks/use-reset-to";
+import { useSignedIn } from "@/lib/hooks/use-signed-in";
 
 export default function ConnectScreen() {
   const resetTo = useResetTo();
   const kidsModeOn = useKidsMode((s) => s.on);
+  const signedIn = useSignedIn((s) => s.signedIn);
   const [serverUrl, setServerUrl] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -36,6 +38,7 @@ export default function ConnectScreen() {
         return;
       }
 
+      await useSignedIn.getState().refresh();
       useKidSession.getState().clear();
       useKidsMode.getState().leave();
       resetTo("(tabs)");
@@ -108,7 +111,7 @@ export default function ConnectScreen() {
           <Text className="font-medium text-primary-foreground">{connecting ? "Connecting" : "Connect"}</Text>
         </Pressable>
 
-        {kidsModeOn && (
+        {kidsModeOn && signedIn && (
           <Pressable
             onPress={() => resetTo("kids")}
             disabled={connecting} // a sign-in that finishes later would open the main app

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { ScrollView, View, Text, Pressable } from "react-native";
-import { useRouter } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { DEFAULT_MEMBER_COLOR, type FamilyMember } from "@home-cms/shared";
 import { apiClient, SECURE_STORE_KEYS } from "@/lib/api/client";
+import { useResetTo } from "@/lib/hooks/use-reset-to";
+import { useSignedIn } from "@/lib/hooks/use-signed-in";
 
 export default function SettingsScreen() {
-  const router = useRouter();
+  const resetTo = useResetTo();
   const [serverUrl, setServerUrl] = useState<string | null>(null);
   const [members, setMembers] = useState<FamilyMember[]>([]);
 
@@ -22,7 +23,8 @@ export default function SettingsScreen() {
     await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.SERVER_URL);
     await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
     await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
-    router.replace("/connect");
+    await useSignedIn.getState().refresh();
+    resetTo("connect");
   }
 
   return (

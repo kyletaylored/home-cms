@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useNavigationContainerRef } from "expo-router";
 
-type Section = "(tabs)" | "kids" | "connect";
+export type Section = "(tabs)" | "kids" | "connect";
 
 /**
  * Opens a section with nothing behind it. Going in and out of Kids Mode always uses this: with `router.replace` the
