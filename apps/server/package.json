@@ -31,7 +31,7 @@
     "openapi:breaking": "tsx openapi/check-breaking.ts"
   },
   "dependencies": {
-    "@asteasolutions/zod-to-openapi": "^8",
+    "@asteasolutions/zod-to-openapi": "^9",
     "@datadog/browser-rum": "^7.22.0",
     "@home-cms/shared": "workspace:*",
     "@opentelemetry/api": "^1.10.0",
