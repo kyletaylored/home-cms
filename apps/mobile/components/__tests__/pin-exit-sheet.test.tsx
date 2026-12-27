@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { apiClient } from "@/lib/api/client";
 import { PinExitSheet } from "../pin-exit-sheet";
 
-jest.mock("expo-router", () => ({ useRouter: () => ({ replace: jest.fn() }) }));
+jest.mock("@/lib/hooks/use-reset-to", () => ({ useResetTo: () => jest.fn() }));
 jest.mock("@/lib/api/client", () => ({ apiClient: { post: jest.fn() } }));
 
 const post = apiClient.post as jest.Mock;

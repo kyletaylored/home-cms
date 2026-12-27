@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal, View, Text, Pressable } from "react-native";
-import { useRouter } from "expo-router";
 import { PinPad } from "@/components/pin-pad";
 import { apiClient } from "@/lib/api/client";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
+import { useKidsMode } from "@/lib/hooks/use-kids-mode";
+import { useResetTo } from "@/lib/hooks/use-reset-to";
 
 const MAX_ATTEMPTS = 3;
 const LOCKOUT_SECONDS = 30;
@@ -16,8 +17,9 @@ function problemMessage(code: string): string {
 }
 
 export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const router = useRouter();
+  const resetTo = useResetTo();
   const clearKidSession = useKidSession((s) => s.clear);
+  const leaveKidsMode = useKidsMode((s) => s.leave);
   const [attempts, setAttempts] = useState(0);
   const [lockedUntil, setLockedUntil] = useState<number | null>(null);
   const [remainingLockSeconds, setRemainingLockSeconds] = useState(0);
@@ -49,7 +51,8 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
       setAttempts(0);
       onClose();
       clearKidSession();
-      router.replace("/(tabs)/planner");
+      leaveKidsMode();
+      resetTo("(tabs)");
       return null;
     }
 
@@ -59,6 +62,12 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
       setLockedUntil(Date.now() + LOCKOUT_SECONDS * 1000);
     }
     return "Incorrect PIN, try again";
+  }
+
+  // The way out when the PIN can't be checked: none is set, the session ended, or the server moved.
+  function signInInstead() {
+    onClose();
+    resetTo("connect");
   }
 
   return (
@@ -72,6 +81,15 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
             locked={!!lockedUntil}
             lockedMessage={`Try again in ${remainingLockSeconds}s`}
           />
+
+          <Pressable
+            onPress={signInInstead}
+            accessibilityRole="button"
+            className="items-center justify-center"
+            style={{ minHeight: 56 }}
+          >
+            <Text className="text-foreground">Sign in instead</Text>
+          </Pressable>
 
           <Pressable onPress={onClose} className="items-center py-2">
             <Text className="text-muted-foreground">Cancel</Text>

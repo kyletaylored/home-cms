@@ -4,8 +4,8 @@ import { apiClient } from "@/lib/api/client";
 import { PinExitSheet } from "../pin-exit-sheet";
 import { PinPad } from "../pin-pad";
 
-const mockRouter = { replace: jest.fn() };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+const mockResetTo = jest.fn();
+jest.mock("@/lib/hooks/use-reset-to", () => ({ useResetTo: () => mockResetTo }));
 jest.mock("@/lib/api/client", () => ({ apiClient: { post: jest.fn() } }));
 const post = apiClient.post as unknown as jest.Mock;
 
@@ -75,11 +75,11 @@ describe("PinExitSheet", () => {
     await tryPin();
     expect(post).toHaveBeenLastCalledWith("/auth/verify-pin", { body: { pin: "123456" } });
     expect(onClose).toHaveBeenCalled();
-    expect(mockRouter.replace).toHaveBeenCalledWith("/(tabs)/planner");
+    expect(mockResetTo).toHaveBeenCalledWith("(tabs)");
   });
 
   it("locks after three wrong PINs, but not for other problems", async () => {
-    mockRouter.replace.mockClear();
+    mockResetTo.mockClear();
     render(<PinExitSheet visible onClose={jest.fn()} />);
     for (let i = 0; i < 3; i++) {
       post.mockResolvedValueOnce({ data: null, error: { code: "UNAUTHORIZED", message: "Sign in again" } });
@@ -92,6 +92,6 @@ describe("PinExitSheet", () => {
       await tryPin();
     }
     expect(screen.getByText(/Try again in/)).toBeTruthy();
-    expect(mockRouter.replace).not.toHaveBeenCalled();
+    expect(mockResetTo).not.toHaveBeenCalled();
   });
 });
