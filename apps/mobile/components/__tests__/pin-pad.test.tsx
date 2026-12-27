@@ -15,6 +15,14 @@ const enter = (pin: string) => {
 const confirm = () => act(async () => fireEvent.press(screen.getByRole("button", { name: "Confirm" })));
 
 describe("PinPad", () => {
+  it("has three keys to a row, and no blank button", () => {
+    render(<PinPad onSubmit={jest.fn()} />);
+    const labels = screen.getAllByRole("button").map((button) => button.props.accessibilityLabel);
+    const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((digit) => `Digit ${digit}`);
+    expect(labels).toEqual([...digits, "Backspace", undefined]); // the last one is Confirm
+    expect(screen.getAllByTestId("keypad-row").map((row) => row.children.length)).toEqual([3, 3, 3, 3]);
+  });
+
   it.each(["1234", "12345", "123456"])("submits the whole PIN %s, once, on Confirm", async (pin) => {
     const onSubmit = jest.fn(async () => null);
     render(<PinPad onSubmit={onSubmit} />);

@@ -9,6 +9,8 @@ import RootLayout from "../../app/_layout";
 import TabsLayout from "../../app/(tabs)/_layout";
 import KidsLayout from "../../app/kids/_layout";
 import ConnectScreen from "../../app/connect";
+import RecipesScreen from "../../app/(tabs)/recipes/index";
+import NewRecipeScreen from "../../app/recipes/new";
 import SettingsScreen from "../../app/(tabs)/settings/index";
 import StartScreen from "../../app/index";
 
@@ -20,7 +22,7 @@ jest.mock("expo-secure-store", () => ({
 }));
 jest.mock("@/lib/api/client", () => ({
   SECURE_STORE_KEYS: { SERVER_URL: "SERVER_URL", ACCESS_TOKEN: "ACCESS_TOKEN", REFRESH_TOKEN: "REFRESH_TOKEN" },
-  apiClient: { post: jest.fn(), get: jest.fn(async () => ({ data: [], error: null })) },
+  apiClient: { post: jest.fn(), get: jest.fn(async () => ({ data: null, error: null })) },
   checkServerHealth: jest.fn(async () => true),
   loginToServer: jest.fn(async (url: string, _user: string, password: string) => {
     if (password !== "right") return { success: false, error: "invalid_credentials" };
@@ -28,6 +30,7 @@ jest.mock("@/lib/api/client", () => ({
     return { success: true };
   }),
 }));
+jest.mock("@/lib/cache/local-cache", () => ({ cacheRecipes: jest.fn(), getCachedRecipes: jest.fn(async () => []) }));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [null, jest.fn()] }));
 jest.mock("react-native-gesture-handler", () => ({ GestureHandlerRootView: "View" }));
 jest.mock("../../global.css", () => ({}), { virtual: true });
@@ -39,6 +42,12 @@ type App = RenderResult & { getPathname(): string };
 let app: App;
 
 const settle = () => act(async () => void (await jest.advanceTimersByTimeAsync(1000)));
+
+const plannerOpened = jest.fn();
+function PlannerScreen() {
+  React.useEffect(() => plannerOpened(), []);
+  return <Text>planner</Text>;
+}
 
 /** Starts the app as if it had just been opened: what is stored stays, what was in memory is gone. */
 async function openApp(initialUrl = "/") {
@@ -52,7 +61,12 @@ async function openApp(initialUrl = "/") {
       connect: ConnectScreen,
       "(tabs)/_layout": TabsLayout,
       ...Object.fromEntries(TABS.map((tab) => [`(tabs)/${tab}/index`, page(tab)])),
+      "(tabs)/planner/index": PlannerScreen,
       "(tabs)/settings/index": SettingsScreen,
+      "(tabs)/recipes/index": RecipesScreen,
+      "recipes/[id]": RecipeScreen,
+      "recipes/new": NewRecipeScreen,
+      "recipes/generate": page("generate"),
       "kids/_layout": KidsLayout,
       ...Object.fromEntries(["browse", "picks", "chores"].map((name) => [`kids/${name}`, page(`kids ${name}`)])),
     },
@@ -73,6 +87,22 @@ async function signIn(password: string) {
   await press(screen.getByText("Connect"));
 }
 
+const recipeOpened = jest.fn();
+function RecipeScreen() {
+  React.useEffect(() => recipeOpened(), []);
+  return <Text>a recipe</Text>;
+}
+
+async function fillInRecipe() {
+  fireEvent.changeText(screen.getByPlaceholderText("Recipe name"), "Soup");
+  await press(screen.getByText("Save recipe"));
+}
+
+async function goBack() {
+  act(() => router.back());
+  await settle();
+}
+
 async function openPinSheet() {
   await press(screen.getAllByLabelText("Parent exit")[0]);
 }
@@ -91,6 +121,7 @@ async function expectOut() {
 }
 
 async function expectNoWayPastSignIn() {
+  expect(app.getPathname()).toBe("/connect");
   for (const link of ["/shopping", "/", "/kids/browse"] as const) {
     act(() => router.push(link as "/shopping"));
     await settle();
@@ -160,6 +191,87 @@ describe("opening the app", () => {
     await openApp();
     expect(app.getPathname()).toBe("/connect");
     expect(screen.queryByText("Back to Kids Mode")).toBeNull(); // nothing there works without a server
+  });
+
+  it("has a tab for each section, and none for the screens inside them", async () => {
+    await openApp();
+    for (const tab of ["Recipes", "Shopping", "Chores", "Rewards", "Settings"]) expect(screen.getByText(tab)).toBeTruthy();
+    expect(screen.queryAllByText(/^recipes\/|^(Recipe|New recipe|Generate a recipe)$/)).toHaveLength(0);
+  });
+
+  it("goes back from any number of recipes to the tab they were opened from", async () => {
+    await openApp("/shopping");
+    for (const id of ["1", "2"]) {
+      act(() => router.push(`/recipes/${id}`));
+      await settle();
+      expect(app.getPathname()).toBe(`/recipes/${id}`);
+    }
+    await goBack();
+    await goBack();
+    expect(app.getPathname()).toBe("/shopping");
+  });
+
+  it("goes back to the list, not to the filled-in form, after saving a new recipe", async () => {
+    await openApp("/recipes");
+    const loads = () => (apiClient.get as jest.Mock).mock.calls.filter(([path]) => path === "/recipes").length;
+    await press(screen.getByText("New recipe"));
+    const before = loads();
+    (apiClient.post as jest.Mock).mockResolvedValueOnce({ data: { id: "1" }, error: null });
+    await fillInRecipe();
+    expect(app.getPathname()).toBe("/recipes/1");
+    await goBack();
+    expect(app.getPathname()).toBe("/recipes");
+    expect(loads()).toBe(before + 1); // so the new recipe is listed
+  });
+
+  it("stays on the list when a recipe finishes saving after going back", async () => {
+    await openApp("/recipes");
+    await press(screen.getByText("New recipe"));
+    let finish = (_res: unknown) => {};
+    (apiClient.post as jest.Mock).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    await fillInRecipe();
+    await goBack();
+    finish({ data: { id: "1" }, error: null });
+    await settle();
+    expect(app.getPathname()).toBe("/recipes");
+  });
+
+  it.each([
+    ["once when signed in", 1, () => {}],
+    ["not at all when signed out", 0, () => mockStored.clear()],
+    ["not at all in Kids Mode", 0, () => void mockStored.set("KIDS_MODE", "1")],
+  ])("loads the planner %s", async (_name, times, prepare) => {
+    prepare();
+    plannerOpened.mockClear();
+    await openApp();
+    expect(plannerOpened).toHaveBeenCalledTimes(times);
+  });
+
+  it.each([
+    ["/connect", () => mockStored.clear()],
+    ["/kids/browse", () => void mockStored.set("KIDS_MODE", "1")],
+  ])("leads a recipe link to %s, with nothing behind it", async (path, prepare) => {
+    prepare();
+    plannerOpened.mockClear();
+    await openApp("/recipes/1");
+    expect(app.getPathname()).toBe(path);
+    expect(plannerOpened).not.toHaveBeenCalled();
+    expect(router.canGoBack()).toBe(false);
+  });
+
+  it("opens the generator from the recipes", async () => {
+    await openApp("/recipes");
+    await press(screen.getByText("Generate"));
+    expect(app.getPathname()).toBe("/recipes/generate");
+  });
+
+  it("has the tabs behind a recipe opened by a link", async () => {
+    recipeOpened.mockClear();
+    await openApp("/recipes/1");
+    expect(app.getPathname()).toBe("/recipes/1");
+    expect(recipeOpened).toHaveBeenCalledTimes(1);
+    await goBack();
+    expect(app.getPathname()).toBe("/planner");
   });
 
   it("signs in again after Disconnect, without a restart", async () => {

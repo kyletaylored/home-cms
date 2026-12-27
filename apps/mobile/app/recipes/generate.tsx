@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Alert, ScrollView, View, Text, TextInput, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import { THEME } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
 import type { ApiData } from "@/lib/api/contract";
@@ -63,6 +63,7 @@ function splitGeneratedIngredients(ingredients: GeneratedIngredient[]) {
 
 export default function GenerateRecipeScreen() {
   const router = useRouter();
+  const navigation = useNavigation();
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [recipe, setRecipe] = useState<GeneratedRecipe | null>(null);
@@ -118,7 +119,8 @@ export default function GenerateRecipeScreen() {
       setErrorMessage(res.error.message);
       return;
     }
-    if (res.data) router.replace(`/recipes/${res.data.id}`);
+    // Someone who went back while it was saving stays where they are.
+    if (res.data && navigation.isFocused()) router.replace(`/recipes/${res.data.id}`);
   }
 
   function onSavePress() {
@@ -139,7 +141,7 @@ export default function GenerateRecipeScreen() {
   }
 
   return (
-    <ScrollView className="flex-1 bg-background">
+    <ScrollView className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic">
       <View className="gap-4 p-4">
         <TextInput
           className="min-h-[80px] rounded-md border border-input bg-card px-3 py-2 text-foreground"

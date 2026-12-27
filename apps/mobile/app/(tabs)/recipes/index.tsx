@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "expo-router";
+import { useCallback, useRef, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
 import { FlashList } from "@shopify/flash-list";
 import { View, Text, TextInput, Pressable, Switch } from "react-native";
 import { CUISINES, THEME } from "@home-cms/shared";
@@ -35,17 +35,35 @@ export default function RecipesScreen() {
     }
   }, [search, cuisine, kidFriendlyOnly]);
 
-  useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(loadRecipes, 300);
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, [loadRecipes]);
+  // Also when coming back to this screen, so a recipe just added is in the list.
+  useFocusEffect(
+    useCallback(() => {
+      debounceRef.current = setTimeout(loadRecipes, 300);
+      return () => {
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+      };
+    }, [loadRecipes]),
+  );
 
   return (
     <View className="flex-1 bg-background">
       <View className="gap-2 p-3">
+        <View className="flex-row gap-2">
+          <Pressable
+            onPress={() => router.push("/recipes/new")}
+            accessibilityRole="button"
+            className="min-h-[44px] flex-1 items-center justify-center rounded-md bg-primary px-3"
+          >
+            <Text className="font-medium text-primary-foreground">New recipe</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push("/recipes/generate")}
+            accessibilityRole="button"
+            className="min-h-[44px] flex-1 items-center justify-center rounded-md border border-border bg-card px-3"
+          >
+            <Text className="font-medium text-foreground">Generate</Text>
+          </Pressable>
+        </View>
         <TextInput
           className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
           placeholderTextColor={THEME.light.mutedForeground}
