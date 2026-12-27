@@ -3,9 +3,7 @@
 > Built since then. This is the reasoning behind it, not a description of what exists: see the Chores and Family pages in
 > the docs for that.
 
-**Status: proposed, not implemented.** This is a design document for review, in the same spirit as
-the original PRD — it exists to align on data relationships and scope before any schema or code
-work starts. Nothing described here exists yet.
+**Status: implemented.** The text below is the proposal as it was written, before any of it existed.
 
 ## Why
 
