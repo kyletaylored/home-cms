@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View, Text, TextInput, Pressable, Modal, StyleSheet } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { THEME } from "@home-cms/shared";
+import { ErrorMessage } from "@/components/error-message";
 import { checkServerHealth, loginToServer } from "@/lib/api/client";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
@@ -61,11 +62,7 @@ export default function ConnectScreen() {
         <Text className="text-center text-2xl font-semibold text-foreground">Home CMS</Text>
         <Text className="text-center text-muted-foreground">Connect to your server</Text>
 
-        {error && (
-          <View className="rounded-md border border-destructive bg-card p-3">
-            <Text className="text-destructive">{error}</Text>
-          </View>
-        )}
+        <ErrorMessage>{error}</ErrorMessage>
 
         <TextInput
           className="rounded-md border border-input bg-card px-3 py-2 text-foreground"

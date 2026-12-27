@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ScrollView, View, Text, TextInput, Pressable, Switch } from "react-native";
-import { useNavigation, useRouter } from "expo-router";
 import { CUISINES, THEME } from "@home-cms/shared";
 import type { CatalogItem } from "@home-cms/shared";
-import { apiClient } from "@/lib/api/client";
+import { ErrorMessage } from "@/components/error-message";
+import { apiClient, ApiOfflineError } from "@/lib/api/client";
+import { OFFLINE_MESSAGE, useSaveRecipe } from "@/lib/hooks/use-save-recipe";
 
 interface IngredientRow {
   catalogId: string;
@@ -12,8 +13,7 @@ interface IngredientRow {
 }
 
 export default function NewRecipeScreen() {
-  const router = useRouter();
-  const navigation = useNavigation();
+  const { save, saving, error } = useSaveRecipe();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [instructions, setInstructions] = useState("");
@@ -23,47 +23,53 @@ export default function NewRecipeScreen() {
   const [ingredientSearch, setIngredientSearch] = useState("");
   const [ingredientResults, setIngredientResults] = useState<CatalogItem[]>([]);
   const [ingredientRows, setIngredientRows] = useState<IngredientRow[]>([]);
-  const [saving, setSaving] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+
+  const latestSearch = useRef(0); // an older search can answer last
 
   async function searchIngredients(term: string) {
+    const id = ++latestSearch.current;
     setIngredientSearch(term);
+    setSearchError(null);
     if (term.trim().length < 1) {
       setIngredientResults([]);
       return;
     }
-    const res = await apiClient.get("/catalog", { query: { search: term } });
-    setIngredientResults(res.data ?? []);
+    try {
+      const res = await apiClient.get("/catalog", { query: { search: term } });
+      if (id === latestSearch.current) setIngredientResults(res.data ?? []);
+    } catch (e) {
+      if (!(e instanceof ApiOfflineError)) throw e;
+      if (id !== latestSearch.current) return;
+      setIngredientResults([]);
+      setSearchError(OFFLINE_MESSAGE);
+    }
   }
 
   function addIngredient(item: CatalogItem) {
+    latestSearch.current++;
     setIngredientRows((rows) => [...rows, { catalogId: item.id, name: item.name, quantity: "" }]);
     setIngredientSearch("");
     setIngredientResults([]);
   }
 
-  async function handleSave() {
-    setSaving(true);
-    const res = await apiClient.post("/recipes", {
-      body: {
-        name,
-        description: description || null,
-        instructions: instructions || null,
-        servings: 4,
-        prepMinutes: 10,
-        cookMinutes: 20,
-        complexity,
-        kidFriendly: kidFriendly ? 1 : 0,
-        cuisine,
-        foodGroups: [],
-        tags: [],
-        source: "user",
-        components: [],
-        ingredients: ingredientRows.map((row) => ({ catalogId: row.catalogId, quantity: row.quantity || null })),
-      },
+  function handleSave() {
+    void save({
+      name,
+      description: description || null,
+      instructions: instructions || null,
+      servings: 4,
+      prepMinutes: 10,
+      cookMinutes: 20,
+      complexity,
+      kidFriendly: kidFriendly ? 1 : 0,
+      cuisine,
+      foodGroups: [],
+      tags: [],
+      source: "user",
+      components: [],
+      ingredients: ingredientRows.map((row) => ({ catalogId: row.catalogId, quantity: row.quantity || null })),
     });
-    setSaving(false);
-    // Someone who went back while it was saving stays where they are.
-    if (res.data && navigation.isFocused()) router.replace(`/recipes/${res.data.id}`);
   }
 
   return (
@@ -123,6 +129,7 @@ export default function NewRecipeScreen() {
             value={ingredientSearch}
             onChangeText={searchIngredients}
           />
+          <ErrorMessage>{searchError}</ErrorMessage>
           {ingredientResults.map((item) => (
             <Pressable
               key={item.id}
@@ -158,10 +165,12 @@ export default function NewRecipeScreen() {
           textAlignVertical="top"
         />
 
+        <ErrorMessage>{error}</ErrorMessage>
         <Pressable
           onPress={handleSave}
           disabled={saving || !name.trim()}
-          className="items-center rounded-md bg-primary py-3 disabled:opacity-50"
+          accessibilityRole="button"
+          className="min-h-[44px] items-center justify-center rounded-md bg-primary py-3 disabled:opacity-50"
         >
           <Text className="font-medium text-primary-foreground">{saving ? "Saving" : "Save recipe"}</Text>
         </Pressable>

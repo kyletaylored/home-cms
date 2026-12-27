@@ -18,7 +18,11 @@ export const SECURE_STORE_KEYS = {
 const TIMEOUT_MS = 5000;
 
 export class ApiOfflineError extends Error {
-  constructor(message = "Server unreachable") {
+  constructor(
+    message = "Server unreachable",
+    /** After "timeout" or "bad-answer", the server may still have done what was asked. */
+    readonly reason: "unreachable" | "timeout" | "bad-answer" = "unreachable",
+  ) {
     super(message);
     this.name = "ApiOfflineError";
   }
@@ -75,7 +79,9 @@ async function request<T>(
   const accessToken = await SecureStore.getItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  let answered = false;
+  // An AI provider takes far longer to answer than the server itself. iOS gives up after 60 seconds.
+  const timeout = setTimeout(() => controller.abort(), path.startsWith("/api/ai/") ? 55_000 : TIMEOUT_MS);
 
   try {
     const res = await fetch(`${serverUrl}${path}`, {
@@ -88,6 +94,8 @@ async function request<T>(
       signal: controller.signal,
     });
 
+    answered = true;
+
     if (res.status === 401 && !isRetry) {
       const refreshed = await refreshTokens();
       if (refreshed) return request<T>(method, path, body, true);
@@ -96,9 +104,10 @@ async function request<T>(
     return (await res.json()) as ApiEnvelope<T>;
   } catch (e) {
     if (e instanceof Error && e.name === "AbortError") {
-      throw new ApiOfflineError("Request timed out");
+      throw new ApiOfflineError("Request timed out", "timeout");
     }
-    throw new ApiOfflineError();
+    if (e instanceof ApiOfflineError) throw e; // the token refresh couldn't reach the server
+    throw answered ? new ApiOfflineError("Unreadable answer", "bad-answer") : new ApiOfflineError();
   } finally {
     clearTimeout(timeout);
   }
