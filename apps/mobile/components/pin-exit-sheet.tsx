@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Modal, View, Text, Pressable } from "react-native";
 import { PinPad } from "@/components/pin-pad";
 import { apiClient } from "@/lib/api/client";
+import { useChildLogin } from "@/lib/hooks/use-child-login";
+import { useDisconnect } from "@/lib/hooks/use-disconnect";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 import { useResetTo } from "@/lib/hooks/use-reset-to";
@@ -18,6 +20,8 @@ function problemMessage(code: string): string {
 
 export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const resetTo = useResetTo();
+  const disconnect = useDisconnect();
+  const ownLogin = useChildLogin((s) => s.member !== null);
   const clearKidSession = useKidSession((s) => s.clear);
   const leaveKidsMode = useKidsMode((s) => s.leave);
   const [attempts, setAttempts] = useState(0);
@@ -50,6 +54,11 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
     if (res.data?.valid) {
       setAttempts(0);
       onClose();
+      // Nothing outside Kids Mode works for a child's own login, so leaving it signs out.
+      if (ownLogin) {
+        await disconnect();
+        return null;
+      }
       clearKidSession();
       leaveKidsMode();
       resetTo("(tabs)");

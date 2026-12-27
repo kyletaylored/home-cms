@@ -25,6 +25,6 @@ instead of chasing exact Gluestack version pins.
 
 - Never call `fetch` directly from a screen — always go through `apiClient`
 - Never write a response type by hand: `apiClient` and `useApi` infer it from the spec, and `ApiData<"get", "/chores/board">` names it
-- Kids mode (`app/kids/**`) is a fully isolated navigator — no route may reach `(tabs)/settings`. It stays on across restarts (`lib/hooks/use-kids-mode.ts`): only the PIN or a sign-in may call `leave()`
+- Kids mode (`app/kids/**`) is a fully isolated navigator — no route may reach `(tabs)/settings`. It stays on across restarts (`lib/hooks/use-kids-mode.ts`): only the PIN, a sign-in, or the server saying a child's login isn't a child's any more may call `leave()`. A child's own login (`lib/hooks/use-child-login.ts`) has nothing else: leaving signs out
 - Import all shared types/constants/schemas from `@home-cms/shared`, never redefine them locally
 - All interactive components need `accessibilityLabel`/`accessibilityRole`; kids mode touch targets are minimum 56dp
