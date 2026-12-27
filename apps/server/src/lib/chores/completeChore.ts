@@ -11,9 +11,13 @@ import { emitNotification } from "@/lib/notifications/emit";
 
 /**
  * Records that a member did a chore, with the reward it earns them, and tells the parents. `oncePerDay` refuses a second
- * completion by the same member on the same day, for callers that may repeat themselves.
+ * completion on the same day, by the same member or by anyone, for callers that may repeat themselves.
  */
-export async function completeChore(choreId: string, input: unknown, { oncePerDay = false } = {}) {
+export async function completeChore(
+  choreId: string,
+  input: unknown,
+  { oncePerDay }: { oncePerDay?: "member" | "anyone" } = {},
+) {
   const chore = await db.query.chores.findFirst({ where: eq(chores.id, choreId) });
   if (!chore) throw notFoundError("Chore not found");
   if (!chore.active) throw invalidError("This chore is archived");
@@ -46,7 +50,7 @@ export async function completeChore(choreId: string, input: unknown, { oncePerDa
         .where(
           and(
             eq(choreCompletions.choreId, choreId),
-            eq(choreCompletions.completedByMemberId, member.id),
+            oncePerDay === "member" ? eq(choreCompletions.completedByMemberId, member.id) : undefined,
             eq(choreCompletions.completedOn, completion.completedOn),
           ),
         )

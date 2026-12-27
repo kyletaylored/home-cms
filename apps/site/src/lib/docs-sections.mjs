@@ -34,7 +34,7 @@ export const DOCS_SECTIONS = [
     ],
   },
   { label: "REST API", pages: ["api/overview", "api/endpoints"] },
-  { label: "Contributing", pages: ["contributing/getting-started", "contributing/cross-platform"] },
+  { label: "Contributing", pages: ["contributing/getting-started", "contributing/cross-platform", "contributing/roadmap"] },
 ];
 
 const HISTORY = "https://github.com/kyletaylored/home-cms/blob/main/docs/history";

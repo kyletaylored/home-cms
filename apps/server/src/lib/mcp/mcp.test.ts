@@ -391,6 +391,9 @@ describe("tools", () => {
     const anyway = (await mcp.call("add_recipe", { ...recipe, saveWithoutUnmatched: true })).data;
     expect(anyway).toMatchObject({ saved: true, unmatchedIngredients: ["jumbo shrimp"] });
     expect((await mcp.call("get_recipe", { recipeId: anyway.recipeId })).data.instructions).toContain("1 lb jumbo shrimp");
+    const planned = (await mcp.call("plan_meal", { date: "2027-01-05", recipeId: anyway.recipeId })).data;
+    expect(planned).toMatchObject({ avoidanceFlags: [], notCheckedForAllergies: "1 lb jumbo shrimp" });
+    expect((await mcp.call("search_recipes")).text).toContain('"notCheckedForAllergies":"1 lb jumbo shrimp"');
   });
 
   it("only take web links as a recipe's source, and real catalog items", async () => {
@@ -450,7 +453,8 @@ describe("tools", () => {
     expect((await mcp.call("complete_chore", { choreId: "c3", memberId })).isError).toBe(false);
     expect((await mcp.call("complete_chore", { choreId: "c3", memberId: kidId })).isError).toBe(true);
 
-    await expect(completeChore("c1", { memberId: kidId }, { oncePerDay: true })).rejects.toThrow("already done");
+    await expect(completeChore("c1", { memberId: kidId }, { oncePerDay: "member" })).rejects.toThrow("already done");
+    await expect(completeChore("c3", { memberId: kidId }, { oncePerDay: "anyone" })).rejects.toThrow("already done");
     expect(await db.select().from(choreCompletions)).toHaveLength(2);
   });
 

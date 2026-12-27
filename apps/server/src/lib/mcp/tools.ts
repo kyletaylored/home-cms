@@ -1,6 +1,6 @@
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { FOOD_GROUPS, MEAL_SLOTS, type AssistantPermission, type UnifiedCalendarItem } from "@home-cms/shared";
+import { FOOD_GROUPS, MEAL_SLOTS, type AssistantPermission, type Recipe, type UnifiedCalendarItem } from "@home-cms/shared";
 import { invalidError, notFoundError } from "@/lib/api/errors";
 import { addDays } from "@/lib/calendar/dateRange";
 import { getUnifiedRange } from "@/lib/calendar/getUnifiedRange";
@@ -10,7 +10,7 @@ import { getChoreBoard } from "@/lib/chores/getChoreBoard";
 import { currentWeekStart } from "@/lib/date";
 import { householdTimeZone, householdToday, householdWeekStart } from "@/lib/date-household";
 import { db } from "@/lib/db/client";
-import { calendarEvents, familyMembers, mealPlanEntries, recipes } from "@/lib/db/schema";
+import { calendarEvents, familyMembers, ingredients, mealPlanEntries, recipes } from "@/lib/db/schema";
 import { getActiveListsWithItems } from "@/lib/lists/getListsWithItems";
 import { addListItem, createList, deleteList, deleteListItem, updateListItem } from "@/lib/lists/service";
 import {
@@ -99,6 +99,20 @@ async function leftoverRecipe(entry: Pick<PlanEntry, "leftoverSourceEntryId">) {
   return null;
 }
 
+/** Starts the line of a recipe's steps that names ingredients the app couldn't match. */
+const NOT_IN_CATALOG = "Also needed, not in the ingredient list: ";
+
+/** Who avoids something in a recipe, and what that leaves out. A list is only as good as the ingredients behind it. */
+async function allergyInfo(recipe: Pick<Recipe, "id" | "avoidanceFlags" | "instructions"> | null | undefined) {
+  const known = recipe && (await db.query.ingredients.findFirst({ where: eq(ingredients.recipeId, recipe.id) }));
+  if (!recipe || !known) return { avoidanceFlags: null };
+  const unchecked = recipe.instructions?.split("\n").find((line) => line.startsWith(NOT_IN_CATALOG));
+  return {
+    avoidanceFlags: recipe.avoidanceFlags ?? [],
+    ...(unchecked && { notCheckedForAllergies: unchecked.slice(NOT_IN_CATALOG.length) }),
+  };
+}
+
 async function describeMeal(weekStart: string, entry: PlanEntry) {
   const leftoversOf = entry.entryKind === "leftovers" ? await leftoverRecipe(entry) : null;
   const recipe = entry.recipe ?? leftoversOf;
@@ -112,8 +126,7 @@ async function describeMeal(weekStart: string, entry: PlanEntry) {
       entry.recipe?.name ??
       entry.freeformLabel ??
       (entry.entryKind === "leftovers" ? (leftoversOf ? `Leftovers of ${leftoversOf.name}` : "Leftovers") : "Meal"),
-    // Not an empty list: without a recipe nobody knows what is in it.
-    avoidanceFlags: recipe ? (recipe.avoidanceFlags ?? []) : null,
+    ...(await allergyInfo(recipe)),
   };
 }
 
@@ -197,9 +210,10 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
   tool({
     name: "get_meal_plan",
     title: "Meal plan",
-    description: 
+    description:
       "The meals planned in the week of a date (this week if left out), with anyone who avoids something in them. " +
-      "avoidanceFlags null means the app doesn't know what is in the meal, so don't call it safe for anyone.",
+      "avoidanceFlags null means the app doesn't know what is in the meal, and notCheckedForAllergies names ingredients it " +
+      "couldn't check. Don't call either safe for anyone.",
     needs: ["meals:read"],
     kind: "read",
     input: z.object({ date: date.optional() }),
@@ -220,7 +234,7 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
     title: "Search recipes",
     description:
       "The family's recipes, by name, cuisine or how hard they are (complexity 1 to 5). avoidanceFlags says who avoids " +
-      "something in a recipe.",
+      "something in a recipe. null means the app doesn't know, and notCheckedForAllergies names what it couldn't check.",
     needs: ["recipes:read"],
     kind: "read",
     input: z.object({
@@ -243,19 +257,21 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
         data: {
           total,
           page: input.page,
-          recipes: items.map((recipe) => ({
-            id: recipe.id,
-            name: recipe.name,
-            cuisine: recipe.cuisine,
-            complexity: recipe.complexity,
-            kidFriendly: Boolean(recipe.kidFriendly),
-            prepMinutes: recipe.prepMinutes,
-            cookMinutes: recipe.cookMinutes,
-            foodGroups: recipe.foodGroups,
-            tags: recipe.tags,
-            avgRating: recipe.avgRating ?? null,
-            avoidanceFlags: recipe.avoidanceFlags ?? [],
-          })),
+          recipes: await Promise.all(
+            items.map(async (recipe) => ({
+              id: recipe.id,
+              name: recipe.name,
+              cuisine: recipe.cuisine,
+              complexity: recipe.complexity,
+              kidFriendly: Boolean(recipe.kidFriendly),
+              prepMinutes: recipe.prepMinutes,
+              cookMinutes: recipe.cookMinutes,
+              foodGroups: recipe.foodGroups,
+              tags: recipe.tags,
+              avgRating: recipe.avgRating ?? null,
+              ...(await allergyInfo(recipe)),
+            })),
+          ),
         },
       };
     },
@@ -263,7 +279,7 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
   tool({
     name: "get_recipe",
     title: "Recipe",
-    description: "One recipe with its ingredients, steps, ratings and who avoids something in it.",
+    description: "One recipe with its ingredients, steps, ratings and who avoids something in it (null if the app doesn't know).",
     needs: ["recipes:read"],
     kind: "read",
     input: z.object({ recipeId: id }),
@@ -282,7 +298,7 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
           cuisine: recipe.cuisine,
           source: recipe.source,
           avgRating: recipe.avgRating,
-          avoidanceFlags: recipe.avoidanceFlags,
+          ...(await allergyInfo(recipe)),
           ingredients: recipe.ingredients.map((ingredient) => ({
             catalogId: ingredient.catalogId,
             name: ingredient.name,
@@ -607,7 +623,7 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
           description: input.description ?? null,
           instructions:
             leftOut.length > 0
-              ? `${input.instructions}\nAlso needed, not in the ingredient list: ${leftOut.join(", ")}`
+              ? `${input.instructions}\n${NOT_IN_CATALOG}${leftOut.join(", ")}`
               : input.instructions,
           servings: input.servings,
           prepMinutes: input.prepMinutes ?? null,
@@ -641,7 +657,7 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
   tool({
     name: "complete_chore",
     title: "Mark a chore done",
-    description: 
+    description:
       "Marks a chore done today by a family member, who earns its points or money. It must be due and theirs, or anyone's: " +
       "see get_chores. Only do this when someone says it is done.",
     needs: ["chores:write"],
@@ -654,7 +670,9 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
       const theirs = onBoard.find((item) => item.memberId === memberId || item.memberId === null);
       if (theirs?.done) throw invalidError("This chore is already done");
       if (!theirs?.due) throw invalidError(`This chore isn't ${memberName}'s to do today`);
-      const completion = await completeChore(choreId, { memberId }, { oncePerDay: true });
+      const completion = await completeChore(choreId, { memberId }, {
+        oncePerDay: theirs.memberId === null ? "anyone" : "member",
+      });
       const chore = theirs.chore.name;
       return {
         data: {

@@ -47,10 +47,12 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
 
   await db.update(users).set(updates).where(eq(users.id, params.id));
 
-  if (parsed.data.role && !roleCovers({ role: parsed.data.role }, existing.role)) {
-    // They were shown the secrets of the assistants they connected for others, whose rights they may no longer have.
+  const roleLowered = parsed.data.role && !roleCovers({ role: parsed.data.role }, existing.role);
+  if (password || roleLowered) {
+    // A new password is for a login that may be in the wrong hands, and so may the secrets of their assistants be. With
+    // a lower role, only the ones they connected for others: they may no longer have those people's rights.
     const member = await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, params.id) });
-    if (member) revokeConnectionsOfMember(member.id, "made-for-others");
+    if (member) revokeConnectionsOfMember(member.id, password ? "all" : "made-for-others");
   }
 
   const updated = await db.query.users.findFirst({ where: eq(users.id, params.id) });
