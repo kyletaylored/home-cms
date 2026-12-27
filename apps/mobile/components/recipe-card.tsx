@@ -3,6 +3,7 @@ import { Pressable, View, Text, Image } from "react-native";
 import type { Recipe, AvoidanceFlag } from "@home-cms/shared";
 import { ComplexityBadge } from "./complexity-badge";
 import { AvoidanceFlagList } from "./avoidance-flag";
+import { useImageUrl } from "@/lib/hooks/use-image-url";
 
 export interface RecipeCardProps {
   recipe: Recipe;
@@ -13,6 +14,7 @@ export interface RecipeCardProps {
 
 function RecipeCardBase({ recipe, avoidanceFlags, size, onPress }: RecipeCardProps) {
   const flags = avoidanceFlags ?? recipe.avoidanceFlags ?? [];
+  const photo = useImageUrl(recipe.imageUrl);
 
   if (size === "compact") {
     return (
@@ -36,9 +38,9 @@ function RecipeCardBase({ recipe, avoidanceFlags, size, onPress }: RecipeCardPro
     return (
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={recipe.name}>
         <View className="min-h-[220px] items-center gap-2 rounded-lg border border-border bg-card p-4">
-          {recipe.imageUrl ? (
+          {photo ? (
             <Image
-              source={{ uri: recipe.imageUrl }}
+              source={{ uri: photo }}
               className="h-[120px] w-full rounded-md"
               accessibilityIgnoresInvertColors
             />
@@ -57,9 +59,9 @@ function RecipeCardBase({ recipe, avoidanceFlags, size, onPress }: RecipeCardPro
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={recipe.name}>
       <View className="gap-1 rounded-lg border border-border bg-card p-3">
-        {recipe.imageUrl && (
+        {photo && (
           <Image
-            source={{ uri: recipe.imageUrl }}
+            source={{ uri: photo }}
             className="h-[100px] w-full rounded-md"
             accessibilityIgnoresInvertColors
           />
