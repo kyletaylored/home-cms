@@ -34,7 +34,9 @@ Next.js 16 (React 19) App Router server: web UI + REST API + SQLite/Drizzle data
 
 - All routes under `/api/` require `Authorization: Bearer {accessToken}` except `/api/auth/*`,
   `/api/health`, `/api/google-auth/*` (OAuth redirects), `/api/uploads/*` (public images), and
-  `/api/openapi.json` (the spec itself)
+  `/api/openapi.json` (the spec itself). `/api/mcp` takes an AI assistant's connection secret instead, and nothing else
+  does. What an assistant can do is the list in `src/lib/mcp/tools.ts`: a tool calls the same `src/lib/**/service.ts`
+  function as the route, so rules are written once
 - Every API response uses the `{ data, error }` envelope
 - Server Components by default; `'use client'` only when interactivity requires it
 - Import all shared types/constants/schemas from `@home-cms/shared`, never redefine them locally

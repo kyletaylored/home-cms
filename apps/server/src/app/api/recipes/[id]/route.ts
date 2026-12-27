@@ -4,16 +4,10 @@ import { UpdateRecipeSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
-import {
-  recipes,
-  recipeComponents,
-  ingredients,
-  ingredientCatalog,
-  mealRatings,
-} from "@/lib/db/schema";
-import { serializeRecipe, getAvgRating } from "@/lib/recipes/serialize";
-import { getAvoidanceFlags } from "@/lib/recipes/filter-by-preferences";
-import { ok, err } from "@/lib/api/response";
+import { recipes } from "@/lib/db/schema";
+import { deleteRecipe, getRecipeDetail } from "@/lib/recipes/service";
+import { serializeRecipe } from "@/lib/recipes/serialize";
+import { ok, err, respond } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -21,47 +15,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
   const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
 
-  const recipe = await db.query.recipes.findFirst({
-    where: eq(recipes.id, params.id),
-  });
-  if (!recipe) return err(ErrorCodes.NOT_FOUND, "Recipe not found", 404);
-
-  const [components, recipeIngredients, ratings, avgRating, avoidanceFlags] =
-    await Promise.all([
-      db
-        .select()
-        .from(recipeComponents)
-        .where(eq(recipeComponents.recipeId, recipe.id)),
-      db
-        .select({
-          id: ingredients.id,
-          recipeId: ingredients.recipeId,
-          catalogId: ingredients.catalogId,
-          componentId: ingredients.componentId,
-          quantity: ingredients.quantity,
-          optional: ingredients.optional,
-          name: ingredientCatalog.name,
-          nameNormalized: ingredientCatalog.nameNormalized,
-          category: ingredientCatalog.category,
-        })
-        .from(ingredients)
-        .innerJoin(ingredientCatalog, eq(ingredients.catalogId, ingredientCatalog.id))
-        .where(eq(ingredients.recipeId, recipe.id)),
-      db.select().from(mealRatings).where(eq(mealRatings.recipeId, recipe.id)),
-      getAvgRating(recipe.id),
-      getAvoidanceFlags(recipe.id),
-    ]);
-
-  const base = await serializeRecipe(recipe, { withComputed: false });
-
-  return ok({
-    ...base,
-    avgRating,
-    avoidanceFlags,
-    components,
-    ingredients: recipeIngredients,
-    ratings,
-  });
+  return respond(() => getRecipeDetail(params.id));
 }
 
 export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -102,11 +56,8 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
   const roleCheck = requireRole(authResult, "family_manager");
   if (roleCheck) return roleCheck;
 
-  const existing = await db.query.recipes.findFirst({
-    where: eq(recipes.id, params.id),
+  return respond(async () => {
+    await deleteRecipe(params.id);
+    return {};
   });
-  if (!existing) return err(ErrorCodes.NOT_FOUND, "Recipe not found", 404);
-
-  await db.delete(recipes).where(eq(recipes.id, params.id));
-  return ok({});
 }

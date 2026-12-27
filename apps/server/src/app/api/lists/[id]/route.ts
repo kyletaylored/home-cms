@@ -5,7 +5,8 @@ import { requireAuth } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { lists } from "@/lib/db/schema";
 import { getListWithItems } from "@/lib/lists/getListsWithItems";
-import { ok, err } from "@/lib/api/response";
+import { deleteList } from "@/lib/lists/service";
+import { ok, err, respond } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -44,11 +45,8 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
   const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
 
-  const existing = await db.query.lists.findFirst({ where: eq(lists.id, params.id) });
-  if (!existing) return err(ErrorCodes.NOT_FOUND, "List not found", 404);
-
-  // list_items cascades at the DB level (fresh CREATE TABLE, verified
-  // against a test DB) — no manual cleanup needed.
-  await db.delete(lists).where(eq(lists.id, params.id));
-  return ok({});
+  return respond(async () => {
+    await deleteList(params.id);
+    return {};
+  });
 }

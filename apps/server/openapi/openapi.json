@@ -24,6 +24,11 @@
         "in": "cookie",
         "name": "deviceToken",
         "description": "Set by POST /api/devices/pair on a kitchen screen that works without a login. Only the operations that list it accept it; every other one answers 401."
+      },
+      "connectionSecret": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The secret of an AI assistant's connection, from POST /api/mcp-connections. Only POST /api/mcp accepts it, and that operation accepts nothing else."
       }
     },
     "schemas": {
@@ -16048,7 +16053,7 @@
             }
           },
           "404": {
-            "description": "Meal plan not found",
+            "description": "Meal plan, recipe or leftovers source not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -33011,6 +33016,268 @@
             "headers": {
               "Retry-After": {
                 "description": "Seconds until a code is accepted again",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "RATE_LIMITED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "tags": [
+          "AI assistants"
+        ],
+        "summary": "The MCP endpoint for AI assistants",
+        "description": "Model Context Protocol over streamable HTTP, without sessions. The body is one JSON-RPC message, and so is the answer: use an MCP client rather than calling it by hand. `tools/list` returns the tools this connection may use. Settings, users, keys, PINs, backups, resets and spending have no tool. Errors before the protocol starts use the usual envelope. The limit is 120 requests per minute for each connection, and 256 KB for each request.",
+        "security": [
+          {
+            "connectionSecret": []
+          }
+        ],
+        "requestBody": {
+          "description": "A JSON-RPC message",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jsonrpc": {
+                    "type": "string",
+                    "enum": [
+                      "2.0"
+                    ]
+                  },
+                  "method": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "jsonrpc",
+                  "method"
+                ],
+                "additionalProperties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A JSON-RPC response, as JSON or as one server-sent event for clients of older MCP versions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jsonrpc": {
+                      "type": "string",
+                      "enum": [
+                        "2.0"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "jsonrpc"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "A notification was received"
+          },
+          "400": {
+            "description": "Not one valid message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The secret is missing, wrong or was disconnected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sent by a web page from another address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The Accept header leaves out application/json or text/event-stream"
+          },
+          "413": {
+            "description": "The request is larger than 256 KB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The Content-Type isn't application/json"
+          },
+          "429": {
+            "description": "More than 120 requests in a minute",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait",
                 "schema": {
                   "type": "integer"
                 }
