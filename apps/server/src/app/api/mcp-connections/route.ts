@@ -2,7 +2,7 @@ import { type NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { CreateMcpConnectionSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
-import { requireRole, roleCovers } from "@/lib/auth/rbac";
+import { hasRole, requireRole, roleCovers } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { familyMembers, users } from "@/lib/db/schema";
 import { createConnection, listConnections } from "@/lib/mcp/connections";
@@ -38,6 +38,9 @@ export async function POST(request: NextRequest) {
   if (!member) return err(ErrorCodes.NOT_FOUND, "Family member not found", 404);
   if (!member.role) {
     return err(ErrorCodes.VALIDATION_ERROR, "Choose a family member who has a login", 400);
+  }
+  if (!hasRole({ role: member.role }, "household_member")) {
+    return err(ErrorCodes.VALIDATION_ERROR, "This person's login can't have an assistant", 400);
   }
   if (!roleCovers(authResult.user, member.role)) {
     return err(ErrorCodes.FORBIDDEN, "You can't connect an assistant for someone with more rights than you", 403);
