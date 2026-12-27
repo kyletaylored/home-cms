@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 import { Alert, ScrollView, View, Text, TextInput, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation, useRouter } from "expo-router";
 import { THEME } from "@home-cms/shared";
-import { apiClient } from "@/lib/api/client";
+import { ErrorMessage } from "@/components/error-message";
+import { apiClient, ApiOfflineError } from "@/lib/api/client";
 import type { ApiData } from "@/lib/api/contract";
+import { OFFLINE_MESSAGE, useSaveRecipe } from "@/lib/hooks/use-save-recipe";
 
 type GeneratedRecipe = ApiData<"post", "/ai/generate">["recipe"];
 type GeneratedIngredient = GeneratedRecipe["ingredients"][number];
@@ -61,9 +62,21 @@ function splitGeneratedIngredients(ingredients: GeneratedIngredient[]) {
   return { matched, unmatched };
 }
 
+// Worded here, because the server's own text isn't written for people.
+const GENERATE_REFUSED: Record<string, string> = {
+  AI_NOT_CONFIGURED: "The AI provider isn't set up, or it didn't answer. Check it in Settings on the web app.",
+  AI_PARSE_FAILED: "The AI's answer couldn't be read as a recipe. Try again.",
+  UNAUTHORIZED: "The app is signed out, so it can't generate a recipe.",
+};
+
+const GENERATE_FAILED: Record<ApiOfflineError["reason"], string> = {
+  unreachable: OFFLINE_MESSAGE,
+  timeout: "The recipe took too long to generate. Try again.",
+  "bad-answer": "The server couldn't generate a recipe. Try again later.",
+};
+
 export default function GenerateRecipeScreen() {
-  const router = useRouter();
-  const navigation = useNavigation();
+  const { save, saving, error: saveError, clearError: clearSaveError } = useSaveRecipe();
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [recipe, setRecipe] = useState<GeneratedRecipe | null>(null);
@@ -77,50 +90,45 @@ export default function GenerateRecipeScreen() {
   async function handleGenerate() {
     setLoading(true);
     setErrorMessage(null);
+    clearSaveError();
     setRecipe(null);
-    const res = await apiClient.post("/ai/generate", {
-      body: { prompt, constraints: [], cuisine: "any", excludeRecipeNames: [] },
-    });
-    setLoading(false);
-    if (res.error) {
-      setErrorMessage(res.error.message);
-      return;
+    try {
+      const res = await apiClient.post("/ai/generate", {
+        body: { prompt, constraints: [], cuisine: "any", excludeRecipeNames: [] },
+      });
+      if (res.error) setErrorMessage(GENERATE_REFUSED[res.error.code] ?? "The recipe wasn't generated. Try again.");
+      else if (res.data) setRecipe(res.data.recipe);
+    } catch (e) {
+      if (!(e instanceof ApiOfflineError)) throw e;
+      setErrorMessage(GENERATE_FAILED[e.reason]);
+    } finally {
+      setLoading(false);
     }
-    if (res.data) setRecipe(res.data.recipe);
   }
 
-  async function handleSave() {
+  function handleSave() {
     if (!recipe) return;
-    setErrorMessage(null);
-    const res = await apiClient.post("/recipes", {
-      body: {
-        name: recipe.name,
-        description: recipe.description,
-        instructions: recipe.instructions,
-        servings: recipe.servings,
-        prepMinutes: recipe.prepMinutes,
-        cookMinutes: recipe.cookMinutes,
-        complexity: recipe.complexity,
-        kidFriendly: recipe.kidFriendly,
-        cuisine: recipe.cuisine,
-        foodGroups: recipe.foodGroups,
-        tags: recipe.tags,
-        source: "ai",
-        components: [],
-        ingredients: matched.map((row) => ({
-          catalogId: row.catalogId,
-          componentIndex: null,
-          quantity: row.quantity || null,
-          optional: row.optional,
-        })),
-      },
+    void save({
+      name: recipe.name,
+      description: recipe.description,
+      instructions: recipe.instructions,
+      servings: recipe.servings,
+      prepMinutes: recipe.prepMinutes,
+      cookMinutes: recipe.cookMinutes,
+      complexity: recipe.complexity,
+      kidFriendly: recipe.kidFriendly,
+      cuisine: recipe.cuisine,
+      foodGroups: recipe.foodGroups,
+      tags: recipe.tags,
+      source: "ai",
+      components: [],
+      ingredients: matched.map((row) => ({
+        catalogId: row.catalogId,
+        componentIndex: null,
+        quantity: row.quantity || null,
+        optional: row.optional,
+      })),
     });
-    if (res.error) {
-      setErrorMessage(res.error.message);
-      return;
-    }
-    // Someone who went back while it was saving stays where they are.
-    if (res.data && navigation.isFocused()) router.replace(`/recipes/${res.data.id}`);
   }
 
   function onSavePress() {
@@ -132,12 +140,12 @@ export default function GenerateRecipeScreen() {
         `These ingredients aren't matched yet and won't be saved, added to the shopping list, or checked against family avoidances: ${names}`,
         [
           { text: "Cancel", style: "cancel" },
-          { text: "Save anyway", onPress: () => void handleSave() },
+          { text: "Save anyway", onPress: handleSave },
         ],
       );
       return;
     }
-    void handleSave();
+    handleSave();
   }
 
   return (
@@ -154,17 +162,14 @@ export default function GenerateRecipeScreen() {
         />
         <Pressable
           onPress={handleGenerate}
-          disabled={loading || !prompt.trim()}
+          accessibilityRole="button"
+          disabled={loading || saving || !prompt.trim()}
           className="min-h-[44px] items-center justify-center rounded-md bg-primary py-3 disabled:opacity-50"
         >
           <Text className="font-medium text-primary-foreground">{loading ? "Generating" : "Generate"}</Text>
         </Pressable>
 
-        {errorMessage && (
-          <View className="rounded-md border border-destructive bg-card p-3">
-            <Text className="text-destructive">{errorMessage}</Text>
-          </View>
-        )}
+        <ErrorMessage>{errorMessage}</ErrorMessage>
 
         {recipe && (
           <View className="gap-3 rounded-lg border border-border bg-card p-4">
@@ -211,16 +216,21 @@ export default function GenerateRecipeScreen() {
             )}
 
             <Text className="text-foreground">{recipe.instructions}</Text>
+            <ErrorMessage>{saveError}</ErrorMessage>
             <View className="flex-row gap-2">
               <Pressable
                 onPress={onSavePress}
-                className="min-h-[44px] justify-center rounded-md bg-primary px-4 py-2"
+                accessibilityRole="button"
+                disabled={saving}
+                className="min-h-[44px] justify-center rounded-md bg-primary px-4 py-2 disabled:opacity-50"
               >
-                <Text className="font-medium text-primary-foreground">Save recipe</Text>
+                <Text className="font-medium text-primary-foreground">{saving ? "Saving" : "Save recipe"}</Text>
               </Pressable>
               <Pressable
                 onPress={handleGenerate}
-                className="min-h-[44px] justify-center rounded-md border border-border bg-card px-4 py-2"
+                accessibilityRole="button"
+                disabled={saving}
+                className="min-h-[44px] justify-center rounded-md border border-border bg-card px-4 py-2 disabled:opacity-50"
               >
                 <Text className="text-foreground">Try again</Text>
               </Pressable>
