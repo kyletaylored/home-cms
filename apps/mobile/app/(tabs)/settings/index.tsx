@@ -3,6 +3,7 @@ import { ScrollView, View, Text, Pressable } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { DEFAULT_MEMBER_COLOR, type FamilyMember } from "@home-cms/shared";
 import { apiClient, SECURE_STORE_KEYS } from "@/lib/api/client";
+import { cacheTimeZone } from "@/lib/cache/local-cache";
 import { useResetTo } from "@/lib/hooks/use-reset-to";
 import { useSignedIn } from "@/lib/hooks/use-signed-in";
 
@@ -23,6 +24,7 @@ export default function SettingsScreen() {
     await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.SERVER_URL);
     await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
     await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
+    await cacheTimeZone(null);
     await useSignedIn.getState().refresh();
     resetTo("connect");
   }

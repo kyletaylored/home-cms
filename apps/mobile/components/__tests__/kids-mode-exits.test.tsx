@@ -12,6 +12,9 @@ const { readdirSync, readFileSync } = require("node:fs");
 const mockRouter = { push: jest.fn(), replace: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 jest.mock("@/lib/api/client", () => ({ apiClient: { get: jest.fn(async () => ({ data: [] })) } }));
+jest.mock("@/lib/household-dates", () => ({
+  getHouseholdDates: async () => ({ today: "2026-12-13", weekStart: "2026-12-07" }),
+}));
 jest.mock("react-native-gesture-handler", () => ({ Swipeable: () => null }));
 
 describe("ways out of Kids Mode", () => {

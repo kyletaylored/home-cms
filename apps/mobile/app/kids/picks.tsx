@@ -4,16 +4,8 @@ import { View, Text, Pressable } from "react-native";
 import { Swipeable } from "react-native-gesture-handler";
 import type { KidsPickWithRecipe } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
+import { getHouseholdDates } from "@/lib/household-dates";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
-
-function currentWeekStart(): string {
-  const now = new Date();
-  const day = now.getUTCDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  const monday = new Date(now);
-  monday.setUTCDate(now.getUTCDate() + diff);
-  return monday.toISOString().slice(0, 10);
-}
 
 export default function KidsPicksScreen() {
   const router = useRouter();
@@ -21,7 +13,7 @@ export default function KidsPicksScreen() {
   const [picks, setPicks] = useState<KidsPickWithRecipe[]>([]);
 
   const load = useCallback(async () => {
-    const weekStart = currentWeekStart();
+    const { weekStart } = await getHouseholdDates();
     const res = await apiClient.get("/kids-picks", { query: { week_start: weekStart } });
     const all = res.data ?? [];
     setPicks(memberId ? all.filter((p) => p.memberId === memberId) : all);

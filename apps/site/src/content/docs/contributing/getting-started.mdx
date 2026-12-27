@@ -20,7 +20,8 @@ Home CMS is a pnpm monorepo managed with Turborepo. This guide walks through set
 
 - **Node.js 22 or later** (CI runs `lts/*`, and the Docker image uses 24). Use [fnm](https://github.com/Schniz/fnm) (recommended) or `nvm` to manage versions.
 - **pnpm 9** (the exact version is pinned via `packageManager` in the root `package.json`, currently `pnpm@9.0.0`).
-- **Build tools for `better-sqlite3`**, only if a prebuilt binary isn't downloaded for your platform (Debian/Ubuntu: `python3 make g++`; Windows: Visual Studio Build Tools).
+
+No compiler is needed: the database driver, `better-sqlite3`, ships ready-made binaries for Windows, macOS and Linux (x64 and ARM64).
 
 If you manage Node with `fnm` and it isn't automatically activated in a fresh shell, load it before running `pnpm`:
 

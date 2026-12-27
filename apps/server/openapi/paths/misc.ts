@@ -1,6 +1,6 @@
 import type { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
-import { CalendarSyncSettingsRequestSchema } from "@home-cms/shared";
+import { CalendarSyncSettingsRequestSchema, HouseholdSchema } from "@home-cms/shared";
 import {
   bearerAuth,
   bearerOrScreen,
@@ -98,6 +98,21 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
         z.object({ status: z.string().openapi({ example: "ok" }), version: z.string() }),
         "Service is up",
       ),
+    },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/household",
+    tags: ["Settings"],
+    summary: "Household details every signed-in person's app needs",
+    description:
+      "Any signed-in person, whatever their role. Work out \"today\" and the current week in `timeZone`, not in " +
+      "UTC or the device's own zone. `UTC` when no zone is saved.",
+    security: bearerAuth,
+    responses: {
+      200: jsonResponse(HouseholdSchema, "Household details"),
+      401: commonErrors[401],
     },
   });
 

@@ -809,7 +809,8 @@ function FoodPickerContent({
               <Button
                 type="button"
                 loading={saving}
-                disabled={mode === "ingredients" && selectedCount === 0}
+                // A food still being added isn't selected yet, so saving now would leave it out.
+                disabled={addingFood || (mode === "ingredients" && selectedCount === 0)}
                 onClick={() => void handleConfirm()}
               >
                 {mode === "preferences"

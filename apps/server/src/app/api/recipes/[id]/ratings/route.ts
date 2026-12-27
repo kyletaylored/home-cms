@@ -5,6 +5,7 @@ import { CreateMealRatingSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { mealRatings, recipes } from "@/lib/db/schema";
+import { householdToday } from "@/lib/date-household";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -43,7 +44,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     ratedBy: parsed.data.ratedBy,
     ratedByMemberId: parsed.data.ratedByMemberId ?? null,
     notes: parsed.data.notes ?? null,
-    cookedOn: parsed.data.cookedOn,
+    cookedOn: parsed.data.cookedOn ?? (await householdToday()),
   };
   await db.insert(mealRatings).values(rating);
 

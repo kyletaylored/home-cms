@@ -16,6 +16,9 @@
     "typescript": "5.9.3"
   },
   "pnpm": {
+    "neverBuiltDependencies": [
+      "better-sqlite3"
+    ],
     "packageExtensions": {
       "next@>=15.0.0": {
         "dependencies": {

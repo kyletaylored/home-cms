@@ -15,6 +15,7 @@ on:
       - "apps/server/src/app/startup.ts"
       - "apps/server/src/app/api/health/**"
       - "apps/server/src/lib/db/**"
+      - "package.json"
       - "pnpm-lock.yaml"
       - ".github/workflows/truenas.yml"
   workflow_dispatch: {}

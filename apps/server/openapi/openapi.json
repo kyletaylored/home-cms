@@ -2134,8 +2134,7 @@
         },
         "required": [
           "rating",
-          "ratedBy",
-          "cookedOn"
+          "ratedBy"
         ]
       },
       "CreatePayoutRequest": {
@@ -2759,6 +2758,17 @@
           "tags",
           "ingredients",
           "instructions"
+        ]
+      },
+      "Household": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "timeZone"
         ]
       },
       "ImportRecipeUrlAiResponse": {
@@ -14080,8 +14090,7 @@
                 },
                 "required": [
                   "rating",
-                  "ratedBy",
-                  "cookedOn"
+                  "ratedBy"
                 ]
               }
             }
@@ -22814,6 +22823,103 @@
                         "code": {
                           "type": "string",
                           "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/household": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Household details every signed-in person's app needs",
+        "description": "Any signed-in person, whatever their role. Work out \"today\" and the current week in `timeZone`, not in UTC or the device's own zone. `UTC` when no zone is saved.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Household details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "timeZone": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "timeZone"
+                      ]
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
                         },
                         "message": {
                           "type": "string"

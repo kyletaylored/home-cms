@@ -30,8 +30,12 @@ jest.mock("@/lib/api/client", () => ({
     return { success: true };
   }),
 }));
-jest.mock("@/lib/cache/local-cache", () => ({ cacheRecipes: jest.fn(), getCachedRecipes: jest.fn(async () => []) }));
-jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [null, jest.fn()] }));
+jest.mock("@/lib/cache/local-cache", () => ({
+  cacheRecipes: jest.fn(),
+  getCachedRecipes: jest.fn(async () => []),
+  cacheTimeZone: jest.fn(),
+}));
+jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock("react-native-gesture-handler", () => ({ GestureHandlerRootView: "View" }));
 jest.mock("../../global.css", () => ({}), { virtual: true });
 
@@ -282,6 +286,17 @@ describe("opening the app", () => {
     await expectNoWayPastSignIn();
     await signIn("right");
     await expectOut();
+  });
+
+  it("closes the QR scanner with Android's Back button", async () => {
+    mockStored.clear();
+    await openApp("/connect");
+    await press(screen.getByText("Scan QR code"));
+    expect(screen.getByText("Cancel")).toBeTruthy();
+    fireEvent(screen.getByText("Cancel"), "requestClose");
+    await settle();
+    expect(screen.queryByText("Cancel")).toBeNull();
+    expect(app.getPathname()).toBe("/connect");
   });
 
   it.each([

@@ -80,6 +80,8 @@ test.describe("family journey", () => {
         );
         await picker.getByRole("button", { name: "Save to list", exact: true }).click();
         expect((await createdFood).ok(), `POST /api/catalog for ${food}`).toBe(true);
+        // The picker selects the new food only after it has read that answer.
+        await expect(picker.getByRole("button", { name: food })).toHaveAttribute("aria-pressed", "true");
       }
 
       const savedAvoidances = await mutateThenReload(

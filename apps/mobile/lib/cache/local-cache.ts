@@ -62,6 +62,17 @@ export async function getCachedPlan(weekStart: string): Promise<MealPlanWithEntr
   return getCacheValue<MealPlanWithEntries>(`plan:${weekStart}`);
 }
 
+// The zone is only a fallback, so a phone whose cache can't be opened still works online.
+
+/** Pass null to forget it, when the app leaves this household's server. */
+export async function cacheTimeZone(timeZone: string | null): Promise<void> {
+  await setCacheValue("household-time-zone", timeZone).catch(() => {});
+}
+
+export async function getCachedTimeZone(): Promise<string | null> {
+  return getCacheValue<string>("household-time-zone").catch(() => null);
+}
+
 export async function getCacheAge(key: string): Promise<number | null> {
   const db = await getDb();
   const row = await db.getFirstAsync<{ cached_at: number }>(

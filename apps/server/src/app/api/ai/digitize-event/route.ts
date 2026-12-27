@@ -3,6 +3,7 @@ import { DigitizeEventRequestSchema, DigitizedEventSchema } from "@home-cms/shar
 import { requireAuth } from "@/lib/auth/middleware";
 import { generateWithActiveProvider } from "@/lib/ai/activeProvider";
 import { buildDigitizeEventPrompt } from "@/lib/ai/calendarPromptBuilder";
+import { householdToday } from "@/lib/date-household";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
     return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
   }
 
-  const { system, user } = buildDigitizeEventPrompt(parsed.data.text);
+  const { system, user } = buildDigitizeEventPrompt(parsed.data.text, await householdToday());
 
   const rawText = await generateWithActiveProvider({
     system,
