@@ -62,6 +62,13 @@ function splitGeneratedIngredients(ingredients: GeneratedIngredient[]) {
   return { matched, unmatched };
 }
 
+// Worded here, because the server's own text isn't written for people.
+const GENERATE_REFUSED: Record<string, string> = {
+  AI_NOT_CONFIGURED: "The AI provider isn't set up, or it didn't answer. Check it in Settings on the web app.",
+  AI_PARSE_FAILED: "The AI's answer couldn't be read as a recipe. Try again.",
+  UNAUTHORIZED: "The app is signed out, so it can't generate a recipe.",
+};
+
 const GENERATE_FAILED: Record<ApiOfflineError["reason"], string> = {
   unreachable: OFFLINE_MESSAGE,
   timeout: "The recipe took too long to generate. Try again.",
@@ -89,7 +96,7 @@ export default function GenerateRecipeScreen() {
       const res = await apiClient.post("/ai/generate", {
         body: { prompt, constraints: [], cuisine: "any", excludeRecipeNames: [] },
       });
-      if (res.error) setErrorMessage(res.error.message);
+      if (res.error) setErrorMessage(GENERATE_REFUSED[res.error.code] ?? "The recipe wasn't generated. Try again.");
       else if (res.data) setRecipe(res.data.recipe);
     } catch (e) {
       if (!(e instanceof ApiOfflineError)) throw e;

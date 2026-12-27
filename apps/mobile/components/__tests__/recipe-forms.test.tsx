@@ -140,6 +140,18 @@ describe("generating a recipe", () => {
     expect(screen.queryByText(OFFLINE)).toBeNull();
   });
 
+  it.each([
+    ["AI_NOT_CONFIGURED", /isn't set up, or it didn't answer/],
+    ["AI_PARSE_FAILED", /couldn't be read as a recipe/],
+    ["UNAUTHORIZED", /signed out/],
+    ["INTERNAL", "The recipe wasn't generated. Try again."],
+  ])("words a %s error itself, without the server's text", async (code, message) => {
+    refuse(code);
+    await press("Generate");
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(screen.queryByText(/zod/)).toBeNull();
+  });
+
   it("gives the AI longer than other requests, but not forever", async () => {
     hang();
     await press("Generate");
