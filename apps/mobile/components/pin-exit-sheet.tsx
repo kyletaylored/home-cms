@@ -8,6 +8,13 @@ import { useKidSession } from "@/lib/hooks/use-kid-session";
 const MAX_ATTEMPTS = 3;
 const LOCKOUT_SECONDS = 30;
 
+// A child can be holding the tablet, so this sheet words each problem itself and never shows the server's own text.
+function problemMessage(code: string): string {
+  if (code === "PIN_LOCKED") return "Too many incorrect PIN attempts. Try again later.";
+  if (code === "UNAUTHORIZED") return "The app is signed out, so the PIN can't be checked.";
+  return "The PIN couldn't be checked. Try again.";
+}
+
 export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const router = useRouter();
   const clearKidSession = useKidSession((s) => s.clear);
@@ -37,7 +44,7 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
   async function submitPin(pin: string): Promise<string | null> {
     const res = await apiClient.post("/auth/verify-pin", { body: { pin } });
     // The server's own PIN limiter (429 PIN_LOCKED), a session that ended: not a wrong PIN, so it doesn't count as one.
-    if (res.error) return res.error.message;
+    if (res.error) return problemMessage(res.error.code);
     if (res.data?.valid) {
       setAttempts(0);
       onClose();

@@ -84,7 +84,7 @@ describe("PinExitSheet", () => {
     for (let i = 0; i < 3; i++) {
       post.mockResolvedValueOnce({ data: null, error: { code: "UNAUTHORIZED", message: "Sign in again" } });
       await tryPin();
-      expect(screen.getByText("Sign in again")).toBeTruthy();
+      expect(screen.getByText("The app is signed out, so the PIN can't be checked.")).toBeTruthy();
     }
     for (let i = 0; i < 3; i++) {
       expect(screen.queryByText(/Try again in/)).toBeNull();
