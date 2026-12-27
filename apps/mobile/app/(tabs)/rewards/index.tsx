@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { ScrollView, View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -39,12 +39,23 @@ export default function RewardsScreen() {
     }, [load]),
   );
 
+  const sending = useRef(false);
   async function submitRedeem(pin: string): Promise<string | null> {
     if (!redeeming) return null;
-    const res = await apiClient.post("/rewards/{id}/redeem", {
-      path: { id: redeeming.reward.id },
-      body: { memberId: redeeming.memberId, pin },
-    });
+    if (sending.current) return "Still waiting for the last one. Try again in a moment.";
+    sending.current = true;
+    const res = await apiClient
+      .post("/rewards/{id}/redeem", {
+        path: { id: redeeming.reward.id },
+        body: { memberId: redeeming.memberId, pin },
+      })
+      .catch(() => null)
+      .finally(() => (sending.current = false));
+    if (!res) {
+      // The server may have taken the points before the connection was lost.
+      load().catch(() => {});
+      return "No answer from the server. Check the balance before you try again.";
+    }
     if (res.error) return res.error.message;
     setRedeeming(null);
     load();
