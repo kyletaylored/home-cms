@@ -1,50 +1,45 @@
 import { useEffect, useState } from "react";
-import { Stack, Redirect, SplashScreen, useRootNavigationState, useSegments } from "expo-router";
-import * as SecureStore from "expo-secure-store";
+import { Stack, SplashScreen, useRootNavigationState, useSegments } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SECURE_STORE_KEYS } from "@/lib/api/client";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
-import { useResetTo } from "@/lib/hooks/use-reset-to";
+import { useResetTo, type Section } from "@/lib/hooks/use-reset-to";
+import { useSignedIn } from "@/lib/hooks/use-signed-in";
 import "../global.css";
 
 SplashScreen.preventAutoHideAsync();
 
-// While Kids Mode is on, any other screen (after a restart, or from a link) leads back to it. The sign-in screen stays
-// open to a parent whose PIN can't be checked: it needs a password.
-// Returns whether it is still on the way there.
-function useStayInKidsMode(): boolean {
-  const resetTo = useResetTo();
-  const kidsModeOn = useKidsMode((s) => s.on);
-  const [section] = useSegments();
-  const navigationReady = Boolean(useRootNavigationState()?.key);
-  const outside = kidsModeOn && section !== "kids" && section !== "connect";
-
-  useEffect(() => {
-    if (navigationReady && outside) resetTo("kids");
-  }, [navigationReady, outside, resetTo]);
-
-  return outside;
+/** The section to go to instead of the one on screen, or null to stay. */
+function redirectFrom(section: string | undefined, signedIn: boolean, kidsModeOn: boolean): Section | null {
+  // Open to a parent whose PIN can't be checked too: it needs a password.
+  if (section === "connect") return null;
+  if (!signedIn) return "connect";
+  // Any other screen (after a restart, or from a link) leads back to Kids Mode while it is on.
+  if (kidsModeOn) return section === "kids" ? null : "kids";
+  return section === undefined ? "(tabs)" : null;
 }
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
-  const [authenticated, setAuthenticated] = useState(false);
-  const returningToKidsMode = useStayInKidsMode();
+  const signedIn = useSignedIn((s) => s.signedIn);
+  const kidsModeOn = useKidsMode((s) => s.on);
+  const [section] = useSegments();
+  const navigationReady = Boolean(useRootNavigationState()?.key);
+  const resetTo = useResetTo();
+  const redirect = redirectFrom(section, signedIn, kidsModeOn);
 
   useEffect(() => {
     (async () => {
-      const [serverUrl, accessToken] = await Promise.all([
-        SecureStore.getItemAsync(SECURE_STORE_KEYS.SERVER_URL),
-        SecureStore.getItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN),
-        useKidsMode.getState().restore(),
-      ]);
-      setAuthenticated(Boolean(serverUrl && accessToken));
+      await Promise.all([useSignedIn.getState().refresh(), useKidsMode.getState().restore()]);
       setReady(true);
     })();
   }, []);
 
-  // Kept up until Kids Mode is showing, so the main app doesn't flash by first.
-  const showing = ready && !(authenticated && returningToKidsMode);
+  useEffect(() => {
+    if (navigationReady && redirect) resetTo(redirect);
+  }, [navigationReady, redirect, resetTo]);
+
+  // Kept up until the right screen is showing, so another one doesn't flash by first.
+  const showing = ready && !redirect;
   useEffect(() => {
     if (showing) SplashScreen.hideAsync();
   }, [showing]);
@@ -53,15 +48,12 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      {!authenticated ? (
-        <Redirect href="/connect" />
-      ) : (
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="connect" />
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="kids" options={{ presentation: "fullScreenModal" }} />
-        </Stack>
-      )}
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="connect" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="kids" options={{ presentation: "fullScreenModal" }} />
+      </Stack>
     </GestureHandlerRootView>
   );
 }
