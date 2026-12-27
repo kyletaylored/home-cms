@@ -41,7 +41,7 @@ export default function RecipeDetailScreen() {
   }
 
   return (
-    <ScrollView className="flex-1 bg-background">
+    <ScrollView className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic">
       <View className="gap-4 p-4">
         <Text className="text-2xl font-semibold text-foreground">{recipe.name}</Text>
         {recipe.description && <Text className="text-muted-foreground">{recipe.description}</Text>}

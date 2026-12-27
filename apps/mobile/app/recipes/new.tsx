@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ScrollView, View, Text, TextInput, Pressable, Switch } from "react-native";
-import { useRouter } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import { CUISINES, THEME } from "@home-cms/shared";
 import type { CatalogItem } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
@@ -13,6 +13,7 @@ interface IngredientRow {
 
 export default function NewRecipeScreen() {
   const router = useRouter();
+  const navigation = useNavigation();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [instructions, setInstructions] = useState("");
@@ -61,11 +62,12 @@ export default function NewRecipeScreen() {
       },
     });
     setSaving(false);
-    if (res.data) router.replace(`/recipes/${res.data.id}`);
+    // Someone who went back while it was saving stays where they are.
+    if (res.data && navigation.isFocused()) router.replace(`/recipes/${res.data.id}`);
   }
 
   return (
-    <ScrollView className="flex-1 bg-background">
+    <ScrollView className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic">
       <View className="gap-4 p-4">
         <TextInput
           className="rounded-md border border-input bg-card px-3 py-2 text-foreground"

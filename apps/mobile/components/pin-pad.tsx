@@ -3,7 +3,12 @@ import { View, Text, Pressable } from "react-native";
 import Animated, { useSharedValue, useAnimatedStyle, withSequence, withTiming } from "react-native-reanimated";
 import { KIDS_PIN_MAX_LENGTH, KIDS_PIN_MIN_LENGTH } from "@home-cms/shared";
 
-const KEYPAD = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"];
+const KEYPAD = [
+  ["1", "2", "3"],
+  ["4", "5", "6"],
+  ["7", "8", "9"],
+  ["", "0", "⌫"],
+];
 
 // Shared by PinExitSheet (exiting Kids Mode) and RedeemPinSheet (cashing
 // out a reward/payout) — same animated dot-progress + numeric keypad,
@@ -35,7 +40,6 @@ export function PinPad({
       setPin((p) => p.slice(0, -1));
       return;
     }
-    if (key === "") return;
     setPin((p) => (p.length < KIDS_PIN_MAX_LENGTH ? p + key : p));
   }
 
@@ -77,19 +81,26 @@ export function PinPad({
         error && <Text className="text-center text-destructive">{error}</Text>
       )}
 
-      <View className="flex-row flex-wrap justify-center">
-        {KEYPAD.map((key, i) => (
-          <Pressable
-            key={i}
-            onPress={() => handleKeyPress(key)}
-            disabled={!key || locked}
-            accessibilityRole="button"
-            accessibilityLabel={key === "⌫" ? "Backspace" : `Digit ${key}`}
-            className="m-1 h-16 w-16 items-center justify-center rounded-full bg-secondary"
-            style={{ minWidth: 56, minHeight: 56 }}
-          >
-            <Text className="text-xl text-foreground">{key}</Text>
-          </Pressable>
+      <View className="gap-2">
+        {KEYPAD.map((row) => (
+          <View key={row.join()} testID="keypad-row" className="flex-row justify-center gap-4">
+            {row.map((key) =>
+              key ? (
+                <Pressable
+                  key={key}
+                  onPress={() => handleKeyPress(key)}
+                  disabled={locked}
+                  accessibilityRole="button"
+                  accessibilityLabel={key === "⌫" ? "Backspace" : `Digit ${key}`}
+                  className="h-[56px] w-[56px] items-center justify-center rounded-full bg-secondary"
+                >
+                  <Text className="text-xl text-foreground">{key}</Text>
+                </Pressable>
+              ) : (
+                <View key="blank" className="h-[56px] w-[56px]" />
+              ),
+            )}
+          </View>
         ))}
       </View>
 
