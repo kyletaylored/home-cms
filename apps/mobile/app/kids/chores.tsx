@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "expo-router";
 import { View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { useSharedValue, useAnimatedStyle, withSequence, withTiming } from "react-native-reanimated";
 import { DEFAULT_MEMBER_COLOR, THEME, type ChoreBoardItem, type FamilyMember } from "@home-cms/shared";
+import { KidsTabs } from "@/components/kids-tabs";
 import { apiClient } from "@/lib/api/client";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 
 export default function KidsChoresScreen() {
-  const router = useRouter();
   const { memberId, memberName, select } = useKidSession();
   const [kids, setKids] = useState<FamilyMember[]>([]);
   const [items, setItems] = useState<ChoreBoardItem[]>([]);
@@ -17,8 +16,8 @@ export default function KidsChoresScreen() {
   useEffect(() => {
     if (memberId) return;
     (async () => {
-      const res = await apiClient.get("/family-members");
-      setKids((res.data ?? []).filter((m) => m.isKid === 1));
+      const res = await apiClient.get("/family-members").catch(() => null);
+      setKids((res?.data ?? []).filter((m) => m.isKid === 1));
     })();
   }, [memberId]);
 
@@ -104,25 +103,7 @@ export default function KidsChoresScreen() {
         <Ionicons name="star" size={72} color={THEME.light.primary} />
       </Animated.View>
 
-      <View className="flex-row border-t border-border bg-card">
-        <Pressable
-          onPress={() => router.push("/kids/browse")}
-          className="flex-1 items-center justify-center py-4"
-          style={{ minHeight: 56 }}
-        >
-          <Text className="text-muted-foreground">Browse</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => router.push("/kids/picks")}
-          className="flex-1 items-center justify-center py-4"
-          style={{ minHeight: 56 }}
-        >
-          <Text className="text-muted-foreground">My picks</Text>
-        </Pressable>
-        <Pressable className="flex-1 items-center justify-center py-4" style={{ minHeight: 56 }}>
-          <Text className="font-medium text-primary-text">Chores</Text>
-        </Pressable>
-      </View>
+      <KidsTabs current="chores" />
     </View>
   );
 }

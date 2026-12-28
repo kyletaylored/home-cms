@@ -4,9 +4,12 @@ import { useEffect, useState } from "react";
 import { Plus, Pencil, KeyRound, TriangleAlert, X } from "lucide-react";
 import {
   DEFAULT_MEMBER_COLOR,
+  ROLE_LABELS,
+  ROLES,
   type Avoidance,
   type CatalogItem,
   type IngredientGroup,
+  type Role,
 } from "@home-cms/shared";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -36,13 +39,6 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { FoodPicker, type FoodPickerSelectionItem } from "@/components/food-picker";
 import { cn } from "@/lib/utils";
 import { useReliableRefresh } from "@/lib/use-reliable-refresh";
-
-type Role = "admin" | "family_manager" | "household_member";
-const ROLE_LABELS: Record<Role, string> = {
-  admin: "Admin",
-  family_manager: "Family manager",
-  household_member: "Household member",
-};
 
 interface MemberWithAvoidances {
   id: string;
@@ -117,7 +113,8 @@ export function FamilyMembersSection({
   const [avatarUploadError, setAvatarUploadError] = useState<string | null>(null);
   const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [pendingAvatarPreview, setPendingAvatarPreview] = useState<string | null>(null);
-  const [grantingLoginId, setGrantingLoginId] = useState<string | null>(null);
+  const [grantingLogin, setGrantingLogin] = useState<{ id: string; name: string } | null>(null);
+  const [loginAfterAdd, setLoginAfterAdd] = useState(false);
   const [loginDraft, setLoginDraft] = useState(EMPTY_LOGIN_DRAFT);
 
   const editingMember = members.find((m) => m.id === editingId) ?? null;
@@ -137,6 +134,7 @@ export function FamilyMembersSection({
   function openAdd() {
     clearPendingAvatar();
     setEditDraft(EMPTY_DRAFT);
+    setLoginAfterAdd(false);
     setAvatarMode("icon");
     setAvatarUploadStatus("idle");
     setAvatarUploadError(null);
@@ -157,6 +155,11 @@ export function FamilyMembersSection({
     setAvatarUploadStatus("idle");
     setAvatarUploadError(null);
     setEditingId(member.id);
+  }
+
+  function openGrantLogin(member: { id: string; name: string }, isKid: boolean) {
+    setLoginDraft({ ...EMPTY_LOGIN_DRAFT, role: isKid ? "child" : "household_member" });
+    setGrantingLogin({ id: member.id, name: member.name });
   }
 
   function closeDialog() {
@@ -265,6 +268,7 @@ export function FamilyMembersSection({
       }
       closeDialog();
       refresh();
+      if (loginAfterAdd && createdId) openGrantLogin({ id: createdId, name: editDraft.name.trim() }, editDraft.isKid);
     } catch {
       toast({ title: "Failed to add family member", variant: "destructive" });
     } finally {
@@ -395,9 +399,8 @@ export function FamilyMembersSection({
   }
 
   async function saveGrantLogin() {
-    if (!grantingLoginId || !loginDraft.username.trim() || loginDraft.password.length < 8) return;
-    const member = members.find((m) => m.id === grantingLoginId);
-    if (!member) return;
+    if (!grantingLogin || !loginDraft.username.trim() || loginDraft.password.length < 8) return;
+    const member = grantingLogin;
     setSaving(true);
     const res = await fetch("/api/users", {
       method: "POST",
@@ -416,13 +419,12 @@ export function FamilyMembersSection({
       toast({ title: json?.error?.message ?? "Failed to create login", variant: "destructive" });
       return;
     }
-    setGrantingLoginId(null);
+    setGrantingLogin(null);
     setLoginDraft(EMPTY_LOGIN_DRAFT);
     refresh();
   }
 
   const dialogOpen = adding || editingId !== null;
-  const grantingLoginMember = members.find((m) => m.id === grantingLoginId) ?? null;
   const pickerMember = members.find((m) => m.id === pickerMemberId) ?? null;
   const pickerInitialSelections: FoodPickerSelectionItem[] = (pickerMember?.avoidances ?? [])
     .filter((a) => a.groupId || a.catalogId)
@@ -473,10 +475,7 @@ export function FamilyMembersSection({
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8"
-                    onClick={() => {
-                      setGrantingLoginId(member.id);
-                      setLoginDraft(EMPTY_LOGIN_DRAFT);
-                    }}
+                    onClick={() => openGrantLogin(member, member.isKid === 1)}
                   >
                     <KeyRound className="h-4 w-4" />
                     <span className="sr-only">Give {member.name} a login</span>
@@ -718,6 +717,18 @@ export function FamilyMembersSection({
               />
             </div>
 
+            {adding && canManageLogins && (
+              <div className="flex items-center justify-between gap-4 rounded-md border border-border bg-secondary/40 px-3 py-2.5">
+                <label htmlFor="member-login" className="cursor-pointer space-y-0.5">
+                  <span className="block text-sm font-medium text-foreground">Give them a login</span>
+                  <span className="block text-xs text-muted-foreground">
+                    For their own phone or tablet. You set it up next
+                  </span>
+                </label>
+                <Switch id="member-login" checked={loginAfterAdd} onCheckedChange={setLoginAfterAdd} />
+              </div>
+            )}
+
             <label className="block space-y-1.5 text-sm">
               <span>Birthday (optional)</span>
               <div className="flex gap-2">
@@ -810,10 +821,10 @@ export function FamilyMembersSection({
       )}
 
       {canManageLogins && (
-        <Dialog open={grantingLoginId !== null} onOpenChange={(open) => !open && setGrantingLoginId(null)}>
+        <Dialog open={grantingLogin !== null} onOpenChange={(open) => !open && setGrantingLogin(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Give {grantingLoginMember?.name ?? ""} a login</DialogTitle>
+              <DialogTitle>Give {grantingLogin?.name ?? ""} a login</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
               <label className="block text-sm">
@@ -841,7 +852,7 @@ export function FamilyMembersSection({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {(Object.keys(ROLE_LABELS) as Role[]).map((role) => (
+                    {ROLES.map((role) => (
                       <SelectItem key={role} value={role}>
                         {ROLE_LABELS[role]}
                       </SelectItem>
@@ -849,9 +860,15 @@ export function FamilyMembersSection({
                   </SelectContent>
                 </Select>
               </label>
+              {loginDraft.role === "child" && (
+                <p className="text-sm text-muted-foreground">
+                  Sees the calendar, recipes, chores, rewards and lists. Can tick off their own chores and add to lists.
+                  No email needed.
+                </p>
+              )}
             </div>
             <DialogFooter>
-              <Button variant="ghost" onClick={() => setGrantingLoginId(null)}>
+              <Button variant="ghost" onClick={() => setGrantingLogin(null)}>
                 Cancel
               </Button>
               <Button

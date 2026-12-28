@@ -670,9 +670,7 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
       const theirs = onBoard.find((item) => item.memberId === memberId || item.memberId === null);
       if (theirs?.done) throw invalidError("This chore is already done");
       if (!theirs?.due) throw invalidError(`This chore isn't ${memberName}'s to do today`);
-      const completion = await completeChore(choreId, { memberId }, {
-        oncePerDay: theirs.memberId === null ? "anyone" : "member",
-      });
+      const completion = await completeChore(choreId, { memberId }, { onlyIfOpen: true });
       const chore = theirs.chore.name;
       return {
         data: {

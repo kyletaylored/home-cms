@@ -131,6 +131,14 @@ describe("what a kitchen screen can do", () => {
     const rows = await db.select().from(schema.choreCompletions);
     expect(rows.map((row) => row.completedByMemberId)).toEqual([kidId]);
 
+    // A second tap, on a screen that hasn't caught up, doesn't pay twice.
+    const again = await completeChore(
+      call(`/chores/${choreId}/complete`, "POST", { cookie: screen, body: { memberId: kidId } }),
+      props({ id: choreId }),
+    );
+    expect(again.status).toBe(403);
+    expect(await db.select().from(schema.choreCompletions)).toHaveLength(1);
+
     const missing = await completeChore(
       call(`/chores/${choreId}/complete`, "POST", { cookie: screen, body: {} }),
       props({ id: choreId }),

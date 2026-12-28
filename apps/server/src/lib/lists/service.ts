@@ -59,14 +59,21 @@ export async function updateListItem(
   await requireItem(listId, itemId);
   const data = parseInput(UpdateListItemSchema, input);
   if (options.onlyCheck && Object.keys(data).some((field) => field !== "checked")) {
-    throw new ServiceError(ErrorCodes.FORBIDDEN, "A kitchen screen can only check items off", 403);
+    throw new ServiceError(ErrorCodes.FORBIDDEN, "A kitchen screen or a child can only check items off", 403);
   }
   await db.update(listItems).set(data).where(eq(listItems.id, itemId));
   return requireItem(listId, itemId);
 }
 
-export async function deleteListItem(listId: string, itemId: string) {
+export async function deleteListItem(
+  listId: string,
+  itemId: string,
+  options: { mayDelete?: (addedByMemberId: string | null) => Promise<boolean> } = {},
+) {
   const item = await requireItem(listId, itemId);
+  if (options.mayDelete && !(await options.mayDelete(item.addedByMemberId))) {
+    throw new ServiceError(ErrorCodes.FORBIDDEN, "You can only remove items you added", 403);
+  }
   await db.delete(listItems).where(eq(listItems.id, itemId));
   return item;
 }

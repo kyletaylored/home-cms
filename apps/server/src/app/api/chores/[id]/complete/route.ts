@@ -1,5 +1,7 @@
 import { type NextRequest } from "next/server";
 import { requireAuthOrDevice } from "@/lib/auth/middleware";
+import { childActsForOther } from "@/lib/auth/child-access";
+import { isChild } from "@/lib/auth/rbac";
 import { completeChore } from "@/lib/chores/completeChore";
 import { respond } from "@/lib/api/response";
 
@@ -12,5 +14,17 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   if (authResult instanceof Response) return authResult;
 
   const body = await request.json().catch(() => null);
-  return respond(() => completeChore(params.id, body), 201);
+  if (authResult.kind === "device") return respond(() => completeChore(params.id, body, { onlyIfOpen: true }), 201);
+
+  const { user } = authResult;
+  const byChild = isChild(user);
+  return respond(
+    () =>
+      completeChore(params.id, body, {
+        onlyIfOpen: byChild,
+        onlyToday: byChild,
+        mayCompleteFor: async (memberId) => !(await childActsForOther(user, memberId)),
+      }),
+    201,
+  );
 }

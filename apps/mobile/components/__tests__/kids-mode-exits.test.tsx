@@ -27,8 +27,9 @@ describe("ways out of Kids Mode", () => {
 
   it("no Kids Mode screen links to a page outside it", () => {
     const folder = `${__dirname}/../../app/kids`;
-    for (const file of readdirSync(folder)) {
-      const source = readFileSync(`${folder}/${file}`, "utf8");
+    const files = [...readdirSync(folder).map((name) => `${folder}/${name}`), `${__dirname}/../kids-tabs.tsx`];
+    for (const file of files) {
+      const source = readFileSync(file, "utf8");
       const targets = [...source.matchAll(/(?:router\.\w+\(|href=\{?)\s*([^)}\s>]*)/g)].map((match) => match[1]);
       for (const target of targets) expect(`${file}: ${target}`).toMatch(/: "\/kids\/\w+"$/);
     }

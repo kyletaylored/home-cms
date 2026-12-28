@@ -1,5 +1,6 @@
 import { type NextRequest } from "next/server";
 import { requireAuth, requireAuthOrDevice } from "@/lib/auth/middleware";
+import { isChild } from "@/lib/auth/rbac";
 import { deleteTask, getTask, updateTask } from "@/lib/tasks/service";
 import { respond } from "@/lib/api/response";
 
@@ -17,7 +18,8 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   if (authResult instanceof Response) return authResult;
 
   const body = await request.json().catch(() => null);
-  return respond(() => updateTask(params.id, body, { onlyComplete: authResult.kind === "device" }));
+  const onlyComplete = authResult.kind === "device" || isChild(authResult.user);
+  return respond(() => updateTask(params.id, body, { onlyComplete }));
 }
 
 export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {

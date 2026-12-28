@@ -331,6 +331,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
                 /** @description The request conflicts with existing state */
                 409: {
                     headers: {
@@ -788,7 +804,7 @@ export interface paths {
                         username: string;
                         password: string;
                         /** @enum {string} */
-                        role: "admin" | "family_manager" | "household_member";
+                        role: "admin" | "family_manager" | "household_member" | "child";
                         /** Format: email */
                         email?: string | null;
                         familyMemberId?: string;
@@ -1011,7 +1027,7 @@ export interface paths {
         head?: never;
         /**
          * Update another user's account (admin only)
-         * @description Refuses to demote the last remaining admin.
+         * @description Refuses to demote the last remaining admin. A new password for someone else signs them out everywhere.
          */
         patch: {
             parameters: {
@@ -1030,7 +1046,7 @@ export interface paths {
                         /** Format: email */
                         email?: string | null;
                         /** @enum {string} */
-                        role?: "admin" | "family_manager" | "household_member";
+                        role?: "admin" | "family_manager" | "household_member" | "child";
                         password?: string;
                     };
                 };
@@ -1134,6 +1150,102 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/users/{id}/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign a user out everywhere (admin only)
+         * @description Ends every session and every AI assistant they connected, for example when a device is lost. An access token already issued works until it expires.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Signed out */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: Record<string, never>;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/family-members": {
@@ -1750,6 +1862,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -2223,7 +2351,7 @@ export interface paths {
         };
         /**
          * Get a family member's computed reward balance
-         * @description Points and currency balances are never stored — computed live as the sum of chore-completion reward amounts plus bank transactions (redemptions/payouts/corrections) for the member.
+         * @description Points and currency balances are never stored — computed live as the sum of chore-completion reward amounts plus bank transactions (redemptions/payouts/corrections) for the member. A child's login can only read their own.
          */
         get: {
             parameters: {
@@ -2262,6 +2390,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -3552,6 +3696,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -3637,6 +3797,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
                 /** @description No resource exists with the given id */
                 404: {
                     headers: {
@@ -3713,6 +3889,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -3775,6 +3967,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -3970,7 +4178,7 @@ export interface paths {
         put?: never;
         /**
          * Submit a kid's recipe pick for a week
-         * @description Any authenticated household member can submit — no role restriction (kids mode typically drives this). Idempotent on (recipeId, memberId, weekStart): a duplicate call returns the existing pick with 200 rather than creating a second row.
+         * @description Any grown-up's login can submit for anyone (kids mode typically drives this), a child's login only for themselves. Idempotent on (recipeId, memberId, weekStart): a duplicate call returns the existing pick with 200 rather than creating a second row.
          */
         post: {
             parameters: {
@@ -4064,6 +4272,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -4084,7 +4308,7 @@ export interface paths {
         post?: never;
         /**
          * Remove a kid's pick
-         * @description Any authenticated household member can delete — no role restriction.
+         * @description Any grown-up's login can remove any pick, a child's login only their own.
          */
         delete: {
             parameters: {
@@ -4123,6 +4347,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -4225,6 +4465,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -4309,6 +4565,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -4412,6 +4684,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
                 /** @description Meal plan, recipe or leftovers source not found */
                 404: {
                     headers: {
@@ -4488,6 +4776,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -4577,6 +4881,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -4770,6 +5090,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
                 /** @description No resource exists with the given id */
                 404: {
                     headers: {
@@ -4867,6 +5203,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -4951,6 +5303,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
                 /** @description Ingredient not found */
                 404: {
                     headers: {
@@ -5021,6 +5389,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -5177,6 +5561,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -5445,6 +5845,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -5797,7 +6213,7 @@ export interface paths {
         put?: never;
         /**
          * Log a chore completion
-         * @description Self-service, same auth tier as meal_ratings/kids_picks — any authenticated household session (including the shared kiosk display) can log a completion, no PIN required. Only spending the resulting reward (redeem/payout) is PIN-gated. The chore must be active. The reward earned (rewardType/rewardAmount) is computed server-side via resolveReward(chore, member) and recorded on the completion row — it is NOT a bank_transactions entry; earned rewards accrue as a computed balance (see GET /family-members/{id}/balance) rather than being posted as a transaction. A completion from a paired kitchen screen is recorded for `memberId`, like any other.
+         * @description Self-service, same auth tier as meal_ratings/kids_picks — any authenticated household session (including the shared kiosk display) can log a completion, no PIN required. Only spending the resulting reward (redeem/payout) is PIN-gated. The chore must be active. The reward earned (rewardType/rewardAmount) is computed server-side via resolveReward(chore, member) and recorded on the completion row — it is NOT a bank_transactions entry; earned rewards accrue as a computed balance (see GET /family-members/{id}/balance) rather than being posted as a transaction. A completion from a paired kitchen screen is recorded for `memberId`, like any other. A screen or a child's login can only complete a chore that is that member's or anyone's, due today and not done yet. For a child, `memberId` has to be their own, and `completedOn` is ignored.
          */
         post: {
             parameters: {
@@ -5860,6 +6276,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -6364,6 +6796,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
                 /** @description No resource exists with the given id */
                 404: {
                     headers: {
@@ -6771,6 +7219,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -6845,6 +7309,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -6898,6 +7378,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -6965,6 +7461,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -7058,6 +7570,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -7248,6 +7776,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -7304,6 +7848,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -7561,6 +8121,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         /**
@@ -7630,6 +8206,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -7710,6 +8302,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -7781,6 +8389,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -7834,6 +8458,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -7901,6 +8541,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -8312,6 +8968,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
                 /** @description Gemini responded, but its output wasn't valid JSON or didn't match the expected recipe shape (AI_PARSE_FAILED) — `data.raw` carries Gemini's raw text so the client can show it */
                 422: {
                     headers: {
@@ -8416,6 +9088,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
                 /** @description Gemini responded, but its output wasn't valid JSON or didn't match the expected event shape (AI_PARSE_FAILED) */
                 422: {
                     headers: {
@@ -8506,6 +9194,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -8646,6 +9350,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -8772,6 +9492,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
                 /** @description No resource exists with the given id */
                 404: {
                     headers: {
@@ -8851,6 +9587,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -8994,7 +9746,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete a list item */
+        /**
+         * Delete a list item
+         * @description A child's login can only delete items they added.
+         */
         delete: {
             parameters: {
                 query?: never;
@@ -9039,6 +9794,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
                 /** @description Item not found (wrong id/itemId pair, or doesn't belong to that list) */
                 404: {
                     headers: {
@@ -9061,7 +9832,7 @@ export interface paths {
         head?: never;
         /**
          * Update a list item (label, checked, sortOrder)
-         * @description A kitchen screen can only send `checked`.
+         * @description A kitchen screen or a child's login can only send `checked`.
          */
         patch: {
             parameters: {
@@ -9244,6 +10015,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         /** Remove the custom avatar, reverting to the Gravatar/initials fallback */
@@ -9282,6 +10069,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -10155,6 +10958,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         /**
@@ -10425,6 +11244,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         /**
@@ -10487,6 +11322,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -11530,6 +12381,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -11590,6 +12457,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -11682,6 +12565,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -11800,6 +12699,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
                 /** @description No resource exists with the given id */
                 404: {
                     headers: {
@@ -11875,6 +12790,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -11968,6 +12899,22 @@ export interface paths {
                             data: null;
                             error: {
                                 /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
                                 code: string;
                                 message: string;
                             };
@@ -14124,7 +15071,7 @@ export interface components {
             /** Format: email */
             email?: string | null;
             /** @enum {string} */
-            role?: "admin" | "family_manager" | "household_member";
+            role?: "admin" | "family_manager" | "household_member" | "child";
             password?: string;
         };
         AnthropicKeyRequest: {
@@ -14645,7 +15592,7 @@ export interface components {
             username: string;
             password: string;
             /** @enum {string} */
-            role: "admin" | "family_manager" | "household_member";
+            role: "admin" | "family_manager" | "household_member" | "child";
             /** Format: email */
             email?: string | null;
             familyMemberId?: string;

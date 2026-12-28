@@ -13,6 +13,7 @@ import { GET as listRoute, POST as createRoute } from "@/app/api/mcp-connections
 import { DELETE as revokeRoute, PATCH as updateRoute } from "@/app/api/mcp-connections/[id]/route";
 import { GET as actionsRoute } from "@/app/api/assistant-actions/route";
 import { DELETE as deleteUserRoute, PATCH as updateUserRoute } from "@/app/api/users/[id]/route";
+import { POST as signOutRoute } from "@/app/api/users/[id]/sign-out/route";
 import { POST as resetPasswordRoute } from "@/app/api/auth/reset-password/route";
 import { DELETE as deleteMemberRoute } from "@/app/api/family-members/[id]/route";
 import {
@@ -73,6 +74,15 @@ describe("who can connect an assistant", () => {
     expect((await create(null, member.memberId)).status).toBe(401);
     expect((await listRoute(request("/api/mcp-connections", member))).status).toBe(403);
     expect((await actionsRoute(request("/api/assistant-actions", member))).status).toBe(403);
+  });
+
+  it("refuses a child's login, for itself and as the one an assistant acts as", async () => {
+    const child = await person("child");
+    expect((await create(child, child.memberId)).status).toBe(403);
+    expect((await listRoute(request("/api/mcp-connections", child))).status).toBe(403);
+    expect((await create(admin, child.memberId)).status).toBe(400);
+    // One made before they became a child stops working.
+    expect(await authenticateConnection((await connect(child.memberId)).secret)).toBeNull();
   });
 
   it("doesn't let a manager borrow an admin's rights, when making or changing a connection", async () => {
@@ -214,6 +224,19 @@ describe("the assistants someone connected for others", () => {
     const token = await createPasswordResetToken(manager.userId);
     const res = await resetPasswordRoute(
       request("/api/auth/reset-password", null, "POST", { token, newPassword: "a-new-password" }),
+    );
+    expect(res.status).toBe(200);
+    expect(await authenticateConnection(secrets.own)).toBeNull();
+    expect(await authenticateConnection(secrets.others)).toBeNull();
+    expect(await authenticateConnection(unrelated)).not.toBeNull();
+  });
+
+  it("end when an admin signs them out everywhere", async () => {
+    const secrets = await madeByManager();
+    const { secret: unrelated } = await connect(admin.memberId);
+    const res = await signOutRoute(
+      request(`/api/users/${manager.userId}/sign-out`, admin, "POST"),
+      withId(manager.userId),
     );
     expect(res.status).toBe(200);
     expect(await authenticateConnection(secrets.own)).toBeNull();

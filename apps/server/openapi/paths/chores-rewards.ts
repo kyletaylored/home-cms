@@ -203,7 +203,9 @@ export function registerChoreAndRewardPaths(registry: OpenAPIRegistry) {
       "(rewardType/rewardAmount) is computed server-side via resolveReward(chore, member) and recorded " +
       "on the completion row — it is NOT a bank_transactions entry; earned rewards accrue as a computed " +
       "balance (see GET /family-members/{id}/balance) rather than being posted as a transaction." +
-      " A completion from a paired kitchen screen is recorded for `memberId`, like any other.",
+      " A completion from a paired kitchen screen is recorded for `memberId`, like any other. A screen or a child's login can " +
+      "only complete a chore that is that member's or anyone's, due today and not done yet. For a child, `memberId` has to be " +
+      "their own, and `completedOn` is ignored.",
     security: bearerOrScreen,
     request: {
       params: z.object({ id: z.string() }),
@@ -213,6 +215,7 @@ export function registerChoreAndRewardPaths(registry: OpenAPIRegistry) {
       201: jsonResponse(Schemas.ChoreCompletion, "Completion logged"),
       400: commonErrors[400],
       401: commonErrors[401],
+      403: commonErrors[403],
       404: jsonResponse(z.null(), "Chore not found, or memberId doesn't reference an existing family member"),
     },
   });

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { NEED_TO_BUY_CATEGORIES } from "@home-cms/shared";
-import { hasRole } from "@/lib/auth/rbac";
+import { hasRole, isChild } from "@/lib/auth/rbac";
 import { requireUserOrDevice } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import {
@@ -42,6 +42,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
   const params = await props.params;
   const actor = await requireUserOrDevice();
   const canManage = actor.kind === "user" && hasRole(actor.user, "family_manager");
+  const canRate = actor.kind === "user" && !isChild(actor.user);
 
   const recipe = await db.query.recipes.findFirst({ where: eq(recipesTable.id, params.id) });
   if (!recipe) notFound();
@@ -94,7 +95,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
 
       <div className="relative overflow-hidden rounded-lg border">
         <RecipePhoto src={serialized.imageUrl} alt={serialized.name} variant="hero" />
-        {actor.kind === "user" && (
+        {canRate && (
           <div className="absolute right-3 top-3">
             <ImagePicker recipeId={recipe.id} recipeName={serialized.name} />
           </div>
@@ -155,7 +156,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
         {ratings.length === 0 ? (
           <EmptyState
             title="No ratings yet"
-            description={actor.kind === "user" ? "Cook this recipe and add the first rating below" : undefined}
+            description={canRate ? "Cook this recipe and add the first rating below" : undefined}
             className="mb-4"
           />
         ) : (
@@ -169,7 +170,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
             ))}
           </ul>
         )}
-        {actor.kind === "user" && (
+        {canRate && (
           <RatingForm
             recipeId={recipe.id}
             members={members.map((m) => ({ id: m.id, name: m.name }))}

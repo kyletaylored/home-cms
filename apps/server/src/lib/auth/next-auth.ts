@@ -5,6 +5,7 @@ import { cookieOptions } from "./cookie-secure";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
+import { isChild } from "./rbac";
 import { getGoogleOAuthCredentials } from "./google-oauth-settings";
 import { verifyAccessToken, signAccessToken, generateRefreshToken, storeRefreshToken } from "./jwt";
 
@@ -79,6 +80,8 @@ export async function getAuthOptions(): Promise<NextAuthOptions> {
         if (account.provider === "google-calendar") {
           const currentUserId = await getCurrentAppUserId();
           if (!currentUserId || !account.refresh_token) return false;
+          const currentUser = await db.query.users.findFirst({ where: eq(users.id, currentUserId) });
+          if (!currentUser || isChild(currentUser)) return false;
           await db
             .update(users)
             .set({ googleRefreshToken: account.refresh_token })
