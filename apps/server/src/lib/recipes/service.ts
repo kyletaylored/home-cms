@@ -47,8 +47,8 @@ export async function searchRecipes(query: RecipeQuery) {
   const conditions = [];
   if (query.search) conditions.push(like(recipes.name, `%${query.search}%`));
   if (query.cuisine) conditions.push(eq(recipes.cuisine, query.cuisine));
-  if (query.complexityMin) conditions.push(gte(recipes.complexity, query.complexityMin));
-  if (query.complexityMax) conditions.push(lte(recipes.complexity, query.complexityMax));
+  if (query.complexityMin !== undefined) conditions.push(gte(recipes.complexity, query.complexityMin));
+  if (query.complexityMax !== undefined) conditions.push(lte(recipes.complexity, query.complexityMax));
   if (query.kidFriendly !== undefined) conditions.push(eq(recipes.kidFriendly, query.kidFriendly));
   if (query.foodGroup) conditions.push(like(recipes.foodGroups, `%"${query.foodGroup}"%`));
 

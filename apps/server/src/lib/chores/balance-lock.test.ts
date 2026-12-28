@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { withBalanceLock } from "./balance-lock";
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
@@ -51,5 +51,21 @@ describe("withBalanceLock", () => {
   it("keeps working after a locked call throws", async () => {
     await expect(withBalanceLock("kid", async () => Promise.reject(new Error("boom")))).rejects.toThrow("boom");
     await expect(withBalanceLock("kid", async () => "ok")).resolves.toBe("ok");
+  });
+
+  it("is shared by separate copies of the module, as in separate route bundles", async () => {
+    vi.resetModules();
+    const other = await import("./balance-lock");
+    const order: string[] = [];
+    let release = () => {};
+    const first = withBalanceLock("shared", async () => {
+      await new Promise<void>((resolve) => (release = resolve));
+      order.push("first");
+    });
+    const second = other.withBalanceLock("shared", async () => void order.push("second"));
+    await tick();
+    release();
+    await Promise.all([first, second]);
+    expect(order).toEqual(["first", "second"]);
   });
 });
