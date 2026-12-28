@@ -378,7 +378,7 @@ export interface paths {
         put?: never;
         /**
          * Exchange a refresh token for a new access + refresh token pair
-         * @description Rotates the refresh token — the old one is invalidated on use.
+         * @description Rotates the refresh token: the old one is invalidated on use. Sent again within a minute, it returns the same new pair, in case the first answer was lost, unless that pair has been used or ended since.
          */
         post: {
             parameters: {
@@ -1414,7 +1414,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a family member (family_manager or admin only)
-         * @description recipes.createdByMemberId and mealRatings.ratedByMemberId referencing this member are nulled out first (that content is kept, just unattributed) since those FKs lost their ON DELETE action via a later ALTER TABLE migration. Any uploaded member avatar file on disk is also removed.
+         * @description recipes.createdByMemberId and mealRatings.ratedByMemberId referencing this member are nulled out first (that content is kept, just unattributed) since those FKs lost their ON DELETE action via a later ALTER TABLE migration. Any uploaded member avatar file on disk is also removed. Someone who has a login can't be removed until an admin deletes the login (DELETE /users/{id}).
          */
         delete: {
             parameters: {
@@ -1488,6 +1488,22 @@ export interface paths {
                                 code: string;
                                 message: string;
                             };
+                        };
+                    };
+                };
+                /** @description This family member has a login */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
                         };
                     };
                 };
@@ -8752,7 +8768,7 @@ export interface paths {
         };
         /**
          * Household details every signed-in person's app needs
-         * @description Any signed-in person, whatever their role. Work out "today" and the current week in `timeZone`, not in UTC or the device's own zone. `UTC` when no zone is saved.
+         * @description Any signed-in person, whatever their role. Work out "today" and the current week in `timeZone`, not in UTC or the device's own zone. `UTC` when no zone is saved. `currency` is the ISO 4217 code for every amount of money, `USD` when none is saved.
          */
         get: {
             parameters: {
@@ -8772,6 +8788,7 @@ export interface paths {
                         "application/json": {
                             data: {
                                 timeZone: string;
+                                currency: string;
                             };
                             error: {
                                 /** @example VALIDATION_ERROR */
@@ -15690,6 +15707,7 @@ export interface components {
         };
         Household: {
             timeZone: string;
+            currency: string;
         };
         ImportRecipeUrlAiResponse: {
             recipe: {

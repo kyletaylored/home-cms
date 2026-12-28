@@ -2,12 +2,13 @@ import { useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
 
-type KidsTab = "browse" | "picks" | "chores" | "lists";
+type KidsTab = "browse" | "picks" | "chores" | "lists" | "rewards";
 
 /** The bar at the bottom of Kids Mode. */
 export function KidsTabs({ current }: { current: KidsTab }) {
   const router = useRouter();
-  // What is added to a list is in the name of whoever is signed in, so on a parent's login it isn't the child.
+  // What is added to a list is in the name of whoever is signed in, so on a parent's login it isn't the child. And on
+  // a shared tablet, a child could pick a sibling and see or spend their points.
   const ownLogin = useChildLogin((s) => s.member !== null);
 
   const tabs: { tab: KidsTab; label: string; open: () => void }[] = [
@@ -15,7 +16,12 @@ export function KidsTabs({ current }: { current: KidsTab }) {
     { tab: "picks", label: "My picks", open: () => router.push("/kids/picks") },
     { tab: "chores", label: "Chores", open: () => router.push("/kids/chores") },
   ];
-  if (ownLogin) tabs.push({ tab: "lists", label: "Lists", open: () => router.push("/kids/lists") });
+  if (ownLogin) {
+    tabs.push(
+      { tab: "lists", label: "Lists", open: () => router.push("/kids/lists") },
+      { tab: "rewards", label: "Rewards", open: () => router.push("/kids/rewards") },
+    );
+  }
 
   return (
     <View className="flex-row border-t border-border bg-card">

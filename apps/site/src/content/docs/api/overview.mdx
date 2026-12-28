@@ -47,7 +47,8 @@ The sign-in response is:
 ```
 
 An access token lasts 1 hour by default. Before it runs out, send the refresh token to `POST /api/auth/refresh` as
-`{ "refreshToken": "..." }`. You get a new pair, and the old refresh token stops working.
+`{ "refreshToken": "..." }`. You get a new pair, and the old refresh token stops working. If
+the answer got lost, send the same request again within a minute to get the same pair.
 
 These need no token: signing in, refreshing, signing out, password resets, the Google sign-in redirects, `/api/health`,
 `/api/openapi.json` and uploaded photos under `/api/uploads/`.

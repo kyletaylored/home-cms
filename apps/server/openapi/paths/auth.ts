@@ -98,7 +98,8 @@ export function registerAuthPaths(registry: OpenAPIRegistry) {
     path: "/auth/refresh",
     tags: ["Auth"],
     summary: "Exchange a refresh token for a new access + refresh token pair",
-    description: "Rotates the refresh token — the old one is invalidated on use.",
+    description: "Rotates the refresh token: the old one is invalidated on use. Sent again within a minute, it returns the " +
+      "same new pair, in case the first answer was lost, unless that pair has been used or ended since.",
     request: { body: jsonBody(RefreshRequestSchema) },
     responses: {
       200: jsonResponse(AuthTokensSchema, "New token pair"),

@@ -5,12 +5,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { DEFAULT_MEMBER_COLOR, THEME, type Reward, type FamilyMember, type MemberBalance } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
 import { RedeemPinSheet } from "@/components/redeem-pin-sheet";
+import { useMoney } from "@/lib/money";
 
 function balanceFor(memberId: string, balances: MemberBalance[]): MemberBalance {
   return balances.find((b) => b.memberId === memberId) ?? { memberId, points: 0, currencyCents: 0 };
 }
 
 export default function RewardsScreen() {
+  const money = useMoney();
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [balances, setBalances] = useState<MemberBalance[]>([]);
@@ -85,7 +87,7 @@ export default function RewardsScreen() {
                     <Text className="font-medium text-foreground">{member.name}</Text>
                   </View>
                   <Text className="text-xs text-muted-foreground">
-                    {balance.points} pts · ${(balance.currencyCents / 100).toFixed(2)}
+                    {balance.points} pts · {money(balance.currencyCents)}
                   </Text>
                 </View>
               );
@@ -108,7 +110,7 @@ export default function RewardsScreen() {
                   </View>
                   <Text className="flex-1 font-medium text-foreground">{reward.name}</Text>
                   <Text className="text-xs text-muted-foreground">
-                    {reward.costType === "points" ? `${reward.cost} pts` : `$${(reward.cost / 100).toFixed(2)}`}
+                    {reward.costType === "points" ? `${reward.cost} pts` : money(reward.cost)}
                   </Text>
                 </View>
                 {reward.description && <Text className="text-xs text-muted-foreground">{reward.description}</Text>}

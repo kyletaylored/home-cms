@@ -234,6 +234,8 @@ export const CreateMealRatingSchema = z.object({
 export const HouseholdSchema = z.object({
   /** IANA name, like America/Chicago. */
   timeZone: z.string(),
+  /** ISO 4217 code, like USD. */
+  currency: z.string(),
 });
 
 // Meal plans

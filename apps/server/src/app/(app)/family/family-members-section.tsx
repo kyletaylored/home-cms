@@ -321,7 +321,8 @@ export function FamilyMembersSection({
   async function removeMember(id: string) {
     const res = await fetch(`/api/family-members/${id}`, { method: "DELETE" });
     if (!res.ok) {
-      toast({ title: "Failed to remove member", variant: "destructive" });
+      const body = res.status === 409 ? await res.json().catch(() => null) : null;
+      toast({ title: "Failed to remove member", description: body?.error?.message, variant: "destructive" });
       return;
     }
     refresh();

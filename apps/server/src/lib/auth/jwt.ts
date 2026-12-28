@@ -79,8 +79,8 @@ async function storedUserId(token: string): Promise<string | null> {
 }
 
 /**
- * The user a stored, unexpired refresh token belongs to, without using the token up. A token that a page load
- * rotated seconds ago still counts, as long as its replacement does: the browser may have sent this request before
+ * The user a stored, unexpired refresh token belongs to, without using the token up. A token that was
+ * rotated moments ago still counts, as long as its replacement does: the browser may have sent this request before
  * it received the new cookie.
  */
 export async function userIdForRefreshToken(token: string): Promise<string | null> {
@@ -92,6 +92,16 @@ export async function userIdForRefreshToken(token: string): Promise<string | nul
 
 export async function invalidateRefreshToken(token: string): Promise<void> {
   await db.delete(refreshTokens).where(eq(refreshTokens.token, token));
+}
+
+/**
+ * Signs out the session a refresh token belongs to. If the token was replaced moments ago, for example because the
+ * answer was lost on the way to the phone, its replacement goes too.
+ */
+export async function endSession(token: string): Promise<void> {
+  const rotated = await recentRotations().get(token)?.catch(() => null);
+  if (rotated) await invalidateRefreshToken(rotated.refreshToken);
+  await invalidateRefreshToken(token);
 }
 
 /** Ends every session of a user. An access token that is already out still works until it expires (an hour by default). */
@@ -115,6 +125,8 @@ export interface RotatedTokens {
 }
 
 const ROTATION_GRACE_MS = 10_000;
+/** For the mobile app, which may only try again once the connection is back. */
+export const APP_ROTATION_GRACE_MS = 60_000;
 // On globalThis because the proxy and each route bundle get their own copy of this module's state (see kids-pin.ts).
 const rotationsKey = Symbol.for("home-cms.recentRotations");
 function recentRotations(): Map<string, Promise<RotatedTokens | null>> {
@@ -123,12 +135,16 @@ function recentRotations(): Map<string, Promise<RotatedTokens | null>> {
 }
 
 /**
- * rotateRefreshToken for a browser, where requests travel in parallel. A refresh token works once, so when a screen
- * wakes after its access token expired and sends a page load and a prefetch together, the second would find the
- * token used up and land on /login. Requests within a few seconds of each other share one rotation instead, unless
- * the new session has ended since (logging out, a password reset).
+ * rotateRefreshToken for clients that may ask twice. A refresh token works once, and in a browser requests travel in
+ * parallel: when a screen wakes after its access token expired and sends a page load and a prefetch together, the
+ * second would find the token used up and land on /login. The mobile app uses it too: if the answer is lost on the way, it asks again with
+ * the old token. Requests within the grace period share one rotation instead, unless the new session has been
+ * used up or ended since (logging out, a password reset).
  */
-export async function rotateRefreshTokenOnce(oldToken: string): Promise<RotatedTokens | null> {
+export async function rotateRefreshTokenOnce(
+  oldToken: string,
+  graceMs = ROTATION_GRACE_MS,
+): Promise<RotatedTokens | null> {
   const recent = recentRotations();
   const shared = recent.get(oldToken);
   if (shared) {
@@ -137,9 +153,11 @@ export async function rotateRefreshTokenOnce(oldToken: string): Promise<RotatedT
   }
   const rotation = rotateRefreshToken(oldToken);
   recent.set(oldToken, rotation);
-  setTimeout(() => recent.delete(oldToken), ROTATION_GRACE_MS).unref();
+  setTimeout(() => recent.delete(oldToken), graceMs).unref();
   try {
-    return await rotation;
+    const rotated = await rotation;
+    if (!rotated) recent.delete(oldToken); // unknown tokens can be anything, so don't keep them
+    return rotated;
   } catch (error) {
     recent.delete(oldToken); // a busy database: let the next request try again
     throw error;
