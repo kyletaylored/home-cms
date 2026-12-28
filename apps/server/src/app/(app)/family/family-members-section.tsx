@@ -451,16 +451,16 @@ export function FamilyMembersSection({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {members.map((member) => (
           <Card key={member.id}>
-            <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
-              <div className="flex items-center gap-3">
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-2 space-y-0 pb-2">
+              <div className="flex max-w-full items-center gap-3">
                 <MemberAvatar
                   name={member.name}
                   icon={member.icon}
                   avatarColor={member.avatarColor}
                   avatarUrl={member.avatarUrl}
                 />
-                <div>
-                  <CardTitle className="text-base">{member.name}</CardTitle>
+                <div className="min-w-0">
+                  <CardTitle className="text-base wrap-anywhere">{member.name}</CardTitle>
                   {(member.isKid === 1 || member.userId) && (
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {[member.isKid === 1 ? "Kid" : null, member.userId ? "Has login" : null]
@@ -470,7 +470,7 @@ export function FamilyMembersSection({
                   )}
                 </div>
               </div>
-              <div className="flex gap-1">
+              <div className="ml-auto flex shrink-0 gap-1">
                 {canManageLogins && !member.userId && (
                   <Button
                     variant="ghost"
