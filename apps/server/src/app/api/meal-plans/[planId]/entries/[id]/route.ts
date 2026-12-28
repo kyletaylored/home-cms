@@ -4,9 +4,8 @@ import { UpdateEntrySchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { mealPlanEntries } from "@/lib/db/schema";
-import { deleteCalendarEvent } from "@/lib/calendar/sync";
-import { deleteMaterializedCalendarEvents } from "@/lib/calendar/materialize";
-import { ok, err } from "@/lib/api/response";
+import { deleteMealPlanEntry } from "@/lib/planner/service";
+import { ok, err, respond } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
 export async function PATCH(
@@ -46,18 +45,9 @@ export async function DELETE(
   const params = await props.params;
   const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
-  const { user } = authResult;
 
-  const existing = await db.query.mealPlanEntries.findFirst({
-    where: eq(mealPlanEntries.id, params.id),
+  return respond(async () => {
+    await deleteMealPlanEntry(params.id, authResult.user.id);
+    return {};
   });
-  if (!existing) return err(ErrorCodes.NOT_FOUND, "Entry not found", 404);
-
-  if (existing.gcalEventId) {
-    await deleteCalendarEvent(existing.gcalEventId, user.id).catch(() => null);
-  }
-
-  await db.delete(mealPlanEntries).where(eq(mealPlanEntries.id, params.id));
-  await deleteMaterializedCalendarEvents("meal_plan_entry", params.id);
-  return ok({});
 }

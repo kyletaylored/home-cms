@@ -17,6 +17,7 @@ import {
   BACKUP_MIN_RETENTION,
   BACKUP_MAX_RETENTION,
   DEVICE_STATUSES,
+  ASSISTANT_PERMISSIONS,
 } from "./constants";
 
 // Auth
@@ -1119,6 +1120,58 @@ export const PairDeviceSchema = z
 
 export const PairedDeviceSchema = z.object({
   device: z.object({ id: z.string(), name: z.string() }),
+});
+
+// AI assistant connections (MCP)
+export const McpConnectionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  memberId: z.string(),
+  memberName: z.string(),
+  permissions: z.array(z.enum(ASSISTANT_PERMISSIONS)),
+  // What is left of `permissions` under the member's current role, and what the assistant can really do.
+  effectivePermissions: z.array(z.enum(ASSISTANT_PERMISSIONS)),
+  createdByMemberId: z.string().nullable(),
+  createdByName: z.string().nullable(),
+  lastUsedAt: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+const ConnectionNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Enter a name for this connection")
+  .max(80, "Use 80 characters or fewer");
+const ConnectionPermissionsSchema = z
+  .array(z.enum(ASSISTANT_PERMISSIONS))
+  .min(1, "Choose at least one thing the assistant can do")
+  .max(ASSISTANT_PERMISSIONS.length);
+
+export const CreateMcpConnectionSchema = z.object({
+  name: ConnectionNameSchema,
+  memberId: z.string().min(1, "Choose a family member"),
+  permissions: ConnectionPermissionsSchema,
+});
+
+export const UpdateMcpConnectionSchema = z
+  .object({ name: ConnectionNameSchema.optional(), permissions: ConnectionPermissionsSchema.optional() })
+  .refine((data) => data.name !== undefined || data.permissions !== undefined, { message: "Nothing to change" });
+
+export const CreateMcpConnectionResponseSchema = z.object({
+  connection: McpConnectionSchema,
+  // The only time the secret is sent. The server keeps just its hash.
+  secret: z.string(),
+});
+
+export const AssistantActionSchema = z.object({
+  id: z.string(),
+  connectionId: z.string().nullable(),
+  connectionName: z.string(),
+  memberId: z.string().nullable(),
+  memberName: z.string().nullable(),
+  tool: z.string(),
+  summary: z.string(),
+  createdAt: z.string(),
 });
 
 // Pagination

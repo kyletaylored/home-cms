@@ -23,12 +23,12 @@ export interface NavLink {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** Shown only to admins. The page enforces this too; hiding the link avoids a dead end for everyone else. */
-  adminOnly?: boolean;
+  /** Shown only to admins and family managers. The page enforces this too; hiding the link avoids a dead end for everyone else. */
+  managersOnly?: boolean;
 }
 
 // Daily destinations first, grouped by what a family does: plan the week, cook and shop, run the
-// house. Settings (admin-only) sits on its own at the bottom of the rail, still at full strength:
+// house. Settings (not for household members) sits on its own at the bottom of the rail, still at full strength:
 // it's a real destination, just not a daily one. "Users" is linked from inside Settings.
 export const NAV_GROUPS: NavLink[][] = [
   [{ href: "/dashboard", label: "Home", icon: LayoutDashboard }],
@@ -47,7 +47,7 @@ export const NAV_GROUPS: NavLink[][] = [
     { href: "/family", label: "Family", icon: Users },
   ],
 ];
-export const SETTINGS_LINK: NavLink = { href: "/settings", label: "Settings", icon: Settings, adminOnly: true };
+export const SETTINGS_LINK: NavLink = { href: "/settings", label: "Settings", icon: Settings, managersOnly: true };
 
 // On a phone the bottom bar holds the four daily tabs plus "More"; everything else opens in a sheet.
 export const PHONE_TABS = new Set(["/dashboard", "/calendar", "/planner", "/chores"]);
@@ -60,9 +60,9 @@ export const KIOSK_HREFS = new Set(["/dashboard", "/calendar", "/chores", "/rewa
 // A child gets the pages a kitchen screen opens, one of which (Lists) isn't in the kiosk navigation.
 export const CHILD_HREFS = new Set([...KIOSK_HREFS, "/lists"]);
 
-export function filterGroups(groups: NavLink[][], kiosk: boolean, isAdmin: boolean, child = false): NavLink[][] {
+export function filterGroups(groups: NavLink[][], kiosk: boolean, canOpenSettings: boolean, child = false): NavLink[][] {
   const only = child ? CHILD_HREFS : kiosk ? KIOSK_HREFS : null;
-  const visible = (link: NavLink) => (isAdmin || !link.adminOnly) && (!only || only.has(link.href));
+  const visible = (link: NavLink) => (canOpenSettings || !link.managersOnly) && (!only || only.has(link.href));
   return groups.map((group) => group.filter(visible)).filter((group) => group.length > 0);
 }
 
@@ -88,21 +88,21 @@ function NavButton({ link, active, kiosk }: { link: NavLink; active: boolean; ki
   );
 }
 
-// isAdmin hides adminOnly links (Settings, which only admins can open). `pathname` is passed in so
+// canOpenSettings hides managersOnly links (Settings, which household members cannot open). `pathname` is passed in so
 // the design page can render this without a router; nav-links.tsx in the app route reads it from Next.
 export function SidebarNavView({
   pathname,
-  isAdmin = false,
+  canOpenSettings = false,
   kiosk = false,
   child = false,
 }: {
   pathname: string;
-  isAdmin?: boolean;
+  canOpenSettings?: boolean;
   kiosk?: boolean;
   child?: boolean;
 }) {
-  const groups = filterGroups(NAV_GROUPS, kiosk, isAdmin, child);
-  const [settings] = filterGroups([[SETTINGS_LINK]], kiosk, isAdmin, child);
+  const groups = filterGroups(NAV_GROUPS, kiosk, canOpenSettings, child);
+  const [settings] = filterGroups([[SETTINGS_LINK]], kiosk, canOpenSettings, child);
 
   return (
     // overflow-y-auto + min-h-0 lets a long link list scroll inside the rail instead of pushing
@@ -152,18 +152,18 @@ function TabLink({ link, active, kiosk }: { link: NavLink; active: boolean; kios
 export function BottomNavView({
   pathname,
   className,
-  isAdmin = false,
+  canOpenSettings = false,
   kiosk = false,
   child = false,
 }: {
   pathname: string;
   className?: string;
-  isAdmin?: boolean;
+  canOpenSettings?: boolean;
   kiosk?: boolean;
   child?: boolean;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
-  const links = [...filterGroups(NAV_GROUPS, kiosk, isAdmin, child).flat(), ...filterGroups([[SETTINGS_LINK]], kiosk, isAdmin, child).flat()];
+  const links = [...filterGroups(NAV_GROUPS, kiosk, canOpenSettings, child).flat(), ...filterGroups([[SETTINGS_LINK]], kiosk, canOpenSettings, child).flat()];
   const allFit = kiosk || child;
   const tabs = allFit ? links : links.filter((link) => PHONE_TABS.has(link.href));
   const rest = allFit ? [] : links.filter((link) => !PHONE_TABS.has(link.href));

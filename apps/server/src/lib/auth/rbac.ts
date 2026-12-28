@@ -23,6 +23,11 @@ export function isChild(user: Pick<User, "role">): boolean {
   return user.role === "child";
 }
 
+/** Whether `user` may act on something that has `role`'s rights: nobody can hand out more than they have. */
+export function roleCovers(user: Pick<User, "role">, role: string): boolean {
+  return hasRole(user, normalizeRole(role));
+}
+
 export function hasRole(user: Pick<User, "role">, minimum: Role): boolean {
   return ROLE_RANK[normalizeRole(user.role)] >= ROLE_RANK[minimum];
 }

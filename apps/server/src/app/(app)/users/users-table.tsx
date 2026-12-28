@@ -310,7 +310,7 @@ export function UsersTable({
             <DialogTitle>Sign {signingOut?.name} out everywhere</DialogTitle>
             <DialogDescription>
               For a lost or handed-down device. Every phone, tablet and browser {signingOut?.name} uses will need the
-              password again within an hour. If someone else may know the password, reset it too.
+              password again within an hour, and AI assistants they connected stop working. If someone else may know the password, reset it too.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { familyMembers, recipes, mealRatings } from "@/lib/db/schema";
 import { getMemberAvoidances } from "@/lib/recipes/avoidances";
+import { revokeConnectionsOfMember } from "@/lib/mcp/connections";
 import { deleteMemberAvatar } from "@/lib/images/uploads";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
@@ -82,6 +83,8 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
     .update(mealRatings)
     .set({ ratedByMemberId: null })
     .where(eq(mealRatings.ratedByMemberId, params.id));
+  // Their own go with the row; the ones they made for others would only lose their name.
+  revokeConnectionsOfMember(params.id);
   await db.delete(familyMembers).where(eq(familyMembers.id, params.id));
   deleteMemberAvatar(existing.avatarUrl);
   return ok({});

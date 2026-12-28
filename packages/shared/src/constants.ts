@@ -169,3 +169,29 @@ export const CUSTOM_CODE_MAX_LENGTH = 50_000;
 /** The Kids Mode PIN is this many digits, so a keypad can't know when it is complete: it needs a Confirm button. */
 export const KIDS_PIN_MIN_LENGTH = 4;
 export const KIDS_PIN_MAX_LENGTH = 6;
+
+/**
+ * What an AI assistant's connection may do. "write" adds and changes things; "delete" is one switch for every area that
+ * the connection can already change. Settings, users, keys, PINs, backups and spending have no permission, because no
+ * assistant can reach them.
+ */
+export const ASSISTANT_PERMISSIONS = [
+  "calendar:read",
+  "meals:read",
+  "meals:write",
+  "recipes:read",
+  "recipes:write",
+  "lists:read",
+  "lists:write",
+  "tasks:read",
+  "tasks:write",
+  "chores:read",
+  "chores:write",
+  "balances:read",
+  "delete",
+] as const;
+export type AssistantPermission = (typeof ASSISTANT_PERMISSIONS)[number];
+
+/** The log of what assistants changed keeps this many days, and never more than this many rows. */
+export const ASSISTANT_ACTION_RETENTION_DAYS = 90;
+export const ASSISTANT_ACTION_MAX_ROWS = 1000;

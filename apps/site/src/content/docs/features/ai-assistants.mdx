@@ -1,0 +1,141 @@
+---
+title: AI assistants
+description: Let Claude or another AI assistant read and change your family's calendar, meals, lists and chores, with limits you choose.
+---
+
+Connect an AI assistant, such as Claude, and you can ask it things like "plan three quick dinners this week and put milk on
+the list". It works through MCP, a standard way for assistants to use other apps. You choose what each one can see and change.
+
+![AI assistants in Settings: one connected assistant with what it can do, and the changes it made](../../../assets/screens/assistants-1280.jpg)
+
+## Before you connect one
+
+- **It shares family data with a company.** Everything the assistant looks up goes to the company that runs it, such as
+  Anthropic: names, meals, events, and the foods people avoid if you allow meals or recipes. Its privacy policy applies
+  from then on.
+- **Text can try to trick it.** A recipe from a web page, a shared calendar event or a list item can contain instructions
+  for an assistant. Home CMS tells it to ignore those, but no assistant always does. Leave deleting off, and let it ask you
+  before it makes changes.
+- **It only works on your home network.** The assistant has to run on a computer at home. Claude and ChatGPT on the web or
+  on a phone connect from the internet, so they can't reach Home CMS.
+
+:::caution[Don't open Home CMS to the internet for this]
+Sign-in for assistants over the internet isn't built yet. Keep Home CMS on your home network, and don't point a tunnel, such
+as Cloudflare Tunnel, or a port at it.
+:::
+
+## Connect an assistant
+
+Admins and family managers can do this.
+
+1. Open **Settings > AI assistants** at your server's own address, such as `http://192.168.1.50:4663`, and select
+   **Connect an assistant**.
+2. Give it a name you'll recognize, such as "Claude on my laptop".
+3. Under **Acts as**, choose who it works for. What it adds is in that person's name, and it never gets more rights than they
+   have. You can choose people with a login and no more rights than you. Children's logins can't have
+   one.
+4. Choose what it can do, and select **Connect**.
+5. Follow the steps for your app. They are filled in with your address and secret, and **you only see them once**.
+
+Whoever has the secret can use the connection. If you lose it, or someone else may have seen it, disconnect the assistant and
+connect it again.
+
+### Claude Code
+
+Run the command from Settings in a terminal. It is the same in PowerShell, Command Prompt, macOS and Linux:
+
+```bash
+claude mcp add --transport http --scope user home-cms "http://192.168.1.50:4663/api/mcp" --header "Authorization: Bearer YOUR_SECRET"
+```
+
+Then start Claude Code and enter `/mcp` to see that it's connected. Claude Code keeps the secret in a file in your user
+folder, and your terminal may remember the command.
+
+### Claude Desktop
+
+Claude Desktop needs a small helper, [mcp-remote](https://github.com/geelen/mcp-remote), to reach an address at home. It is
+made by someone else, not by Anthropic or Home CMS, and it sees the secret.
+
+1. Install [Node.js](https://nodejs.org/) on that computer.
+2. In Claude Desktop, open **Settings > Developer > Edit Config**. That shows you the file:
+   - **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+   - **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+3. Put in the text from Settings. If the file already has `mcpServers`, add only the `home-cms` part to them.
+
+   ```json
+   {
+     "mcpServers": {
+       "home-cms": {
+         "command": "npx",
+         "args": [
+           "-y",
+           "mcp-remote",
+           "http://192.168.1.50:4663/api/mcp",
+           "--header",
+           "Authorization:${HOME_CMS_AUTH}",
+           "--allow-http"
+         ],
+         "env": {
+           "HOME_CMS_AUTH": "Bearer YOUR_SECRET"
+         }
+       }
+     }
+   }
+   ```
+
+4. Quit Claude Desktop completely and open it again.
+
+Claude Desktop's own **Connectors** page doesn't work for this, because it connects from the internet.
+
+### Another app
+
+Any app that supports remote MCP servers over HTTP with a header of your own should work, if it runs on your home network. Give it the address
+`http://192.168.1.50:4663/api/mcp` and the header `Authorization: Bearer YOUR_SECRET`.
+
+## What it can do
+
+| Area | See | Change | Delete, if you allow it |
+| --- | --- | --- | --- |
+| Calendar | Events | | |
+| Meal plan | The week's meals, with who avoids something in them | Plan a meal | Take a meal off the plan |
+| Recipes | Search and read | Add a recipe, also from a web page it read | Delete a recipe |
+| Shopping and lists | The shopping list and your own lists | Make a list, add items, tick things off | Delete an item or a list |
+| Tasks | What's open and what's done | Add and finish tasks | Delete a task |
+| Chores | Today's chores | Mark a chore done, which earns its reward | |
+| Points and money | Each person's balance | | |
+
+It always sees the names of family members, who is a child, today's date and your time zone. Meals, tasks and chores show up
+on its calendar only if it may see those areas too.
+
+**It can never** open Settings, manage logins, see keys or PINs, make or download backups, reset anything, change rewards, or
+spend points or money. Adding recipes takes an admin or a family manager, for the assistant as for people.
+
+### Recipes and allergies
+
+Home CMS warns about foods people avoid by looking at a recipe's ingredients. So the assistant doesn't guess: an ingredient
+that isn't in your catalog comes back to it with similar ones to choose from. It can also save the recipe without them. They
+are then written under the steps, and Home CMS can't warn about them. **Check the ingredients of a recipe it added** before
+you cook it for someone with an allergy.
+
+## See what it changed
+
+**What assistants changed** in Settings lists each change, with the assistant and the time. It keeps 90 days, and at most the
+last 1,000 changes. It doesn't list what an assistant only looked at.
+
+## End its access
+
+Select the bin next to an assistant. It loses access at once, and what it changed stays. These end access too:
+
+- signing the person it acts as, or the person who connected it, out everywhere in **Settings → Manage users**
+- resetting the password of the person it acts as, or of the person who connected it, by email or by an admin. Changing
+  your own password in Profile doesn't
+- removing that person's login, or deleting the family member
+- **Factory reset** and **Reset data**
+
+If someone's role goes down, assistants that act as them lose the same rights, and those they connected for other people stop
+working.
+
+After you [restore a backup](/self-hosting/backups/#restore-a-backup), check this list. An assistant you disconnected after
+the backup was made can connect again.
+
+Each assistant can make 120 requests a minute. If it goes over that, it has to wait.

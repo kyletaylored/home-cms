@@ -23,7 +23,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const isDevice = actor.kind === "device";
   const avatarSrc = actor.kind === "user" ? resolveAvatarSrc(actor.user) : null;
   const userName = actor.kind === "user" ? actor.user.name : actor.device.name;
-  const isAdmin = actor.kind === "user" && hasRole(actor.user, "admin");
+  // An admin sees all of Settings, a family manager only AI assistants.
+  const canOpenSettings = actor.kind === "user" && hasRole(actor.user, "family_manager");
   const child = actor.kind === "user" && isChild(actor.user);
   const isKiosk = isDevice || (await cookies()).get("kiosk_mode")?.value === "1";
   const units = await getUnitsPreferences();
@@ -61,7 +62,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div data-kiosk-mode={isKiosk ? "" : undefined} className={`flex min-h-screen ${containerClass}`}>
         <KeepFresh />
         <AppSidebar className={asideClass}>
-          <SidebarNav isAdmin={isAdmin} kiosk={isKiosk} child={child} />
+          <SidebarNav canOpenSettings={canOpenSettings} kiosk={isKiosk} child={child} />
         </AppSidebar>
         <div className="flex min-w-0 flex-1 flex-col">
           <AppHeader
@@ -73,7 +74,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             notifications={isDevice ? undefined : <NotificationBell />}
           />
           <main className="flex-1 bg-background p-4 md:p-8">{children}</main>
-          <BottomNavBar className={bottomBarClass} isAdmin={isAdmin} kiosk={isKiosk} child={child} />
+          <BottomNavBar className={bottomBarClass} canOpenSettings={canOpenSettings} kiosk={isKiosk} child={child} />
         </div>
       </div>
     </UnitsProvider>

@@ -78,6 +78,7 @@ export function SettingsForm({
   initialNavOrientation,
   otelStatus,
   screensSection,
+  assistantsSection,
   calendarSyncSection,
   customCodeDisabled = false,
   backupsSection,
@@ -91,6 +92,7 @@ export function SettingsForm({
   initialNavOrientation: "auto" | "vertical" | "horizontal";
   otelStatus: OtelStatus;
   screensSection?: React.ReactNode;
+  assistantsSection?: React.ReactNode;
   calendarSyncSection?: React.ReactNode;
   /** The server ignores custom code (DISABLE_CUSTOM_CODE). */
   customCodeDisabled?: boolean;
@@ -432,6 +434,7 @@ export function SettingsForm({
   }
 
   const hasScreens = Boolean(screensSection);
+  const hasAssistants = Boolean(assistantsSection);
   const hasCalendarSync = Boolean(calendarSyncSection);
   const hasBackups = Boolean(backupsSection);
   const hasScheduledJobs = Boolean(scheduledJobsSection);
@@ -440,13 +443,14 @@ export function SettingsForm({
     () =>
       SETTINGS_SECTIONS.filter((section) => {
         if (section.id === "screens") return hasScreens;
+        if (section.id === "assistants") return hasAssistants;
         if (section.id === "google-calendar") return hasCalendarSync;
         if (section.id === "backups") return hasBackups;
         if (section.id === "scheduled-jobs") return hasScheduledJobs;
         if (section.id === "updates") return hasUpdates;
         return true;
       }),
-    [hasScreens, hasCalendarSync, hasBackups, hasScheduledJobs, hasUpdates],
+    [hasScreens, hasAssistants, hasCalendarSync, hasBackups, hasScheduledJobs, hasUpdates],
   );
 
   return (
@@ -466,6 +470,8 @@ export function SettingsForm({
       </SettingsSection>
 
       {screensSection}
+
+      {assistantsSection}
 
       <SettingsSection id="navigation" title="Navigation layout">
         <p className="text-sm text-muted-foreground">

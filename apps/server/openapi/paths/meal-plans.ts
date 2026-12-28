@@ -83,7 +83,7 @@ export function registerMealPlanPaths(registry: OpenAPIRegistry) {
       201: jsonResponse(Schemas.MealPlanEntry, "Created entry"),
       400: commonErrors[400],
       401: commonErrors[401],
-      404: jsonResponse(z.null(), "Meal plan not found"),
+      404: jsonResponse(z.null(), "Meal plan, recipe or leftovers source not found"),
     },
   });
 

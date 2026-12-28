@@ -1,4 +1,4 @@
-import { inArray } from "drizzle-orm";
+import { asc, inArray, like, sql } from "drizzle-orm";
 import type { CatalogItem } from "@home-cms/shared";
 import { db } from "@/lib/db/client";
 import { ingredientCatalog } from "@/lib/db/schema";
@@ -60,4 +60,18 @@ export async function findCatalogMatch(
     .where(inArray(ingredientCatalog.nameNormalized, variants));
   rows.sort((a, b) => variants.indexOf(a.nameNormalized) - variants.indexOf(b.nameNormalized));
   return rows[0] ? toCatalogItem(rows[0]) : null;
+}
+
+/** Catalog items that share the name's last word ("large shrimp": "Shrimp"), for a person or an assistant to pick from. */
+export async function suggestCatalogItems(name: string, limit = 5): Promise<{ id: string; name: string }[]> {
+  const words = normalizeForCatalogLookup(name).split(" ");
+  const last = words.at(-1)?.replace(/[%_]/g, "");
+  if (!last || last.length < 3) return [];
+  const stem = last.length > 4 ? last.replace(/(es|s)$/, "") : last;
+  return db
+    .select({ id: ingredientCatalog.id, name: ingredientCatalog.name })
+    .from(ingredientCatalog)
+    .where(like(ingredientCatalog.nameNormalized, `%${stem}%`))
+    .orderBy(asc(sql`length(${ingredientCatalog.nameNormalized})`))
+    .limit(limit);
 }

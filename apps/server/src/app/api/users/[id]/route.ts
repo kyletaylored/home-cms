@@ -2,8 +2,9 @@ import { type NextRequest } from "next/server";
 import { eq, ne, and, sql } from "drizzle-orm";
 import { AdminUpdateUserSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
-import { requireRole } from "@/lib/auth/rbac";
+import { requireRole, roleCovers } from "@/lib/auth/rbac";
 import { hashPassword } from "@/lib/auth/password";
+import { revokeConnectionsOfMember } from "@/lib/mcp/connections";
 import { endAllSessions } from "@/lib/auth/jwt";
 import { db } from "@/lib/db/client";
 import { users, familyMembers } from "@/lib/db/schema";
@@ -49,6 +50,14 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   // Like a reset by email, a new password signs the person out everywhere. Not the admin doing it to themselves here.
   if (password && params.id !== authResult.user.id) await endAllSessions(params.id);
 
+  const roleLowered = parsed.data.role && !roleCovers({ role: parsed.data.role }, existing.role);
+  if (password || roleLowered) {
+    // A new password is for a login that may be in the wrong hands, and so may the secrets of their assistants be. With
+    // a lower role, only the ones they connected for others: they may no longer have those people's rights.
+    const member = await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, params.id) });
+    if (member) revokeConnectionsOfMember(member.id, password ? "all" : "made-for-others");
+  }
+
   const updated = await db.query.users.findFirst({ where: eq(users.id, params.id) });
   const { passwordHash: _passwordHash, googleRefreshToken: _googleRefreshToken, ...safeUser } = updated!;
   return ok(safeUser);
@@ -75,7 +84,17 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
   // added via a later ALTER TABLE migration (SQLite limitation) — null it out
   // explicitly rather than relying on an ON DELETE SET NULL that isn't
   // actually in effect at the DB level, or this delete throws a raw FK error.
-  await db.update(familyMembers).set({ userId: null }).where(eq(familyMembers.userId, params.id));
-  await db.delete(users).where(eq(users.id, params.id));
+  db.transaction((tx) => {
+    // An assistant has the rights of its member's login, so it goes with the login, and so do the ones this person made
+    // for others: they were shown those secrets too.
+    const members = tx
+      .select({ id: familyMembers.id })
+      .from(familyMembers)
+      .where(eq(familyMembers.userId, params.id))
+      .all();
+    for (const member of members) revokeConnectionsOfMember(member.id, "all", tx);
+    tx.update(familyMembers).set({ userId: null }).where(eq(familyMembers.userId, params.id)).run();
+    tx.delete(users).where(eq(users.id, params.id)).run();
+  });
   return ok({});
 }

@@ -111,4 +111,14 @@ export const TOUR: TourStep[] = [
     doc: "features/kitchen-screen/",
     width: 768,
   },
+  {
+    id: "assistants",
+    label: "AI assistants",
+    title: "Ask an assistant to help",
+    text: "Connect Claude to add to a list or plan dinner for you. You choose what it can see and change, and each change is written down. It works from a computer on your home network.",
+    look: ["What this assistant can see and change", "Every change it made, with the time"],
+    screen: "assistants",
+    alt: "The AI assistants part of Settings, with one connected assistant and a list of the changes it made to a birthday party list.",
+    doc: "features/ai-assistants/",
+  },
 ];
