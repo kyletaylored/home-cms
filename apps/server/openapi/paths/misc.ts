@@ -108,7 +108,8 @@ export function registerMiscPaths(registry: OpenAPIRegistry) {
     summary: "Household details every signed-in person's app needs",
     description:
       "Any signed-in person, whatever their role. Work out \"today\" and the current week in `timeZone`, not in " +
-      "UTC or the device's own zone. `UTC` when no zone is saved.",
+      "UTC or the device's own zone. `UTC` when no zone is saved. " +
+      "`currency` is the ISO 4217 code for every amount of money, `USD` when none is saved.",
     security: bearerAuth,
     responses: {
       200: jsonResponse(HouseholdSchema, "Household details"),

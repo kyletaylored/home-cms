@@ -16,6 +16,8 @@ import { EmptyState } from "@/components/empty-state";
 import { PinPad } from "@/components/pin-pad";
 import { MemberBalanceCard } from "@/components/member-balance-card";
 import { MemberDot } from "@/components/member-dot";
+import { currencySymbol, formatCents } from "@/lib/format-currency";
+import { useUnits } from "@/lib/units/units-context";
 import { cn } from "@/lib/utils";
 import { DEFAULT_MEMBER_COLOR, type MemberBalance } from "@home-cms/shared";
 import { useReliableRefresh } from "@/lib/use-reliable-refresh";
@@ -55,8 +57,8 @@ function formatDay(day: string): string {
   return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 }
 
-function formatAmount(entry: HistoryEntry): string {
-  const value = entry.currency === "points" ? `${Math.abs(entry.amount)} pts` : `$${(Math.abs(entry.amount) / 100).toFixed(2)}`;
+function formatAmount(entry: HistoryEntry, currency: string): string {
+  const value = entry.currency === "points" ? `${Math.abs(entry.amount)} pts` : formatCents(Math.abs(entry.amount), currency);
   return entry.amount < 0 ? `-${value}` : `+${value}`;
 }
 
@@ -73,6 +75,7 @@ export function FamilyBalancesSection({
   nextRewardCost: number | null;
   history: HistoryEntry[];
 }) {
+  const { currency } = useUnits();
   const refresh = useReliableRefresh(balances);
   const { toast } = useToast();
   const [payoutMemberId, setPayoutMemberId] = useState<string | null>(null);
@@ -133,7 +136,7 @@ export function FamilyBalancesSection({
                 isKid={member.isKid === 1}
                 avatarColor={member.avatarColor}
                 points={balance.points}
-                cash={`$${(balance.currencyCents / 100).toFixed(2)}`}
+                cash={formatCents(balance.currencyCents, currency)}
                 nextRewardCost={nextRewardCost}
               >
                 {canManage && member.isKid === 1 && (
@@ -196,7 +199,7 @@ export function FamilyBalancesSection({
                           entry.amount < 0 ? "text-destructive" : "text-primary",
                         )}
                       >
-                        {formatAmount(entry)}
+                        {formatAmount(entry, currency)}
                       </span>
                     </div>
                   );
@@ -214,7 +217,7 @@ export function FamilyBalancesSection({
           </DialogHeader>
           <div className="space-y-3">
             <label className="block text-sm">
-              Amount paid ($)
+              Amount paid ({currencySymbol(currency)})
               <Input
                 type="number"
                 min={0}
