@@ -226,6 +226,8 @@ pnpm turbo build
   packageExtensionsChecksum pnpm-lock.yaml`) before assuming something else broke — and note the
   Dockerfile pins pnpm via corepack (`packageManager` field) specifically because a newer pnpm
   major silently stops reading this setting from `package.json` (moved to `pnpm-workspace.yaml`).
+  The root `package.json` also lists `react` 18.2.0 on purpose: `expo-router` and many other Expo packages
+  import React without declaring it, so without that entry each install could hand them either version.
 
 ## Available specialist agents
 
