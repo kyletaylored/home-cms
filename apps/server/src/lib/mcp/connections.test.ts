@@ -52,6 +52,12 @@ async function connect(memberId: string, permissions: AssistantPermission[] = ["
   return createConnection({ name: "Laptop", memberId, permissions, createdByMemberId: null });
 }
 
+/** The login goes first, then the member. */
+async function removeFromFamily({ userId, memberId }: Person) {
+  await deleteUserRoute(request(`/api/users/${userId}`, admin, "DELETE"), withId(userId));
+  return deleteMemberRoute(request(`/api/family-members/${memberId}`, admin, "DELETE"), withId(memberId));
+}
+
 let admin: Person;
 let manager: Person;
 let member: Person;
@@ -200,10 +206,7 @@ describe("the assistants someone connected for others", () => {
 
   it("end when that person is removed from the family", async () => {
     const { others } = await madeByManager();
-    await deleteMemberRoute(
-      request(`/api/family-members/${manager.memberId}`, admin, "DELETE"),
-      withId(manager.memberId),
-    );
+    expect((await removeFromFamily(manager)).status).toBe(200);
     expect(await authenticateConnection(others)).toBeNull();
   });
 
@@ -266,11 +269,7 @@ describe("the activity log", () => {
     const { connection, secret } = await connect(member.memberId);
     await recordAssistantAction((await authenticateConnection(secret))!, "add_task", 'Added the task "Bins"');
 
-    const res = await deleteMemberRoute(
-      request(`/api/family-members/${member.memberId}`, admin, "DELETE"),
-      withId(member.memberId),
-    );
-    expect(res.status).toBe(200);
+    expect((await removeFromFamily(member)).status).toBe(200);
     expect(await db.select().from(mcpConnections).where(eq(mcpConnections.id, connection.id))).toEqual([]);
     expect(await authenticateConnection(secret)).toBeNull();
 
