@@ -46,6 +46,13 @@ function unauthenticatedPath<M extends Method>(_method: M, path: PathFor<M>): st
   return apiPath(path);
 }
 
+let onSignedOut: (() => void) | null = null;
+
+/** Called when the server no longer accepts this device's session, for example after an admin signed it out. */
+export function whenSignedOut(handler: () => void) {
+  onSignedOut = handler;
+}
+
 let refreshing: Promise<boolean> | null = null;
 
 /**
@@ -80,6 +87,11 @@ async function requestTokens(expired: string | null): Promise<boolean> {
       signal: controller.signal,
     });
     if (res.status >= 500) throw new ApiOfflineError();
+    if (res.status === 401 && (await SecureStore.getItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN)) === refreshToken) {
+      await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
+      await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
+      onSignedOut?.();
+    }
     if (!res.ok) return false;
 
     const json: ApiEnvelope<ApiData<"post", "/auth/refresh">> = await res.json();

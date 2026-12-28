@@ -5,6 +5,7 @@ import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole, roleCovers } from "@/lib/auth/rbac";
 import { hashPassword } from "@/lib/auth/password";
 import { revokeConnectionsOfMember } from "@/lib/mcp/connections";
+import { endAllSessions } from "@/lib/auth/jwt";
 import { db } from "@/lib/db/client";
 import { users, familyMembers } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
@@ -46,6 +47,8 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   if (password) updates.passwordHash = await hashPassword(password);
 
   await db.update(users).set(updates).where(eq(users.id, params.id));
+  // Like a reset by email, a new password signs the person out everywhere. Not the admin doing it to themselves here.
+  if (password && params.id !== authResult.user.id) await endAllSessions(params.id);
 
   const roleLowered = parsed.data.role && !roleCovers({ role: parsed.data.role }, existing.role);
   if (password || roleLowered) {

@@ -1,5 +1,12 @@
 import * as SecureStore from "expo-secure-store";
-import { apiClient, checkServerHealth, loginToServer, ApiOfflineError, SECURE_STORE_KEYS } from "../client";
+import {
+  apiClient,
+  checkServerHealth,
+  loginToServer,
+  whenSignedOut,
+  ApiOfflineError,
+  SECURE_STORE_KEYS,
+} from "../client";
 
 jest.mock("expo-secure-store", () => ({
   getItemAsync: jest.fn(),
@@ -188,6 +195,16 @@ describe("apiClient", () => {
       stored.ACCESS_TOKEN = "expired again";
       expect((await apiClient.get("/recipes")).data).toBe("http://home/api/recipes");
       expect(refreshes()).toBe(2);
+    });
+
+    it("signs the device out when the server ended its session, and keeps the server's address", async () => {
+      (SecureStore.deleteItemAsync as jest.Mock).mockImplementation(async (key: string) => void delete stored[key]);
+      const signedOut = jest.fn();
+      whenSignedOut(signedOut);
+      stored.REFRESH_TOKEN = "ended";
+      expect((await apiClient.get("/recipes")).error?.code).toBe("UNAUTHORIZED");
+      expect(signedOut).toHaveBeenCalledTimes(1);
+      expect(Object.keys(stored)).toEqual(["SERVER_URL"]);
     });
 
     it("counts as offline, not signed out, when the connection drops during the refresh", async () => {

@@ -140,9 +140,16 @@ export function ListFormDialog({
   );
 }
 
-export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
+export function ListsView({
+  lists: serverLists,
+  childMemberId = null,
+}: {
+  lists: ListWithItems[];
+  /** Set for a child's login, which can also add items and remove its own. */
+  childMemberId?: string | null;
+}) {
   const { toast } = useToast();
-  // A kitchen screen can tick items, not change the lists.
+  // A kitchen screen or a child can tick items, not change the lists.
   const isScreen = useIsPairedScreen();
   // A local copy updated from each mutation's API response, so the page repaints without router.refresh()
   // (which under load sometimes fetched the new payload but didn't re-render: QA finding 20). Not calling
@@ -318,7 +325,9 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
           variant="first-use"
           title="No lists yet"
           description={
-            isScreen
+            childMemberId !== null
+              ? "Ask a parent to make one"
+              : isScreen
               ? "Lists made on another device show up here"
               : "Add a pack to start with a ready-made set, or create a list"
           }
@@ -380,7 +389,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                       <span className={`flex-1 text-sm ${item.checked ? "text-muted-foreground line-through" : ""}`}>
                         {item.label}
                       </span>
-                      {!isScreen && (
+                      {(!isScreen || (childMemberId !== null && item.addedByMemberId === childMemberId)) && (
                       <button
                         type="button"
                         onClick={() => removeItem(list.id, item.id)}
@@ -394,7 +403,7 @@ export function ListsView({ lists: serverLists }: { lists: ListWithItems[] }) {
                   ))}
                   {sortedItems.length === 0 && <li className="text-xs text-muted-foreground">No items yet</li>}
                 </ul>
-                {!isScreen && (
+                {(!isScreen || childMemberId !== null) && (
                 <div className="flex gap-2">
                   <Input
                     placeholder="Add item"
