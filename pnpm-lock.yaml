@@ -13,6 +13,9 @@ importers:
       prettier:
         specifier: ^3.10.3
         version: 3.10.3
+      react:
+        specifier: 18.2.0
+        version: 18.2.0
       turbo:
         specifier: ^2.11.17
         version: 2.11.17

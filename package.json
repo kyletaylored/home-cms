@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "prettier": "^3.10.3",
+    "react": "18.2.0",
     "turbo": "^2.11.17",
     "typescript": "5.9.3"
   },
