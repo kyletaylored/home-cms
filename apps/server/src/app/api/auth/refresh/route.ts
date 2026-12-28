@@ -1,6 +1,6 @@
 import { type NextRequest } from "next/server";
 import { z } from "zod";
-import { rotateRefreshToken } from "@/lib/auth/jwt";
+import { APP_ROTATION_GRACE_MS, rotateRefreshTokenOnce } from "@/lib/auth/jwt";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
   }
 
-  const result = await rotateRefreshToken(parsed.data.refreshToken);
+  const result = await rotateRefreshTokenOnce(parsed.data.refreshToken, APP_ROTATION_GRACE_MS);
   if (!result) {
     return err(ErrorCodes.UNAUTHORIZED, "Invalid or expired refresh token", 401);
   }

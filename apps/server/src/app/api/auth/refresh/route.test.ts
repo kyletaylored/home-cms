@@ -5,7 +5,8 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { users, refreshTokens } from "@/lib/db/schema";
 import { hashPassword } from "@/lib/auth/password";
-import { storeRefreshToken, verifyAccessToken } from "@/lib/auth/jwt";
+import { invalidateRefreshToken, storeRefreshToken, verifyAccessToken } from "@/lib/auth/jwt";
+import { POST as LOGOUT } from "../logout/route";
 import { POST } from "./route";
 
 async function createUser() {
@@ -53,20 +54,51 @@ describe("POST /api/auth/refresh", () => {
     expect((await verifyAccessToken(body.data.accessToken))?.userId).toBe(userId);
   });
 
-  it("rotates: the old refresh token is removed and can no longer be used (reuse rejected)", async () => {
-    const userId = await createUser();
+  it("answers a repeat within a minute with the same tokens, and refuses the old one after that", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const userId = await createUser();
+      const token = randomUUID().replace(/-/g, "");
+      await storeRefreshToken(token, userId, "7d");
+
+      const first = await (await POST(refreshReq({ refreshToken: token }))).json();
+      expect(await db.select().from(refreshTokens).where(eq(refreshTokens.token, token))).toHaveLength(0);
+
+      vi.advanceTimersByTime(59_000);
+      const repeat = await (await POST(refreshReq({ refreshToken: token }))).json();
+      expect(repeat.data).toEqual(first.data);
+      expect(await db.select().from(refreshTokens).where(eq(refreshTokens.userId, userId))).toHaveLength(1);
+
+      vi.advanceTimersByTime(2_000);
+      const late = await POST(refreshReq({ refreshToken: token }));
+      expect(late.status).toBe(401);
+      expect((await late.json()).error.code).toBe("UNAUTHORIZED");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("refuses a repeat when the new session has been used or ended since", async () => {
+    for (const end of [
+      (next: string) => POST(refreshReq({ refreshToken: next })),
+      (next: string) => invalidateRefreshToken(next),
+    ]) {
+      const token = randomUUID().replace(/-/g, "");
+      await storeRefreshToken(token, await createUser(), "7d");
+      const first = await (await POST(refreshReq({ refreshToken: token }))).json();
+      await end(first.data.refreshToken);
+      expect((await POST(refreshReq({ refreshToken: token }))).status).toBe(401);
+    }
+  });
+
+  it("signing out with the old token ends the new session too", async () => {
     const token = randomUUID().replace(/-/g, "");
-    await storeRefreshToken(token, userId, "7d");
-
-    const first = await POST(refreshReq({ refreshToken: token }));
-    expect(first.status).toBe(200);
-
-    const reuse = await POST(refreshReq({ refreshToken: token }));
-    expect(reuse.status).toBe(401);
-    expect((await reuse.json()).error.code).toBe("UNAUTHORIZED");
-
-    const rows = await db.select().from(refreshTokens).where(eq(refreshTokens.token, token));
-    expect(rows).toHaveLength(0);
+    await storeRefreshToken(token, await createUser(), "7d");
+    const first = await (await POST(refreshReq({ refreshToken: token }))).json();
+    expect((await LOGOUT(refreshReq({ refreshToken: token }))).status).toBe(200);
+    for (const refreshToken of [token, first.data.refreshToken]) {
+      expect((await POST(refreshReq({ refreshToken }))).status).toBe(401);
+    }
   });
 
   it("the rotated refresh token works exactly once more in a chain", async () => {

@@ -60,6 +60,15 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
   });
   if (!existing) return err(ErrorCodes.NOT_FOUND, "Family member not found", 404);
 
+  // Otherwise the login stays behind with nobody attached to it. Deleting a login is up to an admin.
+  if (existing.userId) {
+    return err(
+      ErrorCodes.CONFLICT,
+      `${existing.name} has a login. An admin has to delete it first, under Settings → Manage users.`,
+      409,
+    );
+  }
+
   // recipes.created_by_member_id and meal_ratings.rated_by_member_id lost
   // their FK action when added via a later ALTER TABLE migration (SQLite
   // limitation, same as family_members.user_id) — null them out explicitly

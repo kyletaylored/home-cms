@@ -76,7 +76,8 @@ export function registerFamilyMemberPaths(registry: OpenAPIRegistry) {
     description:
       "recipes.createdByMemberId and mealRatings.ratedByMemberId referencing this member are " +
       "nulled out first (that content is kept, just unattributed) since those FKs lost their " +
-      "ON DELETE action via a later ALTER TABLE migration. Any uploaded member avatar file on disk is also removed.",
+      "ON DELETE action via a later ALTER TABLE migration. Any uploaded member avatar file on disk is also removed. " +
+      "Someone who has a login can't be removed until an admin deletes the login (DELETE /users/{id}).",
     security: bearerAuth,
     request: { params: z.object({ id: z.string() }) },
     responses: {
@@ -84,6 +85,7 @@ export function registerFamilyMemberPaths(registry: OpenAPIRegistry) {
       401: commonErrors[401],
       403: commonErrors[403],
       404: notFound,
+      409: jsonResponse(z.null(), "This family member has a login"),
     },
   });
 
