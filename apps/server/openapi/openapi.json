@@ -7368,7 +7368,7 @@
           "Auth"
         ],
         "summary": "Exchange a refresh token for a new access + refresh token pair",
-        "description": "Rotates the refresh token — the old one is invalidated on use.",
+        "description": "Rotates the refresh token: the old one is invalidated on use. Sent again within a minute, it returns the same new pair, in case the first answer was lost, unless that pair has been used or ended since.",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -9642,7 +9642,7 @@
           "Family Members"
         ],
         "summary": "Delete a family member (family_manager or admin only)",
-        "description": "recipes.createdByMemberId and mealRatings.ratedByMemberId referencing this member are nulled out first (that content is kept, just unattributed) since those FKs lost their ON DELETE action via a later ALTER TABLE migration. Any uploaded member avatar file on disk is also removed.",
+        "description": "recipes.createdByMemberId and mealRatings.ratedByMemberId referencing this member are nulled out first (that content is kept, just unattributed) since those FKs lost their ON DELETE action via a later ALTER TABLE migration. Any uploaded member avatar file on disk is also removed. Someone who has a login can't be removed until an admin deletes the login (DELETE /users/{id}).",
         "security": [
           {
             "bearerAuth": []
@@ -9784,6 +9784,44 @@
                         "code": {
                           "type": "string",
                           "example": "NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This family member has a login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
                         },
                         "message": {
                           "type": "string"

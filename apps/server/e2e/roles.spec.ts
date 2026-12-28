@@ -55,17 +55,17 @@ async function createHouseholdMember(request: APIRequestContext, admin: Tokens):
 }
 
 async function removeUser(request: APIRequestContext, admin: Tokens, id: string) {
-  // POST /api/users also creates a family member for the new login. DELETE /api/users only unlinks it, so remove
-  // that row first, then the user.
+  // POST /api/users also creates a family member for the new login. DELETE /api/users only unlinks it, and
+  // someone who has a login can't be removed, so delete the user first, then that row.
   const list = await request.get("/api/users", { headers: bearer(admin) });
   const rows = ((await list.json()) as { data: { id: string; familyMember: { id: string } | null }[] }).data;
   const memberId = rows.find((row) => row.id === id)?.familyMember?.id;
+  const removed = await request.delete(`/api/users/${id}`, { headers: bearer(admin) });
+  expect(removed.status(), "admin removes the test user").toBe(200);
   if (memberId) {
     const removedMember = await request.delete(`/api/family-members/${memberId}`, { headers: bearer(admin) });
     expect(removedMember.status(), "admin removes the test family member").toBe(200);
   }
-  const removed = await request.delete(`/api/users/${id}`, { headers: bearer(admin) });
-  expect(removed.status(), "admin removes the test user").toBe(200);
 }
 
 /** Creates a household_member, runs `fn`, and always removes the user afterwards. */

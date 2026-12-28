@@ -1,6 +1,6 @@
 import { type NextRequest } from "next/server";
 import { z } from "zod";
-import { invalidateRefreshToken } from "@/lib/auth/jwt";
+import { endSession } from "@/lib/auth/jwt";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -13,6 +13,6 @@ export async function POST(request: NextRequest) {
     return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
   }
 
-  await invalidateRefreshToken(parsed.data.refreshToken);
+  await endSession(parsed.data.refreshToken);
   return ok({});
 }

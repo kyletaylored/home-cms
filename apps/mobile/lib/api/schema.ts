@@ -378,7 +378,7 @@ export interface paths {
         put?: never;
         /**
          * Exchange a refresh token for a new access + refresh token pair
-         * @description Rotates the refresh token — the old one is invalidated on use.
+         * @description Rotates the refresh token: the old one is invalidated on use. Sent again within a minute, it returns the same new pair, in case the first answer was lost, unless that pair has been used or ended since.
          */
         post: {
             parameters: {
@@ -1414,7 +1414,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a family member (family_manager or admin only)
-         * @description recipes.createdByMemberId and mealRatings.ratedByMemberId referencing this member are nulled out first (that content is kept, just unattributed) since those FKs lost their ON DELETE action via a later ALTER TABLE migration. Any uploaded member avatar file on disk is also removed.
+         * @description recipes.createdByMemberId and mealRatings.ratedByMemberId referencing this member are nulled out first (that content is kept, just unattributed) since those FKs lost their ON DELETE action via a later ALTER TABLE migration. Any uploaded member avatar file on disk is also removed. Someone who has a login can't be removed until an admin deletes the login (DELETE /users/{id}).
          */
         delete: {
             parameters: {
@@ -1488,6 +1488,22 @@ export interface paths {
                                 code: string;
                                 message: string;
                             };
+                        };
+                    };
+                };
+                /** @description This family member has a login */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
                         };
                     };
                 };

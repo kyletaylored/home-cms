@@ -2,7 +2,7 @@ import { type NextRequest } from "next/server";
 import { PairDeviceSchema } from "@home-cms/shared";
 import { cookieOptions } from "@/lib/auth/cookie-secure";
 import { DEVICE_COOKIE_MAX_AGE_SECONDS, DEVICE_COOKIE_NAME, pairDevice } from "@/lib/auth/devices";
-import { invalidateRefreshToken } from "@/lib/auth/jwt";
+import { endSession } from "@/lib/auth/jwt";
 import { pairLockedFor, recordWrongPairCode } from "@/lib/auth/pair-limit";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
   // Whoever was signed in on this tablet is signed out of it. A login wins over the screen's cookie, so leaving it
   // would keep that person's access on the kitchen wall.
   const refreshToken = request.cookies.get("refreshToken")?.value;
-  if (refreshToken) await invalidateRefreshToken(refreshToken);
+  if (refreshToken) await endSession(refreshToken);
   response.cookies.delete("accessToken");
   response.cookies.delete("refreshToken");
   return response;

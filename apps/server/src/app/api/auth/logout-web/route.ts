@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { invalidateRefreshToken } from "@/lib/auth/jwt";
+import { endSession } from "@/lib/auth/jwt";
 import { ok } from "@/lib/api/response";
 
 // Cookie-based logout for the web app (distinct from /api/auth/logout, which
@@ -7,7 +7,7 @@ import { ok } from "@/lib/api/response";
 export async function POST() {
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get("refreshToken")?.value;
-  if (refreshToken) await invalidateRefreshToken(refreshToken);
+  if (refreshToken) await endSession(refreshToken);
 
   cookieStore.delete("accessToken");
   cookieStore.delete("refreshToken");
