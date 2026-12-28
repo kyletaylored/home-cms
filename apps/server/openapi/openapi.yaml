@@ -63,6 +63,7 @@ components:
             - admin
             - family_manager
             - household_member
+            - child
         password:
           type: string
           minLength: 8
@@ -1665,6 +1666,7 @@ components:
             - admin
             - family_manager
             - household_member
+            - child
         email:
           type:
             - string
@@ -5127,6 +5129,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
         "409":
           description: The request conflicts with existing state
           content:
@@ -5676,6 +5701,7 @@ paths:
                     - admin
                     - family_manager
                     - household_member
+                    - child
                 email:
                   type:
                     - string
@@ -5838,7 +5864,8 @@ paths:
       tags:
         - Users
       summary: Update another user's account (admin only)
-      description: Refuses to demote the last remaining admin.
+      description: Refuses to demote the last remaining admin. A new password for
+        someone else signs them out everywhere.
       security:
         - bearerAuth: []
       parameters:
@@ -5869,6 +5896,7 @@ paths:
                     - admin
                     - family_manager
                     - household_member
+                    - child
                 password:
                   type: string
                   minLength: 8
@@ -6143,6 +6171,117 @@ paths:
                       code:
                         type: string
                         example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /users/{id}/sign-out:
+    post:
+      tags:
+        - Users
+      summary: Sign a user out everywhere (admin only)
+      description: Ends every session, for example when a device is lost. An access
+        token already issued works until it expires.
+      security:
+        - bearerAuth: []
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Signed out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties: {}
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "404":
+          description: No resource exists with the given id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:
@@ -6971,6 +7110,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
     post:
       tags:
         - Family Members
@@ -7611,7 +7773,8 @@ paths:
       summary: Get a family member's computed reward balance
       description: Points and currency balances are never stored — computed live as
         the sum of chore-completion reward amounts plus bank transactions
-        (redemptions/payouts/corrections) for the member.
+        (redemptions/payouts/corrections) for the member. A child's login can
+        only read their own.
       security:
         - bearerAuth: []
       parameters:
@@ -7661,6 +7824,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -9625,6 +9811,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
     post:
       tags:
         - Recipes
@@ -9769,6 +9978,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
         "404":
           description: No resource exists with the given id
           content:
@@ -9853,6 +10085,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
   /catalog:
     get:
       tags:
@@ -9929,6 +10184,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -10190,10 +10468,10 @@ paths:
       tags:
         - Kids Picks
       summary: Submit a kid's recipe pick for a week
-      description: "Any authenticated household member can submit — no role
-        restriction (kids mode typically drives this). Idempotent on (recipeId,
-        memberId, weekStart): a duplicate call returns the existing pick with
-        200 rather than creating a second row."
+      description: "Any grown-up's login can submit for anyone (kids mode typically
+        drives this), a child's login only for themselves. Idempotent on
+        (recipeId, memberId, weekStart): a duplicate call returns the existing
+        pick with 200 rather than creating a second row."
       security:
         - bearerAuth: []
       requestBody:
@@ -10339,12 +10617,35 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
   /kids-picks/{id}:
     delete:
       tags:
         - Kids Picks
       summary: Remove a kid's pick
-      description: Any authenticated household member can delete — no role restriction.
+      description: Any grown-up's login can remove any pick, a child's login only their own.
       security:
         - bearerAuth: []
       parameters:
@@ -10395,6 +10696,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -10529,6 +10853,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
   /meal-plans/{planId}:
     patch:
       tags:
@@ -10618,6 +10965,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -10736,6 +11106,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -10868,6 +11261,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
         "404":
           description: Entry not found
           content:
@@ -10955,6 +11371,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -11207,6 +11646,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
         "404":
           description: No resource exists with the given id
           content:
@@ -11329,6 +11791,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
   /shopping-list/checks:
     put:
       tags:
@@ -11412,6 +11897,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -11504,6 +12012,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -11720,6 +12251,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -12089,6 +12643,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -12575,7 +13152,10 @@ paths:
         NOT a bank_transactions entry; earned rewards accrue as a computed
         balance (see GET /family-members/{id}/balance) rather than being posted
         as a transaction. A completion from a paired kitchen screen is recorded
-        for `memberId`, like any other.
+        for `memberId`, like any other. A screen or a child's login can only
+        complete a chore that is that member's or anyone's, due today and not
+        done yet. For a child, `memberId` has to be their own, and `completedOn`
+        is ignored.
       security:
         - bearerAuth: []
         - screenCookie: []
@@ -12664,6 +13244,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -13282,6 +13885,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
         "404":
           description: No resource exists with the given id
           content:
@@ -13853,6 +14479,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
     post:
       tags:
         - Calendar Events
@@ -13960,6 +14609,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
   /calendar-events/{id}:
     get:
       tags:
@@ -14014,6 +14686,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -14154,6 +14849,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
         "404":
           description: No resource exists with the given id
           content:
@@ -14236,6 +14954,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -14477,6 +15218,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
   /calendar/sync-status:
     get:
       tags:
@@ -14531,6 +15295,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -14847,6 +15634,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
     put:
       tags:
         - Calendar
@@ -14951,6 +15761,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
         "404":
           description: NOT_FOUND — no family member profile linked to this account
           content:
@@ -15026,6 +15859,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -15131,6 +15987,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
   /tasks/{id}:
     get:
       tags:
@@ -15185,6 +16064,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -15431,6 +16333,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -15772,6 +16697,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
         "422":
           description: Gemini responded, but its output wasn't valid JSON or didn't match
             the expected recipe shape (AI_PARSE_FAILED) — `data.raw` carries
@@ -15905,6 +16853,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
         "422":
           description: Gemini responded, but its output wasn't valid JSON or didn't match
             the expected event shape (AI_PARSE_FAILED)
@@ -16017,6 +16988,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -16184,6 +17178,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -16368,6 +17385,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
         "404":
           description: No resource exists with the given id
           content:
@@ -16446,6 +17486,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -16618,7 +17681,7 @@ paths:
       tags:
         - Lists
       summary: Update a list item (label, checked, sortOrder)
-      description: A kitchen screen can only send `checked`.
+      description: A kitchen screen or a child's login can only send `checked`.
       security:
         - bearerAuth: []
         - screenCookie: []
@@ -16762,6 +17825,7 @@ paths:
       tags:
         - Lists
       summary: Delete a list item
+      description: A child's login can only delete items they added.
       security:
         - bearerAuth: []
       parameters:
@@ -16817,6 +17881,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -16951,6 +18038,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
     delete:
       tags:
         - Profile
@@ -16999,6 +18109,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -17979,6 +19112,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
     put:
       tags:
         - Settings
@@ -18325,6 +19481,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
     put:
       tags:
         - Settings
@@ -18404,6 +19583,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -19751,6 +20953,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
   /dashboard/weather:
     get:
       tags:
@@ -19818,6 +21043,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -19941,6 +21189,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:
@@ -20098,6 +21369,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
         "404":
           description: No resource exists with the given id
           content:
@@ -20235,6 +21529,29 @@ paths:
                 required:
                   - data
                   - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
         "404":
           description: No resource exists with the given id
           content:
@@ -20317,6 +21634,29 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
                       message:
                         type: string
                     required:

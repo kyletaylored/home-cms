@@ -25,6 +25,7 @@ export function FamilyBalancesWidget({
         <div className="flex flex-wrap gap-4">
           {members.map((member) => {
             const balance = balances.find((b) => b.memberId === member.id);
+            if (!balance) return null; // a child is only sent their own
             return (
               <div key={member.id} className="flex items-center gap-2">
                 <span
@@ -36,7 +37,7 @@ export function FamilyBalancesWidget({
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{member.name}</p>
                   <p className="text-xs tabular-nums text-muted-foreground">
-                    {formatPoints(balance?.points ?? 0)} pts · {formatCents(balance?.currencyCents ?? 0, currency)}
+                    {formatPoints(balance.points)} pts · {formatCents(balance.currencyCents, currency)}
                   </p>
                 </div>
               </div>

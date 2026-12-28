@@ -3,6 +3,8 @@ import { BackHandler, Text } from "react-native";
 import { act, fireEvent, renderRouter, screen, type RenderResult } from "expo-router/testing-library";
 import { router, SplashScreen } from "expo-router";
 import { apiClient, loginToServer } from "@/lib/api/client";
+import { useChildLogin } from "@/lib/hooks/use-child-login";
+import { useKidSession } from "@/lib/hooks/use-kid-session";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 import { useSignedIn } from "@/lib/hooks/use-signed-in";
 import RootLayout from "../../app/_layout";
@@ -15,6 +17,17 @@ import SettingsScreen from "../../app/(tabs)/settings/index";
 import StartScreen from "../../app/index";
 
 const mockStored = new Map<string, string>();
+let mockRole: string | null = "admin"; // null: the server can't be reached
+const mockGet = async (path: string) => {
+  if (path === "/auth/me") {
+    if (!mockRole) throw new Error("offline");
+    return { data: { id: "user-1", role: mockRole }, error: null };
+  }
+  if (path === "/family-members" && mockRole === "child") {
+    return { data: [{ id: "other", name: "Sam", userId: null }, { id: "robin", name: "Robin", userId: "user-1" }], error: null };
+  }
+  return { data: null, error: null };
+};
 jest.mock("expo-secure-store", () => ({
   getItemAsync: jest.fn(async (key: string) => mockStored.get(key) ?? null),
   setItemAsync: jest.fn(async (key: string, value: string) => void mockStored.set(key, value)),
@@ -22,7 +35,8 @@ jest.mock("expo-secure-store", () => ({
 }));
 jest.mock("@/lib/api/client", () => ({
   SECURE_STORE_KEYS: { SERVER_URL: "SERVER_URL", ACCESS_TOKEN: "ACCESS_TOKEN", REFRESH_TOKEN: "REFRESH_TOKEN" },
-  apiClient: { post: jest.fn(), get: jest.fn(async () => ({ data: null, error: null })) },
+  apiClient: { post: jest.fn(async () => ({ data: null, error: null })), get: jest.fn((path: string) => mockGet(path)) },
+  whenSignedOut: jest.fn(),
   checkServerHealth: jest.fn(async () => true),
   loginToServer: jest.fn(async (url: string, _user: string, password: string) => {
     if (password !== "right") return { success: false, error: "invalid_credentials" };
@@ -58,6 +72,8 @@ async function openApp(initialUrl = "/") {
   app?.unmount();
   useKidsMode.setState({ on: false });
   useSignedIn.setState({ signedIn: false });
+  useChildLogin.setState({ member: null });
+  useKidSession.setState({ memberId: null, memberName: null });
   app = renderRouter(
     {
       _layout: RootLayout,
@@ -72,7 +88,7 @@ async function openApp(initialUrl = "/") {
       "recipes/new": NewRecipeScreen,
       "recipes/generate": page("generate"),
       "kids/_layout": KidsLayout,
-      ...Object.fromEntries(["browse", "picks", "chores"].map((name) => [`kids/${name}`, page(`kids ${name}`)])),
+      ...Object.fromEntries(["browse", "picks", "chores", "lists"].map((name) => [`kids/${name}`, page(`kids ${name}`)])),
     },
     { initialUrl },
   ) as unknown as App;
@@ -161,6 +177,7 @@ const WAYS_IN: [string, () => Promise<void>][] = [
 ];
 
 beforeEach(() => {
+  mockRole = "admin";
   mockStored.clear();
   mockStored.set("SERVER_URL", "http://home").set("ACCESS_TOKEN", "token");
 });
@@ -401,5 +418,70 @@ describe("Kids Mode across restarts", () => {
     expect(screen.getByText("Enter parent PIN")).toBeTruthy();
     expect(app.getPathname()).toBe("/kids/browse");
     listen.mockRestore();
+  });
+});
+
+describe("a child's own login", () => {
+  const expectKid = () => {
+    expect(app.getPathname()).toBe("/kids/browse");
+    expect(useKidSession.getState()).toMatchObject({ memberId: "robin", memberName: "Robin" });
+  };
+
+  async function signInAsChild() {
+    mockStored.clear();
+    mockRole = "child";
+    await openApp();
+    await signIn("right");
+  }
+
+  it("opens Kids Mode as that child, and again after a restart without the server", async () => {
+    await signInAsChild();
+    expectKid();
+    expect(router.canGoBack()).toBe(false);
+    mockRole = null;
+    await openApp("/settings");
+    expectKid();
+  });
+
+  it("signs out, and doesn't open the main app, after the PIN", async () => {
+    await signInAsChild();
+    (apiClient.post as jest.Mock).mockResolvedValue({ data: { valid: true }, error: null });
+    await press(screen.getAllByLabelText("Sign out")[0]);
+    await enterPin();
+    expect(app.getPathname()).toBe("/connect");
+    expect(mockStored.size).toBe(0);
+    expect(screen.queryByText("Back to Kids Mode")).toBeNull();
+    mockRole = "admin";
+    await signIn("right");
+    await expectOut();
+    expect(useKidSession.getState().memberId).toBeNull();
+  });
+
+  it("follows a change of role at the next start", async () => {
+    await openApp();
+    mockRole = "child";
+    await openApp();
+    expectKid();
+    mockRole = "household_member";
+    await openApp();
+    expect(app.getPathname()).toBe("/planner");
+    expect(useKidsMode.getState().on).toBe(false);
+    expect(mockStored.has("CHILD_LOGIN")).toBe(false);
+  });
+
+  it("stays on the sign-in screen, in Kids Mode, when the server doesn't say whose login it is", async () => {
+    await openApp("/kids/browse");
+    await openPinSheet();
+    await press(screen.getByText("Sign in instead"));
+    mockRole = null;
+    await signIn("right");
+    expect(app.getPathname()).toBe("/connect");
+    expect(screen.getByText(/didn't say whose login/)).toBeTruthy();
+    expect(useKidsMode.getState().on).toBe(true);
+    // Nor does a restart open the app with the session nobody checked.
+    expect(mockStored.has("ACCESS_TOKEN")).toBe(false);
+    mockRole = "admin";
+    await openApp();
+    expect(app.getPathname()).toBe("/connect");
   });
 });

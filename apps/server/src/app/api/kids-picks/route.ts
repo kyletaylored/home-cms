@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { CreateKidsPickSchema } from "@home-cms/shared";
+import { childActsForOther } from "@/lib/auth/child-access";
 import { requireAuth } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { kidsPicks, familyMembers, recipes } from "@/lib/db/schema";
@@ -51,6 +52,10 @@ export async function POST(request: NextRequest) {
   const parsed = CreateKidsPickSchema.safeParse(body);
   if (!parsed.success) {
     return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+  }
+
+  if (await childActsForOther(authResult.user, parsed.data.memberId)) {
+    return err(ErrorCodes.FORBIDDEN, "You can only pick for yourself", 403);
   }
 
   const existing = await db

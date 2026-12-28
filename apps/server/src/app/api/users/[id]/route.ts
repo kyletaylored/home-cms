@@ -4,6 +4,7 @@ import { AdminUpdateUserSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { hashPassword } from "@/lib/auth/password";
+import { endAllSessions } from "@/lib/auth/jwt";
 import { db } from "@/lib/db/client";
 import { users, familyMembers } from "@/lib/db/schema";
 import { ok, err } from "@/lib/api/response";
@@ -45,6 +46,8 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   if (password) updates.passwordHash = await hashPassword(password);
 
   await db.update(users).set(updates).where(eq(users.id, params.id));
+  // Like a reset by email, a new password signs the person out everywhere. Not the admin doing it to themselves here.
+  if (password && params.id !== authResult.user.id) await endAllSessions(params.id);
 
   const updated = await db.query.users.findFirst({ where: eq(users.id, params.id) });
   const { passwordHash: _passwordHash, googleRefreshToken: _googleRefreshToken, ...safeUser } = updated!;

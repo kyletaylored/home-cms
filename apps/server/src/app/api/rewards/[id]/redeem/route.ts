@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { RedeemRewardRequestSchema } from "@home-cms/shared";
+import { childActsForOther } from "@/lib/auth/child-access";
 import { requireAuthOrDevice } from "@/lib/auth/middleware";
 import { checkKidsModePin, pinAttemptKey, pinLockedResponse } from "@/lib/auth/kids-pin";
 import { db } from "@/lib/db/client";
@@ -29,6 +30,9 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   // A kitchen screen counts wrong PINs under its id alone: the address in the headers can be forged, and changing it
   // would lock the PIN for the whole household. Nobody is recorded as having approved.
   const user = authResult.kind === "user" ? authResult.user : null;
+  if (user && (await childActsForOther(user, parsed.data.memberId))) {
+    return err(ErrorCodes.FORBIDDEN, "You can only redeem your own rewards", 403);
+  }
   const attemptKey =
     authResult.kind === "user" ? pinAttemptKey(authResult.user.id, request.headers) : `screen:${authResult.device.id}`;
   const pinCheck = await checkKidsModePin(parsed.data.pin, attemptKey);

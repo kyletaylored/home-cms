@@ -1,7 +1,7 @@
 import { type NextRequest } from "next/server";
 import { and, eq, sql } from "drizzle-orm";
 import { requireAuthOrDevice } from "@/lib/auth/middleware";
-import { hasRole } from "@/lib/auth/rbac";
+import { hasRole, isChild } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments, choreCompletions, familyMembers, notifications } from "@/lib/db/schema";
 import { withBalanceLock } from "@/lib/chores/balance-lock";
@@ -31,6 +31,7 @@ export async function DELETE(
   // undo their own completion or a non-login household profile's completion
   // (kids on the shared kiosk session), but cannot undo another login-linked
   // member's completion or an orphaned completion whose member was removed.
+  // A child's login can only undo its own.
   // A paired kitchen screen is nobody's, so it can only undo for those shared profiles.
   const user = authResult.kind === "user" ? authResult.user : null;
   if (!user || !hasRole(user, "family_manager")) {
@@ -41,7 +42,7 @@ export async function DELETE(
       where: eq(familyMembers.id, existing.completedByMemberId),
     });
     const callerIsOwner = user !== null && targetMember?.userId === user.id;
-    const targetIsSharedProfile = targetMember?.userId === null;
+    const targetIsSharedProfile = targetMember?.userId === null && !(user && isChild(user));
     if (!callerIsOwner && !targetIsSharedProfile) {
       return err(ErrorCodes.FORBIDDEN, "You don't have permission to undo this completion", 403);
     }

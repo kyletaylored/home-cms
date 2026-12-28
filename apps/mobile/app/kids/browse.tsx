@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "expo-router";
 import { View, Text, TextInput, Pressable } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,12 +6,12 @@ import Animated, { useSharedValue, useAnimatedStyle, withSequence, withTiming } 
 import { CUISINES, DEFAULT_MEMBER_COLOR, THEME } from "@home-cms/shared";
 import type { Recipe, FamilyMember } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
+import { KidsTabs } from "@/components/kids-tabs";
 import { apiClient } from "@/lib/api/client";
 import { getHouseholdDates } from "@/lib/household-dates";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 
 export default function KidsBrowseScreen() {
-  const router = useRouter();
   const { memberId, memberName, select } = useKidSession();
   const [kids, setKids] = useState<FamilyMember[]>([]);
   const [search, setSearch] = useState("");
@@ -25,8 +24,8 @@ export default function KidsBrowseScreen() {
   useEffect(() => {
     if (memberId) return;
     (async () => {
-      const res = await apiClient.get("/family-members");
-      setKids((res.data ?? []).filter((m) => m.isKid === 1));
+      const res = await apiClient.get("/family-members").catch(() => null);
+      setKids((res?.data ?? []).filter((m) => m.isKid === 1));
     })();
   }, [memberId]);
 
@@ -140,25 +139,7 @@ export default function KidsBrowseScreen() {
         </View>
       )}
 
-      <View className="flex-row border-t border-border bg-card">
-        <Pressable className="flex-1 items-center justify-center py-4" style={{ minHeight: 56 }}>
-          <Text className="font-medium text-primary-text">Browse</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => router.push("/kids/picks")}
-          className="flex-1 items-center justify-center py-4"
-          style={{ minHeight: 56 }}
-        >
-          <Text className="text-muted-foreground">My picks</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => router.push("/kids/chores")}
-          className="flex-1 items-center justify-center py-4"
-          style={{ minHeight: 56 }}
-        >
-          <Text className="text-muted-foreground">Chores</Text>
-        </Pressable>
-      </View>
+      <KidsTabs current="browse" />
     </View>
   );
 }

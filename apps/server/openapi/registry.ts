@@ -1,5 +1,6 @@
 import { OpenApiGeneratorV31 } from "@asteasolutions/zod-to-openapi";
-import { registry } from "./common";
+import { childMayCall } from "../src/lib/auth/child-calls";
+import { commonErrors, registry } from "./common";
 import { fixNullableRefs } from "./nullable-refs";
 import "./components";
 
@@ -32,6 +33,17 @@ registerJobPaths(registry);
 registerBackupPaths(registry);
 registerUpdatePaths(registry);
 registerDevicePaths(registry);
+
+// requireAuth answers 403 to a child's login on every route that isn't on its list.
+function addChildRefusals() {
+  for (const definition of registry.definitions) {
+    if (definition.type !== "route") continue;
+    const { method, path, security, responses } = definition.route;
+    if (!security?.some((scheme) => "bearerAuth" in scheme) || responses[403]) continue;
+    if (!childMayCall(method.toUpperCase(), `/api${path}`)) responses[403] = commonErrors[403];
+  }
+}
+addChildRefusals();
 
 export function generateOpenApiDocument() {
   const generator = new OpenApiGeneratorV31(registry.definitions);

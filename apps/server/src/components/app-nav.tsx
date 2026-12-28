@@ -57,8 +57,12 @@ export const PHONE_TABS = new Set(["/dashboard", "/calendar", "/planner", "/chor
 // this list, but there's no reason to show a dead-end icon for it either).
 export const KIOSK_HREFS = new Set(["/dashboard", "/calendar", "/chores", "/rewards", "/recipes"]);
 
-export function filterGroups(groups: NavLink[][], kiosk: boolean, isAdmin: boolean): NavLink[][] {
-  const visible = (link: NavLink) => (isAdmin || !link.adminOnly) && (!kiosk || KIOSK_HREFS.has(link.href));
+// A child gets the pages a kitchen screen opens, one of which (Lists) isn't in the kiosk navigation.
+export const CHILD_HREFS = new Set([...KIOSK_HREFS, "/lists"]);
+
+export function filterGroups(groups: NavLink[][], kiosk: boolean, isAdmin: boolean, child = false): NavLink[][] {
+  const only = child ? CHILD_HREFS : kiosk ? KIOSK_HREFS : null;
+  const visible = (link: NavLink) => (isAdmin || !link.adminOnly) && (!only || only.has(link.href));
   return groups.map((group) => group.filter(visible)).filter((group) => group.length > 0);
 }
 
@@ -90,13 +94,15 @@ export function SidebarNavView({
   pathname,
   isAdmin = false,
   kiosk = false,
+  child = false,
 }: {
   pathname: string;
   isAdmin?: boolean;
   kiosk?: boolean;
+  child?: boolean;
 }) {
-  const groups = filterGroups(NAV_GROUPS, kiosk, isAdmin);
-  const [settings] = filterGroups([[SETTINGS_LINK]], kiosk, isAdmin);
+  const groups = filterGroups(NAV_GROUPS, kiosk, isAdmin, child);
+  const [settings] = filterGroups([[SETTINGS_LINK]], kiosk, isAdmin, child);
 
   return (
     // overflow-y-auto + min-h-0 lets a long link list scroll inside the rail instead of pushing
@@ -148,16 +154,19 @@ export function BottomNavView({
   className,
   isAdmin = false,
   kiosk = false,
+  child = false,
 }: {
   pathname: string;
   className?: string;
   isAdmin?: boolean;
   kiosk?: boolean;
+  child?: boolean;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
-  const links = [...filterGroups(NAV_GROUPS, kiosk, isAdmin).flat(), ...filterGroups([[SETTINGS_LINK]], kiosk, isAdmin).flat()];
-  const tabs = kiosk ? links : links.filter((link) => PHONE_TABS.has(link.href));
-  const rest = kiosk ? [] : links.filter((link) => !PHONE_TABS.has(link.href));
+  const links = [...filterGroups(NAV_GROUPS, kiosk, isAdmin, child).flat(), ...filterGroups([[SETTINGS_LINK]], kiosk, isAdmin, child).flat()];
+  const allFit = kiosk || child;
+  const tabs = allFit ? links : links.filter((link) => PHONE_TABS.has(link.href));
+  const rest = allFit ? [] : links.filter((link) => !PHONE_TABS.has(link.href));
   const restActive = rest.some((link) => isActive(pathname, link.href));
 
   return (

@@ -5,6 +5,7 @@ import { db } from "@/lib/db/client";
 import { users, type Device, type User } from "@/lib/db/schema";
 import { verifyAccessToken } from "./jwt";
 import { authenticateDeviceToken, DEVICE_COOKIE_NAME } from "./devices";
+import { isChild } from "./rbac";
 
 export async function getCurrentUser(): Promise<User | null> {
   const token = (await cookies()).get("accessToken")?.value;
@@ -18,13 +19,13 @@ export async function getCurrentUser(): Promise<User | null> {
 }
 
 /**
- * For every page a person has to be signed in for. A paired kitchen screen goes back to its Home instead of to the
- * login page: pages only open on a screen if they use requireUserOrDevice.
+ * For every page a grown-up has to be signed in for. A paired kitchen screen or a child goes back to Home instead:
+ * pages only open for them if they use requireUserOrDevice.
  */
 export async function requireUser(): Promise<User> {
   const actor = await getCurrentUserOrDevice();
   if (!actor) redirect("/login");
-  if (actor.kind === "device") redirect("/dashboard");
+  if (actor.kind === "device" || isChild(actor.user)) redirect("/dashboard");
   return actor.user;
 }
 
@@ -44,7 +45,10 @@ export async function getCurrentUserOrDevice(): Promise<SessionActor | null> {
   return device ? { kind: "device", device } : null;
 }
 
-/** Opens a page on a paired kitchen screen too. Then show nothing there that isn't for everyone in the kitchen. */
+/**
+ * Opens a page on a paired kitchen screen and for a child's login too. Then show nothing there that isn't for everyone
+ * in the kitchen.
+ */
 export async function requireUserOrDevice(): Promise<SessionActor> {
   const actor = await getCurrentUserOrDevice();
   if (!actor) redirect("/login");

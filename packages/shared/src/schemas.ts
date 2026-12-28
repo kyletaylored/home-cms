@@ -52,7 +52,14 @@ export const UpdateProfileSchema = z.object({
 
 // User management (admin only) — distinct from UpdateProfileSchema, which is
 // the self-service "edit my own account" shape and never touches role.
-export const ROLES = ["admin", "family_manager", "household_member"] as const;
+export const ROLES = ["admin", "family_manager", "household_member", "child"] as const;
+export type Role = (typeof ROLES)[number];
+export const ROLE_LABELS: Record<Role, string> = {
+  admin: "Admin",
+  family_manager: "Family manager",
+  household_member: "Household member",
+  child: "Child",
+};
 export const CreateUserSchema = z.object({
   name: z.string().min(1),
   username: z.string().min(1),

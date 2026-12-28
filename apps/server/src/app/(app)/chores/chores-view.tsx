@@ -105,11 +105,14 @@ export function ChoresView({
   members,
   currentMemberId = null,
   canManage = false,
+  ownOnly = false,
 }: {
   items: ChoreItem[];
   members: ChoreMember[];
   currentMemberId?: string | null;
   canManage?: boolean;
+  /** A child's login: everything they tick is theirs, and they undo only that. */
+  ownOnly?: boolean;
 }) {
   const refresh = useReliableRefresh(items);
   const { toast } = useToast();
@@ -144,6 +147,7 @@ export function ChoresView({
     if (canManage) return true;
     if (!item.completedByMemberId) return false;
     if (item.completedByMemberId === currentMemberId) return true;
+    if (ownOnly) return false;
     const owner = members.find((m) => m.id === item.completedByMemberId);
     return owner ? !owner.hasLogin : false;
   }
@@ -199,6 +203,7 @@ export function ChoresView({
     if (!res.ok) {
       setCelebratingKey(null);
       toast({ title: "Couldn't mark that chore done", variant: "destructive" });
+      refresh(); // it may be done already, on another device
       return;
     }
     const completionId = json?.data?.id;
@@ -262,6 +267,8 @@ export function ChoresView({
   function handleTap(item: ChoreItem) {
     if (item.memberId) {
       complete(item, item.memberId);
+    } else if (ownOnly && currentMemberId) {
+      complete(item, currentMemberId);
     } else {
       setPending(item); // ask who did it
     }
