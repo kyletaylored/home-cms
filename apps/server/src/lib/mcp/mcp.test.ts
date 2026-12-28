@@ -453,9 +453,15 @@ describe("tools", () => {
     expect((await mcp.call("complete_chore", { choreId: "c3", memberId })).isError).toBe(false);
     expect((await mcp.call("complete_chore", { choreId: "c3", memberId: kidId })).isError).toBe(true);
 
-    await expect(completeChore("c1", { memberId: kidId }, { oncePerDay: "member" })).rejects.toThrow("already done");
-    await expect(completeChore("c3", { memberId: kidId }, { oncePerDay: "anyone" })).rejects.toThrow("already done");
+    await expect(completeChore("c1", { memberId: kidId }, { onlyIfOpen: true })).rejects.toThrow("already done");
     expect(await db.select().from(choreCompletions)).toHaveLength(2);
+
+    // Two people at the same moment, for a chore anyone can do.
+    await db.delete(choreCompletions);
+    const both = [memberId, kidId].map((id) => completeChore("c3", { memberId: id }, { onlyIfOpen: true }));
+    const results = await Promise.allSettled(both);
+    expect(results.map(({ status }) => status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(await db.select().from(choreCompletions)).toHaveLength(1);
   });
 
   it("hide what each person avoids unless food is allowed", async () => {

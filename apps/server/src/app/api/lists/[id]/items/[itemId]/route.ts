@@ -1,5 +1,7 @@
 import { type NextRequest } from "next/server";
+import { childActsForOther } from "@/lib/auth/child-access";
 import { requireAuth, requireAuthOrDevice } from "@/lib/auth/middleware";
+import { isChild } from "@/lib/auth/rbac";
 import { deleteListItem, updateListItem } from "@/lib/lists/service";
 import { respond } from "@/lib/api/response";
 
@@ -12,7 +14,8 @@ export async function PATCH(
   if (authResult instanceof Response) return authResult;
 
   const body = await request.json().catch(() => null);
-  return respond(() => updateListItem(params.id, params.itemId, body, { onlyCheck: authResult.kind === "device" }));
+  const onlyCheck = authResult.kind === "device" || isChild(authResult.user);
+  return respond(() => updateListItem(params.id, params.itemId, body, { onlyCheck }));
 }
 
 export async function DELETE(
@@ -24,7 +27,9 @@ export async function DELETE(
   if (authResult instanceof Response) return authResult;
 
   return respond(async () => {
-    await deleteListItem(params.id, params.itemId);
+    await deleteListItem(params.id, params.itemId, {
+      mayDelete: async (addedBy) => !(await childActsForOther(authResult.user, addedBy)),
+    });
     return {};
   });
 }

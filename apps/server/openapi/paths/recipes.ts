@@ -402,8 +402,8 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
     tags: ["Kids Picks"],
     summary: "Submit a kid's recipe pick for a week",
     description:
-      "Any authenticated household member can submit — no role restriction (kids mode typically " +
-      "drives this). Idempotent on (recipeId, memberId, weekStart): a duplicate call returns the " +
+      "Any grown-up's login can submit for anyone (kids mode typically drives this), a child's login only for " +
+      "themselves. Idempotent on (recipeId, memberId, weekStart): a duplicate call returns the " +
       "existing pick with 200 rather than creating a second row.",
     security: bearerAuth,
     request: { body: jsonBody(CreateKidsPickSchema) },
@@ -412,6 +412,7 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
       201: jsonResponse(KidsPickCreateResponseSchema, "Created"),
       400: commonErrors[400],
       401: commonErrors[401],
+      403: commonErrors[403],
     },
   });
 
@@ -420,12 +421,13 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
     path: "/kids-picks/{id}",
     tags: ["Kids Picks"],
     summary: "Remove a kid's pick",
-    description: "Any authenticated household member can delete — no role restriction.",
+    description: "Any grown-up's login can remove any pick, a child's login only their own.",
     security: bearerAuth,
     request: { params: z.object({ id: z.string() }) },
     responses: {
       200: jsonResponse(z.object({}), "Deleted"),
       401: commonErrors[401],
+      403: commonErrors[403],
       404: notFound,
     },
   });

@@ -242,12 +242,13 @@ export function registerFamilyMemberPaths(registry: OpenAPIRegistry) {
     summary: "Get a family member's computed reward balance",
     description:
       "Points and currency balances are never stored — computed live as the sum of chore-completion " +
-      "reward amounts plus bank transactions (redemptions/payouts/corrections) for the member.",
+      "reward amounts plus bank transactions (redemptions/payouts/corrections) for the member. A child's login can only read their own.",
     security: bearerAuth,
     request: { params: z.object({ id: z.string() }) },
     responses: {
       200: jsonResponse(Schemas.MemberBalance, "Computed balance"),
       401: commonErrors[401],
+      403: commonErrors[403],
       404: notFound,
     },
   });

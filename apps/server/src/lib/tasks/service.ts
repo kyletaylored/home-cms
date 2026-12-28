@@ -37,7 +37,7 @@ export async function updateTask(taskId: string, input: unknown, options: { only
   await getTask(taskId);
   const data = parseInput(UpdateTaskSchema, input);
   if (options.onlyComplete && Object.keys(data).some((field) => field !== "completedAt")) {
-    throw new ServiceError(ErrorCodes.FORBIDDEN, "A kitchen screen can only mark tasks done or not done", 403);
+    throw new ServiceError(ErrorCodes.FORBIDDEN, "A kitchen screen or a child can only mark tasks done or not done", 403);
   }
   await db.update(tasks).set(data).where(eq(tasks.id, taskId));
   return getTask(taskId);

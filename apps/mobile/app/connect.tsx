@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, Modal, StyleSheet } from "react-native";
+import * as SecureStore from "expo-secure-store";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { THEME } from "@home-cms/shared";
 import { ErrorMessage } from "@/components/error-message";
-import { checkServerHealth, loginToServer } from "@/lib/api/client";
+import { checkServerHealth, loginToServer, SECURE_STORE_KEYS } from "@/lib/api/client";
+import { useChildLogin } from "@/lib/hooks/use-child-login";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 import { useResetTo } from "@/lib/hooks/use-reset-to";
@@ -13,7 +15,8 @@ export default function ConnectScreen() {
   const resetTo = useResetTo();
   const kidsModeOn = useKidsMode((s) => s.on);
   const signedIn = useSignedIn((s) => s.signedIn);
-  const [serverUrl, setServerUrl] = useState("");
+  // Still known when an admin signed this device out.
+  const [serverUrl, setServerUrl] = useState(useSignedIn.getState().serverUrl ?? "");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [connecting, setConnecting] = useState(false);
@@ -39,7 +42,21 @@ export default function ConnectScreen() {
         return;
       }
 
+      try {
+        await useChildLogin.getState().check();
+      } catch {
+        // Kept, the session would later open the app as someone nobody has checked, without the PIN.
+        await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
+        await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
+        await useSignedIn.getState().refresh();
+        setError("The server didn't say whose login this is. Try again, or ask an admin to check it.");
+        return;
+      }
       await useSignedIn.getState().refresh();
+      if (useChildLogin.getState().member) {
+        resetTo("kids");
+        return;
+      }
       useKidSession.getState().clear();
       useKidsMode.getState().leave();
       resetTo("(tabs)");

@@ -1,23 +1,26 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { CreateChoreCompletionSchema } from "@home-cms/shared";
-import { invalidError, notFoundError } from "@/lib/api/errors";
+import { ErrorCodes, invalidError, notFoundError, ServiceError } from "@/lib/api/errors";
 import { hasRole } from "@/lib/auth/rbac";
+import { withBalanceLock } from "@/lib/chores/balance-lock";
+import { getChoreBoard } from "@/lib/chores/getChoreBoard";
 import { resolveReward } from "@/lib/chores/resolveReward";
 import { householdToday } from "@/lib/date-household";
 import { db } from "@/lib/db/client";
 import { chores, choreAssignments, choreCompletions, familyMembers, users } from "@/lib/db/schema";
 import { emitNotification } from "@/lib/notifications/emit";
 
-/**
- * Records that a member did a chore, with the reward it earns them, and tells the parents. `oncePerDay` refuses a second
- * completion on the same day, by the same member or by anyone, for callers that may repeat themselves.
- */
-export async function completeChore(
-  choreId: string,
-  input: unknown,
-  { oncePerDay }: { oncePerDay?: "member" | "anyone" } = {},
-) {
+interface CompleteChoreOptions {
+  /** Only a chore that is the member's (or anyone's), due today and not done yet, because chores pay out. */
+  onlyIfOpen?: boolean;
+  /** Ignores another date in the input. */
+  onlyToday?: boolean;
+  mayCompleteFor?: (memberId: string) => Promise<boolean>;
+}
+
+/** Records that a member did a chore, with the reward it earns them, and tells the parents. */
+export async function completeChore(choreId: string, input: unknown, options: CompleteChoreOptions = {}) {
   const chore = await db.query.chores.findFirst({ where: eq(chores.id, choreId) });
   if (!chore) throw notFoundError("Chore not found");
   if (!chore.active) throw invalidError("This chore is archived");
@@ -31,32 +34,22 @@ export async function completeChore(
     where: eq(familyMembers.id, parsed.data.memberId),
   });
   if (!member) throw notFoundError("Family member not found");
+  if (options.mayCompleteFor && !(await options.mayCompleteFor(member.id))) {
+    throw new ServiceError(ErrorCodes.FORBIDDEN, "You can only tick off your own chores", 403);
+  }
 
   const { rewardType, rewardAmount } = resolveReward(chore, member);
+  const today = await householdToday();
 
   const completion = {
     id: randomUUID(),
     choreId,
     completedByMemberId: member.id,
-    completedOn: parsed.data.completedOn ?? (await householdToday()),
+    completedOn: options.onlyToday ? today : (parsed.data.completedOn ?? today),
     rewardType,
     rewardAmount,
   };
-  await db.transaction((tx) => {
-    if (oncePerDay) {
-      const done = tx
-        .select({ id: choreCompletions.id })
-        .from(choreCompletions)
-        .where(
-          and(
-            eq(choreCompletions.choreId, choreId),
-            oncePerDay === "member" ? eq(choreCompletions.completedByMemberId, member.id) : undefined,
-            eq(choreCompletions.completedOn, completion.completedOn),
-          ),
-        )
-        .get();
-      if (done) throw invalidError("This chore is already done");
-    }
+  const record = async () => db.transaction((tx) => {
     tx.insert(choreCompletions).values(completion).run();
 
     if (chore.rotationMode === "per_completion") {
@@ -73,6 +66,26 @@ export async function completeChore(
       }
     }
   });
+
+  if (options.onlyIfOpen) {
+    // The lock keeps two taps, or a tap on a screen that is behind, from counting twice.
+    const recorded = await withBalanceLock(choreId, async () => {
+      const open = (await getChoreBoard()).some(
+        (item) =>
+          item.chore.id === choreId &&
+          item.due &&
+          !item.done &&
+          (item.memberId === null || item.memberId === member.id),
+      );
+      if (open) await record();
+      return open;
+    });
+    if (!recorded) {
+      throw new ServiceError(ErrorCodes.FORBIDDEN, "This chore is already done, or isn't due for them today", 403);
+    }
+  } else {
+    await record();
+  }
 
   // Notify managers/admins (parents), not the completing member themselves
   // — even if a manager completes their own chore, they don't need a

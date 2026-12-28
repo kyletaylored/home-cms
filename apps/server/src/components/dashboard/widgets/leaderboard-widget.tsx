@@ -18,8 +18,11 @@ export function LeaderboardWidget({
 }) {
   const { currency } = useUnits();
   const ranked = members
-    .map((member) => ({ member, balance: balances.find((b) => b.memberId === member.id) }))
-    .sort((a, b) => (b.balance?.points ?? 0) - (a.balance?.points ?? 0));
+    .flatMap((member) => {
+      const balance = balances.find((b) => b.memberId === member.id);
+      return balance ? [{ member, balance }] : []; // a child is only sent their own
+    })
+    .sort((a, b) => b.balance.points - a.balance.points);
 
   return (
     <Card className="flex h-full flex-col overflow-hidden">
@@ -39,7 +42,7 @@ export function LeaderboardWidget({
               </span>
               <span className="truncate flex-1">{member.name}</span>
               <span className="text-xs tabular-nums text-muted-foreground">
-                {formatPoints(balance?.points ?? 0)} pts · {formatCents(balance?.currencyCents ?? 0, currency)}
+                {formatPoints(balance.points)} pts · {formatCents(balance.currencyCents, currency)}
               </span>
             </li>
           ))}

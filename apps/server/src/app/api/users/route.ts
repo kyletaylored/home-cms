@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
       .set({ userId })
       .where(eq(familyMembers.id, parsed.data.familyMemberId));
   } else {
-    await db.insert(familyMembers).values({ id: randomUUID(), name: parsed.data.name, isKid: 0, avatarColor: DEFAULT_MEMBER_COLOR, userId });
+    await db.insert(familyMembers).values({ id: randomUUID(), name: parsed.data.name, isKid: parsed.data.role === "child" ? 1 : 0, avatarColor: DEFAULT_MEMBER_COLOR, userId });
   }
 
   const created = await db.query.users.findFirst({ where: eq(users.id, userId) });

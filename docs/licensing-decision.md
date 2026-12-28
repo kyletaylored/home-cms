@@ -47,6 +47,20 @@ publish *someone else's* code: Kyle can publish his own under any terms. Two thi
 A DCO sign-off only says "I may contribute this". A CLA also lets the project offer the code under other terms, which
 the stores and any later paid licence need. It puts some contributors off, so keep it to one page.
 
+### ShadCN Studio components
+
+Its [licence](https://shadcnstudio.com/license), read on 27 December 2026, allows its paid components in a finished app
+that is open source, as long as the app's main purpose isn't to share them. It doesn't allow:
+
+- sharing the components or anything made from them separately from the app, or in a repository of their own
+- distributing a theme or template made with them, even for free
+- building a competing component library
+
+MIT and AGPL both let anyone take any file and share it again, which paid components don't allow. So **keep paid
+components out of the repository**, or mark their files as not covered by our licence. A search found no trace of any in
+the code today, only the setup for installing them. Free components carry their own limit: they can't be resold or
+shared unchanged.
+
 ## Ways to earn, in order
 
 | | What it needs in the code | Verdict |
@@ -66,14 +80,14 @@ Both stores take 15% from small developers (up to $1 million a year), so a subsc
 - [ ] Replace `LICENSE`, add the app store permission, and update `README.md`, the site's footer and `llms.txt`
 - [ ] Add `CONTRIBUTING.md` with the CLA, and a trademark policy
 - [ ] Check every dependency's licence, and the bundled fonts and icons
-- [ ] **Check the ShadCN Studio Pro terms.** The repository is public, and paid components may not be allowed in it
-      under any open licence, MIT included
+- [ ] Ask ShadCN Studio in writing about the two open points below, before adding any of its paid components
 - [ ] Turn on GitHub Sponsors (Kyle)
 
 ## Not confirmed
 
 - Whether an app store permission holds up legally. Projects rely on it; no court ruling was found.
-- The ShadCN Studio Pro terms, and which of its components are in the repository.
+- Whether ShadCN Studio accepts its paid components in a repository whose own licence lets anyone reuse the code.
+- Whether themes made with its generator may ship as presets inside an app.
 - What remote access would cost to run.
 
 ## Sources
@@ -83,4 +97,5 @@ Both stores take 15% from small developers (up to $1 million a year), so a subsc
 - [Home Assistant's subscription price](https://www.nabucasa.com/pricing/)
 - [Mosh's app store permission](https://sources.debian.org/src/mosh/1.2.4a-1/COPYING.iOS)
 - [VLC's removal from the App Store](https://www.computerworld.com/article/1347653/gplv2-blocks-vlc-from-apple-s-app-store.html)
+- [ShadCN Studio's licence](https://shadcnstudio.com/license)
 - [Apple's 15% programme](https://developer.apple.com/app-store/small-business-program/)
