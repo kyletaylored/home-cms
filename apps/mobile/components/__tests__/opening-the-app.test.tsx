@@ -88,7 +88,7 @@ async function openApp(initialUrl = "/") {
       "recipes/new": NewRecipeScreen,
       "recipes/generate": page("generate"),
       "kids/_layout": KidsLayout,
-      ...Object.fromEntries(["browse", "picks", "chores", "lists"].map((name) => [`kids/${name}`, page(`kids ${name}`)])),
+      ...Object.fromEntries(["browse", "picks", "chores", "lists", "rewards"].map((name) => [`kids/${name}`, page(`kids ${name}`)])),
     },
     { initialUrl },
   ) as unknown as App;

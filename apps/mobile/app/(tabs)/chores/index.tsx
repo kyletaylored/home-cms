@@ -5,11 +5,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { DEFAULT_MEMBER_COLOR, THEME, type ChoreBoardItem, type FamilyMember } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
 import type { ApiData } from "@/lib/api/contract";
+import { useMoney } from "@/lib/money";
 
-function rewardLabel(chore: ChoreBoardItem["chore"]): string {
+function rewardLabel(chore: ChoreBoardItem["chore"], money: (cents: number) => string): string {
   const parts: string[] = [];
   if (chore.pointsValue != null) parts.push(`${chore.pointsValue} pt`);
-  if (chore.currencyValueCents != null) parts.push(`$${(chore.currencyValueCents / 100).toFixed(2)}`);
+  if (chore.currencyValueCents != null) parts.push(money(chore.currencyValueCents));
   return parts.join(" · ");
 }
 
@@ -27,10 +28,12 @@ function rotationLabel(item: ChoreBoardItem, members: FamilyMember[]): string | 
 function ChoreCard({
   item,
   members,
+  money,
   onPress,
 }: {
   item: ChoreBoardItem;
   members: FamilyMember[];
+  money: (cents: number) => string;
   onPress: () => void;
 }) {
   const turnText = rotationLabel(item, members);
@@ -59,7 +62,7 @@ function ChoreCard({
       </View>
       <View className="flex-1">
         <Text className={`font-medium text-foreground ${item.done ? "line-through" : ""}`}>{item.chore.name}</Text>
-        <Text className="text-xs text-muted-foreground">{rewardLabel(item.chore)}</Text>
+        <Text className="text-xs text-muted-foreground">{rewardLabel(item.chore, money)}</Text>
         {turnText ? <Text className="text-xs text-muted-foreground">{turnText}</Text> : null}
       </View>
     </Pressable>
@@ -67,6 +70,7 @@ function ChoreCard({
 }
 
 export default function ChoresScreen() {
+  const money = useMoney();
   const [board, setBoard] = useState<ApiData<"get", "/chores/board"> | null>(null);
   const [pending, setPending] = useState<ChoreBoardItem | null>(null);
   const [loading, setLoading] = useState(true);
@@ -124,7 +128,7 @@ export default function ChoresScreen() {
               </View>
               <View className="gap-2">
                 {memberItems.map((item) => (
-                  <ChoreCard key={`${item.chore.id}-${item.memberId}`} item={item} members={members} onPress={() => handlePress(item)} />
+                  <ChoreCard key={`${item.chore.id}-${item.memberId}`} item={item} members={members} money={money} onPress={() => handlePress(item)} />
                 ))}
               </View>
             </View>
@@ -138,7 +142,7 @@ export default function ChoresScreen() {
               {dueItems
                 .filter((i) => !i.memberId)
                 .map((item) => (
-                  <ChoreCard key={item.chore.id} item={item} members={members} onPress={() => handlePress(item)} />
+                  <ChoreCard key={item.chore.id} item={item} members={members} money={money} onPress={() => handlePress(item)} />
                 ))}
             </View>
           </View>
@@ -149,7 +153,7 @@ export default function ChoresScreen() {
             <Text className="text-sm font-medium text-muted-foreground">Done today</Text>
             <View className="gap-2">
               {doneItems.map((item) => (
-                <ChoreCard key={`${item.chore.id}-${item.memberId ?? "anyone"}`} item={item} members={members} onPress={() => {}} />
+                <ChoreCard key={`${item.chore.id}-${item.memberId ?? "anyone"}`} item={item} members={members} money={money} onPress={() => {}} />
               ))}
             </View>
           </View>

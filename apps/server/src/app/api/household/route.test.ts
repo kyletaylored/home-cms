@@ -48,13 +48,23 @@ afterEach(async () => {
 describe("GET /api/household", () => {
   it("gives any signed-in person the household time zone", async () => {
     const res = await GET(await request("/household", await login()));
-    expect(await res.json()).toEqual({ data: { timeZone: "America/Chicago" }, error: null });
+    expect(await res.json()).toEqual({ data: { timeZone: "America/Chicago", currency: "USD" }, error: null });
   });
 
   it("says UTC when no time zone is saved", async () => {
     await db.delete(settings).where(eq(settings.key, SETTING_KEYS.HOUSEHOLD_TIMEZONE));
     const res = await GET(await request("/household", await login()));
-    expect((await res.json()).data).toEqual({ timeZone: "UTC" });
+    expect((await res.json()).data).toEqual({ timeZone: "UTC", currency: "USD" });
+  });
+
+  it("gives the household's currency", async () => {
+    await setSetting(SETTING_KEYS.UNIT_CURRENCY, "EUR");
+    try {
+      const res = await GET(await request("/household", await login()));
+      expect((await res.json()).data.currency).toBe("EUR");
+    } finally {
+      await setSetting(SETTING_KEYS.UNIT_CURRENCY, "USD");
+    }
   });
 
   it("needs a sign-in", async () => {
