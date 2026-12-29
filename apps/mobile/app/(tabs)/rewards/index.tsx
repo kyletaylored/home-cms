@@ -4,6 +4,7 @@ import { ScrollView, View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { DEFAULT_MEMBER_COLOR, THEME, type Reward, type FamilyMember, type MemberBalance } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
+import { ErrorMessage } from "@/components/error-message";
 import { RedeemPinSheet } from "@/components/redeem-pin-sheet";
 import { useMoney } from "@/lib/money";
 
@@ -15,24 +16,37 @@ export default function RewardsScreen() {
   const money = useMoney();
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [members, setMembers] = useState<FamilyMember[]>([]);
-  const [balances, setBalances] = useState<MemberBalance[]>([]);
+  const [balances, setBalances] = useState<MemberBalance[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [redeeming, setRedeeming] = useState<{ reward: Reward; memberId: string } | null>(null);
+  const [unsure, setUnsure] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
+  const latestLoad = useRef(0);
   const load = useCallback(async () => {
+    const current = ++latestLoad.current;
     const [rewardsRes, membersRes] = await Promise.all([
-      apiClient.get("/rewards"),
-      apiClient.get("/family-members"),
+      apiClient.get("/rewards").catch(() => null),
+      apiClient.get("/family-members").catch(() => null),
     ]);
-    const activeRewards = (rewardsRes.data ?? []).filter((r) => r.active);
-    const allMembers = membersRes.data ?? [];
-    setRewards(activeRewards);
-    setMembers(allMembers);
-    const balanceResults = await Promise.all(
-      allMembers.map((m) => apiClient.get("/family-members/{id}/balance", { path: { id: m.id } })),
-    );
-    setBalances(balanceResults.map((r, i) => r.data ?? { memberId: allMembers[i].id, points: 0, currencyCents: 0 }));
+    const allMembers = membersRes?.data ?? [];
+    const loaded = (
+      await Promise.all(
+        allMembers.map((m) => apiClient.get("/family-members/{id}/balance", { path: { id: m.id } }).catch(() => null)),
+      )
+    ).flatMap((res) => res?.data ?? []);
+    // An answer that a newer load has overtaken may hold balances from before a redemption.
+    if (current !== latestLoad.current) return;
     setLoading(false);
+    if (!rewardsRes?.data || !membersRes?.data || loaded.length < allMembers.length) {
+      setBalances(null); // old balances could be spent a second time
+      setError("The balances couldn't be loaded. Try again later.");
+      return;
+    }
+    setError(null);
+    setRewards(rewardsRes.data.filter((r) => r.active));
+    setMembers(allMembers);
+    setBalances(loaded);
   }, []);
 
   useFocusEffect(
@@ -43,24 +57,26 @@ export default function RewardsScreen() {
 
   const sending = useRef(false);
   async function submitRedeem(pin: string): Promise<string | null> {
-    if (!redeeming) return null;
+    const current = redeeming;
+    if (!current) return null;
     if (sending.current) return "Still waiting for the last one. Try again in a moment.";
     sending.current = true;
     const res = await apiClient
       .post("/rewards/{id}/redeem", {
-        path: { id: redeeming.reward.id },
-        body: { memberId: redeeming.memberId, pin },
+        path: { id: current.reward.id },
+        body: { memberId: current.memberId, pin },
       })
       .catch(() => null)
       .finally(() => (sending.current = false));
+    if (res?.error) return res.error.message;
     if (!res) {
       // The server may have taken the points before the connection was lost.
-      load().catch(() => {});
-      return "No answer from the server. Check the balance before you try again.";
+      setBalances(null);
+      setUnsure(current.reward.name);
     }
-    if (res.error) return res.error.message;
-    setRedeeming(null);
-    load();
+    // Back to the list once it shows the balances as they are now. Unless another reward has been opened meanwhile.
+    await load();
+    setRedeeming((open) => (open === current ? null : open));
     return null;
   }
 
@@ -75,25 +91,48 @@ export default function RewardsScreen() {
   return (
     <ScrollView className="flex-1 bg-background">
       <View className="gap-6 p-4">
-        <View className="gap-2">
-          <Text className="text-sm font-medium text-muted-foreground">Balances</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {members.map((member) => {
-              const balance = balanceFor(member.id, balances);
-              return (
-                <View key={member.id} className="min-w-[140px] flex-1 gap-1 rounded-lg border border-border bg-card p-3">
-                  <View className="flex-row items-center gap-2">
-                    <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }} />
-                    <Text className="font-medium text-foreground">{member.name}</Text>
-                  </View>
-                  <Text className="text-xs text-muted-foreground">
-                    {balance.points} pts · {money(balance.currencyCents)}
-                  </Text>
-                </View>
-              );
-            })}
+        {(error || unsure) && (
+          <View className="gap-2">
+            <ErrorMessage>{error}</ErrorMessage>
+            {unsure && (
+              <Text className="text-foreground" accessibilityLiveRegion="polite">
+                The server didn&apos;t answer, so {unsure} may already be redeemed. Check the balance before you try again.
+              </Text>
+            )}
+            {error && (
+              <Pressable
+                onPress={load}
+                className="items-center justify-center rounded-md bg-secondary"
+                style={{ minHeight: 44 }}
+                accessibilityRole="button"
+              >
+                <Text className="font-medium text-foreground">Try again</Text>
+              </Pressable>
+            )}
           </View>
-        </View>
+        )}
+
+        {balances && (
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-muted-foreground">Balances</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {members.map((member) => {
+                const balance = balanceFor(member.id, balances);
+                return (
+                  <View key={member.id} className="min-w-[140px] flex-1 gap-1 rounded-lg border border-border bg-card p-3">
+                    <View className="flex-row items-center gap-2">
+                      <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }} />
+                      <Text className="font-medium text-foreground">{member.name}</Text>
+                    </View>
+                    <Text className="text-xs text-muted-foreground">
+                      {balance.points} pts · {money(balance.currencyCents)}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        )}
 
         <View className="gap-2">
           <Text className="text-sm font-medium text-muted-foreground">Catalog</Text>
@@ -115,30 +154,34 @@ export default function RewardsScreen() {
                 </View>
                 {reward.description && <Text className="text-xs text-muted-foreground">{reward.description}</Text>}
                 <View className="flex-row flex-wrap gap-2">
-                  {members.map((member) => {
-                    const balance = balanceFor(member.id, balances);
-                    const available = reward.costType === "points" ? balance.points : balance.currencyCents;
-                    const affordable = available >= reward.cost;
-                    return (
-                      <Pressable
-                        key={member.id}
-                        disabled={!affordable}
-                        onPress={() => setRedeeming({ reward, memberId: member.id })}
-                        className={`justify-center rounded-md px-3 py-2 ${affordable ? "bg-primary" : "bg-secondary"}`}
-                        style={{ minHeight: 44 }}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Redeem ${reward.name} for ${member.name}`}
-                      >
-                        <Text className={`text-xs font-medium ${affordable ? "text-primary-foreground" : "text-muted-foreground"}`}>
-                          {member.name}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
+                  {balances &&
+                    members.map((member) => {
+                      const balance = balanceFor(member.id, balances);
+                      const available = reward.costType === "points" ? balance.points : balance.currencyCents;
+                      const affordable = available >= reward.cost;
+                      return (
+                        <Pressable
+                          key={member.id}
+                          disabled={!affordable}
+                          onPress={() => {
+                            setUnsure(null);
+                            setRedeeming({ reward, memberId: member.id });
+                          }}
+                          className={`justify-center rounded-md px-3 py-2 ${affordable ? "bg-primary" : "bg-secondary"}`}
+                          style={{ minHeight: 44 }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Redeem ${reward.name} for ${member.name}`}
+                        >
+                          <Text className={`text-xs font-medium ${affordable ? "text-primary-foreground" : "text-muted-foreground"}`}>
+                            {member.name}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
                 </View>
               </View>
             ))}
-            {rewards.length === 0 && <Text className="text-muted-foreground">No rewards yet</Text>}
+            {!error && rewards.length === 0 && <Text className="text-muted-foreground">No rewards yet</Text>}
           </View>
         </View>
       </View>
