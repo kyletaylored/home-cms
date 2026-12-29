@@ -216,7 +216,7 @@ export function registerAuthPaths(registry: OpenAPIRegistry) {
     path: "/users/{id}/sign-out",
     tags: ["Users"],
     summary: "Sign a user out everywhere (admin only)",
-    description: "Ends every session and every AI assistant they connected, for example when a device is lost. An access token already issued works until it expires.",
+    description: "Ends every session and every AI assistant they connected, for example when a device is lost. Access tokens already issued stop working at once.",
     security: bearerAuth,
     request: { params: z.object({ id: z.string() }) },
     responses: {

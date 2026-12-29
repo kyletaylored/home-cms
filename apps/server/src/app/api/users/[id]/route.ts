@@ -59,7 +59,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   }
 
   const updated = await db.query.users.findFirst({ where: eq(users.id, params.id) });
-  const { passwordHash: _passwordHash, googleRefreshToken: _googleRefreshToken, ...safeUser } = updated!;
+  const { passwordHash: _passwordHash, googleRefreshToken: _googleRefreshToken, sessionVersion: _sessionVersion, ...safeUser } = updated!;
   return ok(safeUser);
 }
 

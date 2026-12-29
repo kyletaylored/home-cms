@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { refreshTokens } from "@/lib/db/schema";
+import { refreshTokens, users } from "@/lib/db/schema";
 
 function getSecret() {
   const secret = process.env.JWT_SECRET;
@@ -37,20 +37,33 @@ export function durationToSeconds(duration: string): number {
   return Math.round(parseDurationMs(duration) / 1000);
 }
 
-export async function signAccessToken(userId: string): Promise<string> {
-  return new SignJWT({ userId })
+/** Null for a user who doesn't exist. */
+function sessionVersionOf(userId: string, conn: Pick<typeof db, "select"> = db): number | null {
+  const row = conn.select({ version: users.sessionVersion }).from(users).where(eq(users.id, userId)).get();
+  return row?.version ?? null;
+}
+
+export async function signAccessToken(userId: string, sessionVersion = sessionVersionOf(userId) ?? 0): Promise<string> {
+  return new SignJWT({ userId, sessionVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(accessTokenExpiry())
     .sign(getSecret());
 }
 
+/**
+ * The user an access token was made for, or null if it is invalid, expired, or from before their sessions were ended.
+ * Doesn't check that the user still exists.
+ */
 export async function verifyAccessToken(
   token: string,
 ): Promise<{ userId: string } | null> {
   try {
     const { payload } = await jwtVerify(token, getSecret());
     if (typeof payload.userId !== "string") return null;
+    // Tokens from before the number was added count as 0, so updating the server signs nobody out.
+    const current = sessionVersionOf(payload.userId);
+    if (current !== null && current !== (payload.sessionVersion ?? 0)) return null;
     return { userId: payload.userId };
   } catch {
     return null;
@@ -104,9 +117,12 @@ export async function endSession(token: string): Promise<void> {
   await invalidateRefreshToken(token);
 }
 
-/** Ends every session of a user. An access token that is already out still works until it expires (an hour by default). */
+/** Ends every session of a user at once, including the access tokens that are already out. */
 export async function endAllSessions(userId: string): Promise<void> {
-  await db.delete(refreshTokens).where(eq(refreshTokens.userId, userId));
+  db.transaction((tx) => {
+    tx.delete(refreshTokens).where(eq(refreshTokens.userId, userId)).run();
+    tx.update(users).set({ sessionVersion: sql`${users.sessionVersion} + 1` }).where(eq(users.id, userId)).run();
+  });
 }
 
 /**
@@ -183,14 +199,18 @@ export async function rotateRefreshToken(oldToken: string): Promise<RotatedToken
   const createdAtMs = existing.createdAt ? parseSqliteUtc(existing.createdAt) : Date.now();
   const originalDurationMs = Math.max(new Date(existing.expiresAt).getTime() - createdAtMs, 0);
 
-  await invalidateRefreshToken(oldToken);
   const newRefreshToken = generateRefreshToken();
   const refreshExpiresAt = new Date(Date.now() + originalDurationMs).toISOString();
-  await db.insert(refreshTokens).values({
-    token: newRefreshToken,
-    userId: existing.userId,
-    expiresAt: refreshExpiresAt,
+  // In one step, so a session that is ended meanwhile can't come back with new tokens.
+  const sessionVersion = db.transaction((tx) => {
+    const removed = tx.delete(refreshTokens).where(eq(refreshTokens.token, oldToken)).run();
+    if (removed.changes === 0) return null;
+    tx.insert(refreshTokens)
+      .values({ token: newRefreshToken, userId: existing.userId, expiresAt: refreshExpiresAt })
+      .run();
+    return sessionVersionOf(existing.userId, tx);
   });
-  const accessToken = await signAccessToken(existing.userId);
+  if (sessionVersion === null) return null;
+  const accessToken = await signAccessToken(existing.userId, sessionVersion);
   return { accessToken, refreshToken: newRefreshToken, refreshExpiresAt };
 }

@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   const allUsers = await db.select().from(users);
   const allMembers = await db.select().from(familyMembers);
 
-  const result = allUsers.map(({ passwordHash: _passwordHash, googleRefreshToken: _googleRefreshToken, ...user }) => ({
+  const result = allUsers.map(({ passwordHash: _passwordHash, googleRefreshToken: _googleRefreshToken, sessionVersion: _sessionVersion, ...user }) => ({
     ...user,
     familyMember: allMembers.find((m) => m.userId === user.id) ?? null,
   }));
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
   }
 
   const created = await db.query.users.findFirst({ where: eq(users.id, userId) });
-  const { passwordHash: _passwordHash, googleRefreshToken: _googleRefreshToken, ...safeUser } = created!;
+  const { passwordHash: _passwordHash, googleRefreshToken: _googleRefreshToken, sessionVersion: _sessionVersion, ...safeUser } = created!;
 
   return ok(safeUser, 201);
 }

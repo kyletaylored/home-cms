@@ -19,6 +19,9 @@ export const users = sqliteTable("users", {
   email: text("email").unique(), // nullable — not required for existing installs
   avatarUrl: text("avatar_url"), // nullable — custom upload; falls back to Gravatar(email), then initials
   googleRefreshToken: text("google_refresh_token"), // null unless Calendar linked
+  // Goes up when every session of the user ends. An access token carries the number it was made with, and an older one
+  // is refused (lib/auth/jwt.ts).
+  sessionVersion: integer("session_version").notNull().default(0),
   createdAt: text("created_at").default(sql`(datetime('now'))`),
 });
 

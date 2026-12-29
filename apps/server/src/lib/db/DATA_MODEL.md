@@ -39,7 +39,8 @@ a first-class design concern" section for the process to follow.
 ## Identity
 
 - **`users`** — login/auth identity only: `username`, `passwordHash`, `role` (`admin`|`family_manager`|`household_member`|`child`, see `ROLES` in shared; `child` is limited to `lib/auth/child-calls.ts`),
-  optional `email`/`avatarUrl`/`googleRefreshToken`. Not referenced by feature data.
+  optional `email`/`avatarUrl`/`googleRefreshToken`. Not referenced by feature data. `sessionVersion` goes up when all
+  of the user's sessions are ended; an access token holds the number it was made with, so older ones are refused.
 - **`family_members`** — the household roster; the first-class identity for authorship/assignment
   across the app. `avatarColor` (default `#6366f1`), `icon`, and optional `avatarUrl` (uploaded
   member photo stored under `uploads/members/`) back every avatar rendering and the chores page's

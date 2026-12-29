@@ -15,7 +15,7 @@ export default async function UsersPage() {
   const allMembers = await db.select().from(familyMembers);
   const loginlessMembers = allMembers.filter((m) => !m.userId);
 
-  const usersWithMember = allUsers.map(({ passwordHash: _passwordHash, googleRefreshToken: _googleRefreshToken, ...user }) => ({
+  const usersWithMember = allUsers.map(({ passwordHash: _passwordHash, googleRefreshToken: _googleRefreshToken, sessionVersion: _sessionVersion, ...user }) => ({
     ...user,
     familyMember: allMembers.find((m) => m.userId === user.id) ?? null,
   }));
