@@ -75,10 +75,11 @@ export async function getDashboardData(
 
   const today = await householdToday();
   // The month-calendar widget needs a full 6-week grid's worth of items —
-  // only fetch that wider range when the widget is actually on the layout,
-  // so members without it don't pay for the extra query.
-  const hasMonthWidget = widgets.some((w) => w.widgetDefinitionId === "calendar_month");
-  const monthDates = hasMonthWidget ? monthGridDates(today) : null;
+  // only fetch that wider range for someone who has the widget, or who can
+  // add it and sees it with their own events in the editor.
+  const canArrange = "userId" in viewer && !viewer.isChild;
+  const needsMonth = canArrange || widgets.some((w) => w.widgetDefinitionId === "calendar_month");
+  const monthDates = needsMonth ? monthGridDates(today) : null;
 
   const [rangeItems, overdueTaskRows, monthRangeItems, choreBoard, forecast, balances, lists] = await Promise.all([
     getUnifiedRange(today, addDays(today, 3)),

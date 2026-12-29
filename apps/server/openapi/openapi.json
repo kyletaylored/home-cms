@@ -5502,6 +5502,56 @@
           "overview"
         ]
       },
+      "SaveDashboardLayoutRequest": {
+        "type": "object",
+        "properties": {
+          "widgets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "widgetDefinitionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "w": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "h": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "widgetDefinitionId",
+                "x",
+                "y",
+                "w",
+                "h"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "widgets"
+        ]
+      },
       "ScheduledJob": {
         "type": "object",
         "properties": {
@@ -31493,6 +31543,322 @@
             }
           }
         }
+      },
+      "put": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Save the signed-in member's whole dashboard",
+        "description": "Replaces the dashboard with the widgets in the body, all or nothing. The grid has four columns; x and y count from 0. The order of the array is the order in which a phone stacks the widgets. Each widget type can be there once. A type that was already there keeps its id and configJson; one that is left out is removed, with its configJson. Creates the layout if the member has none yet.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "description": "Request body",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "widgets": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "widgetDefinitionId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "x": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000
+                        },
+                        "w": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 4
+                        },
+                        "h": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 100
+                        }
+                      },
+                      "required": [
+                        "widgetDefinitionId",
+                        "x",
+                        "y",
+                        "w",
+                        "h"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                  }
+                },
+                "required": [
+                  "widgets"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved dashboard",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "layoutId": {
+                          "type": "string"
+                        },
+                        "widgets": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "widgetDefinitionId": {
+                                "type": "string"
+                              },
+                              "sortOrder": {
+                                "type": "integer"
+                              },
+                              "gridX": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "gridY": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "widthCols": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "heightRows": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "configJson": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "widgetDefinitionId",
+                              "sortOrder",
+                              "gridX",
+                              "gridY",
+                              "widthCols",
+                              "heightRows",
+                              "configJson"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "layoutId",
+                        "widgets"
+                      ]
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed — see error.message for the Zod issue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "UNAUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the account's role doesn't permit this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "FORBIDDEN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource exists with the given id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/dashboard/weather": {
@@ -31644,7 +32010,7 @@
           "Dashboard"
         ],
         "summary": "Persist the signed-in member's dashboard grid layout",
-        "description": "Persists a react-grid-layout drag/resize — gridX/gridY/widthCols/heightRows are the real positioning signal; sortOrder is derived (y * 1000 + x) and stored alongside for the non-interactive fallback list. layout must cover the complete set of widget ids already on the member's layout — a partial list, or any id not belonging to the member's layout, rejects the whole request rather than applying it partially.",
+        "description": "Persists a react-grid-layout drag/resize — gridX/gridY/widthCols/heightRows are the real positioning signal; sortOrder, the order on a phone, is reset to follow the grid (y * 1000 + x). The web app uses PUT /dashboard/layout, which keeps an order of its own. layout must cover the complete set of widget ids already on the member's layout — a partial list, or any id not belonging to the member's layout, rejects the whole request rather than applying it partially.",
         "security": [
           {
             "bearerAuth": []

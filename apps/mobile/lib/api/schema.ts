@@ -12418,7 +12418,126 @@ export interface paths {
                 };
             };
         };
-        put?: never;
+        /**
+         * Save the signed-in member's whole dashboard
+         * @description Replaces the dashboard with the widgets in the body, all or nothing. The grid has four columns; x and y count from 0. The order of the array is the order in which a phone stacks the widgets. Each widget type can be there once. A type that was already there keeps its id and configJson; one that is left out is removed, with its configJson. Creates the layout if the member has none yet.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        widgets: {
+                            widgetDefinitionId: string;
+                            x: number;
+                            y: number;
+                            w: number;
+                            h: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description The saved dashboard */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                layoutId: string;
+                                widgets: {
+                                    id: string;
+                                    widgetDefinitionId: string;
+                                    sortOrder: number;
+                                    gridX: number | null;
+                                    gridY: number | null;
+                                    widthCols: number | null;
+                                    heightRows: number | null;
+                                    configJson: string | null;
+                                }[];
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -12518,7 +12637,7 @@ export interface paths {
         get?: never;
         /**
          * Persist the signed-in member's dashboard grid layout
-         * @description Persists a react-grid-layout drag/resize — gridX/gridY/widthCols/heightRows are the real positioning signal; sortOrder is derived (y * 1000 + x) and stored alongside for the non-interactive fallback list. layout must cover the complete set of widget ids already on the member's layout — a partial list, or any id not belonging to the member's layout, rejects the whole request rather than applying it partially.
+         * @description Persists a react-grid-layout drag/resize — gridX/gridY/widthCols/heightRows are the real positioning signal; sortOrder, the order on a phone, is reset to follow the grid (y * 1000 + x). The web app uses PUT /dashboard/layout, which keeps an order of its own. layout must cover the complete set of widget ids already on the member's layout — a partial list, or any id not belonging to the member's layout, rejects the whole request rather than applying it partially.
          */
         put: {
             parameters: {
@@ -16226,6 +16345,15 @@ export interface components {
                     createdAt: string;
                 }[];
             };
+        };
+        SaveDashboardLayoutRequest: {
+            widgets: {
+                widgetDefinitionId: string;
+                x: number;
+                y: number;
+                w: number;
+                h: number;
+            }[];
         };
         ScheduledJob: {
             id: string;

@@ -191,3 +191,7 @@
     height: 1.5rem;
   }
 }
+/* The grid library draws its resize corner in black, which can't be seen in dark. */
+.react-grid-item > .react-resizable-handle::after {
+  border-color: var(--muted-foreground);
+}

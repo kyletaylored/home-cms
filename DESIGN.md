@@ -209,8 +209,8 @@ toasts get `shadow-lg`.
 | Step | Value | Used by |
 | --- | --- | --- |
 | base | 0 | Page content |
-| sticky | 10 | Phone tab bar, in-card overlays, autocomplete lists |
-| dropdown | 20 | Menus hanging off a control (dashboard add-widget menu) |
+| sticky | 10 | Phone tab bar, the dashboard's editing bar, in-card overlays, autocomplete lists |
+| dropdown | 20 | Menus hanging off a control |
 | overlay | 50 | Select menu, dropdown and context menus, popovers, tooltips, notification panel, dialogs, sheets and their backdrops. Menus, popovers and tooltips sit here so they work inside an open dialog |
 | toast | 100 | Toasts, above any open dialog |
 

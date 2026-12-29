@@ -573,10 +573,8 @@ export const dashboardLayouts = sqliteTable(
   }),
 );
 
-// Which widgets are on a layout, and (eventually) where. v1 only ever
-// reads sortOrder — gridX/gridY/widthCols/heightRows are nullable and
-// unused until a drag-and-drop UI is built, at which point this table (not
-// a schema migration) is where that position data lives.
+// Which widgets are on a layout, and where: gridX/gridY/widthCols/heightRows
+// on the grid (null until the first save), sortOrder on a phone.
 export const dashboardLayoutWidgets = sqliteTable("dashboard_layout_widgets", {
   id: text("id").primaryKey(),
   layoutId: text("layout_id")

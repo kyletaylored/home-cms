@@ -173,6 +173,19 @@ test.describe("design screens", () => {
     await section.screenshot({ path: join(OUT_DIR, "appearance-1280.jpg"), type: "jpeg", quality: 85 });
   });
 
+  // The dashboard while it is being arranged. Nothing is saved.
+  test("design screens dashboard editing", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium-desktop", "captured once, in chromium-desktop");
+    await page.goto("/dashboard");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Edit widgets", exact: true }).click();
+    await page.getByRole("button", { name: "Start from", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Family board" }).click();
+    await page.getByRole("group", { name: /^Clock, / }).click();
+    await page.waitForTimeout(400); // widgets slide into place
+    await page.screenshot({ path: join(OUT_DIR, "dashboard-editing-1280.jpg"), type: "jpeg", quality: 85 });
+  });
+
   // Settings > AI assistants once one is connected and has done something.
   test("design screens assistants", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium-desktop", "captured once, in chromium-desktop");

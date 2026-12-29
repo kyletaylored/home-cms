@@ -829,6 +829,31 @@ export const DashboardWidgetLayoutEntrySchema = z.object({
 export const ReorderDashboardWidgetsRequestSchema = z.object({
   layout: z.array(DashboardWidgetLayoutEntrySchema).min(1),
 });
+/** How many columns the dashboard's grid has on a tablet or computer. */
+export const DASHBOARD_COLUMNS = 4;
+/** The most rows one widget can take. */
+export const DASHBOARD_MAX_HEIGHT = 100;
+
+/** A whole dashboard, in the order a phone stacks the widgets. Each widget type is on it at most once. */
+export const SaveDashboardLayoutRequestSchema = z.object({
+  widgets: z
+    .array(
+      z
+        .object({
+          widgetDefinitionId: z.string().min(1).max(100),
+          x: z.number().int().min(0).max(DASHBOARD_COLUMNS - 1),
+          y: z.number().int().min(0).max(1000),
+          w: z.number().int().min(1).max(DASHBOARD_COLUMNS),
+          h: z.number().int().min(1).max(DASHBOARD_MAX_HEIGHT),
+        })
+        .refine(({ x, w }) => x + w <= DASHBOARD_COLUMNS, "The widget doesn't fit on the grid"),
+    )
+    .min(1)
+    .max(50)
+    .refine((widgets) => new Set(widgets.map((w) => w.widgetDefinitionId)).size === widgets.length, "Each widget can be there once"),
+});
+export type SaveDashboardLayoutRequest = z.infer<typeof SaveDashboardLayoutRequestSchema>;
+
 export const AddDashboardWidgetRequestSchema = z.object({
   widgetDefinitionId: z.string().min(1),
 });
