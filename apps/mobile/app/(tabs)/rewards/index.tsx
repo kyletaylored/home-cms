@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { DEFAULT_MEMBER_COLOR, THEME, type Reward, type FamilyMember, type MemberBalance } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
 import { ErrorMessage } from "@/components/error-message";
-import { RedeemPinSheet } from "@/components/redeem-pin-sheet";
+import { redeemProblem, RedeemPinSheet } from "@/components/redeem-pin-sheet";
 import { useMoney } from "@/lib/money";
 
 function balanceFor(memberId: string, balances: MemberBalance[]): MemberBalance {
@@ -81,7 +81,7 @@ export default function RewardsScreen() {
     }
     await load();
     sending.current = false; // not before the balances are up to date
-    if (res?.error) return res.error.message;
+    if (res?.error) return redeemProblem(res.error.code, "the balance");
     close();
     return null;
   }

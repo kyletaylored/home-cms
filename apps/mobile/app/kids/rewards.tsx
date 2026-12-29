@@ -4,17 +4,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { THEME, type MemberBalance, type Reward } from "@home-cms/shared";
 import { ErrorMessage } from "@/components/error-message";
 import { KidsTabs } from "@/components/kids-tabs";
-import { RedeemPinSheet } from "@/components/redeem-pin-sheet";
+import { redeemProblem, RedeemPinSheet } from "@/components/redeem-pin-sheet";
 import { apiClient } from "@/lib/api/client";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
 import { useMoney } from "@/lib/money";
-
-// A child is holding the device, so this screen words each problem itself and never shows the server's own text.
-function problemMessage(code: string): string {
-  if (code === "FORBIDDEN") return "Incorrect PIN, try again";
-  if (code === "PIN_LOCKED") return "Too many incorrect PIN attempts. Try again later.";
-  return "That couldn't be redeemed. Check your points and try again.";
-}
 
 /** A child's own points, and what they can get for them. A parent confirms with the PIN. */
 export default function KidsRewardsScreen() {
@@ -68,7 +61,7 @@ export default function KidsRewardsScreen() {
       return null;
     }
     await load();
-    if (res.error) return problemMessage(res.error.code);
+    if (res.error) return redeemProblem(res.error.code, "your points");
     setRedeemed(reward.name);
     close();
     return null;

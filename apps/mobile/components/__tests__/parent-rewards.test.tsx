@@ -62,11 +62,16 @@ describe("the parents' rewards screen", () => {
     expect(screen.queryByText(/may already be redeemed/)).toBeNull();
   });
 
-  it("keeps the PIN pad open when the server refuses", async () => {
-    api.post.mockResolvedValue({ data: null, error: { code: "FORBIDDEN", message: "Incorrect PIN" } });
+  it.each([
+    ["FORBIDDEN", "Incorrect PIN, try again"],
+    ["PIN_LOCKED", "Too many incorrect PIN attempts. Try again later."],
+    ["VALIDATION_ERROR", "That couldn't be redeemed. Check the balance and try again."],
+  ])("keeps the PIN pad open and explains a refusal (%s) in its own words", async (code, message) => {
+    api.post.mockResolvedValue({ data: null, error: { code, message: "server text" } });
     await open();
     await redeemMovie();
-    expect(screen.getByText("Incorrect PIN")).toBeTruthy();
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(screen.queryByText("server text")).toBeNull();
     expect(screen.getByText("Confirm")).toBeTruthy();
   });
 
