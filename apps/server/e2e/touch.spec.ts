@@ -58,6 +58,24 @@ test.describe("touch target size", () => {
     });
   }
 
+  // Kiosk mode makes the buttons 56px, so a narrow card can't fit them beside the name.
+  test("a family member's name and buttons stay inside their card in kiosk mode", async ({ page }) => {
+    await page.goto("/kiosk");
+    await page.goto("/family");
+    await settled(page);
+    const edits = page.getByRole("button", { name: /^Edit / });
+    await expect(edits.first()).toBeVisible();
+    const spills = await edits.evaluateAll((buttons) =>
+      buttons.flatMap((button) => {
+        const header = button.parentElement?.parentElement;
+        return header && header.scrollWidth > header.clientWidth
+          ? [`${button.textContent}: ${header.scrollWidth - header.clientWidth}px too wide`]
+          : [];
+      }),
+    );
+    expect(spills).toEqual([]);
+  });
+
   test.describe("signed out", () => {
     test.use({ storageState: EMPTY_STORAGE });
 
