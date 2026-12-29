@@ -58,16 +58,13 @@ export async function signAccessToken(userId: string, sessionVersion = sessionVe
 export async function verifyAccessToken(
   token: string,
 ): Promise<{ userId: string } | null> {
-  try {
-    const { payload } = await jwtVerify(token, getSecret());
-    if (typeof payload.userId !== "string") return null;
-    // Tokens from before the number was added count as 0, so updating the server signs nobody out.
-    const current = sessionVersionOf(payload.userId);
-    if (current !== null && current !== (payload.sessionVersion ?? 0)) return null;
-    return { userId: payload.userId };
-  } catch {
-    return null;
-  }
+  const verified = await jwtVerify(token, getSecret()).catch(() => null);
+  if (typeof verified?.payload.userId !== "string") return null;
+  const { userId, sessionVersion } = verified.payload as { userId: string; sessionVersion?: number };
+  // Tokens from before the number was added count as 0, so updating the server signs nobody out.
+  const current = sessionVersionOf(userId);
+  if (current !== null && current !== (sessionVersion ?? 0)) return null;
+  return { userId };
 }
 
 export function generateRefreshToken(): string {
