@@ -66,17 +66,23 @@ export default function RewardsScreen() {
         path: { id: current.reward.id },
         body: { memberId: current.memberId, pin },
       })
-      .catch(() => null)
-      .finally(() => (sending.current = false));
-    if (res?.error) return res.error.message;
+      .catch(() => null);
+    // Also closes a pad that was cancelled and opened again for the same reward and person while this was on its way:
+    // confirming that one would pay twice. A pad for anything else stays open.
+    const close = () =>
+      setRedeeming((open) =>
+        open?.reward.id === current.reward.id && open.memberId === current.memberId ? null : open,
+      );
     if (!res) {
       // The server may have taken the points before the connection was lost.
       setBalances(null);
       setUnsure(current.reward.name);
+      close();
     }
-    // Back to the list once it shows the balances as they are now. Unless another reward has been opened meanwhile.
     await load();
-    setRedeeming((open) => (open === current ? null : open));
+    sending.current = false; // not before the balances are up to date
+    if (res?.error) return res.error.message;
+    close();
     return null;
   }
 

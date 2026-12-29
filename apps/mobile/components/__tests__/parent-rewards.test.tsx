@@ -95,6 +95,32 @@ describe("the parents' rewards screen", () => {
     expect(screen.getByText(/may already be redeemed/)).toBeTruthy();
   });
 
+  it.each([
+    ["is lost", () => Promise.reject(new Error("offline"))],
+    ["arrives", async () => ({ data: {}, error: null })],
+  ])("closes a PIN pad opened again for the same reward once the first answer %s", async (_when, answer) => {
+    let finish = () => {};
+    api.post.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = () => {
+            points = 25;
+            resolve(answer());
+          };
+        }),
+    );
+    await open();
+    await redeemMovie();
+    await press(screen.getByText("Cancel"));
+    await press(screen.getByLabelText(redeemButton));
+    expect(screen.getByText("Confirm")).toBeTruthy();
+
+    await act(async () => finish());
+    expect(screen.queryByText("Confirm")).toBeNull();
+    expect(screen.getByText(/25 pts/)).toBeTruthy();
+    expect(api.post).toHaveBeenCalledTimes(1);
+  });
+
   it("ignores a slow balance from before a redemption", async () => {
     await open();
     const online = api.get.getMockImplementation()!;
