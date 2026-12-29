@@ -11,6 +11,7 @@ import { assistantActions, familyMembers, mcpConnections, users } from "@/lib/db
 import { runCleanupJob } from "@/lib/jobs/cleanup";
 import { GET as listRoute, POST as createRoute } from "@/app/api/mcp-connections/route";
 import { DELETE as revokeRoute, PATCH as updateRoute } from "@/app/api/mcp-connections/[id]/route";
+import { POST as createDeviceRoute } from "@/app/api/devices/route";
 import { GET as actionsRoute } from "@/app/api/assistant-actions/route";
 import { DELETE as deleteUserRoute, PATCH as updateUserRoute } from "@/app/api/users/[id]/route";
 import { POST as signOutRoute } from "@/app/api/users/[id]/sign-out/route";
@@ -256,6 +257,48 @@ describe("the assistants someone connected for others", () => {
     expect(await authenticateConnection(secrets.own)).toBeNull();
     expect(await authenticateConnection(secrets.others)).toBeNull();
     expect(await authenticateConnection(unrelated)).not.toBeNull();
+  });
+});
+
+describe("an access token from a lost device", () => {
+  const setPassword = (body: object) =>
+    updateUserRoute(request(`/api/users/${manager.userId}`, admin, "PATCH", body), withId(manager.userId));
+
+  it.each([
+    [
+      "an admin signs them out everywhere",
+      () => signOutRoute(request(`/api/users/${manager.userId}/sign-out`, admin, "POST"), withId(manager.userId)),
+    ],
+    ["an admin sets a new password", () => setPassword({ password: "a-new-password" })],
+    [
+      "they reset their password",
+      async () =>
+        resetPasswordRoute(
+          request("/api/auth/reset-password", null, "POST", {
+            token: await createPasswordResetToken(manager.userId),
+            newPassword: "a-new-password",
+          }),
+        ),
+    ],
+  ])("can't connect an assistant or a screen once %s", async (_when, endSessions) => {
+    const addScreen = (who: Person) => createDeviceRoute(request("/api/devices", who, "POST", { name: "Hall" }));
+    expect((await create(manager, manager.memberId)).status).toBe(201);
+    expect((await addScreen(manager)).status).toBe(201);
+
+    expect((await endSessions()).status).toBe(200);
+    expect((await create(manager, manager.memberId)).status).toBe(401);
+    expect((await addScreen(manager)).status).toBe(401);
+
+    const again = { ...manager, token: await signAccessToken(manager.userId) };
+    expect((await create(again, manager.memberId)).status).toBe(201);
+    expect((await create(admin, admin.memberId)).status).toBe(201);
+  });
+
+  it("keeps working when only their name or role changes, and the answer has no session number", async () => {
+    const res = await setPassword({ name: "New name" });
+    expect(res.status).toBe(200);
+    expect((await res.json()).data).not.toHaveProperty("sessionVersion");
+    expect((await create(manager, manager.memberId)).status).toBe(201);
   });
 });
 

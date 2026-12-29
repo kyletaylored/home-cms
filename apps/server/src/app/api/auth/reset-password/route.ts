@@ -3,8 +3,9 @@ import { eq } from "drizzle-orm";
 import { ResetPasswordRequestSchema } from "@home-cms/shared";
 import { consumePasswordResetToken } from "@/lib/auth/password-reset";
 import { hashPassword } from "@/lib/auth/password";
+import { endAllSessions } from "@/lib/auth/jwt";
 import { db } from "@/lib/db/client";
-import { familyMembers, users, refreshTokens } from "@/lib/db/schema";
+import { familyMembers, users } from "@/lib/db/schema";
 import { revokeConnectionsOfMember } from "@/lib/mcp/connections";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
 
   // Force re-login everywhere — a password reset should invalidate every
   // existing session, not just prevent the old password from working.
-  await db.delete(refreshTokens).where(eq(refreshTokens.userId, user.id));
+  await endAllSessions(user.id);
   const member = await db.query.familyMembers.findFirst({
     where: eq(familyMembers.userId, user.id),
     columns: { id: true },

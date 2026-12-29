@@ -136,7 +136,7 @@ export function UsersTable({
       toast({ title: `Couldn't sign ${signingOut.name} out`, variant: "destructive" });
       return;
     }
-    toast({ title: `${signingOut.name} is being signed out`, description: "It can take up to an hour on each device" });
+    toast({ title: `${signingOut.name} is signed out everywhere` });
     setSigningOut(null);
   }
 
@@ -309,8 +309,8 @@ export function UsersTable({
           <DialogHeader>
             <DialogTitle>Sign {signingOut?.name} out everywhere</DialogTitle>
             <DialogDescription>
-              For a lost or handed-down device. Every phone, tablet and browser {signingOut?.name} uses will need the
-              password again within an hour, and AI assistants they connected stop working. If someone else may know the password, reset it too.
+              For a lost or handed-down device. Every phone, tablet and browser {signingOut?.name} uses needs the
+              password again, and AI assistants they connected stop working. If someone else may know the password, reset it too.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

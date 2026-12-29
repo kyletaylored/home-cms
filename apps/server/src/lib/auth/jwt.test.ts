@@ -10,6 +10,7 @@ import {
   verifyAccessToken,
   storeRefreshToken,
   rotateRefreshToken,
+  endAllSessions,
   refreshTokenExpiry,
   durationToSeconds,
   accessTokenExpiry,
@@ -111,6 +112,46 @@ describe("access tokens", () => {
       .setExpirationTime("15m")
       .sign(new TextEncoder().encode(process.env.JWT_SECRET!));
     expect(await verifyAccessToken(noUser)).toBeNull();
+  });
+});
+
+describe("endAllSessions", () => {
+  it("refuses that user's older tokens at once, and accepts ones from a new sign-in", async () => {
+    const userId = await createUser();
+    const other = await createUser();
+    const old = await signAccessToken(userId);
+    const others = await signAccessToken(other);
+    const refresh = randomUUID();
+    await storeRefreshToken(refresh, userId);
+
+    await endAllSessions(userId);
+    expect(await verifyAccessToken(old)).toBeNull();
+    expect(await rotateRefreshToken(refresh)).toBeNull();
+    expect(await verifyAccessToken(others)).toEqual({ userId: other });
+    expect(await verifyAccessToken(await signAccessToken(userId))).toEqual({ userId });
+  });
+
+  it("treats a token from before the update as valid until the sessions are ended", async () => {
+    const userId = await createUser();
+    const legacy = await new SignJWT({ userId })
+      .setProtectedHeader({ alg: "HS256" })
+      .setExpirationTime("1h")
+      .sign(new TextEncoder().encode(process.env.JWT_SECRET));
+    expect(await verifyAccessToken(legacy)).toEqual({ userId });
+    await endAllSessions(userId);
+    expect(await verifyAccessToken(legacy)).toBeNull();
+  });
+
+  it("leaves nothing usable from a rotation that runs at the same time", async () => {
+    const userId = await createUser();
+    const refresh = randomUUID();
+    await storeRefreshToken(refresh, userId);
+    const [rotated] = await Promise.all([rotateRefreshToken(refresh), endAllSessions(userId)]);
+    if (rotated) {
+      expect(await verifyAccessToken(rotated.accessToken)).toBeNull();
+      expect(await rotateRefreshToken(rotated.refreshToken)).toBeNull();
+    }
+    expect(await db.select().from(refreshTokens).where(eq(refreshTokens.userId, userId))).toHaveLength(0);
   });
 });
 

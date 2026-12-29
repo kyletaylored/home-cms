@@ -249,9 +249,11 @@ test.describe("a child's login", () => {
       await page.waitForLoadState("networkidle");
       await page.getByRole("button", { name: `Sign ${name} out everywhere` }).click();
       await page.getByRole("button", { name: "Sign out", exact: true }).click();
-      await expect(page.getByText(`${name} is being signed out`, { exact: true })).toBeVisible();
+      await expect(page.getByText(`${name} is signed out everywhere`, { exact: true })).toBeVisible();
       const refreshed = await request.post("/api/auth/refresh", { data: { refreshToken: tokens.refreshToken } });
       expect(refreshed.status(), "the old session can't be renewed").toBe(401);
+      const old = await request.get("/api/lists", { headers: bearer(tokens) });
+      expect(old.status(), "the old session ends at once").toBe(401);
     } finally {
       await request.delete(`/api/lists/${listId}`, { headers: bearer(admin) });
       const user = await getUser();
