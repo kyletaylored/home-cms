@@ -1,6 +1,7 @@
 import type { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
 import {
+  CALENDAR_RANGE_MAX_DAYS,
   CreateCalendarEventSchema,
   UpdateCalendarEventSchema,
   CreateTaskSchema,
@@ -23,8 +24,11 @@ const ExportDateRangeQuery = z.object({
 });
 
 const RequiredDateRangeQuery = z.object({
-  start: z.string().openapi({ example: "2026-07-01T00:00:00.000Z" }),
-  end: z.string().openapi({ example: "2026-07-31T23:59:59.999Z" }),
+  start: z.string().openapi({ example: "2026-07-01", description: "First day (YYYY-MM-DD)" }),
+  end: z.string().openapi({
+    example: "2026-07-31",
+    description: `Last day, included (YYYY-MM-DD). At most ${CALENDAR_RANGE_MAX_DAYS} days in all`,
+  }),
 });
 
 // Matches listWritableCalendars() in lib/calendar/sync.ts — a filtered,
@@ -247,7 +251,9 @@ export function registerCalendarAndTaskPaths(registry: OpenAPIRegistry) {
     request: { query: RequiredDateRangeQuery },
     responses: {
       200: jsonResponse(z.array(Schemas.UnifiedCalendarItem), "Unified, date-sorted items"),
-      400: jsonResponse(z.null(), "VALIDATION_ERROR — start and end (ISO dates) are required"),
+      400: jsonResponse(z.null(),
+        `VALIDATION_ERROR — start and end must be dates (YYYY-MM-DD), in order, and cover ${CALENDAR_RANGE_MAX_DAYS} days or fewer`,
+      ),
       401: commonErrors[401],
     },
   });

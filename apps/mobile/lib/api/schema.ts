@@ -8018,7 +8018,9 @@ export interface paths {
         get: {
             parameters: {
                 query: {
+                    /** @description First day (YYYY-MM-DD) */
                     start: string;
+                    /** @description Last day, included (YYYY-MM-DD). At most 62 days in all */
                     end: string;
                 };
                 header?: never;
@@ -8043,7 +8045,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description VALIDATION_ERROR — start and end (ISO dates) are required */
+                /** @description VALIDATION_ERROR — start and end must be dates (YYYY-MM-DD), in order, and cover 62 days or fewer */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -15253,6 +15255,12 @@ export interface components {
             deletedAt: string | null;
             createdAt: string;
             updatedAt: string;
+        };
+        CalendarRange: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
         };
         CalendarSyncConflictDetail: {
             id: string;

@@ -274,6 +274,8 @@ describe("tools", () => {
     expect((await mcp.call("add_task", { title: "" })).isError).toBe(true);
     expect((await mcp.call("add_task", { title: "x", assignedMemberId: "nobody" })).isError).toBe(true);
     expect((await mcp.call("get_calendar", { start: "2026-01-01", end: "2036-01-01" })).isError).toBe(true);
+    expect((await mcp.call("get_calendar", { start: "2026-07-01", end: "2026-08-31" })).isError).toBe(false); // 62 days
+    expect((await mcp.call("get_calendar", { start: "2026-07-01", end: "2026-09-01" })).isError).toBe(true);
     expect((await mcp.call("get_calendar", { start: "2026-02-31", end: "2026-03-01" })).isError).toBe(true);
     expect(await log()).toEqual([]);
     expect(await db.select().from(lists)).toEqual([]);

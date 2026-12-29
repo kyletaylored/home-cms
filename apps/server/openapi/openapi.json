@@ -886,6 +886,23 @@
           "updatedAt"
         ]
       },
+      "CalendarRange": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
       "CalendarSyncConflictDetail": {
         "type": "object",
         "properties": {
@@ -23171,18 +23188,22 @@
           {
             "schema": {
               "type": "string",
-              "example": "2026-07-01T00:00:00.000Z"
+              "example": "2026-07-01",
+              "description": "First day (YYYY-MM-DD)"
             },
             "required": true,
+            "description": "First day (YYYY-MM-DD)",
             "name": "start",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "example": "2026-07-31T23:59:59.999Z"
+              "example": "2026-07-31",
+              "description": "Last day, included (YYYY-MM-DD). At most 62 days in all"
             },
             "required": true,
+            "description": "Last day, included (YYYY-MM-DD). At most 62 days in all",
             "name": "end",
             "in": "query"
           }
@@ -23230,7 +23251,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_ERROR — start and end (ISO dates) are required",
+            "description": "VALIDATION_ERROR — start and end must be dates (YYYY-MM-DD), in order, and cover 62 days or fewer",
             "content": {
               "application/json": {
                 "schema": {

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+  CALENDAR_RANGE_MAX_DAYS,
   CUSTOM_CODE_MAX_LENGTH,
   INGREDIENT_CATEGORIES,
   MEAL_SLOTS,
@@ -836,6 +837,15 @@ export const UpdateDashboardWidgetConfigRequestSchema = z.object({
   // each widget type owns its own config shape (e.g. list_preview's
   // { listId }), so this stays a passthrough rather than a per-type union.
   configJson: z.string().nullable(),
+});
+
+/** A first and last day, both included. */
+export const CalendarRangeSchema = z.object({ start: z.iso.date(), end: z.iso.date() }).superRefine(({ start, end }, ctx) => {
+  const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
+  if (days < 1) ctx.addIssue({ code: "custom", path: ["end"], message: "end must not be before start" });
+  if (days > CALENDAR_RANGE_MAX_DAYS) {
+    ctx.addIssue({ code: "custom", path: ["end"], message: `Ask for ${CALENDAR_RANGE_MAX_DAYS} days or fewer` });
+  }
 });
 
 // The merged calendar surface — GET /api/calendar/unified. Chores are
