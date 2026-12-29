@@ -339,7 +339,7 @@ export function ListsView({
             const doneCount = sortedItems.filter((i) => i.checked === 1).length;
             const pct = sortedItems.length > 0 ? (doneCount / sortedItems.length) * 100 : 0;
             return (
-              <div key={list.id} data-testid="list-card" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6">
+              <div key={list.id} data-testid="list-card" className="flex flex-col gap-3 rounded-lg border border-border bg-card p-6">
                 <div className="flex items-start justify-between">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-xl" aria-hidden>
                     {list.icon ?? <ClipboardList className="h-5 w-5 text-muted-foreground" />}
@@ -427,7 +427,7 @@ export function ListsView({
           <button
             type="button"
             onClick={openCreate}
-            className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-secondary/50 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-secondary/50 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Plus className="h-5 w-5" />
             New list

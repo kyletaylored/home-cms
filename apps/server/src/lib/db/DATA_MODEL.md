@@ -255,6 +255,9 @@ a first-class design concern" section for the process to follow.
   secret should follow this exact ENC/IV pairing rather than inventing a new storage shape.
   `custom_code` holds HTML, scripts included, that the web app adds to its pages. It is stored and shown as typed, so only the
   admin-only `PATCH /api/settings` may write it. A data-only reset keeps it, a full reset removes it, and backups include it.
+  `theme` is the household's look (Settings > Appearance) as JSON: background tone, accent, corners, and light, dark or auto.
+  Only these choices are stored. The colours are worked out from them (`theme.ts` in `@home-cms/shared`), so a page never
+  gets stored CSS.
 
 ## Scheduled jobs
 

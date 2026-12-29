@@ -32,7 +32,7 @@ the colour.
 
 ## Colour
 
-- **One accent: the leaf green (`primary`).** Use it for the primary action, the current selection
+- **One accent per theme (`primary`).** It is the leaf green unless the household picks another. Use it for the primary action, the current selection
   and "today". It should cover a few percent of a screen, not more.
 - **Member colour is the only other colour that means anything.** It means "who". Show it as an 8px
   `<MemberDot>`, or as an avatar background with white initials.
@@ -51,7 +51,15 @@ the colour.
 - **Contrast:**
   - Text reaches 4.5:1 on its surface in both themes. The token test checks this.
   - Every `MEMBER_COLORS` entry carries white initials at 4.5:1. Any new swatch must too.
-- **Dark mode** uses the same warm ramp, not blue-grey. Every specimen on the design system page flips
+- **Themes** (`packages/shared/src/theme.ts`): an admin picks the household's look in Settings > Appearance.
+  - A theme is a background tone, an accent, corner sizes, and light, dark or each device's own setting. Every colour
+    comes from those, and the accent gets darker or lighter until text reaches 4.5:1. Never store or accept CSS for a theme.
+  - So use the token classes for every colour and radius. A hardcoded one breaks in every theme but the default.
+  - The phone app always uses the default theme for now.
+  - Only the leaf-on-warm default is tuned by hand (`THEME`). New presets go in `THEME_PRESETS`; write our own, and
+    don't copy another product's.
+- **Member colours in dark:** `<MemberDot>` is brightened there, because the colours are made for white text on top.
+- **Dark mode** of the default theme uses the same warm ramp, not blue-grey. Every specimen on the design system page flips
   with its Light/Dark toggle.
 
 ## Type
@@ -82,7 +90,7 @@ the colour.
 - **Spacing** follows a 4px grid (`SPACING`). Use Tailwind steps, not arbitrary values like `p-[13px]`.
   - Space inside a group is smaller than space between groups.
   - Equal things get equal padding.
-- **Radius by size (`RADIUS`):**
+- **Radius by size (`RADIUS`; a theme with sharp or round corners changes all three):**
   - tags and badges 6px (`rounded-sm`)
   - controls and buttons 10px (`rounded-md`)
   - cards and panels 14px (`rounded-lg`)
@@ -553,8 +561,7 @@ These also aren't linted, so watch for them in review:
 ## Changing the system
 
 1. **Tokens:** change the value in `packages/shared/src/design.ts`, mirror colours and `--radius` in
-   `globals.css`, and run the server tests (the token test checks both; `tailwind.config.ts` reads the
-   other radii straight from `RADIUS`). Rebuild shared for mobile.
+   `globals.css`, and run the server tests (the token test checks both, and the other radii). Rebuild shared for mobile.
 2. **New pattern:** a pattern that appears on two or more screens becomes a component in
    `components/`, gets a row in the table above, and gets a specimen in
    `apps/site/src/components/styleguide/`.

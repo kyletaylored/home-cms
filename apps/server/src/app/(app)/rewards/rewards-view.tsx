@@ -28,7 +28,7 @@ function balanceFor(memberId: string, balances: MemberBalance[]): MemberBalance 
 
 function CelebrationOverlay({ label }: { label: string }) {
   return (
-    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl bg-card">
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-lg bg-card">
       <PartyPopper className="h-12 w-12 animate-pop-in text-primary" />
       <p className="animate-pop-in text-2xl font-semibold">{label}</p>
     </div>
@@ -135,7 +135,7 @@ export function RewardsView({
               <div
                 key={member.id}
                 className={cn(
-                  "flex flex-col gap-3 rounded-xl border bg-card p-4 text-left",
+                  "flex flex-col gap-3 rounded-lg border bg-card p-4 text-left",
                   selected ? "border-primary ring-1 ring-primary" : "border-border",
                 )}
               >
@@ -217,7 +217,7 @@ export function RewardsView({
                 reward.costType === "points" ? `${formatPoints(available)} pts` : formatCents(available, currency);
 
               return (
-                <div key={reward.id} data-testid="reward-card" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+                <div key={reward.id} data-testid="reward-card" className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
                   <div className="flex items-start gap-3">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary text-2xl">
                       {reward.icon ?? "🎁"}
@@ -274,7 +274,7 @@ export function RewardsView({
       </section>
 
       <Dialog open={redeeming !== null} onOpenChange={(open) => !open && !celebrating && setRedeeming(null)}>
-        <DialogContent className="p-8 sm:max-w-sm sm:rounded-xl">
+        <DialogContent className="p-8 sm:max-w-sm sm:rounded-lg">
           {celebrating ? (
             <CelebrationOverlay label="Redeemed" />
           ) : (

@@ -4288,6 +4288,35 @@ components:
         - completedAt
         - createdByMemberId
         - createdAt
+    ThemeSettings:
+      type: object
+      properties:
+        surface:
+          type: string
+          enum:
+            - warm
+            - neutral
+            - cool
+        accent:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        corners:
+          type: string
+          enum:
+            - sharp
+            - soft
+            - round
+        mode:
+          type: string
+          enum:
+            - light
+            - dark
+            - auto
+      required:
+        - surface
+        - accent
+        - corners
+        - mode
     UnifiedCalendarItem:
       oneOf:
         - type: object
@@ -18623,11 +18652,14 @@ paths:
         — those have their own POST/DELETE endpoints (gemini-key, openai-key,
         anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be
         encrypted/hashed rather than stored as plain text. Also 400 when
-        `household_timezone` is not a valid IANA time zone name, or when
-        `custom_code` is longer than 50,000 characters. `custom_code` is HTML,
-        scripts included, that the web app adds to its pages for everyone in the
-        household. A new `household_timezone` also moves synced calendar events
-        to that clock, so it is refused with 409 while a calendar sync runs.
+        `household_timezone` is not a valid IANA time zone name, when
+        `custom_code` is longer than 50,000 characters, or when `theme` is not
+        JSON like
+        `{"surface":"warm","accent":"#095c34","corners":"soft","mode":"auto"}`.
+        `custom_code` is HTML, scripts included, that the web app adds to its
+        pages for everyone in the household. A new `household_timezone` also
+        moves synced calendar events to that clock, so it is refused with 409
+        while a calendar sync runs.
       security:
         - bearerAuth: []
       requestBody:

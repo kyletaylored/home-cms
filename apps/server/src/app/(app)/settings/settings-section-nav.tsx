@@ -13,6 +13,7 @@ export const SETTINGS_SECTIONS: readonly SettingsNavItem[] = [
   { id: "users", label: "Users" },
   { id: "screens", label: "Screens" },
   { id: "assistants", label: "AI assistants" },
+  { id: "appearance", label: "Appearance" },
   { id: "navigation", label: "Navigation" },
   { id: "household", label: "Household" },
   { id: "units", label: "Units" },

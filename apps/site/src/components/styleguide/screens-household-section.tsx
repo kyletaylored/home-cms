@@ -78,7 +78,7 @@ export function ChoresSection() {
           <div className="space-y-3">
             <EmptyState title="No chores due today" description="Chores show up here on the days they are due." />
             <div aria-busy="true" aria-label="Loading chores" className="space-y-3">
-              <Skeleton className="h-24 w-full rounded-xl" />
+              <Skeleton className="h-24 w-full rounded-lg" />
             </div>
           </div>
         </Specimen>

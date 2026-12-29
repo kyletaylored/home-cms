@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { SettingsSection } from "@/components/settings-section";
 import { SETTINGS_SECTIONS, SettingsSectionNav } from "./settings-section-nav";
+import { AppearanceSection } from "./appearance-section";
 import { CustomCodeSection } from "./custom-code-section";
 import { ObservabilityStatusTable, type OtelStatus } from "./observability-status-table";
 import {
@@ -472,6 +473,8 @@ export function SettingsForm({
       {screensSection}
 
       {assistantsSection}
+
+      <AppearanceSection settings={initial} />
 
       <SettingsSection id="navigation" title="Navigation layout">
         <p className="text-sm text-muted-foreground">

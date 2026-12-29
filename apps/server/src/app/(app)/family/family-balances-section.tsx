@@ -171,7 +171,7 @@ export function FamilyBalancesSection({
             description="Completed chores and redemptions show up here"
           />
         ) : (
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
             {[...groups.entries()].map(([day, entries]) => (
               <div key={day}>
                 <div className="bg-secondary px-4 py-2 text-xs font-medium text-muted-foreground">{formatDay(day)}</div>

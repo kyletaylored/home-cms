@@ -6,6 +6,7 @@ import nextConfig from "eslint-config-next";
 // (apps/site/src/components/styleguide/) show these on purpose and are outside this lint.
 const SLOP_PATTERNS = [
   ["tracking-wide", "Wide-tracked labels read as template slop. Use sentence case at normal tracking."],
+  ["rounded-xl", "Use rounded-lg for cards and panels, so the corners follow the theme."],
   ["transition-all", "Name what transitions: transition-colors or transition-[transform,opacity]."],
   ["border-[ltrb]-(4|[[][2-9]px)", "No coloured edge bars. Mark a person with <MemberDot>, a card with a hairline border."],
   ["font-(bold|extrabold|black)", "Weights are 400 and 500 (600 for page titles). Hierarchy comes from size and colour."],

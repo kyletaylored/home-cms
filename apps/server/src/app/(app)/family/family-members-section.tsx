@@ -609,7 +609,7 @@ export function FamilyMembersSection({
         <button
           type="button"
           onClick={openAdd}
-          className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-sm text-muted-foreground hover:border-primary hover:text-primary"
+          className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground hover:border-primary hover:text-primary"
         >
           <Plus className="h-6 w-6" />
           Add family member

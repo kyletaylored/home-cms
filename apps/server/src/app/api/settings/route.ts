@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { CustomCodeSchema, UpdateSettingsSchema } from "@home-cms/shared";
+import { CustomCodeSchema, ThemeSettingsSchema, UpdateSettingsSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
@@ -24,6 +24,14 @@ import {
  */
 function isSensitiveKey(key: string): boolean {
   return key.endsWith("_encrypted") || key.endsWith("_iv") || key.endsWith("_hash");
+}
+
+function parseJson(value: string): unknown {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
 }
 
 function publicSettings(rows: { key: string; value: string | null }[]): Record<string, string> {
@@ -69,6 +77,13 @@ export async function PATCH(request: NextRequest) {
   const customCode = CustomCodeSchema.optional().safeParse(parsed.data[SETTING_KEYS.CUSTOM_CODE]);
   if (!customCode.success) {
     return err(ErrorCodes.VALIDATION_ERROR, customCode.error.issues[0]!.message, 400);
+  }
+
+  const theme = parsed.data[SETTING_KEYS.THEME];
+  if (theme !== undefined) {
+    const checked = ThemeSettingsSchema.safeParse(parseJson(theme));
+    if (!checked.success) return err(ErrorCodes.VALIDATION_ERROR, "theme must be JSON with surface, accent, corners and mode", 400);
+    parsed.data[SETTING_KEYS.THEME] = JSON.stringify(checked.data);
   }
 
   const timezone = parsed.data[SETTING_KEYS.HOUSEHOLD_TIMEZONE];

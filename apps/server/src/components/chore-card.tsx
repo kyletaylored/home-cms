@@ -47,7 +47,7 @@ export function ChoreCard({
 
   if (done && onUndo) {
     return (
-      <div className="flex min-h-24 w-full items-center gap-2 rounded-xl border border-border bg-card pr-3 shadow-sm">
+      <div className="flex min-h-24 w-full items-center gap-2 rounded-lg border border-border bg-card pr-3 shadow-sm">
         <button
           type="button"
           onClick={onTap}
@@ -87,7 +87,7 @@ export function ChoreCard({
     return (
       <div
         className={cn(
-          "flex min-h-24 w-full items-center gap-2 rounded-xl border border-border bg-card pr-3 shadow-sm transition-colors hover:bg-secondary/60",
+          "flex min-h-24 w-full items-center gap-2 rounded-lg border border-border bg-card pr-3 shadow-sm transition-colors hover:bg-secondary/60",
           celebrating && "animate-chore-pop",
         )}
       >
@@ -132,7 +132,7 @@ export function ChoreCard({
       disabled={done}
       aria-pressed={done}
       className={cn(
-        "flex min-h-24 w-full items-center gap-4 rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-secondary/60 disabled:cursor-default disabled:hover:bg-card",
+        "flex min-h-24 w-full items-center gap-4 rounded-lg border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-secondary/60 disabled:cursor-default disabled:hover:bg-card",
         celebrating && "animate-chore-pop",
       )}
     >
