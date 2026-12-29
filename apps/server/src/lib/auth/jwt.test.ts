@@ -10,6 +10,7 @@ import {
   verifyAccessToken,
   storeRefreshToken,
   rotateRefreshToken,
+  createSession,
   endAllSessions,
   refreshTokenExpiry,
   durationToSeconds,
@@ -85,6 +86,14 @@ describe("access tokens", () => {
     expect(await verifyAccessToken(forged)).toBeNull();
   });
 
+  it("rejects a token signed with the right secret but another algorithm", async () => {
+    const other = await new SignJWT({ userId: "user-123" })
+      .setProtectedHeader({ alg: "HS512" })
+      .setExpirationTime("15m")
+      .sign(new TextEncoder().encode(process.env.JWT_SECRET!));
+    expect(await verifyAccessToken(other)).toBeNull();
+  });
+
   it("rejects an expired token", async () => {
     const expired = await new SignJWT({ userId: "user-123" })
       .setProtectedHeader({ alg: "HS256" })
@@ -152,6 +161,35 @@ describe("endAllSessions", () => {
       expect(await rotateRefreshToken(rotated.refreshToken)).toBeNull();
     }
     expect(await db.select().from(refreshTokens).where(eq(refreshTokens.userId, userId))).toHaveLength(0);
+  });
+});
+
+describe("createSession", () => {
+  it("makes tokens that work", async () => {
+    const userId = await createUser();
+    const user = (await db.query.users.findFirst({ where: eq(users.id, userId) }))!;
+    const session = await createSession(user, "90d");
+    expect(await verifyAccessToken(session!.accessToken)).toEqual({ userId });
+    expect(await rotateRefreshToken(session!.refreshToken)).not.toBeNull();
+  });
+
+  it("refuses, and stores nothing, when the sessions were ended after the user was read", async () => {
+    const userId = await createUser();
+    const user = (await db.query.users.findFirst({ where: eq(users.id, userId) }))!;
+    await endAllSessions(userId);
+    expect(await createSession(user)).toBeNull();
+    expect(await db.select().from(refreshTokens).where(eq(refreshTokens.userId, userId))).toHaveLength(0);
+  });
+
+  it("refuses when someone changed their own password meanwhile, which keeps their sessions", async () => {
+    const userId = await createUser();
+    const user = (await db.query.users.findFirst({ where: eq(users.id, userId) }))!;
+    await db.update(users).set({ passwordHash: "another-hash" }).where(eq(users.id, userId));
+    expect(await createSession(user)).toBeNull();
+  });
+
+  it("refuses a user who was deleted meanwhile", async () => {
+    expect(await createSession({ id: randomUUID(), sessionVersion: 0, passwordHash: "x" })).toBeNull();
   });
 });
 

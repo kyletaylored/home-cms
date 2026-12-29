@@ -4,10 +4,10 @@ import { cookies, headers } from "next/headers";
 import { cookieOptions } from "./cookie-secure";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { users } from "@/lib/db/schema";
+import { users, type User } from "@/lib/db/schema";
 import { isChild } from "./rbac";
 import { getGoogleOAuthCredentials } from "./google-oauth-settings";
-import { verifyAccessToken, signAccessToken, generateRefreshToken, storeRefreshToken } from "./jwt";
+import { verifyAccessToken, createSession } from "./jwt";
 
 async function getCurrentAppUserId(): Promise<string | null> {
   const token = (await cookies()).get("accessToken")?.value;
@@ -16,15 +16,15 @@ async function getCurrentAppUserId(): Promise<string | null> {
   return payload?.userId ?? null;
 }
 
-async function startAppSession(userId: string): Promise<void> {
-  const accessToken = await signAccessToken(userId);
-  const refreshToken = generateRefreshToken();
-  await storeRefreshToken(refreshToken, userId);
+async function startAppSession(user: User): Promise<boolean> {
+  const session = await createSession(user);
+  if (!session) return false;
 
   const cookieStore = await cookies();
   const source = { headers: await headers() };
-  cookieStore.set("accessToken", accessToken, cookieOptions(60 * 15, source));
-  cookieStore.set("refreshToken", refreshToken, cookieOptions(60 * 60 * 24 * 30, source));
+  cookieStore.set("accessToken", session.accessToken, cookieOptions(60 * 15, source));
+  cookieStore.set("refreshToken", session.refreshToken, cookieOptions(60 * 60 * 24 * 30, source));
+  return true;
 }
 
 // Two distinct Google OAuth flows share one Cloud OAuth client (same
@@ -96,8 +96,7 @@ export async function getAuthOptions(): Promise<NextAuthOptions> {
           });
           if (!existing) return false; // no self-registration via Google
 
-          await startAppSession(existing.id);
-          return true;
+          return startAppSession(existing);
         }
 
         return false;

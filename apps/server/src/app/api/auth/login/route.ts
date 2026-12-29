@@ -2,12 +2,7 @@ import { type NextRequest } from "next/server";
 import { LoginRequestSchema } from "@home-cms/shared";
 import { findUserByLoginIdentifier } from "@/lib/auth/user-lookup";
 import { verifyPassword } from "@/lib/auth/password";
-import {
-  signAccessToken,
-  generateRefreshToken,
-  storeRefreshToken,
-  refreshTokenExpiry,
-} from "@/lib/auth/jwt";
+import { createSession, refreshTokenExpiry } from "@/lib/auth/jwt";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
 
@@ -29,11 +24,11 @@ export async function POST(request: NextRequest) {
     return err(ErrorCodes.UNAUTHORIZED, "Invalid username or password", 401);
   }
 
-  const accessToken = await signAccessToken(user.id);
-  const refreshToken = generateRefreshToken();
   // The mobile app has no "session" concept of its own — always store the
   // long-lived duration, same as a web "Remember me" login.
-  await storeRefreshToken(refreshToken, user.id, refreshTokenExpiry(true));
+  const session = await createSession(user, refreshTokenExpiry(true));
+  // The password was changed while we were checking the old one.
+  if (!session) return err(ErrorCodes.UNAUTHORIZED, "Invalid username or password", 401);
 
-  return ok({ accessToken, refreshToken });
+  return ok(session);
 }

@@ -3,8 +3,13 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { users, refreshTokens } from "@/lib/db/schema";
-import { hashPassword } from "@/lib/auth/password";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { verifyAccessToken, durationToSeconds } from "@/lib/auth/jwt";
+
+vi.mock("@/lib/auth/password", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/auth/password")>();
+  return { ...original, verifyPassword: vi.fn(original.verifyPassword) };
+});
 
 // next/headers only works inside a request scope; replace it with an in-memory
 // cookie jar so loginAction can run under Vitest.
@@ -116,6 +121,17 @@ describe("loginAction (web login)", () => {
   it("returns a generic error for a wrong password and sets no cookies", async () => {
     const user = await createUser();
     const result = await loginAction(form({ username: user.username, password: "wrong" }));
+    expect(result).toEqual({ error: "Wrong username or password" });
+    expect(jar.size).toBe(0);
+  });
+
+  it("refuses the old password, and sets no cookies, when it is changed while being checked", async () => {
+    const user = await createUser();
+    vi.mocked(verifyPassword).mockImplementationOnce(async () => {
+      await db.update(users).set({ passwordHash: "changed" }).where(eq(users.id, user.id));
+      return true;
+    });
+    const result = await loginAction(form({ username: user.username, password: PASSWORD }));
     expect(result).toEqual({ error: "Wrong username or password" });
     expect(jar.size).toBe(0);
   });
