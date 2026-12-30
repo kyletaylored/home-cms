@@ -299,7 +299,7 @@ export function GenerateForm({
 
       {recipe && (
         <div className="space-y-3 rounded-md border p-4">
-          <h2 className="text-lg font-semibold">{recipe.name}</h2>
+          <h2 className="text-xl font-bold">{recipe.name}</h2>
           <p className="text-sm text-muted-foreground">{recipe.description}</p>
           <p className="text-xs text-muted-foreground">
             Complexity {recipe.complexity} · {recipe.cuisine} · Serves {recipe.servings}

@@ -21,8 +21,8 @@ export function AuthCard({
   children: React.ReactNode;
 }) {
   return (
-    <main className={cn("flex items-center justify-center bg-secondary px-4", fullScreen && "min-h-screen")}>
-      <div className={cn("w-full rounded-lg border bg-card p-8", width === "lg" && "p-5 sm:p-8", { sm: "max-w-sm", md: "max-w-md", lg: "my-8 max-w-2xl" }[width])}>
+    <main className={cn("flex items-center justify-center bg-background px-4", fullScreen && "min-h-screen")}>
+      <div className={cn("w-full rounded-lg bg-card p-8", width === "lg" && "p-5 sm:p-8", { sm: "max-w-sm", md: "max-w-md", lg: "my-8 max-w-2xl" }[width])}>
         <BrandMark className="mb-4 h-10 w-10" />
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}

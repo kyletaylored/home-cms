@@ -173,7 +173,7 @@ export default function GenerateRecipeScreen() {
         <ErrorMessage>{errorMessage}</ErrorMessage>
 
         {recipe && (
-          <View className="gap-3 rounded-lg border border-border bg-card p-4">
+          <View className="gap-3 rounded-lg bg-card p-4">
             <Text className="text-lg font-medium text-foreground">{recipe.name}</Text>
             <Text className="text-muted-foreground">{recipe.description}</Text>
 
@@ -231,7 +231,7 @@ export default function GenerateRecipeScreen() {
                 onPress={handleGenerate}
                 accessibilityRole="button"
                 disabled={saving}
-                className="min-h-[44px] justify-center rounded-md border border-border bg-card px-4 py-2 disabled:opacity-50"
+                className="min-h-[44px] justify-center rounded-md border border-input bg-card px-4 py-2 disabled:opacity-50"
               >
                 <Text className="text-foreground">Try again</Text>
               </Pressable>

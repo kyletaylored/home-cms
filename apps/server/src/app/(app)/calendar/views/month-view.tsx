@@ -1,11 +1,11 @@
 "use client";
 
 import { MoveHorizontal } from "lucide-react";
-import { MemberDot } from "@/components/member-dot";
+import { memberFill } from "@/components/member-fill";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
 import { monthGridDates } from "@/lib/calendar/dateRange";
 import type { CalendarMember } from "../types";
-import { isItemDone, itemDotColor } from "@/lib/calendar/item-meta";
+import { isItemDone, itemDotColor, itemMeta } from "@/lib/calendar/item-meta";
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MAX_VISIBLE_PER_DAY = 3;
@@ -39,11 +39,11 @@ export function MonthView({
         <MoveHorizontal className="h-3.5 w-3.5" aria-hidden />
         Scroll sideways to see all 7 days
       </p>
-      <div className="overflow-x-auto rounded-lg border bg-card">
+      <div className="overflow-x-auto rounded-lg bg-card">
         <div className="min-w-160">
         <div className="grid grid-cols-7 border-b border-border">
           {DAY_LABELS.map((label) => (
-            <div key={label} className="p-2 text-center text-xs font-medium text-muted-foreground">
+            <div key={label} className="p-2 text-center text-sm font-semibold">
               {label}
             </div>
           ))}
@@ -61,33 +61,33 @@ export function MonthView({
               // above that for a mouse; they are too small for a finger, so on touch the tap goes to the day.
               <div
                 key={date}
-                className={`relative flex min-h-24 cursor-pointer flex-col items-stretch gap-1 border-b border-r border-border p-1.5 text-left last:border-r-0 hover:bg-secondary/50 ${
-                  inMonth ? "" : "opacity-40"
-                }`}
+                className={`relative flex min-h-24 cursor-pointer flex-col items-stretch gap-1 border-b border-r border-border p-1.5 text-left last:border-r-0 ${isToday ? "bg-primary-light" : "hover:bg-background"} ${inMonth ? "" : "opacity-50"}`}
               >
                 <button
                   type="button"
                   onClick={() => onSelectDate(date)}
-                  aria-label={new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+                  aria-label={(isToday ? "Today, " : "") + new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
                     weekday: "long",
                     month: "long",
                     day: "numeric",
                     year: "numeric",
                     timeZone: "UTC",
                   })}
-                  className={`flex min-h-8 min-w-8 items-center justify-center self-start rounded-full text-xs font-medium tabular-nums after:absolute after:inset-0 after:content-[''] ${isToday ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+                  className={`flex min-h-8 min-w-8 items-center justify-center self-start rounded-full text-base font-bold tabular-nums after:absolute after:inset-0 after:content-[''] ${isToday ? "bg-primary px-1 text-primary-foreground" : ""}`}
                 >
                   {Number(date.slice(8, 10))}
                 </button>
-                <div className="flex flex-col gap-0.5">
+                <div className="flex flex-col gap-1">
                   {visible.map((item) => {
-                    const dot = itemDotColor(item, membersById);
                     const done = isItemDone(item);
-                    const chipClass = `flex w-full items-center gap-1.5 truncate rounded-md px-1 py-0.5 text-left text-xs ${done ? "text-muted-foreground line-through" : ""}`;
+                    const fill = memberFill(done ? null : itemDotColor(item, membersById));
+                    const meta = itemMeta(item, membersById);
+                    const chipClass = `flex w-full items-center gap-1.5 truncate rounded-sm px-1.5 py-0.5 text-left text-xs font-medium text-foreground ${fill.className} ${done ? "line-through" : ""}`;
+                    // No room for a name in a cell this small, so it is in the tooltip and for screen readers.
                     const inner = (
                       <>
-                        <MemberDot color={dot} />
                         <span className="truncate">{item.title}</span>
+                        <span className="sr-only">, {meta}</span>
                       </>
                     );
                     // Only calendar_events rows are editable; meals, tasks and chores aren't.
@@ -96,12 +96,14 @@ export function MonthView({
                         type="button"
                         key={`${item.kind}-${item.id}`}
                         onClick={() => onSelectEvent(item.id)}
-                        className={`${chipClass} relative z-10 transition-colors pointer-coarse:pointer-events-none kiosk:pointer-events-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring`}
+                        title={meta}
+                        className={`${chipClass} relative z-10 pointer-coarse:pointer-events-none kiosk:pointer-events-none hover:inset-ring-2 hover:inset-ring-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                        style={fill.style}
                       >
                         {inner}
                       </button>
                     ) : (
-                      <span key={`${item.kind}-${item.id}`} className={chipClass}>
+                      <span key={`${item.kind}-${item.id}`} className={chipClass} style={fill.style}>
                         {inner}
                       </span>
                     );

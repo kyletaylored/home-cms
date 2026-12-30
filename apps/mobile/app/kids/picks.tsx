@@ -30,7 +30,7 @@ export default function KidsPicksScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Text className="p-4 text-2xl font-semibold text-foreground">Your picks this week</Text>
+      <Text className="p-4 text-2xl font-bold text-foreground">Your picks this week</Text>
 
       <View className="flex-1 px-4">
         {picks.map((pick) => (

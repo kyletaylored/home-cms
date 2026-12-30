@@ -110,10 +110,12 @@ let schema design fall out of the UI as an afterthought:
     changing a screen, and check new UI against the design system page on the docs site (`apps/site`, `/design/`), which renders
     the app's real components. Tokens
     (colours, member colours, radius, spacing, motion, type) come from `@home-cms/shared`
-    (`packages/shared/src/design.ts`); never hardcode a colour or invent a new one. Colour means a
-    person (`<MemberDot>`), the leaf green is the only accent, and `apps/server` lint rejects the
+    (`packages/shared/src/design.ts`); never hardcode a colour or invent a new one. For a new component,
+    widget or feature, follow its "Building something new" checklist. Colour means a person: what someone owns or has to do is
+    filled with their colour (`OwnedRow`, `memberFill`), today is the solid accent column (`DayCard`), the leaf green is the only
+    accent, and `apps/server` lint rejects the
     removed slop patterns (wide-tracked uppercase labels, coloured edge bars, Tailwind palette
-    colours, bold weights, `transition-all`). A pattern used on two or more screens becomes a
+    colours, weights above bold, `transition-all`). A pattern used on two or more screens becomes a
     component and gets a specimen in `apps/site/src/components/styleguide/` in the same change.
 11. **A visible feature isn't done until the site shows it.** If a change in `apps/server` or `apps/mobile` adds, alters or
     removes something people can see, the same pull request updates its docs page, the demo tour

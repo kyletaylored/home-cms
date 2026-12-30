@@ -183,7 +183,7 @@ function SetupInstructions({ setup, onCopy }: { setup: CreateDeviceResponse; onC
   const { origin, hostname } = new URL(setup.setupUrl);
   const onlyHere = hostname === "localhost" || hostname === "127.0.0.1";
   return (
-    <div className="flex flex-col gap-4 rounded-lg border bg-secondary/50 p-4 sm:flex-row" data-testid="screen-setup">
+    <div className="flex flex-col gap-4 rounded-lg bg-background p-4 sm:flex-row" data-testid="screen-setup">
       <QrCode
         text={setup.setupUrl}
         label={`QR code that sets up ${setup.device.name}`}

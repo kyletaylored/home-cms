@@ -56,7 +56,7 @@ const HEX_COLOR_RE = /#[0-9a-fA-F]{3,8}\b/;
 // A theme colour is a variable, and NativeWind drops a class that asks for an opacity of one.
 const THEME_OPACITY_RE = /\b(?:bg|text|border)-(?:background|foreground|card|popover|input|primary|secondary|muted|destructive|border|scrim)(?:-[a-z]+)?\/\d/;
 const FIXED_THEME_RE = /\bTHEME\.(?:light|dark)\b/;
-const SLOP_CLASS_RE = /\b(?:font-bold|font-extrabold|font-black|rounded-xl|rounded-2xl|rounded-t-xl|rounded-t-2xl|border-[lrtb]-4|transition-all)\b/;
+const SLOP_CLASS_RE = /\b(?:font-extrabold|font-black|rounded-xl|rounded-2xl|rounded-t-xl|rounded-t-2xl|border-[lrtb]-4|transition-all)\b/;
 
 describe("mobile design tokens", () => {
   it("tailwind.config.js only uses variables that the theme sets, and the shared member colours", () => {

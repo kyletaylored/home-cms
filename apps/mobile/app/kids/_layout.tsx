@@ -31,10 +31,10 @@ export default function KidsLayout() {
         screenOptions={{
           headerBackVisible: false,
           gestureEnabled: false,
-          headerStyle: { backgroundColor: colors.card },
+          headerStyle: { backgroundColor: colors.primaryStrong },
           contentStyle: { backgroundColor: colors.background },
           headerShadowVisible: false,
-          headerTintColor: colors.foreground,
+          headerTintColor: colors.primaryStrongForeground,
           headerRight: () => (
             <Pressable
               onPress={() => setExitOpen(true)}
@@ -42,7 +42,7 @@ export default function KidsLayout() {
               accessibilityLabel={exitLabel}
               style={{ minHeight: 56, minWidth: 56, justifyContent: "center", alignItems: "center" }}
             >
-              <Text className="text-xs font-medium text-foreground">{exitLabel}</Text>
+              <Text className="text-xs font-semibold text-primary-strong-foreground">{exitLabel}</Text>
             </Pressable>
           ),
         }}

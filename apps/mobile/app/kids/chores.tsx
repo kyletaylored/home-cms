@@ -4,8 +4,10 @@ import { Ionicons } from "@expo/vector-icons";
 import Animated, { useSharedValue, useAnimatedStyle, withSequence, withTiming } from "react-native-reanimated";
 import { DEFAULT_MEMBER_COLOR, type ChoreBoardItem, type FamilyMember } from "@home-cms/shared";
 import { useTheme } from "@/components/theme-provider";
+import { ChoreTile } from "@/components/chore-tile";
 import { KidsTabs } from "@/components/kids-tabs";
 import { apiClient } from "@/lib/api/client";
+import type { ApiData } from "@/lib/api/contract";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 
 export default function KidsChoresScreen() {
@@ -13,6 +15,7 @@ export default function KidsChoresScreen() {
   const { memberId, memberName, select } = useKidSession();
   const [kids, setKids] = useState<FamilyMember[]>([]);
   const [items, setItems] = useState<ChoreBoardItem[]>([]);
+  const [members, setMembers] = useState<ApiData<"get", "/chores/board">["members"]>([]);
   const burstScale = useSharedValue(0);
 
   useEffect(() => {
@@ -26,6 +29,7 @@ export default function KidsChoresScreen() {
   const load = useCallback(async () => {
     const res = await apiClient.get("/chores/board");
     setItems(res.data?.items ?? []);
+    setMembers(res.data?.members ?? []);
   }, []);
 
   useEffect(() => {
@@ -47,7 +51,7 @@ export default function KidsChoresScreen() {
   if (!memberId) {
     return (
       <View className="flex-1 items-center justify-center gap-4 bg-background p-6">
-        <Text className="text-2xl font-semibold text-foreground">Who&apos;s doing chores?</Text>
+        <Text className="text-2xl font-bold text-foreground">Who&apos;s doing chores?</Text>
         {kids.map((kid) => (
           <Pressable
             key={kid.id}
@@ -63,40 +67,22 @@ export default function KidsChoresScreen() {
     );
   }
 
+  const myColor = members.find((m) => m.id === memberId)?.avatarColor ?? DEFAULT_MEMBER_COLOR;
   const myItems = items.filter((i) => i.due && (i.memberId === memberId || i.memberId === null));
 
   return (
     <View className="flex-1 bg-background">
-      <Text className="p-4 text-2xl font-semibold text-foreground">Hi {memberName}, here are your chores</Text>
+      <Text className="p-4 text-2xl font-bold text-foreground">Hi {memberName}, here are your chores</Text>
 
       <View className="flex-1 gap-2 px-4">
         {myItems.map((item) => (
-          <Pressable
+          <ChoreTile
             key={`${item.chore.id}-${item.memberId ?? "anyone"}`}
+            item={item}
+            color={item.memberId ? myColor : null}
+            label={item.chore.name}
             onPress={() => complete(item)}
-            disabled={item.done}
-            accessibilityRole="button"
-            accessibilityLabel={`${item.chore.name}${item.done ? ", done" : ""}`}
-            className={`flex-row items-center gap-3 rounded-lg border border-border bg-card p-4 ${item.done ? "opacity-50" : ""}`}
-            style={{ minHeight: 72 }}
-          >
-            <View
-              className={`h-10 w-10 items-center justify-center rounded-md ${
-                item.done ? "bg-primary-light" : "bg-secondary"
-              }`}
-            >
-              {item.done ? (
-                <Ionicons name="checkmark" size={20} color={colors.primaryText} />
-              ) : item.chore.icon ? (
-                <Text style={{ fontSize: 22 }}>{item.chore.icon}</Text>
-              ) : (
-                <Ionicons name="checkbox-outline" size={20} color={colors.mutedForeground} />
-              )}
-            </View>
-            <Text className={`flex-1 text-lg font-medium text-foreground ${item.done ? "line-through" : ""}`}>
-              {item.chore.name}
-            </Text>
-          </Pressable>
+          />
         ))}
         {myItems.length === 0 && <Text className="text-muted-foreground">Nothing due today</Text>}
       </View>

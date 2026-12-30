@@ -96,7 +96,7 @@ test.describe("lists journey", () => {
     const card = listCard(page, name);
     await expect(card.getByText("🧳", { exact: true })).toBeVisible();
     await expect(card.getByText("No items yet")).toBeVisible();
-    await expect(card.getByText("0 / 0 done")).toBeVisible();
+    await expect(card.getByText("0 of 0 done")).toBeVisible();
 
     await deleteList(page, name);
   });
@@ -125,24 +125,24 @@ test.describe("lists journey", () => {
     await addItem(page, name, second);
 
     const card = listCard(page, name);
-    await expect(card.getByText("0 / 2 done")).toBeVisible();
+    await expect(card.getByText("0 of 2 done")).toBeVisible();
 
     // Complete the first task. The checkbox label flips from "as done" to "as not done" once the item is checked.
     await card.getByRole("checkbox", { name: `Mark ${first} as done` }).click();
     await settle(page, () => card.getByRole("checkbox", { name: `Mark ${first} as not done` }).isVisible(), "checking an item");
     await expect(card.getByRole("checkbox", { name: `Mark ${first} as not done` })).toBeChecked();
-    await expect(card.getByText("1 / 2 done")).toBeVisible();
+    await expect(card.getByText("1 of 2 done")).toBeVisible();
     await expect(card.getByText(first, { exact: true })).toHaveClass(/line-through/);
 
     // Un-complete it, then remove the second task.
     await card.getByRole("checkbox", { name: `Mark ${first} as not done` }).click();
-    await settle(page, () => card.getByText("0 / 2 done").isVisible(), "unchecking an item");
-    await expect(card.getByText("0 / 2 done")).toBeVisible();
+    await settle(page, () => card.getByText("0 of 2 done").isVisible(), "unchecking an item");
+    await expect(card.getByText("0 of 2 done")).toBeVisible();
 
     await card.getByRole("button", { name: `Remove ${second}`, exact: true }).click();
     await settle(page, async () => (await card.getByText(second, { exact: true }).count()) === 0, "removing an item");
     await expect(card.getByText(second, { exact: true })).toHaveCount(0);
-    await expect(card.getByText("0 / 1 done")).toBeVisible();
+    await expect(card.getByText("0 of 1 done")).toBeVisible();
 
     await deleteList(page, name);
   });

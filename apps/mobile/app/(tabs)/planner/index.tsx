@@ -12,11 +12,19 @@ import { cachePlan, getCachedPlan } from "@/lib/cache/local-cache";
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+/** The date (YYYY-MM-DD) of a day of the week that starts on `weekStart`. */
+function dateOf(weekStart: string, day: number): string {
+  const date = new Date(`${weekStart}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + day);
+  return date.toISOString().slice(0, 10);
+}
+
 export default function PlannerScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { isTablet } = useTabletLayout();
-  const weekStart = useHouseholdDates()?.weekStart;
+  const dates = useHouseholdDates();
+  const weekStart = dates?.weekStart;
   const [pickerDay, setPickerDay] = useState<number | null>(null);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [busy, setBusy] = useState(false);
@@ -166,19 +174,19 @@ export default function PlannerScreen() {
           )}
 
           <View className="flex-row items-center justify-between">
-            <Text className="text-lg font-semibold text-foreground">This week</Text>
+            <Text className="text-xl font-bold text-foreground">This week</Text>
             <View className="flex-row gap-2">
               <Pressable
                 onPress={fillWeek}
                 disabled={busy || offline}
-                className="rounded-md border border-border bg-card px-3 py-1.5 disabled:opacity-50"
+                className="min-h-[44px] justify-center rounded-md bg-primary px-4 active:opacity-90 disabled:opacity-50"
               >
-                <Text className="text-sm text-foreground">Fill my week</Text>
+                <Text className="text-sm font-semibold text-primary-foreground">Fill my week</Text>
               </Pressable>
               <Pressable
                 onPress={publishToCalendar}
                 disabled={busy || offline}
-                className="rounded-md border border-border bg-card px-3 py-1.5 disabled:opacity-50"
+                className="min-h-[44px] justify-center rounded-md border border-input bg-card px-4 active:bg-secondary disabled:opacity-50"
               >
                 <Text className="text-sm text-foreground">Publish</Text>
               </Pressable>
@@ -188,30 +196,60 @@ export default function PlannerScreen() {
           <View className={isTablet ? "flex-row flex-wrap gap-2" : "gap-2"}>
             {DAY_LABELS.map((label, day) => {
               const dayEntries = (plan?.entries ?? []).filter((e) => e.dayOfWeek === day);
+              const date = weekStart && dateOf(weekStart, day);
+              const isToday = date !== undefined && date === dates?.today;
+              const isPast = date !== undefined && dates !== null && date < dates.today;
               return (
                 <View
                   key={day}
-                  className="gap-1 rounded-lg border border-border bg-secondary p-2"
+                  testID={`day-${label}`}
+                  className={`gap-2 rounded-lg p-3 ${isToday ? "bg-primary-strong" : "bg-card"}`}
                   style={isTablet ? { width: "13%", minHeight: 100 } : { minHeight: 100 }}
                 >
-                  <Text className="text-xs font-medium text-muted-foreground">{label}</Text>
-                  {dayEntries.map(
-                    (entry) =>
-                      entry.recipe && (
-                        <RecipeCard
-                          key={entry.id}
-                          recipe={entry.recipe}
-                          size="compact"
-                          onPress={() => router.push(`/recipes/${entry.recipe!.id}`)}
-                        />
-                      ),
+                  <View className="flex-row flex-wrap items-center gap-2" accessible accessibilityRole="header">
+                    <Text className={`text-base font-semibold ${isToday ? "text-primary-strong-foreground" : "text-foreground"}`}>{label}</Text>
+                    {date && (
+                      <Text
+                        className={`text-3xl font-bold ${
+                          isToday ? "text-primary-strong-foreground" : isPast ? "text-muted-foreground" : "text-foreground"
+                        }`}
+                      >
+                        {Number(date.slice(8))}
+                      </Text>
+                    )}
+                    {isToday && <Text className="ml-auto text-sm font-semibold text-primary-strong-foreground">Today</Text>}
+                  </View>
+                  {dayEntries.map((entry) =>
+                    entry.recipe ? (
+                      <RecipeCard
+                        key={entry.id}
+                        recipe={entry.recipe}
+                        size="compact"
+                        onPress={() => router.push(`/recipes/${entry.recipe!.id}`)}
+                      />
+                    ) : (
+                      <View key={entry.id} className="rounded-md bg-background p-2">
+                        <Text className="text-base font-semibold text-foreground">
+                          {entry.entryKind === "leftovers" ? "Leftovers" : (entry.freeformLabel ?? "Meal")}
+                        </Text>
+                        {entry.leftoverSourceRecipeName && (
+                          <Text className="text-xs text-muted-foreground">{entry.leftoverSourceRecipeName}</Text>
+                        )}
+                      </View>
+                    ),
+                  )}
+                  {plan && dayEntries.length === 0 && (
+                    <Text className={`text-sm ${isToday ? "text-primary-strong-foreground" : "text-muted-foreground"}`}>Nothing planned</Text>
                   )}
                   <Pressable
                     onPress={() => openPicker(day)}
                     disabled={offline}
-                    className="items-center rounded-md border border-dashed border-border py-1"
+                    accessibilityRole="button"
+                    accessibilityLabel={`Add a meal for ${label}`}
+                    className="items-center justify-center rounded-md border border-input bg-card active:bg-secondary disabled:opacity-50"
+                    style={{ minHeight: 44 }}
                   >
-                    <Text className="text-xs text-muted-foreground">+</Text>
+                    <Text className="text-sm font-semibold text-foreground">{isTablet ? "Add" : "Add a meal"}</Text>
                   </Pressable>
                 </View>
               );
@@ -240,13 +278,13 @@ export default function PlannerScreen() {
         onRequestClose={() => setAddToPlanPick(null)}
       >
         <View className="flex-1 items-center justify-center bg-scrim p-6">
-          <View className="w-full max-w-xs gap-2 rounded-lg border border-border bg-card p-4">
+          <View className="w-full max-w-xs gap-2 rounded-lg bg-card p-4">
             <Text className="mb-2 font-medium text-foreground">Add {addToPlanPick?.recipe?.name} to which day?</Text>
             {DAY_LABELS.map((label, day) => (
               <Pressable
                 key={day}
                 onPress={() => assignKidPickToDay(day)}
-                className="rounded-md border border-border bg-card py-2"
+                className="rounded-md border border-input bg-card py-2"
               >
                 <Text className="text-center text-foreground">{label}</Text>
               </Pressable>

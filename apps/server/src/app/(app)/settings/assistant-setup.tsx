@@ -34,7 +34,7 @@ export function AssistantSetup({
   }, [connection.id]);
 
   return (
-    <div className="space-y-4 rounded-lg border bg-secondary/50 p-4 text-sm" data-testid="assistant-setup">
+    <div className="space-y-4 rounded-lg bg-background p-4 text-sm" data-testid="assistant-setup">
       <div className="space-y-1">
         <p
           ref={heading}

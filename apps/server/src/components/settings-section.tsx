@@ -24,7 +24,7 @@ export function SettingsSection({
   return (
     <Card id={id} className={cn(id && "scroll-mt-20", tone === "danger" && "border-destructive/50", className)}>
       <CardHeader>
-        <CardTitle className={cn("text-base", tone === "danger" && "text-destructive")}>{title}</CardTitle>
+        <CardTitle className={cn(tone === "danger" && "text-destructive")}>{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {description && <p className="text-sm text-muted-foreground">{description}</p>}

@@ -249,7 +249,7 @@ export function ManageChoresSection({
     <div className="space-y-4">
       <div className="flex justify-end gap-2">
         <StarterPacksDialog kind="chores" existingNames={chores.map((c) => c.name)} onAdded={refresh} />
-        <Button onClick={openAdd}>
+        <Button size="lg" onClick={openAdd}>
           <Plus className="h-4 w-4" />
           Add chore
         </Button>
@@ -269,7 +269,7 @@ export function ManageChoresSection({
           return (
             <div
               key={chore.id}
-              className={cn("rounded-lg border border-border bg-card", chore.active ? undefined : "opacity-60")}
+              className={cn("rounded-lg bg-card", chore.active ? undefined : "opacity-60")}
             >
               <div className="flex items-center gap-2 p-3 sm:gap-4 sm:p-4">
                 <button
@@ -323,7 +323,7 @@ export function ManageChoresSection({
               </div>
 
               {expanded && (
-                <div className="animate-fade-slide space-y-4 border-t border-border bg-secondary/40 p-4">
+                <div className="animate-fade-slide space-y-4 bg-background p-4">
                   {chore.assignments.length > 0 && (
                     <ul className="space-y-1.5">
                       {chore.assignments.map((assignment, idx) => {

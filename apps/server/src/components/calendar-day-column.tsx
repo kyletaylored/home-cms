@@ -1,6 +1,7 @@
-import { Plus } from "lucide-react";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
-import { MemberDot } from "@/components/member-dot";
+import { DayAddButton, DayCard, DayHeader, dayState } from "@/components/day";
+import { memberFill } from "@/components/member-fill";
+import { PRESSABLE } from "@/components/owned-row";
 import { isItemDone, itemDotColor, itemMeta } from "@/lib/calendar/item-meta";
 import { cn } from "@/lib/utils";
 
@@ -14,9 +15,9 @@ function isoWeekdayLabel(date: string): string {
 }
 
 /**
- * One day of the calendar's day and week views: weekday and date (a filled circle for today), the day's
- * items as chips (dot, title, meta line) and, with `onAddEvent`, an add button. Only events open on tap; meals, tasks and
- * chores are read-only here. Done tasks and chores are struck through.
+ * One day of the calendar's day and week views: the shared day card and header, the day's items filled with their owner's
+ * colour (title, then a meta line with their name) and, with `onAddEvent`, an add button. Only events open on tap; meals,
+ * tasks and chores are read-only here. Done tasks and chores are struck through.
  */
 export function CalendarDayColumn({
   date,
@@ -34,70 +35,45 @@ export function CalendarDayColumn({
   onAddEvent?: (date: string) => void;
   onSelectEvent?: (eventId: string) => void;
 }) {
-  const isToday = date === today;
+  const state = dayState(date, today);
+  const weekday = isoWeekdayLabel(date);
   return (
-    <div
-      className={cn(
-        "flex min-h-48 flex-col overflow-hidden rounded-lg border bg-card",
-        isToday ? "border-primary" : "border-border",
-      )}
-    >
-      <div className="flex items-center justify-between p-3 pb-2">
-        <span className={cn("flex items-center gap-2 text-sm font-medium", isToday ? "text-primary-text" : "text-muted-foreground")}>
-          {isoWeekdayLabel(date)}
-          <span
-            className={cn(
-              "flex h-7 min-w-7 items-center justify-center rounded-full tabular-nums",
-              isToday && "bg-primary px-1 text-primary-foreground",
-            )}
-          >
-            {Number(date.slice(8, 10))}
-          </span>
-          {isToday && <span className="sr-only">, today</span>}
-        </span>
-        {onAddEvent && (
-        <button
-          type="button"
-          onClick={() => onAddEvent(date)}
-          aria-label={`Add event on ${isoWeekdayLabel(date)}`}
-          className="flex min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Plus className="h-4 w-4" />
-        </button>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-2">
+    <DayCard state={state} className="min-h-48">
+      <DayHeader weekday={weekday} dayNumber={Number(date.slice(8, 10))} state={state} />
+      <div className="flex flex-1 flex-col gap-2">
         {items.map((item) => {
           const done = isItemDone(item);
+          const fill = memberFill(done ? null : itemDotColor(item, membersById));
+          const className = cn("block w-full rounded-md px-2.5 py-2 text-left text-foreground", fill.className);
           const chip = (
-            <div className="flex items-start gap-2">
-              <MemberDot color={itemDotColor(item, membersById)} className="mt-1.5" />
-              <div className="min-w-0">
-                <p className={cn("line-clamp-2 text-sm font-medium", done && "text-muted-foreground line-through")}>
-                  {item.title}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">{itemMeta(item, membersById)}</p>
-              </div>
-            </div>
+            <>
+              <span className={cn("line-clamp-2 break-words text-sm font-semibold", done && "font-normal line-through")}>{item.title}</span>
+              <span className="line-clamp-2 text-xs">{itemMeta(item, membersById)}</span>
+            </>
           );
-          const chipClass = "rounded-lg border bg-secondary/50 px-3 py-2";
           return item.kind === "event" && onSelectEvent ? (
             <button
               type="button"
               key={`${item.kind}-${item.id}`}
               onClick={() => onSelectEvent(item.id)}
-              className={`${chipClass} min-h-(--touch-target) w-full text-left transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring`}
+              className={cn(className, PRESSABLE, "min-h-(--touch-target)")}
+              style={fill.style}
             >
               {chip}
             </button>
           ) : (
-            <div key={`${item.kind}-${item.id}`} className={chipClass}>
+            <div key={`${item.kind}-${item.id}`} className={className} style={fill.style}>
               {chip}
             </div>
           );
         })}
-        {items.length === 0 && <p className="p-1 text-xs text-muted-foreground">No events</p>}
+        {items.length === 0 && <p className="text-sm text-muted-foreground group-data-[day=today]/day:text-inherit">No events</p>}
       </div>
-    </div>
+      {onAddEvent && (
+        <DayAddButton onClick={() => onAddEvent(date)} aria-label={`Add event on ${weekday}`}>
+          Add event
+        </DayAddButton>
+      )}
+    </DayCard>
   );
 }

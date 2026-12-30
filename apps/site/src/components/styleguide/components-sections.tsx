@@ -135,7 +135,7 @@ export function BadgesSection() {
 
 export function FormControlsSection() {
   return (
-    <Section id="form-controls" title="Form controls" description="Hairline borders, controls at 10px radius, labels always visible.">
+    <Section id="form-controls" title="Form controls" description="A solid edge at 3:1, controls at 10px radius, labels always visible.">
       <FormSpecimens />
     </Section>
   );
@@ -166,9 +166,9 @@ export const RECIPE: Recipe = {
 
 export function CardsSection() {
   return (
-    <Section id="cards" title="Cards" description="Hairline border, 14px radius, card surface. No coloured bars, no heavy shadows.">
+    <Section id="cards" title="Cards" description="White on a darker page, 14px radius. No border, no shadow, no coloured bars.">
       <div className="grid gap-6 md:grid-cols-2">
-        <Specimen label="Card" source="components/ui/card.tsx" rule="A titled group of related content. Title at 16px, description in muted text.">
+        <Specimen label="Card" source="components/ui/card.tsx" rule="A titled group of related content. The title is 20px and bold, the largest text on the card. The description is muted.">
           <Card>
             <CardHeader>
               <CardTitle>This week</CardTitle>

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Every app page starts with this: a sentence-case title, an optional one-line description, and at
- * most one primary and one secondary action on the right. A page below a main section passes `parent`, which
+ * most one primary and one secondary action on the right, both with `size="lg"`. A page below a main section passes `parent`, which
  * adds the back button and breadcrumb. See DESIGN.md.
  */
 export function PageHeader({
@@ -28,8 +28,8 @@ export function PageHeader({
         </div>
       )}
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        <h1 className="text-[1.75rem] font-bold leading-9 tracking-tight sm:text-[2rem] sm:leading-10">{title}</h1>
+        {description && <p className="mt-1 text-[15px] text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

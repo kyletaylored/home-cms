@@ -22,13 +22,13 @@ function ItemRow({ item, weekStart }: { item: ShoppingItem; weekStart: string })
       accessibilityLabel={`Mark ${item.name} as picked up`}
     >
       <View
-        className={`h-5 w-5 items-center justify-center rounded-sm border ${
-          checked ? "border-primary bg-primary" : "border-input bg-card"
+        className={`h-7 w-7 items-center justify-center rounded-sm border-2 ${
+          checked ? "border-primary bg-primary" : "border-primary bg-card"
         }`}
       >
-        {checked && <Ionicons name="checkmark" size={14} color={colors.primaryForeground} />}
+        {checked && <Ionicons name="checkmark" size={20} color={colors.primaryForeground} />}
       </View>
-      <Text className={`flex-1 ${checked ? "text-muted-foreground line-through" : "text-foreground"}`}>
+      <Text className={`flex-1 ${checked ? "text-muted-foreground line-through" : "font-semibold text-foreground"}`}>
         {item.name} — {item.quantity}
       </Text>
       {item.ambiguous && (
@@ -48,13 +48,13 @@ export default function ShoppingScreen() {
   return (
     <ScrollView className="flex-1 bg-background">
       <View className={`gap-4 p-4 ${isTablet ? "flex-row" : ""}`}>
-        <View className="flex-1 gap-1 rounded-lg border border-border bg-card p-4">
-          <Text className="font-medium text-foreground">Need to buy ({list?.needToBuy.length ?? 0})</Text>
+        <View className="flex-1 gap-1 rounded-lg bg-card p-4">
+          <Text className="text-xl font-bold text-foreground">Need to buy ({list?.needToBuy.length ?? 0})</Text>
           {weekStart &&
             list?.needToBuy.map((item) => <ItemRow key={item.name} item={item} weekStart={weekStart} />)}
         </View>
-        <View className="flex-1 gap-1 rounded-lg border border-border bg-card p-4">
-          <Text className="font-medium text-foreground">Check pantry ({list?.checkPantry.length ?? 0})</Text>
+        <View className="flex-1 gap-1 rounded-lg bg-card p-4">
+          <Text className="text-xl font-bold text-foreground">Check pantry ({list?.checkPantry.length ?? 0})</Text>
           {weekStart &&
             list?.checkPantry.map((item) => <ItemRow key={item.name} item={item} weekStart={weekStart} />)}
         </View>

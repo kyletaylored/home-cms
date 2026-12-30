@@ -61,7 +61,7 @@ export default function KidsListsScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Text className="p-4 text-2xl font-semibold text-foreground">What do you need?</Text>
+      <Text className="p-4 text-2xl font-bold text-foreground">What do you need?</Text>
       <View className="px-4">
         <ErrorMessage>{error}</ErrorMessage>
       </View>

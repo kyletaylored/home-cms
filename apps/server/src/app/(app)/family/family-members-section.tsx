@@ -460,7 +460,7 @@ export function FamilyMembersSection({
                   avatarUrl={member.avatarUrl}
                 />
                 <div className="min-w-0">
-                  <CardTitle className="text-base wrap-anywhere">{member.name}</CardTitle>
+                  <CardTitle className="wrap-anywhere">{member.name}</CardTitle>
                   {(member.isKid === 1 || member.userId) && (
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {[member.isKid === 1 ? "Kid" : null, member.userId ? "Has login" : null]
@@ -541,7 +541,7 @@ export function FamilyMembersSection({
                     </ul>
 
                     {unmatchedAvoidances.length > 0 && (
-                      <div className="space-y-1.5 rounded-md border border-border bg-secondary/40 p-2">
+                      <div className="space-y-1.5 rounded-md bg-background p-2">
                         <p className="flex items-center gap-1.5 text-xs font-medium text-foreground">
                           <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />
                           Needs review
@@ -609,7 +609,7 @@ export function FamilyMembersSection({
         <button
           type="button"
           onClick={openAdd}
-          className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground hover:border-primary hover:text-primary"
+          className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-lg border border-input text-sm font-semibold text-foreground hover:border-primary hover:text-primary"
         >
           <Plus className="h-6 w-6" />
           Add family member
@@ -704,7 +704,7 @@ export function FamilyMembersSection({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-4 rounded-md border border-border bg-secondary/40 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-4 rounded-md bg-background px-3 py-2.5">
               <label htmlFor="member-is-kid" className="cursor-pointer space-y-0.5">
                 <span className="block text-sm font-medium text-foreground">Kid</span>
                 <span className="block text-xs text-muted-foreground">
@@ -719,7 +719,7 @@ export function FamilyMembersSection({
             </div>
 
             {adding && canManageLogins && (
-              <div className="flex items-center justify-between gap-4 rounded-md border border-border bg-secondary/40 px-3 py-2.5">
+              <div className="flex items-center justify-between gap-4 rounded-md bg-background px-3 py-2.5">
                 <label htmlFor="member-login" className="cursor-pointer space-y-0.5">
                   <span className="block text-sm font-medium text-foreground">Give them a login</span>
                   <span className="block text-xs text-muted-foreground">

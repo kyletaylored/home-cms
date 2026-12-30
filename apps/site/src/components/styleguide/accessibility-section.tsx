@@ -30,7 +30,7 @@ export function AccessibilitySection() {
         <h3 className="text-base font-medium">Component contract</h3>
         <div className="overflow-x-auto rounded-lg border bg-card">
           <div className="min-w-[760px] divide-y md:min-w-0">
-            <div className="grid grid-cols-[130px_1.2fr_1.2fr_1.2fr] gap-4 bg-secondary/50 p-3 text-xs text-muted-foreground">
+            <div className="grid grid-cols-[130px_1.2fr_1.2fr_1.2fr] gap-4 bg-background p-3 text-xs text-muted-foreground">
               <p>Component</p>
               <p>Keyboard</p>
               <p>Accessible name</p>
@@ -75,7 +75,7 @@ export function AccessibilitySection() {
 
       <Specimen
         label="Status without colour"
-        rule="A person is a dot plus their name. A warning is an icon plus words. Colour reinforces; it is never the only signal. Text reaches 4.5:1 in both themes."
+        rule="A person is a fill, avatar or dot plus their name. A warning is an icon plus words. Colour reinforces; it is never the only signal. Text reaches 4.5:1 in both themes."
       >
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2 text-sm">

@@ -6,6 +6,7 @@ import { CalendarPlus, Plus } from "lucide-react";
 import type { Poll } from "@home-cms/shared";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
 import { PollCard, type PollMember, type PollViewer } from "@/components/poll-card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
@@ -102,14 +103,18 @@ export function PollsView({
 
   return (
     <div className="space-y-6">
-      {canManage && (
-        <div className="flex justify-end">
-          <Button onClick={() => setCreating(true)}>
-            <Plus className="h-4 w-4" />
-            New poll
-          </Button>
-        </div>
-      )}
+      <PageHeader
+        title="Polls"
+        description="Decide together. The result shows when a poll ends."
+        actions={
+          canManage && (
+            <Button size="lg" onClick={() => setCreating(true)}>
+              <Plus className="h-4 w-4" />
+              New poll
+            </Button>
+          )
+        }
+      />
       <h2 className="sr-only">Open polls</h2>
       {open.length > 0 ? (
         cards(open)
@@ -122,7 +127,7 @@ export function PollsView({
       )}
       {ended.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-medium">Results</h2>
+          <h2 className="text-xl font-bold">Results</h2>
           {cards(ended)}
         </section>
       )}

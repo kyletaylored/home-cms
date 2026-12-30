@@ -26,29 +26,34 @@ import {
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/brand-mark";
 import { MemberDot } from "@/components/member-dot";
+import { OverdueTag } from "@/components/overdue-tag";
+import { OwnedRow } from "@/components/owned-row";
+import { Checkbox } from "@/components/ui/checkbox";
 import { initials } from "@/lib/avatar-shared";
 import { themeVars } from "@/lib/theme-css";
 import { Code, Section, Specimen } from "./specimen";
 import { ReplayChore } from "./motion-demo";
 
 const ROLE_META: Record<ThemeRole, { vars: string[]; usage: string }> = {
-  background: { vars: ["--background", "--surface"], usage: "The page behind everything." },
+  background: { vars: ["--background", "--surface"], usage: "The page behind everything, dark enough for a card to stand out without a border." },
   foreground: {
     vars: ["--foreground", "--card-foreground", "--popover-foreground", "--secondary-foreground", "--accent-foreground"],
     usage: "Body text and titles.",
   },
-  card: { vars: ["--card"], usage: "Cards and raised panels, one step lighter than the page." },
+  card: { vars: ["--card"], usage: "Everything that holds content, and every field and outlined button." },
   popover: { vars: ["--popover"], usage: "Menus, selects and tooltips." },
   primary: { vars: ["--primary", "--ring"], usage: "The one accent: main button, focus ring, selected state." },
   primaryForeground: { vars: ["--primary-foreground"], usage: "Text and icons on a primary fill." },
-  primaryLight: { vars: ["--primary-light"], usage: "Quiet green tint behind default badges." },
+  primaryLight: { vars: ["--primary-light"], usage: "The current selection, and default badges." },
   primaryText: { vars: ["--primary-text"], usage: "Green text on primary-light or on a plain surface." },
-  secondary: { vars: ["--secondary", "--muted", "--accent"], usage: "Hover fills, quiet panels, secondary buttons." },
+  primaryStrong: { vars: ["--primary-strong"], usage: "The two large solid areas: the navigation rail and today." },
+  primaryStrongForeground: { vars: ["--primary-strong-foreground"], usage: "Text and icons on primary-strong." },
+  secondary: { vars: ["--secondary", "--muted", "--accent"], usage: "Hover, table headers, tracks and icon tiles." },
   mutedForeground: { vars: ["--muted-foreground"], usage: "Meta text, descriptions, inactive icons." },
-  destructive: { vars: ["--destructive"], usage: "Delete and real errors. Text or hairline, rarely a fill." },
+  destructive: { vars: ["--destructive"], usage: "Delete, real errors and what is late. A fill only on the Overdue tag." },
   destructiveForeground: { vars: ["--destructive-foreground"], usage: "Text on a destructive fill." },
-  border: { vars: ["--border"], usage: "Hairlines on cards, dividers, tables." },
-  input: { vars: ["--input"], usage: "Borders of form controls, slightly stronger than border." },
+  border: { vars: ["--border"], usage: "Hairlines between rows, and around things nobody owns. Never around a card." },
+  input: { vars: ["--input"], usage: "The edge of every control, at 3:1: fields, outlined buttons, empty boxes." },
 };
 
 function Chip({ mode, role }: { mode: "light" | "dark"; role: ThemeRole }) {
@@ -68,7 +73,7 @@ export function ColourSection() {
     <Section
       id="colour"
       title="Colour"
-      description="Quiet neutral chrome and one accent, the leaf green unless the household picks another. Every other colour in the UI is a family member."
+      description="White cards on a darker page, and one accent, the leaf green unless the household picks another. Every other colour is a family member."
     >
       <div className="divide-y rounded-lg border bg-card">
         {(Object.keys(ROLE_META) as ThemeRole[]).map((role) => (
@@ -153,10 +158,45 @@ export function MemberColoursSection() {
         ))}
       </div>
       <Specimen
+        label="OwnedRow and memberFill"
+        isNew
+        source="components/owned-row.tsx, components/member-fill.ts"
+        rule="Whatever someone owns or has to do is filled with their colour, and always shows their avatar or name too. Text on a fill is foreground. Nobody owns it: plain, with a hairline. Done: no fill."
+      >
+        <div className="grid gap-2 md:grid-cols-2">
+          {MEMBER_COLORS.slice(0, 6).map((avatarColor, i) => (
+            <OwnedRow key={avatarColor} owner={{ name: NAMES[i]!, avatarColor }} title="Return library books" meta={NAMES[i]} />
+          ))}
+          <OwnedRow owner={null} title="Tuna mac and cheese" meta="Dinner" />
+          <OwnedRow owner={{ name: "Kid 1", avatarColor: MEMBER_COLORS[4] }} title="Pack for camp" meta="Kid 1" done />
+        </div>
+      </Specimen>
+      <Specimen
+        label="A task"
+        isNew
+        source="components/owned-row.tsx, components/overdue-tag.tsx"
+        rule="Avatar, title, when and whose, then a 32px box to tick. Something late says so in words, with the one solid warning fill in the app."
+      >
+        <div className="space-y-2">
+          <OwnedRow
+            owner={{ name: "Kid 1", avatarColor: MEMBER_COLORS[4] }}
+            title="Return library books"
+            meta={
+              <>
+                <OverdueTag />
+                Kid 1
+              </>
+            }
+            trailing={<Checkbox size="lg" aria-label="Mark Return library books as done" />}
+          />
+          <OwnedRow compact avatar="end" owner={{ name: "Kid 2", avatarColor: MEMBER_COLORS[1] }} leading={<span className="w-20 text-xs">Sat, Jan 2</span>} title="Dentist appointment" />
+        </div>
+      </Specimen>
+      <Specimen
         label="MemberDot"
         isNew
         source="components/member-dot.tsx"
-        rule="Colour only ever means a person. Meals and unassigned items get the neutral dot, never a colour of their own."
+        rule="For places too small for a fill, such as a legend or a filter chip. Meals and unassigned items get the neutral dot, never a colour of their own."
       >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
           {MEMBER_COLORS.slice(0, 3).map((c, i) => (
@@ -178,9 +218,11 @@ const TYPE_ROWS = [
   { key: "meta", classes: "text-xs", cls: "text-xs", sample: "Mon 14 · Dinner at 6:00 pm" },
   { key: "secondary", classes: "text-sm", cls: "text-sm", sample: "Added by Parent, two days ago" },
   { key: "body", classes: "text-[15px] leading-[22px]", cls: "text-[15px] leading-[22px]", sample: "Roast the chicken until the juices run clear." },
-  { key: "cardTitle", classes: "text-base font-medium", cls: "text-base font-medium", sample: "Honey Garlic Chicken Bowls" },
-  { key: "pageTitle", classes: "text-2xl font-semibold tracking-tight", cls: "text-2xl font-semibold tracking-tight", sample: "This week's dinners" },
-  { key: "figure", classes: "text-[30px] leading-8 font-medium", cls: "text-[30px] leading-8 font-medium", sample: "42 points" },
+  { key: "rowTitle", classes: "text-[17px] leading-6 font-semibold", cls: "text-[17px] leading-6 font-semibold", sample: "Return library books" },
+  { key: "cardTitle", classes: "text-xl font-bold", cls: "text-xl font-bold", sample: "Honey Garlic Chicken Bowls" },
+  { key: "pageTitle", classes: "text-[2rem] leading-10 font-bold tracking-tight", cls: "text-[2rem] leading-10 font-bold tracking-tight", sample: "This week's dinners" },
+  { key: "dayNumber", classes: "text-[2rem] leading-[2.375rem] font-bold", cls: "text-[2rem] leading-[2.375rem] font-bold tabular-nums", sample: "30" },
+  { key: "figure", classes: "text-4xl font-bold", cls: "text-4xl font-bold tabular-nums", sample: "42 points" },
 ] as const;
 
 export function TypographySection() {
@@ -188,7 +230,7 @@ export function TypographySection() {
     <Section
       id="typography"
       title="Typography"
-      description="Sentence case everywhere. Weights are 400 and 500; 600 only for page titles. No uppercase tracked labels."
+      description="Sentence case everywhere. 400 for text, 500 for labels, 600 for names of things, 700 for titles, dates and figures. A title is never paler than what it heads. No uppercase tracked labels."
     >
       <div className="divide-y rounded-lg border bg-card">
         {TYPE_ROWS.map((row) => {

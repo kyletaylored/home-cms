@@ -28,13 +28,13 @@ export function ShoppingGroup({
   const pickedUp = items.filter((item) => checked[item.name]).length;
 
   return (
-    <div data-testid="shopping-section" className="overflow-hidden rounded-lg border border-border bg-card">
+    <div data-testid="shopping-section" className="overflow-hidden rounded-lg bg-card">
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="flex min-h-(--touch-target) items-center gap-2 text-base font-medium"
+          className="flex min-h-(--touch-target) items-center gap-2 text-xl font-bold"
         >
           {title}
           <span className="text-sm font-normal tabular-nums text-muted-foreground">{items.length}</span>
@@ -63,32 +63,28 @@ export function ShoppingGroup({
                   type="button"
                   onClick={() => onToggle(item.name)}
                   aria-pressed={isChecked}
-                  className="flex min-h-14 w-full items-center gap-4 px-4 py-4 text-left hover:bg-secondary/50"
+                  className="flex min-h-14 w-full items-center gap-4 px-4 py-4 text-left transition-colors hover:bg-secondary active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
                   {/* A drawn checkbox, not a Radix Checkbox: that renders a <button>, and a button inside the row
                       button is invalid HTML and broke hydration (React #418). The row's aria-pressed carries the state. */}
                   <span
                     aria-hidden
                     className={cn(
-                      "flex size-6 shrink-0 items-center justify-center rounded-md border border-primary",
+                      "flex size-8 shrink-0 items-center justify-center rounded-md border-2 border-primary bg-card",
                       isChecked && "bg-primary text-primary-foreground",
                     )}
                   >
-                    {isChecked && <Check className="h-4 w-4" />}
+                    {isChecked && <Check className="h-6 w-6" strokeWidth={3} />}
                   </span>
-                  <span
-                    className={cn(
-                      "flex-1 text-base",
-                      isChecked && "text-muted-foreground line-through",
-                    )}
-                  >
-                    {item.name} — {item.quantity}
+                  <span className={cn("min-w-0 flex-1 break-words text-[17px] font-semibold", isChecked && "font-normal text-muted-foreground line-through")}>
+                    {item.name}
                   </span>
                   {item.ambiguous && (
                     <Badge variant="outline" className="font-normal text-muted-foreground">
                       check amount
                     </Badge>
                   )}
+                  <span className={cn("shrink-0 text-base tabular-nums text-muted-foreground", isChecked && "line-through")}>{item.quantity}</span>
                 </button>
               </li>
             );

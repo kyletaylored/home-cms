@@ -11,17 +11,19 @@ export default function TabsLayout() {
     <Tabs
       sceneContainerStyle={{ backgroundColor: colors.background }}
       screenOptions={{
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.primaryText,
+        tabBarLabelStyle: { fontWeight: "600" },
+        headerTitleStyle: { fontWeight: "700" },
         tabBarInactiveTintColor: colors.mutedForeground,
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.border,
         },
         headerStyle: {
-          backgroundColor: colors.card,
+          backgroundColor: colors.primaryStrong,
         },
         headerShadowVisible: false,
-        headerTintColor: colors.foreground,
+        headerTintColor: colors.primaryStrongForeground,
         headerRight: () => (
           <View style={{ flexDirection: "row", marginRight: 6 }}>
             <Pressable
@@ -30,7 +32,7 @@ export default function TabsLayout() {
               accessibilityLabel="Polls"
               style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
             >
-              <Ionicons name="bar-chart-outline" size={24} color={colors.primary} />
+              <Ionicons name="bar-chart-outline" size={24} color={colors.primaryStrongForeground} />
             </Pressable>
             <Pressable
               onPress={() => router.push("/kids/browse")}
@@ -38,7 +40,7 @@ export default function TabsLayout() {
               accessibilityLabel="Open kids mode"
               style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
             >
-              <Ionicons name="happy-outline" size={24} color={colors.primary} />
+              <Ionicons name="happy-outline" size={24} color={colors.primaryStrongForeground} />
             </Pressable>
           </View>
         ),

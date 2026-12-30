@@ -1,4 +1,4 @@
-import { NEUTRAL_ITEM_COLOR, type UnifiedCalendarItem } from "@home-cms/shared";
+import { DEFAULT_MEMBER_COLOR, NEUTRAL_ITEM_COLOR, type UnifiedCalendarItem } from "@home-cms/shared";
 
 // How a calendar item is labelled and coloured, everywhere it appears (calendar views, dashboard
 // widgets). Colour only ever means a person: an item's dot is its member's colour, and meals and
@@ -20,7 +20,7 @@ export function itemDotColor(
 ): string | null {
   if (item.kind === "meal") return null;
   const member = item.memberId ? membersById[item.memberId] : undefined;
-  return member?.avatarColor ?? null;
+  return member ? (member.avatarColor ?? DEFAULT_MEMBER_COLOR) : null;
 }
 
 /** Muted sentence-case meta line, e.g. "Meal · dinner" or "Event · Kid 1". */

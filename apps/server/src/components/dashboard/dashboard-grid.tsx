@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { GridLayout } from "react-grid-layout";
 import { Pencil } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { STARTING_LAYOUTS, startingLayout, toArrangement, type Arrangement } from "@/lib/dashboard/arrange";
@@ -74,8 +75,8 @@ interface DashboardData {
 // entry, not a page rewrite. Each entry gets the full dashboard data plus
 // its own row (id/configJson), which list_preview needs to read and write its own configJson via PATCH.
 const WIDGET_REGISTRY: Record<string, (data: DashboardData, row: Pick<DashboardWidgetRow, "id" | "configJson">) => React.ReactNode> = {
-  calendar_summary: (data) => <CalendarSummaryWidget items={data.calendarItems} today={data.today} />,
-  upcoming_chores: (data) => <UpcomingChoresWidget board={data.choreBoard} />,
+  calendar_summary: (data) => <CalendarSummaryWidget items={data.calendarItems} today={data.today} members={data.members} />,
+  upcoming_chores: (data) => <UpcomingChoresWidget board={data.choreBoard} members={data.members} />,
   clock: () => <ClockWidget />,
   weather: (data) => <WeatherWidget forecast={data.forecast} isAdmin={data.isAdmin ?? false} />,
   meal_preview: (data) => <MealPreviewWidget items={data.calendarItems} today={data.today} />,
@@ -122,8 +123,14 @@ function useIsNarrowViewport() {
 export function DashboardGrid({
   widgets,
   catalog,
+  children,
   ...data
-}: DashboardData & { widgets: DashboardWidgetRow[]; catalog: DashboardCatalogEntry[] }) {
+}: DashboardData & {
+  widgets: DashboardWidgetRow[];
+  catalog: DashboardCatalogEntry[];
+  /** Shown between the page's title and the widgets. */
+  children?: ReactNode;
+}) {
   const router = useRouter();
   const { toast } = useToast();
   const [rows, setRows] = useState(widgets);
@@ -175,8 +182,13 @@ export function DashboardGrid({
     router.refresh(); // a new widget may need data that wasn't loaded for the old layout
   }
 
+  const date = new Date(`${data.today}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+
   if (canEdit) {
     return (
+      <>
+      <PageHeader title="Home" description={date} />
+      {children && <div className="mb-6">{children}</div>}
       <DashboardEditor
         initial={shown}
         catalog={catalog.filter((entry) => WIDGET_REGISTRY[entry.id])}
@@ -185,19 +197,25 @@ export function DashboardGrid({
         onSave={save}
         onCancel={() => setEditing(false)}
       />
+      </>
     );
   }
 
   return (
-    <div className="space-y-3">
-      {!data.isKiosk && (
-        <div className="flex items-center justify-end gap-2">
-          <Button ref={editButtonRef} variant="outline" size="sm" onClick={() => setEditing(true)}>
-            <Pencil className="h-4 w-4" />
-            Edit widgets
-          </Button>
-        </div>
-      )}
+    <div>
+      <PageHeader
+        title="Home"
+        description={date}
+        actions={
+          !data.isKiosk && (
+            <Button ref={editButtonRef} variant="outline" size="lg" onClick={() => setEditing(true)}>
+              <Pencil className="h-4 w-4" />
+              Edit widgets
+            </Button>
+          )
+        }
+      />
+      {children && <div className="mb-6">{children}</div>}
 
       {isFallback || isNarrow ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

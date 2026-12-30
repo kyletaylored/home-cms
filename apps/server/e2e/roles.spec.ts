@@ -111,7 +111,8 @@ test.describe("household_member cannot reach admin pages", () => {
     });
   });
 
-  test("the calendar hides Export .ics and the export API returns 403 for a household_member @obscura", async ({
+  // Not tagged @obscura: Obscura does not hydrate the page, so the menu never opens there.
+  test("the calendar hides Export .ics and the export API returns 403 for a household_member", async ({
     page,
     context,
     request,
@@ -123,7 +124,9 @@ test.describe("household_member cannot reach admin pages", () => {
       await page.waitForLoadState("networkidle");
       // The toolbar has rendered, so a missing link means canExport=false, not a page that hasn't loaded yet.
       await expect(page.getByRole("button", { name: "Next", exact: true })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Export .ics", exact: true })).toHaveCount(0);
+      await page.getByRole("button", { name: "More calendar actions" }).click();
+      await expect(page.getByRole("menuitem", { name: "Digitize a flyer/email" })).toBeVisible();
+      await expect(page.getByRole("menuitem", { name: "Export .ics", exact: true })).toHaveCount(0);
 
       const res = await request.get("/api/calendar-events/export", { headers: bearer(member.tokens) });
       expect(res.status()).toBe(403);

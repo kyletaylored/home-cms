@@ -22,15 +22,15 @@ export default function SettingsScreen() {
   return (
     <ScrollView className="flex-1 bg-background">
       <View className="gap-6 p-4">
-        <View className="gap-2 rounded-lg border border-border bg-card p-4">
+        <View className="gap-2 rounded-lg bg-card p-4">
           <Text className="font-medium text-foreground">Connected server</Text>
           <Text className="text-muted-foreground">{serverUrl}</Text>
-          <Pressable onPress={disconnect} className="items-center rounded-md border border-border bg-card py-2">
+          <Pressable onPress={disconnect} className="items-center rounded-md border border-input bg-card py-2">
             <Text className="text-foreground">Disconnect</Text>
           </Pressable>
         </View>
 
-        <View className="gap-2 rounded-lg border border-border bg-card p-4">
+        <View className="gap-2 rounded-lg bg-card p-4">
           <Text className="font-medium text-foreground">Family members</Text>
           {members.map((member) => (
             <View key={member.id} className="flex-row items-center gap-2">

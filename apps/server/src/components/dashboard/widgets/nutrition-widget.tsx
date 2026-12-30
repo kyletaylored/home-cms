@@ -13,7 +13,7 @@ export function NutritionWidget({ groups }: { groups: FoodGroupProgress[] }) {
   return (
     <Card className="flex h-full flex-col overflow-hidden">
       <CardHeader className="shrink-0 pb-2">
-        <CardTitle className="text-sm text-muted-foreground">Nutrition this week</CardTitle>
+        <CardTitle>Nutrition this week</CardTitle>
       </CardHeader>
       <CardContent className="min-h-0 flex-1 space-y-3 overflow-y-auto">
         {groups.length === 0 ? (

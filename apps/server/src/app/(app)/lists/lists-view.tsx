@@ -6,6 +6,7 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { Alert } from "@/components/ui/alert";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { IconPicker } from "@/components/ui/icon-picker";
@@ -65,7 +66,7 @@ export function ListFormDialog({
         <form onSubmit={onSubmit} className="space-y-4">
           <div
             data-testid="list-preview"
-            className="flex items-center gap-3 rounded-lg border border-border bg-secondary/40 p-3"
+            className="flex items-center gap-3 rounded-lg bg-background p-3"
           >
             <span
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-card text-2xl"
@@ -309,16 +310,22 @@ export function ListsView({
   }
 
   return (
-    <div className="space-y-4">
-      {!isScreen && (
-      <div className="flex justify-end gap-2">
-        <StarterPacksDialog kind="lists" existingNames={lists.map((l) => l.name)} onAdded={reloadLists} />
-        <Button onClick={openCreate}>
-          <Plus className="h-4 w-4" />
-          New list
-        </Button>
-      </div>
-      )}
+    <div>
+      <PageHeader
+        title="Lists"
+        description="Packing lists, wishlists, anything that isn't the weekly shopping list."
+        actions={
+          !isScreen && (
+            <>
+              <StarterPacksDialog kind="lists" existingNames={lists.map((l) => l.name)} onAdded={reloadLists} />
+              <Button size="lg" onClick={openCreate}>
+                <Plus className="h-4 w-4" />
+                New list
+              </Button>
+            </>
+          )
+        }
+      />
 
       {lists.length === 0 ? (
         <EmptyState
@@ -339,7 +346,7 @@ export function ListsView({
             const doneCount = sortedItems.filter((i) => i.checked === 1).length;
             const pct = sortedItems.length > 0 ? (doneCount / sortedItems.length) * 100 : 0;
             return (
-              <div key={list.id} data-testid="list-card" className="flex flex-col gap-3 rounded-lg border border-border bg-card p-6">
+              <div key={list.id} data-testid="list-card" className="flex flex-col gap-3 rounded-lg bg-card p-6">
                 <div className="flex items-start justify-between">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-xl" aria-hidden>
                     {list.icon ?? <ClipboardList className="h-5 w-5 text-muted-foreground" />}
@@ -370,23 +377,24 @@ export function ListsView({
                   </div>
                   )}
                 </div>
-                <p className="text-base font-medium">{list.name}</p>
+                <h2 className="text-xl font-bold">{list.name}</h2>
                 <p className="text-sm tabular-nums text-muted-foreground">
-                  {doneCount} / {sortedItems.length} done
+                  {doneCount} of {sortedItems.length} done
                 </p>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
                   <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
                 </div>
 
                 <ul className="space-y-1.5">
                   {sortedItems.map((item) => (
-                    <li key={item.id} className="flex min-h-(--touch-target) items-center gap-2 pointer-coarse:gap-4 pointer-coarse:pl-3 kiosk:gap-5 kiosk:pl-4">
+                    <li key={item.id} className="flex min-h-12 items-center gap-3 rounded-md bg-background py-1 pl-2.5 pr-1 kiosk:min-h-14 kiosk:gap-4">
                       <Checkbox
+                        size="lg"
                         checked={item.checked === 1}
                         onCheckedChange={() => toggleItem(list.id, item)}
                         aria-label={`Mark ${item.label} as ${item.checked ? "not done" : "done"}`}
                       />
-                      <span className={`flex-1 text-sm ${item.checked ? "text-muted-foreground line-through" : ""}`}>
+                      <span className={`min-w-0 flex-1 break-words text-base font-medium ${item.checked ? "font-normal text-muted-foreground line-through" : ""}`}>
                         {item.label}
                       </span>
                       {(!isScreen || (childMemberId !== null && item.addedByMemberId === childMemberId)) && (
@@ -412,9 +420,8 @@ export function ListsView({
                     onKeyDown={(e) => {
                       if (e.key === "Enter") addItem(list.id);
                     }}
-                    className="h-8"
                   />
-                  <Button size="sm" variant="outline" onClick={() => addItem(list.id)}>
+                  <Button variant="outline" onClick={() => addItem(list.id)}>
                     Add
                   </Button>
                 </div>
@@ -422,17 +429,6 @@ export function ListsView({
               </div>
             );
           })}
-
-          {!isScreen && (
-          <button
-            type="button"
-            onClick={openCreate}
-            className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-secondary/50 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Plus className="h-5 w-5" />
-            New list
-          </button>
-          )}
         </div>
       )}
 

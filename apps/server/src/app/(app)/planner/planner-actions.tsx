@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { CalendarPlus, Download, MoreHorizontal } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/components/ui/use-toast";
 import { useReliableRefresh } from "@/lib/use-reliable-refresh";
 
@@ -117,16 +119,27 @@ export function PlannerActions({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={fillWeek} disabled={filling}>
-          {filling ? "Filling" : "Fill my week"}
-        </Button>
-        <Button variant="outline" onClick={publishToCalendar} disabled={syncing}>
-          {syncing ? "Publishing" : "Publish to calendar"}
-        </Button>
-        <Button variant="outline" asChild>
-          <a href={`/api/meal-plans/${planId}/export`} download>
-            Export .ics
-          </a>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="icon" className="h-12 w-12" loading={syncing} aria-label="More planner actions">
+              <MoreHorizontal className="h-5 w-5" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => void publishToCalendar()}>
+              <CalendarPlus className="h-4 w-4" aria-hidden />
+              Publish to calendar
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <a href={`/api/meal-plans/${planId}/export`} download>
+                <Download className="h-4 w-4" aria-hidden />
+                Export .ics
+              </a>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Button size="lg" onClick={fillWeek} loading={filling}>
+          Fill my week
         </Button>
       </div>
       {syncFeedback && (

@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
+import { OwnedRow } from "@/components/owned-row";
 import { useIsPairedScreen } from "@/components/screen-mode";
 import { WidgetLink } from "../widget-link";
 
@@ -19,7 +20,7 @@ export function MealPreviewWidget({ items, today }: { items: UnifiedCalendarItem
   return (
     <Card className="flex h-full flex-col overflow-hidden">
       <CardHeader className="shrink-0 pb-2">
-        <CardTitle className="text-sm text-muted-foreground">Today&apos;s meals</CardTitle>
+        <CardTitle>Today&apos;s meals</CardTitle>
       </CardHeader>
       <CardContent className="min-h-0 flex-1 space-y-2 overflow-y-auto">
         {meals.length === 0 ? (
@@ -27,9 +28,8 @@ export function MealPreviewWidget({ items, today }: { items: UnifiedCalendarItem
         ) : (
           <ul className="space-y-1.5">
             {meals.map((meal) => (
-              <li key={meal.id} className="flex items-center gap-2 text-sm">
-                <span className="w-20 shrink-0 text-xs capitalize text-muted-foreground">{meal.mealSlot}</span>
-                <span className="truncate">{meal.title}</span>
+              <li key={meal.id}>
+                <OwnedRow compact avatar="none" owner={null} title={meal.title} meta={<span className="capitalize">{meal.mealSlot}</span>} />
               </li>
             ))}
           </ul>

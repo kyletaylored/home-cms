@@ -12,7 +12,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
 }
 
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return <thead data-slot="table-header" className={cn("border-b bg-secondary/50", className)} {...props} />;
+  return <thead data-slot="table-header" className={cn("border-b bg-secondary", className)} {...props} />;
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
@@ -20,14 +20,14 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
 }
 
 function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
-  return <tfoot data-slot="table-footer" className={cn("border-t bg-secondary/50 font-medium", className)} {...props} />;
+  return <tfoot data-slot="table-footer" className={cn("border-t bg-secondary font-medium", className)} {...props} />;
 }
 
 function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
       data-slot="table-row"
-      className={cn("border-b transition-colors hover:bg-secondary/60 data-[state=selected]:bg-secondary", className)}
+      className={cn("border-b transition-colors hover:bg-secondary data-[state=selected]:bg-secondary", className)}
       {...props}
     />
   );

@@ -130,6 +130,12 @@ const openDialog = (name: string | RegExp) => async (page: Page) => {
   await page.getByRole("dialog").waitFor();
 };
 
+const openFromMenu = (menu: string, item: string) => async (page: Page) => {
+  await tapButton(menu)(page);
+  await page.getByRole("menuitem", { name: item }).tap();
+  await page.getByRole("dialog").waitFor();
+};
+
 /** Every route in docs/qa/browser-checklist.md, plus the dialogs and views reached from them. */
 export const TOUCH_SCREENS: TouchScreen[] = [
   { name: "login", path: "/login", signedOut: true },
@@ -174,7 +180,7 @@ export const TOUCH_SCREENS: TouchScreen[] = [
   { name: "calendar, agenda", path: "/calendar?view=agenda" },
   { name: "add event", path: "/calendar?view=week", open: openDialog(/^Add event on/) },
   { name: "edit event", path: "/calendar?view=agenda", open: openDialog(/Event ·/) },
-  { name: "digitize an event", path: "/calendar?view=week", open: openDialog("Digitize a flyer/email") },
+  { name: "digitize an event", path: "/calendar?view=week", open: openFromMenu("More calendar actions", "Digitize a flyer/email") },
   { name: "lists", path: "/lists" },
   { name: "new list", path: "/lists", open: openDialog("New list") },
   { name: "polls", path: "/polls" },

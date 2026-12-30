@@ -3,8 +3,9 @@
 import { MemberDot } from "@/components/member-dot";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, ScanText, MapPin, Download } from "lucide-react";
+import { ChevronLeft, ChevronRight, MoreHorizontal, Plus, ScanText, MapPin, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -328,44 +329,57 @@ export function CalendarShell({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => step(-1)}
-            className="flex h-9 w-9 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-12 w-12 shrink-0 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md border border-input bg-card transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Previous"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-5 w-5" />
           </button>
           <button
             type="button"
             onClick={() => step(1)}
-            className="flex h-9 w-9 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md border border-border transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-12 w-12 shrink-0 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-md border border-input bg-card transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Next"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-5 w-5" />
           </button>
-          <Button variant="outline" size="sm" onClick={goToday}>
+          <Button variant="outline" size="lg" onClick={goToday}>
             Today
           </Button>
-          <p className="ml-2 text-sm font-medium text-foreground">{rangeLabel}</p>
+          <h2 className="w-full text-xl font-bold sm:ml-2 sm:w-auto">{rangeLabel}</h2>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {canExport && (
-            <Button variant="outline" size="sm" asChild>
-              <a href="/api/calendar-events/export" download>
-                <Download className="h-4 w-4" />
-                Export .ics
-              </a>
+        {!isScreen && (
+          <div className="flex items-center gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon" className="h-12 w-12" aria-label="More calendar actions">
+                  <MoreHorizontal className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={openDigitize}>
+                  <ScanText className="h-4 w-4" aria-hidden />
+                  Digitize a flyer/email
+                </DropdownMenuItem>
+                {canExport && (
+                  <DropdownMenuItem asChild>
+                    <a href="/api/calendar-events/export" download>
+                      <Download className="h-4 w-4" aria-hidden />
+                      Export .ics
+                    </a>
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button size="lg" onClick={() => openAdd(anchorDate)}>
+              <Plus />
+              Add event
             </Button>
-          )}
-          {!isScreen && (
-            <Button variant="outline" size="sm" onClick={openDigitize}>
-              <ScanText className="h-4 w-4" />
-              Digitize a flyer/email
-            </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {!isScreen && <CalendarSyncBanner canRetry={canRetrySync} canReconnect={ownsCalendarSync} />}
@@ -404,7 +418,7 @@ export function CalendarShell({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-card px-4 py-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-2">
           <MemberDot color={null} />
           Meal

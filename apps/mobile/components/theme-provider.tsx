@@ -49,7 +49,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   return (
     <ThemeContext.Provider value={theme}>
-      <StatusBar style={mode === "dark" ? "light" : "dark"} />
+      {/* Over the header, which is dark in both modes. */}
+      <StatusBar style="light" />
       <View style={variables} className="flex-1 bg-background">
         {children}
       </View>

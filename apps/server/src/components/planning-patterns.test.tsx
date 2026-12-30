@@ -29,9 +29,9 @@ describe("planning patterns", () => {
   });
 
   it("planner day marks today and groups by slot", () => {
-    const html = renderToStaticMarkup(<PlannerDayColumn label="Tue" dayNumber={16} isToday entries={[entry]} />);
-    expect(html).toContain("border-primary");
-    expect(html).toContain(", today");
+    const html = renderToStaticMarkup(<PlannerDayColumn label="Tue" dayNumber={16} state="today" entries={[entry]} />);
+    expect(html).toContain("bg-primary-strong");
+    expect(html).toContain(">Today");
     expect(html).toContain("Dinner");
     expect(html).toContain("Eating out");
     expect(html).toContain('aria-label="Add a meal for Tue"');
@@ -49,7 +49,18 @@ describe("planning patterns", () => {
     );
     expect(html).toContain("line-through");
     expect(html).toContain("Task · Kid 1 · done");
-    expect(html).toContain("border-primary");
+    expect(html).toContain("bg-primary-strong");
+    expect(html).not.toContain("--member:"); // done: the fill is gone
+    const open = renderToStaticMarkup(
+      <CalendarDayColumn
+        date="2026-06-17"
+        today="2026-06-16"
+        membersById={members}
+        items={[{ kind: "task", id: "t", title: "Homework", date: "2026-06-17", completed: false, memberId: "m" }]}
+      />,
+    );
+    expect(open).toContain("--member:#4c78a6");
+    expect(open).not.toContain("bg-primary-strong text");
     expect(renderToStaticMarkup(<CalendarDayColumn date="2026-06-17" today="2026-06-16" membersById={{}} items={[]} />)).toContain("No events");
   });
 });

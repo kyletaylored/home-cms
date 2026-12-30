@@ -21,6 +21,8 @@ module.exports = {
           foreground: "var(--primaryForeground)",
           light: "var(--primaryLight)",
           text: "var(--primaryText)",
+          strong: "var(--primaryStrong)",
+          "strong-foreground": "var(--primaryStrongForeground)",
         },
         secondary: "var(--secondary)",
         muted: { DEFAULT: "var(--secondary)", foreground: "var(--mutedForeground)" },

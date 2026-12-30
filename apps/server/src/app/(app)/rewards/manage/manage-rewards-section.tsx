@@ -109,7 +109,7 @@ export function ManageRewardsSection({ rewards }: { rewards: Reward[] }) {
                 <span className="text-xl" aria-hidden>
                   {reward.icon ?? "🎁"}
                 </span>
-                <CardTitle className="text-base">{reward.name}</CardTitle>
+                <CardTitle>{reward.name}</CardTitle>
               </div>
               <div className="flex items-center gap-1">
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleActive(reward)}>

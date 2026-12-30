@@ -51,10 +51,13 @@ export function RecipeCard({
     return (
       <Link
         href={`/recipes/${recipe.id}`}
-        className="flex min-h-16 flex-col justify-center gap-1 rounded-lg border border-border bg-card p-2 text-xs transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="block overflow-hidden rounded-md bg-background text-xs text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-data-[day=today]/day:bg-card group-data-[day=today]/day:hover:bg-secondary group-data-[day=today]/day:focus-visible:ring-primary-strong-foreground"
       >
+        {/* Decorative: the name is right below it. */}
+        {recipe.imageUrl && <RecipePhoto src={recipe.imageUrl} alt="" className="h-28 group-data-[day=today]/day:h-32 xl:h-14 xl:group-data-[day=today]/day:h-28" />}
+        <div className="flex min-h-14 flex-col justify-center gap-1 p-2">
         <div className="flex items-start justify-between gap-1">
-          <span className="line-clamp-2 font-medium">{recipe.name}</span>
+          <span className="line-clamp-2 break-words text-sm font-semibold group-data-[day=today]/day:text-[17px] group-data-[day=today]/day:leading-6">{recipe.name}</span>
           {flags.length > 0 && (
             <TriangleAlert
               aria-label={avoidanceTitle}
@@ -62,7 +65,8 @@ export function RecipeCard({
             />
           )}
         </div>
-        {recipe.cuisine && <span className="truncate text-muted-foreground">{recipe.cuisine}</span>}
+        {recipe.cuisine && <span className="truncate capitalize text-muted-foreground">{recipe.cuisine}</span>}
+        </div>
       </Link>
     );
   }
@@ -88,7 +92,7 @@ export function RecipeCard({
       )}
       {menu && <div className="absolute right-2 top-2 z-10">{menu}</div>}
       <CardHeader>
-        <CardTitle className="text-base">
+        <CardTitle>
           {linked ? (
             // The link's ::after covers the card, so a tap anywhere on it opens the recipe.
             <Link

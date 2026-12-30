@@ -1,4 +1,4 @@
-import { DEFAULT_THEME, MEMBER_DOT_BRIGHTNESS, THEME_RADIUS, themeColors, type ThemeMode, type ThemeRole, type ThemeSettings } from "@home-cms/shared";
+import { DEFAULT_THEME, MEMBER_TINT, MEMBER_DOT_BRIGHTNESS, THEME_RADIUS, themeColors, type ThemeMode, type ThemeRole, type ThemeSettings } from "@home-cms/shared";
 
 /** The theme's CSS variables in globals.css (shadcn's names), and the design token each one holds. */
 export const CSS_VAR_TO_ROLE: Record<string, ThemeRole> = {
@@ -13,6 +13,8 @@ export const CSS_VAR_TO_ROLE: Record<string, ThemeRole> = {
   "primary-foreground": "primaryForeground",
   "primary-light": "primaryLight",
   "primary-text": "primaryText",
+  "primary-strong": "primaryStrong",
+  "primary-strong-foreground": "primaryStrongForeground",
   secondary: "secondary",
   "secondary-foreground": "foreground",
   muted: "secondary",
@@ -36,6 +38,7 @@ export function themeVars(theme: ThemeSettings, mode: ThemeMode): Record<`--${st
     "--radius-control": `${radius.control}px`,
     "--radius-tag": `${radius.tag}px`,
     "--member-dot-brightness": String(MEMBER_DOT_BRIGHTNESS[mode]),
+    "--member-tint": `${MEMBER_TINT[mode] * 100}%`,
   };
 }
 

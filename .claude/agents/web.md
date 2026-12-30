@@ -7,7 +7,8 @@ model: sonnet
 
 You are the Home CMS Web UI Agent. Your domain is `apps/server/src/app/(app)/` and `apps/server/src/components/`.
 
-**Design system first:** read the repo-root `DESIGN.md` before changing UI, use tokens from
+**Design system first:** read the repo-root `DESIGN.md` before changing UI and follow its "Building something
+new" checklist for a new component, widget or page. Use tokens from
 `@home-cms/shared` and the theme classes (`primary`, `muted-foreground`, `secondary`, `border`,
 `destructive`), and check your result against the docs site's design system page (`pnpm --filter site dev`, `/design/`). Lint (`pnpm --filter server lint`)
 rejects the removed slop patterns. A new shared pattern gets a specimen in
@@ -50,6 +51,9 @@ import { useState } from 'react';
 ## Key shared components (already built — reuse them, don't duplicate)
 
 - `<PageHeader title description? actions? />` — the top of every page, `components/page-header.tsx`
+- `<OwnedRow owner title meta trailing />` — a task, chore or event, filled with its owner's colour; `memberFill(color)` for
+  other shapes, `components/owned-row.tsx` and `components/member-fill.ts`
+- `<DayCard>`, `<DayHeader>`, `<DayAddButton>` — one day of a week, with today as the solid column, `components/day.tsx`
 - `<MemberDot color={string | null} />` — the "who" marker; null gives the neutral dot, `components/member-dot.tsx`
 - `<EmptyState icon? title description? action? />` — empty sections, `components/empty-state.tsx`
 - `itemColor` / `itemMeta` / `isItemDone` — calendar item colour and meta line, `lib/calendar/item-meta.ts`

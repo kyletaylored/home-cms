@@ -8,8 +8,8 @@ const SLOP_PATTERNS = [
   ["tracking-wide", "Wide-tracked labels read as template slop. Use sentence case at normal tracking."],
   ["rounded-xl", "Use rounded-lg for cards and panels, so the corners follow the theme."],
   ["transition-all", "Name what transitions: transition-colors or transition-[transform,opacity]."],
-  ["border-[ltrb]-(4|[[][2-9]px)", "No coloured edge bars. Mark a person with <MemberDot>, a card with a hairline border."],
-  ["font-(bold|extrabold|black)", "Weights are 400 and 500 (600 for page titles). Hierarchy comes from size and colour."],
+  ["border-[ltrb]-(4|[[][2-9]px)", "No coloured edge bars. Fill what a person owns with memberFill(). A card needs no edge."],
+  ["font-(extrabold|black)", "Weights are 400, 500, 600 and 700. Bold (700) is for titles, dates and key figures only."],
   [
     "(bg|text|border|ring|from|to|via|fill|stroke)-(slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]",
     "Use theme tokens (primary, muted-foreground, secondary, destructive, border), not Tailwind palette colours.",

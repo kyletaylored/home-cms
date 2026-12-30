@@ -88,7 +88,7 @@ export function PatternsSection() {
           source="lib/calendar/item-meta.ts"
           rule="Dot, title, then a muted meta line: kind, a dot, who. Quiet fill and a hairline."
         >
-          <div className="flex items-start gap-3 rounded-lg border bg-secondary/50 p-3">
+          <div className="flex items-start gap-3 rounded-lg border bg-background p-3">
             <MemberDot color={MEMBER_COLORS[4]} className="mt-1.5" />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">Swim lesson</p>
@@ -167,7 +167,7 @@ export function DoDontSection() {
           title="Mark a person with a dot"
           rule="A coloured left bar turns every card into a stripe of colour. A dot and a hairline say the same thing quietly."
           doNode={
-            <div className="flex items-center gap-2 rounded-lg border bg-secondary/50 p-3 text-sm">
+            <div className="flex items-center gap-2 rounded-lg border bg-background p-3 text-sm">
               <MemberDot color={MEMBER_COLORS[4]} /> Swim lesson
             </div>
           }
@@ -263,6 +263,11 @@ const INDEX: [string, string, string][] = [
   ["WidgetLink", "components/dashboard/widget-link.tsx", "The link at the foot of a dashboard widget"],
   ["PageSkeleton", "components/page-skeleton.tsx", "A page's loading state in loading.tsx"],
   ["ShoppingGroup", "components/shopping-group.tsx", "A group of tall, tickable shopping rows with a picked-up count"],
+  ["OwnedRow", "components/owned-row.tsx", "One thing someone has to do or go to, filled with their colour"],
+  ["memberFill", "components/member-fill.ts", "The same fill for any other shape"],
+  ["DayCard, DayHeader, DayAddButton", "components/day.tsx", "One day of a week; today is the solid card"],
+  ["ScrollToToday", "components/scroll-to-today.tsx", "Opens a stacked week at today on a phone"],
+  ["OverdueTag", "components/overdue-tag.tsx", "Overdue, in words, an icon and a solid fill"],
   ["PlannerDayColumn, PlannerEntryCard", "components/planner-day.tsx", "One day of the weekly planner, and one planned meal"],
   ["CalendarDayColumn", "components/calendar-day-column.tsx", "One day of the calendar's day and week views"],
   ["SearchResults", "components/search-results.tsx", "Under a search field: count and query, results, no results, loading"],

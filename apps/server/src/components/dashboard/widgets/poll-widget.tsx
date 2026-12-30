@@ -30,7 +30,7 @@ export function PollWidget({
   return (
     <Card className="flex h-full flex-col overflow-hidden">
       <CardHeader className="shrink-0 pb-2">
-        <CardTitle className="text-sm text-muted-foreground">Poll</CardTitle>
+        <CardTitle>Poll</CardTitle>
       </CardHeader>
       <CardContent className="min-h-0 flex-1 space-y-3 overflow-y-auto">
         {poll ? (

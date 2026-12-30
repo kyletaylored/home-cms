@@ -57,7 +57,7 @@ describe("TasksTodayWidget", () => {
     const html = renderToStaticMarkup(<TasksTodayWidget items={items} today={today} members={members} />);
 
     // Quiet tabular-nums completion count in header
-    expect(html).toContain("1/3");
+    expect(html).toContain("1 of 3 done");
 
     // Interactive checkboxes with accessible labels
     expect(html).toContain('role="checkbox"');
@@ -65,8 +65,8 @@ describe("TasksTodayWidget", () => {
     expect(html).toContain('aria-label="Mark Send permission slip as done"');
     expect(html).toContain('aria-label="Mark Water plants as not done"');
 
-    // Touch target class (44px / 56px kiosk via CSS var)
-    expect(html).toContain("min-h-(--touch-target)");
+    // The checkbox's tap area (44px / 56px kiosk via CSS var)
+    expect(html).toContain("after:size-(--touch-target)");
 
     // Due-date meta with text cues
     expect(html).toContain("Due today");
@@ -76,9 +76,10 @@ describe("TasksTodayWidget", () => {
     expect(html).toContain("line-through");
     expect(html).toContain("text-muted-foreground");
 
-    // Member dot + name when assigned
+    // Avatar, name and fill of whoever it belongs to
     expect(html).toContain("Alex");
     expect(html).toContain("background-color:#2563eb");
+    expect(html).toContain("--member:#2563eb");
     expect(html).toContain("Sam");
   });
 });

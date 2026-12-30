@@ -65,7 +65,7 @@ export function StarterPacksDialog({
   return (
     <Dialog open={open} onOpenChange={change}>
       <DialogTrigger asChild>
-        <Button variant="outline">
+        <Button variant="outline" size="lg">
           <ListPlus className="h-4 w-4" />
           Add a pack
         </Button>

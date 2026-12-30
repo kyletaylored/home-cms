@@ -64,7 +64,7 @@ export function ListPreviewWidget({
     return (
       <Card className="flex h-full flex-col overflow-hidden">
         <CardHeader className="shrink-0 pb-2">
-          <CardTitle className="text-sm text-muted-foreground">List</CardTitle>
+          <CardTitle>List</CardTitle>
         </CardHeader>
         <CardContent className="min-h-0 flex-1 space-y-2 overflow-y-auto">
           {isScreen ? (
@@ -97,7 +97,7 @@ export function ListPreviewWidget({
   return (
     <Card className="flex h-full flex-col overflow-hidden">
       <CardHeader className="shrink-0 pb-2">
-        <CardTitle className="text-sm text-muted-foreground">
+        <CardTitle>
           {list.icon ? `${list.icon} ` : ""}
           {list.name}
         </CardTitle>
@@ -110,13 +110,14 @@ export function ListPreviewWidget({
             {list.items.map((item) => {
               const checked = checkedOverrides[item.id] ?? item.checked === 1;
               return (
-                <li key={item.id} className="flex items-center gap-2 text-sm">
+                <li key={item.id} className="flex min-h-12 items-center gap-3 rounded-md bg-background px-2.5 text-base font-medium">
                   <Checkbox
+                    size="lg"
                     checked={checked}
                     onCheckedChange={() => toggleItem(list.id, item.id, checked)}
                     aria-label={`Mark ${item.label} as ${checked ? "not done" : "done"}`}
                   />
-                  <span className={`truncate ${checked ? "text-muted-foreground line-through" : ""}`}>
+                  <span className={`min-w-0 break-words ${checked ? "font-normal text-muted-foreground line-through" : ""}`}>
                     {item.label}
                   </span>
                 </li>

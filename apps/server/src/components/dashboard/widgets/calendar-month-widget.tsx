@@ -33,7 +33,7 @@ export function CalendarMonthWidget({
   return (
     <Card className="flex h-full flex-col overflow-hidden">
       <CardHeader className="shrink-0 pb-2">
-        <CardTitle className="text-sm text-muted-foreground">{monthLabel}</CardTitle>
+        <CardTitle>{monthLabel}</CardTitle>
       </CardHeader>
       <CardContent className="min-h-0 flex-1 overflow-y-auto">
         <div className="grid grid-cols-7 gap-1 text-center">
@@ -53,8 +53,8 @@ export function CalendarMonthWidget({
                 className={`flex flex-col items-center gap-0.5 rounded-md py-0.5 ${inMonth ? "" : "opacity-30"}`}
               >
                 <span
-                  className={`flex h-5 w-5 items-center justify-center rounded-full text-xs ${
-                    isToday ? "bg-primary text-primary-foreground font-semibold" : "text-foreground"
+                  className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${
+                    isToday ? "bg-primary font-bold text-primary-foreground" : "font-medium text-foreground"
                   }`}
                 >
                   {date.slice(8, 10)}
@@ -62,7 +62,7 @@ export function CalendarMonthWidget({
                 <div className="flex h-1.5 items-center gap-0.5">
                   {dots.map((item, i) => {
                     const color = itemColor(item, membersById);
-                    return <span key={i} className="h-1 w-1 rounded-full" style={{ backgroundColor: color }} />;
+                    return <span key={i} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />;
                   })}
                 </div>
               </div>

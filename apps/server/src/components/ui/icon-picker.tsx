@@ -151,7 +151,7 @@ export function IconPicker({
           type="button"
           disabled={disabled}
           className={cn(
-            "flex h-9 min-h-(--touch-target) min-w-(--touch-target) w-24 items-center justify-between gap-1 rounded-md border border-input bg-background px-2.5 text-lg transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-50",
+            "flex h-10 min-h-(--touch-target) min-w-(--touch-target) w-24 items-center justify-between gap-1 rounded-md border border-input bg-card px-2.5 text-lg transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-50",
             FOCUS,
           )}
           aria-label="Choose an icon"
