@@ -245,6 +245,8 @@ export const HouseholdSchema = z.object({
 export const MealPlanSchema = z.object({
   id: z.string(),
   weekStart: z.string(),
+  /** The login (`users.id`) that made it. */
+  createdBy: z.string().nullable(),
   notes: z.string().nullable(),
   createdAt: z.string(),
 });
@@ -391,6 +393,8 @@ export const FamilyMemberSchema = z.object({
   avatarUrl: z.string().nullable().optional(),
   userId: z.string().nullable(),
   rewardPreference: z.enum(REWARD_CURRENCIES).nullable(),
+  /** MM-DD, without the year. */
+  birthday: z.string().nullable(),
   createdAt: z.string(),
   avoidances: z.array(AvoidanceSchema).optional(),
 });
@@ -698,6 +702,8 @@ export const CalendarEventSchema = z.object({
   createdByMemberId: z.string().nullable(),
   assignedMemberId: z.string().nullable(),
   googleEventId: z.string().nullable(),
+  /** When Google last changed it, as Google wrote it. */
+  googleUpdatedAt: z.string().nullable(),
   deletedAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -813,6 +819,9 @@ export const NotificationSchema = z.object({
   title: z.string(),
   body: z.string().nullable(),
   linkHref: z.string().nullable(),
+  /** What it is about, such as a chore completion and its id. */
+  sourceType: z.string().nullable(),
+  sourceId: z.string().nullable(),
   readAt: z.string().nullable(),
   createdAt: z.string().nullable(),
 });

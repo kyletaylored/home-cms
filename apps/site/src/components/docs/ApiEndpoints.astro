@@ -8,28 +8,50 @@ interface Props {
 const endpoints = endpointsFor(Astro.props.tag);
 ---
 
-<table>
-  <thead>
-    <tr>
-      <th>Endpoint</th>
-      <th>What it does</th>
-    </tr>
-  </thead>
-  <tbody>
-    {
-      endpoints.map((e) => (
-        <tr>
-          <td>
-            <code>
-              {e.method} {e.path}
-            </code>
-          </td>
-          <td>
-            {e.summary}
-            {!e.needsToken && ". No token needed"}
-          </td>
-        </tr>
-      ))
-    }
-  </tbody>
-</table>
+{
+  endpoints.map((e) => (
+    <details id={e.id}>
+      <summary>
+        <code>
+          {e.method} {e.path}
+        </code>{" "}
+        {e.summary}
+      </summary>
+      {e.description && <p>{e.description}</p>}
+      {!e.needsToken && <p>No token needed.</p>}
+      {e.parameters.length > 0 && (
+        <>
+          <p>Parameters:</p>
+          <ul>
+            {e.parameters.map((p) => (
+              <li>
+                <code>
+                  {p.name}: {p.type}
+                </code>
+                {!p.required && " (optional)"}
+                {p.description && `. ${p.description}`}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {e.body && (
+        <>
+          <p>{e.sendsForm ? "Form fields (multipart/form-data):" : "Request body:"}</p>
+          <pre tabindex="0"><code>{e.body}</code></pre>
+        </>
+      )}
+      {e.answers.map((answer) => (
+        <>
+          <p>
+            Answer <code>{answer.status}</code>: {answer.description}
+          </p>
+          {answer.data && (
+            <pre tabindex="0"><code>{answer.data}</code></pre>
+          )}
+        </>
+      ))}
+      {e.errors.length > 0 && <p>Errors: {e.errors.join(", ")}</p>}
+    </details>
+  ))
+}

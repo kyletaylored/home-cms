@@ -18,9 +18,10 @@ const VerifyPinRequestSchema = z.object({ pin: z.string() });
 const VerifyPinResponseSchema = z.object({ valid: z.boolean() });
 
 // GET /users joins each login's family member, or null when it has none. The
-// other /users responses are the plain Schemas.User, which already leaves out
-// the raw `users` row's passwordHash and googleRefreshToken.
-const UserWithMemberSchema = Schemas.User.extend({
+// other /users responses are the account alone. None has the raw `users` row's
+// passwordHash or googleRefreshToken.
+const AccountSchema = Schemas.User.extend({ createdAt: z.string() });
+const UserWithMemberSchema = AccountSchema.extend({
   familyMember: Schemas.FamilyMember.nullable(),
 });
 
@@ -102,7 +103,12 @@ export function registerAuthPaths(registry: OpenAPIRegistry) {
       "same new pair, in case the first answer was lost, unless that pair has been used or ended since.",
     request: { body: jsonBody(RefreshRequestSchema) },
     responses: {
-      200: jsonResponse(AuthTokensSchema, "New token pair"),
+      200: jsonResponse(
+        AuthTokensSchema.extend({
+          refreshExpiresAt: z.string().openapi({ description: "When the new refresh token ends (ISO 8601)" }),
+        }),
+        "New token pair",
+      ),
       400: commonErrors[400],
       401: jsonResponse(z.null(), "Invalid or expired refresh token"),
     },
@@ -181,7 +187,7 @@ export function registerAuthPaths(registry: OpenAPIRegistry) {
     security: bearerAuth,
     request: { body: jsonBody(CreateUserSchema) },
     responses: {
-      201: jsonResponse(Schemas.User, "Created"),
+      201: jsonResponse(AccountSchema, "Created"),
       400: commonErrors[400],
       401: commonErrors[401],
       403: commonErrors[403],
@@ -202,7 +208,7 @@ export function registerAuthPaths(registry: OpenAPIRegistry) {
       body: jsonBody(AdminUpdateUserSchema),
     },
     responses: {
-      200: jsonResponse(Schemas.User, "Updated"),
+      200: jsonResponse(AccountSchema, "Updated"),
       400: commonErrors[400],
       401: commonErrors[401],
       403: commonErrors[403],

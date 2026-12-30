@@ -60,7 +60,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   }
 
   const maxOrder = allExisting.reduce((max, a) => Math.max(max, a.turnOrder ?? 0), -1);
-  const assignment = {
+  const values = {
     id: randomUUID(),
     choreId: params.id,
     memberId: parsed.data.memberId,
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     recurrenceDays: parsed.data.recurrenceDays ? JSON.stringify(parsed.data.recurrenceDays) : null,
     turnOrder: parsed.data.turnOrder ?? maxOrder + 1,
   };
-  await db.insert(choreAssignments).values(assignment);
+  const [assignment] = await db.insert(choreAssignments).values(values).returning();
 
   return ok({ ...assignment, recurrenceDays: parsed.data.recurrenceDays ?? null }, 201);
 }

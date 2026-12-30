@@ -47,6 +47,19 @@ function addChildRefusals() {
 }
 addChildRefusals();
 
+/** `GET /chores/{id}/assignments` is getChoresByIdAssignments. Taken from the address, so it never changes on its own. */
+function addOperationIds() {
+  const word = (text: string) =>
+    text.split(/[^A-Za-z0-9]+/).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
+  for (const definition of registry.definitions) {
+    if (definition.type !== "route") continue;
+    const { route } = definition;
+    const segments = route.path.split("/").map((part) => (part.startsWith("{") ? `By${word(part)}` : word(part)));
+    route.operationId = route.method + segments.join("");
+  }
+}
+addOperationIds();
+
 export function generateOpenApiDocument() {
   const generator = new OpenApiGeneratorV31(registry.definitions);
   const document = generator.generateDocument({

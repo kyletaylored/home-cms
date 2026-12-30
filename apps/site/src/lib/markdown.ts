@@ -1,7 +1,7 @@
 import type { CollectionEntry } from "astro:content";
 import { href } from "./site";
 import trueNasCompose from "../../../../docker/truenas/compose.yaml?raw";
-import { endpointsAsMarkdown } from "./api-endpoints";
+import { endpointsAsMarkdown, shapesAsMarkdown } from "./api-endpoints";
 import { OPENSSL, POWERSHELL } from "../components/docs/generate-key";
 
 /** The address of a docs page's Markdown copy, relative to the site root: "features/family/index.md". */
@@ -22,6 +22,7 @@ function plainComponents(line: string): string {
     .replace(/^\s*<\/?(?:Aside|Tabs|TabItem|Steps|CardGrid)(?:\s[^>]*)?>\s*$/, "")
     .replace(/^\s*<GenerateKey \/>\s*$/, generateKey)
     .replace(/^\s*<ApiEndpoints tag="([^"]+)" \/>\s*$/, (_, tag) => endpointsAsMarkdown(tag))
+    .replace(/^\s*<ApiShapes \/>\s*$/, shapesAsMarkdown)
     .replace(/^\s*<Code code=\{compose\}[^>]*\/>\s*$/, "```yaml\n" + trueNasCompose.trimEnd() + "\n```")
     .replace(/^:::(\w+)(?:\[(.+)\])?\s*$/, (_, kind, title) => `**${title ?? kind[0].toUpperCase() + kind.slice(1)}:**`)
     .replace(/^:::\s*$/, "");

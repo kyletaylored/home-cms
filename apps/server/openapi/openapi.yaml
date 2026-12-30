@@ -618,6 +618,10 @@ components:
           type:
             - string
             - "null"
+        googleUpdatedAt:
+          type:
+            - string
+            - "null"
         deletedAt:
           type:
             - string
@@ -639,6 +643,7 @@ components:
         - createdByMemberId
         - assignedMemberId
         - googleEventId
+        - googleUpdatedAt
         - deletedAt
         - createdAt
         - updatedAt
@@ -1979,6 +1984,10 @@ components:
             - points
             - currency
             - null
+        birthday:
+          type:
+            - string
+            - "null"
         createdAt:
           type: string
         avoidances:
@@ -2029,6 +2038,7 @@ components:
         - icon
         - userId
         - rewardPreference
+        - birthday
         - createdAt
     ForgotPasswordRequest:
       type: object
@@ -3297,6 +3307,10 @@ components:
           type: string
         weekStart:
           type: string
+        createdBy:
+          type:
+            - string
+            - "null"
         notes:
           type:
             - string
@@ -3306,6 +3320,7 @@ components:
       required:
         - id
         - weekStart
+        - createdBy
         - notes
         - createdAt
     MealRating:
@@ -3387,6 +3402,14 @@ components:
           type:
             - string
             - "null"
+        sourceType:
+          type:
+            - string
+            - "null"
+        sourceId:
+          type:
+            - string
+            - "null"
         readAt:
           type:
             - string
@@ -3402,6 +3425,8 @@ components:
         - title
         - body
         - linkHref
+        - sourceType
+        - sourceId
         - readAt
         - createdAt
     OpenAIKeyRequest:
@@ -5134,6 +5159,7 @@ paths:
       tags:
         - Auth
       summary: Log in with username/email + password
+      operationId: postAuthLogin
       requestBody:
         description: Request body
         required: true
@@ -5238,6 +5264,7 @@ paths:
       summary: Invalidate a refresh token (mobile Bearer-token flow)
       description: Distinct from POST /auth/logout-web, which clears the web app's
         httpOnly session cookies.
+      operationId: postAuthLogout
       requestBody:
         description: Request body
         required: true
@@ -5307,6 +5334,7 @@ paths:
       summary: Clear the web app's session cookies
       description: Reads/deletes the `accessToken`/`refreshToken` httpOnly cookies
         directly; no body.
+      operationId: postAuthLogoutWeb
       responses:
         "200":
           description: Logged out
@@ -5341,6 +5369,7 @@ paths:
       summary: Get the current authenticated user's profile
       security:
         - bearerAuth: []
+      operationId: getAuthMe
       responses:
         "200":
           description: The authenticated user
@@ -5399,6 +5428,7 @@ paths:
         PATCH /users/{id}.
       security:
         - bearerAuth: []
+      operationId: patchAuthMe
       requestBody:
         description: Request body
         required: true
@@ -5548,6 +5578,7 @@ paths:
       description: "Rotates the refresh token: the old one is invalidated on use. Sent
         again within a minute, it returns the same new pair, in case the first
         answer was lost, unless that pair has been used or ended since."
+      operationId: postAuthRefresh
       requestBody:
         description: Request body
         required: true
@@ -5575,9 +5606,13 @@ paths:
                         type: string
                       refreshToken:
                         type: string
+                      refreshExpiresAt:
+                        type: string
+                        description: When the new refresh token ends (ISO 8601)
                     required:
                       - accessToken
                       - refreshToken
+                      - refreshExpiresAt
                   error:
                     type:
                       - object
@@ -5650,6 +5685,7 @@ paths:
       description: Always returns 200 regardless of whether the identifier matched an
         account, whether that account has an email, or whether SMTP is
         configured — this endpoint never reveals account existence.
+      operationId: postAuthForgotPassword
       requestBody:
         description: Request body
         required: true
@@ -5720,6 +5756,7 @@ paths:
       summary: Complete a password reset using an emailed token
       description: Ends every session of this login, and the AI assistants connected
         as this person or by them.
+      operationId: postAuthResetPassword
       requestBody:
         description: Request body
         required: true
@@ -5822,6 +5859,7 @@ paths:
         and shared with every other PIN-gated route (see the 429 response).
       security:
         - bearerAuth: []
+      operationId: postAuthVerifyPin
       requestBody:
         description: Request body
         required: true
@@ -5954,6 +5992,7 @@ paths:
       summary: List all login accounts (admin only)
       security:
         - bearerAuth: []
+      operationId: getUsers
       responses:
         "200":
           description: All users, each with its linked family_members row if any
@@ -5969,11 +6008,14 @@ paths:
                         - $ref: "#/components/schemas/User"
                         - type: object
                           properties:
+                            createdAt:
+                              type: string
                             familyMember:
                               anyOf:
                                 - $ref: "#/components/schemas/FamilyMember"
                                 - type: "null"
                           required:
+                            - createdAt
                             - familyMember
                   error:
                     type:
@@ -6045,6 +6087,7 @@ paths:
         familyMemberId, or creates a new one alongside the user.
       security:
         - bearerAuth: []
+      operationId: postUsers
       requestBody:
         description: Request body
         required: true
@@ -6090,7 +6133,14 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: "#/components/schemas/User"
+                    allOf:
+                      - $ref: "#/components/schemas/User"
+                      - type: object
+                        properties:
+                          createdAt:
+                            type: string
+                        required:
+                          - createdAt
                   error:
                     type:
                       - object
@@ -6235,6 +6285,7 @@ paths:
         someone else signs them out everywhere.
       security:
         - bearerAuth: []
+      operationId: patchUsersById
       parameters:
         - schema:
             type: string
@@ -6276,7 +6327,14 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: "#/components/schemas/User"
+                    allOf:
+                      - $ref: "#/components/schemas/User"
+                      - type: object
+                        properties:
+                          createdAt:
+                            type: string
+                        required:
+                          - createdAt
                   error:
                     type:
                       - object
@@ -6419,6 +6477,7 @@ paths:
         delete the last remaining admin.
       security:
         - bearerAuth: []
+      operationId: deleteUsersById
       parameters:
         - schema:
             type: string
@@ -6556,6 +6615,7 @@ paths:
         at once.
       security:
         - bearerAuth: []
+      operationId: postUsersByIdSignOut
       parameters:
         - schema:
             type: string
@@ -6666,6 +6726,7 @@ paths:
       description: Each member includes its avoidances joined in.
       security:
         - bearerAuth: []
+      operationId: getFamilyMembers
       responses:
         "200":
           description: All family members
@@ -6732,6 +6793,7 @@ paths:
       summary: Create a family member (family_manager or admin only)
       security:
         - bearerAuth: []
+      operationId: postFamilyMembers
       requestBody:
         description: Request body
         required: true
@@ -6874,6 +6936,7 @@ paths:
       description: All fields optional — only the fields present in the body are changed.
       security:
         - bearerAuth: []
+      operationId: patchFamilyMembersById
       parameters:
         - schema:
             type: string
@@ -7046,6 +7109,7 @@ paths:
         the login (DELETE /users/{id}).
       security:
         - bearerAuth: []
+      operationId: deleteFamilyMembersById
       parameters:
         - schema:
             type: string
@@ -7187,6 +7251,7 @@ paths:
         updates family_members.avatar_url.
       security:
         - bearerAuth: []
+      operationId: postFamilyMembersByIdAvatar
       parameters:
         - schema:
             type: string
@@ -7338,6 +7403,7 @@ paths:
         disk, reverting to icon/initials.
       security:
         - bearerAuth: []
+      operationId: deleteFamilyMembersByIdAvatar
       parameters:
         - schema:
             type: string
@@ -7447,6 +7513,7 @@ paths:
       summary: List a family member's food avoidances
       security:
         - bearerAuth: []
+      operationId: getFamilyMembersByIdAvoidances
       parameters:
         - schema:
             type: string
@@ -7537,6 +7604,7 @@ paths:
         updating an existing link returns 200 instead of duplicating.
       security:
         - bearerAuth: []
+      operationId: postFamilyMembersByIdAvoidances
       parameters:
         - schema:
             type: string
@@ -7723,6 +7791,7 @@ paths:
         or `dislike`). Existing links for the same member are updated in place.
       security:
         - bearerAuth: []
+      operationId: postFamilyMembersByIdAvoidancesBulk
       parameters:
         - schema:
             type: string
@@ -7891,6 +7960,7 @@ paths:
         to `dislike`.
       security:
         - bearerAuth: []
+      operationId: patchFamilyMembersByIdAvoidancesByAvoidanceId
       parameters:
         - schema:
             type: string
@@ -8053,6 +8123,7 @@ paths:
       summary: Remove a family member's food avoidance (family_manager or admin only)
       security:
         - bearerAuth: []
+      operationId: deleteFamilyMembersByIdAvoidancesByAvoidanceId
       parameters:
         - schema:
             type: string
@@ -8171,6 +8242,7 @@ paths:
         only read their own.
       security:
         - bearerAuth: []
+      operationId: getFamilyMembersByIdBalance
       parameters:
         - schema:
             type: string
@@ -8287,6 +8359,7 @@ paths:
         path segment."
       security:
         - bearerAuth: []
+      operationId: postFamilyMembersByIdPayout
       parameters:
         - schema:
             type: string
@@ -8486,6 +8559,7 @@ paths:
         avoidances, not scoped to any one member).
       security:
         - bearerAuth: []
+      operationId: getRecipes
       parameters:
         - schema:
             type: string
@@ -8616,6 +8690,7 @@ paths:
         fields.
       security:
         - bearerAuth: []
+      operationId: postRecipes
       requestBody:
         description: Request body
         required: true
@@ -8829,6 +8904,7 @@ paths:
         returns a draft for user review.
       security:
         - bearerAuth: []
+      operationId: postRecipesImportUrl
       requestBody:
         description: Request body
         required: true
@@ -9164,6 +9240,7 @@ paths:
         and updates recipes.imageUrl.
       security:
         - bearerAuth: []
+      operationId: postRecipesImagesBulkFetch
       requestBody:
         description: Request body
         required: true
@@ -9307,6 +9384,7 @@ paths:
         otherwise). Does not save to the database or download remote images.
       security:
         - bearerAuth: []
+      operationId: postRecipesImportUrlAi
       requestBody:
         description: Request body
         required: true
@@ -9640,6 +9718,7 @@ paths:
       summary: Get a recipe with its components, ingredients, and ratings
       security:
         - bearerAuth: []
+      operationId: getRecipesById
       parameters:
         - schema:
             type: string
@@ -9745,6 +9824,7 @@ paths:
         — components/ingredients are not editable through this route.
       security:
         - bearerAuth: []
+      operationId: patchRecipesById
       parameters:
         - schema:
             type: string
@@ -9882,6 +9962,7 @@ paths:
       summary: Delete a recipe (family_manager+)
       security:
         - bearerAuth: []
+      operationId: deleteRecipesById
       parameters:
         - schema:
             type: string
@@ -9997,6 +10078,7 @@ paths:
         static file serving. Sets the recipe's imageUrl to the new path.
       security:
         - bearerAuth: []
+      operationId: postRecipesByIdImage
       parameters:
         - schema:
             type: string
@@ -10148,6 +10230,7 @@ paths:
       summary: List a recipe's ratings
       security:
         - bearerAuth: []
+      operationId: getRecipesByIdRatings
       parameters:
         - schema:
             type: string
@@ -10238,6 +10321,7 @@ paths:
         which is what feeds avgRating on the recipe."
       security:
         - bearerAuth: []
+      operationId: postRecipesByIdRatings
       parameters:
         - schema:
             type: string
@@ -10278,38 +10362,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                      recipeId:
-                        type: string
-                      rating:
-                        type: number
-                        minimum: 1
-                        maximum: 5
-                      ratedBy:
-                        type: string
-                      ratedByMemberId:
-                        type:
-                          - string
-                          - "null"
-                      notes:
-                        type:
-                          - string
-                          - "null"
-                      cookedOn:
-                        type:
-                          - string
-                          - "null"
-                    required:
-                      - id
-                      - recipeId
-                      - rating
-                      - ratedBy
-                      - ratedByMemberId
-                      - notes
-                      - cookedOn
+                    $ref: "#/components/schemas/MealRating"
                   error:
                     type:
                       - object
@@ -10428,6 +10481,7 @@ paths:
         group.
       security:
         - bearerAuth: []
+      operationId: getIngredientGroups
       responses:
         "200":
           description: Ingredient groups with ingredient counts
@@ -10512,6 +10566,7 @@ paths:
         its linked ingredient groups.
       security:
         - bearerAuth: []
+      operationId: getCatalog
       parameters:
         - schema:
             type: string
@@ -10620,6 +10675,7 @@ paths:
         isBuiltin: 1)."
       security:
         - bearerAuth: []
+      operationId: postCatalog
       requestBody:
         description: Request body
         required: true
@@ -10778,6 +10834,7 @@ paths:
       description: "`week_start` query param is required."
       security:
         - bearerAuth: []
+      operationId: getKidsPicks
       parameters:
         - schema:
             type: string
@@ -10868,6 +10925,7 @@ paths:
         pick with 200 rather than creating a second row."
       security:
         - bearerAuth: []
+      operationId: postKidsPicks
       requestBody:
         description: Request body
         required: true
@@ -10895,21 +10953,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                      recipeId:
-                        type: string
-                      memberId:
-                        type: string
-                      weekStart:
-                        type: string
-                    required:
-                      - id
-                      - recipeId
-                      - memberId
-                      - weekStart
+                    $ref: "#/components/schemas/KidsPick"
                   error:
                     type:
                       - object
@@ -10934,21 +10978,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                      recipeId:
-                        type: string
-                      memberId:
-                        type: string
-                      weekStart:
-                        type: string
-                    required:
-                      - id
-                      - recipeId
-                      - memberId
-                      - weekStart
+                    $ref: "#/components/schemas/KidsPick"
                   error:
                     type:
                       - object
@@ -11042,6 +11072,7 @@ paths:
       description: Any grown-up's login can remove any pick, a child's login only their own.
       security:
         - bearerAuth: []
+      operationId: deleteKidsPicksById
       parameters:
         - schema:
             type: string
@@ -11155,6 +11186,7 @@ paths:
         entry carrying its serialized recipe (if entryKind is "recipe").
       security:
         - bearerAuth: []
+      operationId: getMealPlans
       parameters:
         - schema:
             type: string
@@ -11277,6 +11309,7 @@ paths:
       summary: Update a meal plan's notes
       security:
         - bearerAuth: []
+      operationId: patchMealPlansByPlanId
       parameters:
         - schema:
             type: string
@@ -11423,6 +11456,7 @@ paths:
         entry in the same plan), "freeform" requires a non-empty freeformLabel.'
       security:
         - bearerAuth: []
+      operationId: postMealPlansByPlanIdEntries
       parameters:
         - schema:
             type: string
@@ -11565,6 +11599,7 @@ paths:
         within the plan grid.
       security:
         - bearerAuth: []
+      operationId: patchMealPlansByPlanIdEntriesById
       parameters:
         - schema:
             type: string
@@ -11712,6 +11747,7 @@ paths:
         is removed either way).
       security:
         - bearerAuth: []
+      operationId: deleteMealPlansByPlanIdEntriesById
       parameters:
         - schema:
             type: string
@@ -11844,6 +11880,7 @@ paths:
         skipped (not an error) if no recipe candidates remain after filtering."
       security:
         - bearerAuth: []
+      operationId: postMealPlansByPlanIdAutofill
       parameters:
         - schema:
             type: string
@@ -12003,6 +12040,7 @@ paths:
         (e.g. 404) fall back to the normal { data, error } JSON envelope."
       security:
         - bearerAuth: []
+      operationId: getMealPlansByPlanIdExport
       parameters:
         - schema:
             type: string
@@ -12102,6 +12140,7 @@ paths:
         /meal-plans, this endpoint never creates a plan as a side effect."
       security:
         - bearerAuth: []
+      operationId: getShoppingList
       parameters:
         - schema:
             type: string
@@ -12220,6 +12259,7 @@ paths:
         and meal-plan edits. Never creates a meal plan as a side effect."
       security:
         - bearerAuth: []
+      operationId: putShoppingListChecks
       requestBody:
         description: Request body
         required: true
@@ -12354,6 +12394,7 @@ paths:
       summary: List all chores, each with its assignments joined in
       security:
         - bearerAuth: []
+      operationId: getChores
       responses:
         "200":
           description: All chores
@@ -12446,6 +12487,7 @@ paths:
         family_members row, not the users row.
       security:
         - bearerAuth: []
+      operationId: postChores
       requestBody:
         description: Request body
         required: true
@@ -12589,6 +12631,7 @@ paths:
       summary: Get a single chore with its assignments
       security:
         - bearerAuth: []
+      operationId: getChoresById
       parameters:
         - schema:
             type: string
@@ -12709,6 +12752,7 @@ paths:
         be omitted or nulled independently.
       security:
         - bearerAuth: []
+      operationId: patchChoresById
       parameters:
         - schema:
             type: string
@@ -12879,6 +12923,7 @@ paths:
         verified against a test DB, no manual cleanup needed.
       security:
         - bearerAuth: []
+      operationId: deleteChoresById
       parameters:
         - schema:
             type: string
@@ -12988,6 +13033,7 @@ paths:
       summary: List a chore's assignments
       security:
         - bearerAuth: []
+      operationId: getChoresByIdAssignments
       parameters:
         - schema:
             type: string
@@ -13076,6 +13122,7 @@ paths:
         twice conflicts.
       security:
         - bearerAuth: []
+      operationId: postChoresByIdAssignments
       parameters:
         - schema:
             type: string
@@ -13263,6 +13310,7 @@ paths:
       summary: Update a chore assignment's schedule (family_manager or admin only)
       security:
         - bearerAuth: []
+      operationId: patchChoresByIdAssignmentsByAssignmentId
       parameters:
         - schema:
             type: string
@@ -13425,6 +13473,7 @@ paths:
       summary: Remove a chore assignment (family_manager or admin only)
       security:
         - bearerAuth: []
+      operationId: deleteChoresByIdAssignmentsByAssignmentId
       parameters:
         - schema:
             type: string
@@ -13553,6 +13602,7 @@ paths:
       security:
         - bearerAuth: []
         - screenCookie: []
+      operationId: postChoresByIdComplete
       parameters:
         - schema:
             type: string
@@ -13713,6 +13763,7 @@ paths:
       security:
         - bearerAuth: []
         - screenCookie: []
+      operationId: deleteChoresByIdCompletionsByCompletionId
       parameters:
         - schema:
             type: string
@@ -13830,6 +13881,7 @@ paths:
         currentTurnMemberId.
       security:
         - bearerAuth: []
+      operationId: postChoresByIdSkipTurn
       parameters:
         - schema:
             type: string
@@ -13969,6 +14021,7 @@ paths:
         without a second round trip."
       security:
         - bearerAuth: []
+      operationId: getChoresBoard
       responses:
         "200":
           description: Today's chore board plus the family roster
@@ -14037,6 +14090,7 @@ paths:
       summary: List the redeemable reward catalog
       security:
         - bearerAuth: []
+      operationId: getRewards
       responses:
         "200":
           description: All rewards
@@ -14095,6 +14149,7 @@ paths:
       description: Attributed to the creating user's family_members row, not the users row.
       security:
         - bearerAuth: []
+      operationId: postRewards
       requestBody:
         description: Request body
         required: true
@@ -14224,6 +14279,7 @@ paths:
       summary: Get a single reward
       security:
         - bearerAuth: []
+      operationId: getRewardsById
       parameters:
         - schema:
             type: string
@@ -14331,6 +14387,7 @@ paths:
       summary: Update a reward (family_manager or admin only)
       security:
         - bearerAuth: []
+      operationId: patchRewardsById
       parameters:
         - schema:
             type: string
@@ -14490,6 +14547,7 @@ paths:
         exists.
       security:
         - bearerAuth: []
+      operationId: deleteRewardsById
       parameters:
         - schema:
             type: string
@@ -14616,6 +14674,7 @@ paths:
       security:
         - bearerAuth: []
         - screenCookie: []
+      operationId: postRewardsByIdRedeem
       parameters:
         - schema:
             type: string
@@ -14805,6 +14864,7 @@ paths:
         same as a planned dinner.
       security:
         - bearerAuth: []
+      operationId: getCalendarEvents
       parameters:
         - schema:
             type: string
@@ -14902,6 +14962,7 @@ paths:
       summary: Create a standalone calendar event
       security:
         - bearerAuth: []
+      operationId: postCalendarEvents
       requestBody:
         description: Request body
         required: true
@@ -15033,6 +15094,7 @@ paths:
       summary: Get a single calendar event
       security:
         - bearerAuth: []
+      operationId: getCalendarEventsById
       parameters:
         - schema:
             type: string
@@ -15140,6 +15202,7 @@ paths:
       summary: Update a calendar event
       security:
         - bearerAuth: []
+      operationId: patchCalendarEventsById
       parameters:
         - schema:
             type: string
@@ -15300,6 +15363,7 @@ paths:
         for one uniform code path.
       security:
         - bearerAuth: []
+      operationId: deleteCalendarEventsById
       parameters:
         - schema:
             type: string
@@ -15416,6 +15480,7 @@ paths:
         { data, error } envelope.
       security:
         - bearerAuth: []
+      operationId: getCalendarEventsExport
       parameters:
         - schema:
             type: string
@@ -15524,6 +15589,7 @@ paths:
         is meant for picking a sync target.
       security:
         - bearerAuth: []
+      operationId: getCalendarList
       responses:
         "200":
           description: Writable Google calendars
@@ -15648,6 +15714,7 @@ paths:
         secrets, or stack traces.
       security:
         - bearerAuth: []
+      operationId: getCalendarSyncStatus
       responses:
         "200":
           description: Current Google Calendar sync status and recent conflicts
@@ -15737,6 +15804,7 @@ paths:
         rather than erroring."
       security:
         - bearerAuth: []
+      operationId: postCalendarSync
       requestBody:
         description: Request body
         required: true
@@ -15878,6 +15946,7 @@ paths:
       security:
         - bearerAuth: []
         - screenCookie: []
+      operationId: getCalendarUnified
       parameters:
         - schema:
             type: string
@@ -15984,6 +16053,7 @@ paths:
         filtered off) rather than 404ing.
       security:
         - bearerAuth: []
+      operationId: getCalendarViewPreference
       responses:
         "200":
           description: The member's preference, or defaults
@@ -16065,6 +16135,7 @@ paths:
         have a linked family_members row.
       security:
         - bearerAuth: []
+      operationId: putCalendarViewPreference
       requestBody:
         description: Request body
         required: true
@@ -16215,6 +16286,7 @@ paths:
       summary: List all tasks
       security:
         - bearerAuth: []
+      operationId: getTasks
       responses:
         "200":
           description: All tasks
@@ -16295,6 +16367,7 @@ paths:
       summary: Create a task
       security:
         - bearerAuth: []
+      operationId: postTasks
       requestBody:
         description: Request body
         required: true
@@ -16416,6 +16489,7 @@ paths:
       summary: Get a single task
       security:
         - bearerAuth: []
+      operationId: getTasksById
       parameters:
         - schema:
             type: string
@@ -16527,6 +16601,7 @@ paths:
       security:
         - bearerAuth: []
         - screenCookie: []
+      operationId: patchTasksById
       parameters:
         - schema:
             type: string
@@ -16684,6 +16759,7 @@ paths:
         tasks have no Google-sync dependency requiring a tombstone.
       security:
         - bearerAuth: []
+      operationId: deleteTasksById
       parameters:
         - schema:
             type: string
@@ -16792,6 +16868,7 @@ paths:
         - Health
       summary: Liveness/readiness check
       description: No auth required — used by container health checks and uptime monitors.
+      operationId: getHealth
       responses:
         "200":
           description: Service is up
@@ -16839,6 +16916,7 @@ paths:
         in Settings, the standard one when none is saved.
       security:
         - bearerAuth: []
+      operationId: getHousehold
       responses:
         "200":
           description: Household details
@@ -16940,6 +17018,7 @@ paths:
         request/response schema to model beyond "NextAuth handled it."
         `{nextauth}` covers paths like `signin/google-login`,
         `callback/google-calendar`, `csrf`, `session`, etc.
+      operationId: getGoogleAuthByNextauth
       parameters:
         - schema:
             type: string
@@ -16956,6 +17035,7 @@ paths:
       description: Same catch-all handler as GET /google-auth/{nextauth} — used by
         NextAuth for e.g. the sign-in POST that kicks off the Google OAuth
         redirect.
+      operationId: postGoogleAuthByNextauth
       parameters:
         - schema:
             type: string
@@ -16978,6 +17058,7 @@ paths:
         separate POST /recipes call.
       security:
         - bearerAuth: []
+      operationId: postAiGenerate
       requestBody:
         description: Request body
         required: true
@@ -17198,6 +17279,7 @@ paths:
         confirms.
       security:
         - bearerAuth: []
+      operationId: postAiDigitizeEvent
       requestBody:
         description: Request body
         required: true
@@ -17349,6 +17431,7 @@ paths:
       description: Used for recipe/event imagery when there's no uploaded photo.
       security:
         - bearerAuth: []
+      operationId: getImagesSearch
       parameters:
         - schema:
             type: string
@@ -17460,6 +17543,7 @@ paths:
       summary: List all active shopping/todo-style lists, with their items
       security:
         - bearerAuth: []
+      operationId: getLists
       responses:
         "200":
           description: All active lists, each with its items array
@@ -17518,6 +17602,7 @@ paths:
       description: Attributed to the authenticated user's linked family_members row, if any.
       security:
         - bearerAuth: []
+      operationId: postLists
       requestBody:
         description: Request body
         required: true
@@ -17650,6 +17735,7 @@ paths:
       summary: Get a single list with its items
       security:
         - bearerAuth: []
+      operationId: getListsById
       parameters:
         - schema:
             type: string
@@ -17734,6 +17820,7 @@ paths:
       summary: Update a list (rename, change icon, archive via active)
       security:
         - bearerAuth: []
+      operationId: patchListsById
       parameters:
         - schema:
             type: string
@@ -17872,6 +17959,7 @@ paths:
       description: list_items cascades at the DB level — no separate item cleanup needed.
       security:
         - bearerAuth: []
+      operationId: deleteListsById
       parameters:
         - schema:
             type: string
@@ -17983,6 +18071,7 @@ paths:
         if any; sortOrder is appended (current item count).
       security:
         - bearerAuth: []
+      operationId: postListsByIdItems
       parameters:
         - schema:
             type: string
@@ -18119,6 +18208,7 @@ paths:
       security:
         - bearerAuth: []
         - screenCookie: []
+      operationId: patchListsByIdItemsByItemId
       parameters:
         - schema:
             type: string
@@ -18262,6 +18352,7 @@ paths:
       description: A child's login can only delete items they added.
       security:
         - bearerAuth: []
+      operationId: deleteListsByIdItemsByItemId
       parameters:
         - schema:
             type: string
@@ -18381,6 +18472,7 @@ paths:
         and the user's `avatarUrl` column is updated to point at it.
       security:
         - bearerAuth: []
+      operationId: postProfileAvatar
       requestBody:
         description: Avatar image file
         required: true
@@ -18501,6 +18593,7 @@ paths:
       summary: Remove the custom avatar, reverting to the Gravatar/initials fallback
       security:
         - bearerAuth: []
+      operationId: deleteProfileAvatar
       responses:
         "200":
           description: Reverted
@@ -18585,6 +18678,7 @@ paths:
         Authorization header required. Content-Type is derived from the file's
         magic bytes with `X-Content-Type-Options: nosniff`; non-image files
         return 404."
+      operationId: getUploadsAvatarsByFilename
       parameters:
         - schema:
             type: string
@@ -18613,6 +18707,7 @@ paths:
         Authorization header required. Content-Type is derived from the file's
         magic bytes with `X-Content-Type-Options: nosniff`; non-image files
         return 404."
+      operationId: getUploadsMembersByFilename
       parameters:
         - schema:
             type: string
@@ -18639,6 +18734,7 @@ paths:
         point to — these are meal photos, not sensitive data. No Authorization
         header required. Content-Type is derived from the file's magic bytes
         with `X-Content-Type-Options: nosniff`; non-image files return 404."
+      operationId: getUploadsRecipesByFilename
       parameters:
         - schema:
             type: string
@@ -18668,6 +18764,7 @@ paths:
         via the dedicated key-management endpoints below.'
       security:
         - bearerAuth: []
+      operationId: getSettings
       responses:
         "200":
           description: key -> value map of non-sensitive settings
@@ -18761,6 +18858,7 @@ paths:
         while a calendar sync runs.
       security:
         - bearerAuth: []
+      operationId: patchSettings
       requestBody:
         description: Request body
         required: true
@@ -18898,6 +18996,7 @@ paths:
         whether it validated.
       security:
         - bearerAuth: []
+      operationId: postSettingsGeminiKey
       requestBody:
         description: Request body
         required: true
@@ -19012,6 +19111,7 @@ paths:
       summary: Clear the household's Gemini API key (admin only)
       security:
         - bearerAuth: []
+      operationId: deleteSettingsGeminiKey
       responses:
         "200":
           description: Cleared
@@ -19095,6 +19195,7 @@ paths:
         raw key is never echoed back or logged.
       security:
         - bearerAuth: []
+      operationId: postSettingsOpenaiKey
       requestBody:
         description: Request body
         required: true
@@ -19209,6 +19310,7 @@ paths:
       summary: Clear the household's OpenAI API key (admin only)
       security:
         - bearerAuth: []
+      operationId: deleteSettingsOpenaiKey
       responses:
         "200":
           description: Cleared
@@ -19292,6 +19394,7 @@ paths:
         AES-256-GCM-encrypted. The raw key is never echoed back or logged.
       security:
         - bearerAuth: []
+      operationId: postSettingsAnthropicKey
       requestBody:
         description: Request body
         required: true
@@ -19406,6 +19509,7 @@ paths:
       summary: Clear the household's Anthropic API key (admin only)
       security:
         - bearerAuth: []
+      operationId: deleteSettingsAnthropicKey
       responses:
         "200":
           description: Cleared
@@ -19491,6 +19595,7 @@ paths:
         support.
       security:
         - bearerAuth: []
+      operationId: getSettingsActiveProvider
       responses:
         "200":
           description: The active provider
@@ -19582,6 +19687,7 @@ paths:
         AI_NOT_CONFIGURED until a key is added.
       security:
         - bearerAuth: []
+      operationId: putSettingsActiveProvider
       requestBody:
         description: Request body
         required: true
@@ -19706,6 +19812,7 @@ paths:
         syncing: call POST /jobs/calendar-sync/run to start it right away."
       security:
         - bearerAuth: []
+      operationId: putSettingsCalendarSync
       requestBody:
         description: Request body
         required: true
@@ -19869,6 +19976,7 @@ paths:
         preference has ever been saved."
       security:
         - bearerAuth: []
+      operationId: getSettingsNavOrientation
       responses:
         "200":
           description: The member's nav orientation preference
@@ -19949,6 +20057,7 @@ paths:
         family_members row.
       security:
         - bearerAuth: []
+      operationId: putSettingsNavOrientation
       requestBody:
         description: Request body
         required: true
@@ -20085,6 +20194,7 @@ paths:
         encrypted; the raw key is never echoed back or logged.
       security:
         - bearerAuth: []
+      operationId: postSettingsPexelsKey
       requestBody:
         description: Request body
         required: true
@@ -20199,6 +20309,7 @@ paths:
       summary: Clear the household's Pexels API key (admin only)
       security:
         - bearerAuth: []
+      operationId: deleteSettingsPexelsKey
       responses:
         "200":
           description: Cleared
@@ -20282,6 +20393,7 @@ paths:
         an env-var fallback.
       security:
         - bearerAuth: []
+      operationId: getSettingsGoogleOauth
       responses:
         "200":
           description: Current credential source
@@ -20367,6 +20479,7 @@ paths:
         request (built per-request).
       security:
         - bearerAuth: []
+      operationId: postSettingsGoogleOauth
       requestBody:
         description: Request body
         required: true
@@ -20493,6 +20606,7 @@ paths:
         env-var default (admin only)
       security:
         - bearerAuth: []
+      operationId: deleteSettingsGoogleOauth
       responses:
         "200":
           description: Source after clearing (typically the env-var fallback)
@@ -20579,6 +20693,7 @@ paths:
         /auth/verify-pin for how it's later checked.
       security:
         - bearerAuth: []
+      operationId: postSettingsKidsPin
       requestBody:
         description: Request body
         required: true
@@ -20702,6 +20817,7 @@ paths:
       description: Never returns the stored host/user/password — only a boolean.
       security:
         - bearerAuth: []
+      operationId: getSettingsSmtp
       responses:
         "200":
           description: Configuration status
@@ -20786,6 +20902,7 @@ paths:
       description: Used for password-reset emails and the test-email endpoint below.
       security:
         - bearerAuth: []
+      operationId: postSettingsSmtp
       requestBody:
         description: Request body
         required: true
@@ -20901,6 +21018,7 @@ paths:
       summary: Clear SMTP configuration (admin only)
       security:
         - bearerAuth: []
+      operationId: deleteSettingsSmtp
       responses:
         "200":
           description: Cleared
@@ -20989,6 +21107,7 @@ paths:
         a general "send to any address" endpoint.
       security:
         - bearerAuth: []
+      operationId: postSettingsSmtpTest
       responses:
         "200":
           description: Test email sent
@@ -21112,6 +21231,7 @@ paths:
         the next page load lands on /setup. There is no undo."
       security:
         - bearerAuth: []
+      operationId: postSettingsFactoryReset
       requestBody:
         description: Request body
         required: true
@@ -21274,6 +21394,7 @@ paths:
         404ing.
       security:
         - bearerAuth: []
+      operationId: getDashboardLayout
       responses:
         "200":
           description: The member's dashboard layout
@@ -21425,6 +21546,7 @@ paths:
         Creates the layout if the member has none yet.
       security:
         - bearerAuth: []
+      operationId: putDashboardLayout
       requestBody:
         description: Request body
         required: true
@@ -21645,6 +21767,7 @@ paths:
         no cached value to fall back to.
       security:
         - bearerAuth: []
+      operationId: getDashboardWeather
       responses:
         "200":
           description: Current forecast, or null if unavailable
@@ -21745,6 +21868,7 @@ paths:
         partially.
       security:
         - bearerAuth: []
+      operationId: putDashboardLayoutReorder
       requestBody:
         description: Request body
         required: true
@@ -21912,6 +22036,7 @@ paths:
         each widget type can appear at most once per layout in v1.
       security:
         - bearerAuth: []
+      operationId: postDashboardLayoutWidgets
       requestBody:
         description: Request body
         required: true
@@ -22084,6 +22209,7 @@ paths:
         and \"belongs to someone else\"."
       security:
         - bearerAuth: []
+      operationId: patchDashboardLayoutWidgetsById
       parameters:
         - schema:
             type: string
@@ -22243,6 +22369,7 @@ paths:
         which ids are valid.
       security:
         - bearerAuth: []
+      operationId: deleteDashboardLayoutWidgetsById
       parameters:
         - schema:
             type: string
@@ -22357,6 +22484,7 @@ paths:
         an empty array if the account has no linked family member.
       security:
         - bearerAuth: []
+      operationId: getNotifications
       responses:
         "200":
           description: Merged, sorted notifications
@@ -22417,6 +22545,7 @@ paths:
         ids (prefixed "task-due:") — those have no backing row to update.
       security:
         - bearerAuth: []
+      operationId: postNotificationsByIdRead
       parameters:
         - schema:
             type: string
@@ -22480,6 +22609,7 @@ paths:
       summary: Mark all of the signed-in member's unread notifications read
       security:
         - bearerAuth: []
+      operationId: postNotificationsReadAll
       responses:
         "200":
           description: All unread notifications marked read
@@ -22542,6 +22672,7 @@ paths:
         signed-in user.
       security:
         - bearerAuth: []
+      operationId: postStarterPacks
       requestBody:
         description: Request body
         required: true
@@ -22696,6 +22827,7 @@ paths:
         scheduled run in the household time zone.
       security:
         - bearerAuth: []
+      operationId: getJobs
       responses:
         "200":
           description: Scheduled jobs with current state
@@ -22783,6 +22915,7 @@ paths:
         if the job is already running and 404 if the job id is unknown.'
       security:
         - bearerAuth: []
+      operationId: postJobsByIdRun
       parameters:
         - schema:
             type: string
@@ -22918,6 +23051,7 @@ paths:
         available `.tar.gz` archives.
       security:
         - bearerAuth: []
+      operationId: getBackups
       responses:
         "200":
           description: Current backup overview
@@ -22999,6 +23133,7 @@ paths:
         (cannot point inside `uploads/` or at the database file).
       security:
         - bearerAuth: []
+      operationId: patchBackups
       requestBody:
         description: Backup settings fields to update
         required: true
@@ -23115,6 +23250,7 @@ paths:
         `job.lastStatus: "failed"`.'
       security:
         - bearerAuth: []
+      operationId: postBackupsRun
       responses:
         "200":
           description: Completed backup job state and refreshed overview
@@ -23244,6 +23380,7 @@ paths:
         reject traversal attempts and symlinks."
       security:
         - bearerAuth: []
+      operationId: getBackupsByFilenameDownload
       parameters:
         - schema:
             type: string
@@ -23375,6 +23512,7 @@ paths:
         household data when checking GitHub and never updates automatically.
       security:
         - bearerAuth: []
+      operationId: getUpdates
       responses:
         "200":
           description: Current update status
@@ -23455,6 +23593,7 @@ paths:
         Manual checks remain available via `POST /updates/check`.
       security:
         - bearerAuth: []
+      operationId: patchUpdates
       requestBody:
         description: Update-check preference
         required: true
@@ -23569,6 +23708,7 @@ paths:
         "unavailable"`.'
       security:
         - bearerAuth: []
+      operationId: postUpdatesCheck
       responses:
         "200":
           description: Completed update-check job state and status
@@ -23696,6 +23836,7 @@ paths:
         is used, `expired` if it wasn't used in time, and then `paired`.
       security:
         - bearerAuth: []
+      operationId: getDevices
       responses:
         "200":
           description: The household's screens, newest first
@@ -23780,6 +23921,7 @@ paths:
         token after `#`, which browsers don't send to the server.
       security:
         - bearerAuth: []
+      operationId: postDevices
       requestBody:
         description: Request body
         required: true
@@ -23891,6 +24033,7 @@ paths:
         unused setup link stops working.
       security:
         - bearerAuth: []
+      operationId: deleteDevicesById
       parameters:
         - schema:
             type: string
@@ -24003,6 +24146,7 @@ paths:
         `deviceToken` and `kiosk_mode` cookies and ends any login in this
         browser. Wrong codes are limited to 10 per address and 30 for the whole
         server within 15 minutes. Tokens can't be guessed and aren't limited.
+      operationId: postDevicesPair
       requestBody:
         description: Request body
         required: true
@@ -24124,6 +24268,7 @@ paths:
         256 KB for each request."
       security:
         - connectionSecret: []
+      operationId: postMcp
       requestBody:
         description: A JSON-RPC message
         required: true
@@ -24297,6 +24442,7 @@ paths:
         member's current role.
       security:
         - bearerAuth: []
+      operationId: getMcpConnections
       responses:
         "200":
           description: Working connections, newest first
@@ -24382,6 +24528,7 @@ paths:
         to change an area includes seeing it."
       security:
         - bearerAuth: []
+      operationId: postMcpConnections
       requestBody:
         description: Request body
         required: true
@@ -24516,6 +24663,7 @@ paths:
         connection's family member. Applies from the assistant's next request.
       security:
         - bearerAuth: []
+      operationId: patchMcpConnectionsById
       parameters:
         - schema:
             type: string
@@ -24655,6 +24803,7 @@ paths:
         be restored.
       security:
         - bearerAuth: []
+      operationId: deleteMcpConnectionsById
       parameters:
         - schema:
             type: string
@@ -24767,6 +24916,7 @@ paths:
         1,000 entries.
       security:
         - bearerAuth: []
+      operationId: getAssistantActions
       parameters:
         - schema:
             type: integer
