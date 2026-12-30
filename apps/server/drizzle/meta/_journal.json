@@ -204,6 +204,13 @@
       "when": 1798654373264,
       "tag": "0028_fancy_bloodstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1798661858436,
+      "tag": "0029_rare_ted_forrester",
+      "breakpoints": true
     }
   ]
 }

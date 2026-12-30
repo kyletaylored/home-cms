@@ -64,7 +64,7 @@ async function addDemoLists(page: Page) {
 async function addDemoPolls(page: Page) {
   if ((await (await page.request.get("/api/polls")).json()).data.length > 0) return;
   const members = (await (await page.request.get("/api/family-members")).json()).data as { id: string }[];
-  const start = async (question: string, options: string[], votes: number[]) => {
+  const start = async (question: string, options: (string | { recipeId: string })[], votes: number[]) => {
     const created = await page.request.post("/api/polls", { data: { question, options, memberIds: members.map((m) => m.id) } });
     expect(created.status(), `start poll ${question}`).toBe(201);
     const poll = (await created.json()).data;
@@ -74,9 +74,12 @@ async function addDemoPolls(page: Page) {
     }
     return poll.id as string;
   };
+  const recipes = (await (await page.request.get("/api/recipes?limit=50")).json()).data.items as { id: string; avoidanceFlags?: unknown[] }[];
+  const flagged = recipes.find((recipe) => recipe.avoidanceFlags?.length === 1) ?? recipes[0]!;
+  const plain = recipes.find((recipe) => !recipe.avoidanceFlags?.length && recipe !== flagged)!;
   const ended = await start("What do we watch on movie night?", ["Paddington", "Toy Story", "The Lion King"], [1, 1, 0]);
   expect((await page.request.post(`/api/polls/${ended}/close`)).status()).toBe(200);
-  await start("What's for dinner on Friday?", ["Homemade pizza", "Tacos", "Mac and cheese"], [0]);
+  await start("What's for dinner on Friday?", [{ recipeId: plain.id }, { recipeId: flagged.id }, "Eat out"], [0]);
 }
 
 /** Three drawn landscapes, so the captures need no real photos. */

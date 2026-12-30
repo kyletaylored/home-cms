@@ -698,8 +698,9 @@ export const pollOptions = sqliteTable(
     pollId: text("poll_id")
       .notNull()
       .references(() => polls.id, { onDelete: "cascade" }),
-    label: text("label").notNull(),
+    label: text("label").notNull(), // a recipe's name when the poll started, so the result still reads right without it
     sortOrder: integer("sort_order").notNull().default(0),
+    recipeId: text("recipe_id").references(() => recipes.id, { onDelete: "set null" }),
   },
   (table) => ({
     pollIdx: index("poll_options_poll_idx").on(table.pollId),

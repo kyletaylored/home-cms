@@ -43,8 +43,8 @@ const POLL: Poll = {
   createdByMemberId: "m1",
   createdAt: "2026-01-01T12:00:00.000Z",
   options: [
-    { id: "o1", label: "Homemade pizza", votes: null, won: false },
-    { id: "o2", label: "Tacos", votes: null, won: false },
+    { id: "o1", label: "Homemade pizza", votes: null, won: false, recipeId: null, avoidanceFlags: [] },
+    { id: "o2", label: "Tacos", votes: null, won: false, recipeId: null, avoidanceFlags: [] },
   ],
   voters: [
     { memberId: "m1", voted: true },
@@ -57,8 +57,8 @@ const ENDED_POLL: Poll = {
   ...POLL,
   open: false,
   options: [
-    { id: "o1", label: "Homemade pizza", votes: 2, won: true },
-    { id: "o2", label: "Tacos", votes: 0, won: false },
+    { id: "o1", label: "Homemade pizza", votes: 2, won: true, recipeId: null, avoidanceFlags: [] },
+    { id: "o2", label: "Tacos", votes: 0, won: false, recipeId: null, avoidanceFlags: [] },
   ],
 };
 const POLL_PROPS = { members: MEMBERS, viewer: { memberId: null, onlySelf: false }, timeZone: "UTC", onChange: () => {}, onStale: () => {} };
@@ -119,7 +119,7 @@ export function PollsSection() {
           label="Open poll"
           source="components/poll-card.tsx"
           isNew
-          rule="On a shared screen you tap your name, then your choice, and the name clears for the next person. A check shows who has voted, never what they chose."
+          rule="On a shared screen you tap your name, then your choice, and the name clears for the next person. A check shows who has voted, never what they chose. A recipe shows what the voters avoid in it."
         >
           <PollCard poll={POLL} {...POLL_PROPS} />
         </Specimen>
@@ -127,9 +127,17 @@ export function PollsSection() {
           label="Ended poll"
           source="components/poll-card.tsx"
           isNew
-          rule="The winner is named in words as well as in green, and a tie is called a tie. Bars are quiet, and the counts beside them carry the numbers."
+          rule="The winner is named in words as well as in green, and a tie is called a tie. Bars are quiet, and the counts beside them carry the numbers. A manager can plan the winner, and nothing is planned by itself."
         >
-          <PollCard poll={ENDED_POLL} {...POLL_PROPS} />
+          <PollCard
+            poll={ENDED_POLL}
+            {...POLL_PROPS}
+            winnerAction={() => (
+              <Button variant="outline" size="sm">
+                Plan it
+              </Button>
+            )}
+          />
         </Specimen>
       </div>
     </Section>

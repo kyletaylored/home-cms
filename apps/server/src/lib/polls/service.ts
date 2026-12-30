@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
-import { CreatePollSchema, VotePollSchema, type Poll } from "@home-cms/shared";
+import { CreatePollSchema, VotePollSchema, type AvoidanceFlag, type Poll } from "@home-cms/shared";
 import { ErrorCodes, invalidError, notFoundError, ServiceError } from "@/lib/api/errors";
 import { parseInput } from "@/lib/api/parse";
 import { db } from "@/lib/db/client";
-import { familyMembers, pollOptions, polls, pollVoters } from "@/lib/db/schema";
+import { familyMembers, pollOptions, polls, pollVoters, recipes } from "@/lib/db/schema";
+import { getAvoidanceFlags } from "@/lib/recipes/filter-by-preferences";
 
 const LISTED = 50;
 
@@ -32,7 +33,13 @@ export async function getPolls(
   const options = await db.select().from(pollOptions).where(inArray(pollOptions.pollId, ids)).orderBy(asc(pollOptions.sortOrder));
   // In the order they were picked, so a name stays in the same place on the screen.
   const voters = await db.select().from(pollVoters).where(inArray(pollVoters.pollId, ids)).orderBy(sql`rowid`);
-  return rows.map((poll) => {
+  const recipeFlags = new Map<string, Promise<AvoidanceFlag[]>>();
+  const flagsOf = (recipeId: string) => {
+    const flags = recipeFlags.get(recipeId) ?? getAvoidanceFlags(recipeId);
+    recipeFlags.set(recipeId, flags);
+    return flags;
+  };
+  return Promise.all(rows.map(async (poll) => {
       const open = isOpen(poll, now);
       const own = voters.filter((voter) => voter.pollId === poll.id);
       const counted = options
@@ -46,16 +53,24 @@ export async function getPolls(
         open,
         createdByMemberId: poll.createdByMemberId,
         createdAt: poll.createdAt,
-        options: counted.map(({ id, label, count }) => ({
-          id,
-          label,
-          votes: open ? null : count,
-          won: !open && count > 0 && count === most,
-        })),
+        options: await Promise.all(
+          counted.map(async ({ id, label, recipeId, count }) => {
+            const won = !open && count > 0 && count === most;
+            const flags = recipeId && (open || won) ? await flagsOf(recipeId) : [];
+            return {
+              id,
+              label,
+              votes: open ? null : count,
+              won,
+              recipeId,
+              avoidanceFlags: flags.filter((flag) => own.some((voter) => voter.memberId === flag.memberId)),
+            };
+          }),
+        ),
         voters: own.map(({ memberId, optionId }) => ({ memberId, voted: optionId !== null })),
         myOptionId: own.find((voter) => voter.memberId === viewerId)?.optionId ?? null,
       };
-    });
+    }));
 }
 
 async function getPoll(pollId: string, viewerId: string | null): Promise<Poll> {
@@ -74,6 +89,18 @@ export async function createPoll(input: unknown, createdByMemberId: string | nul
   const known = await db.select({ id: familyMembers.id }).from(familyMembers).where(inArray(familyMembers.id, memberIds));
   if (known.length !== memberIds.length) throw notFoundError("Family member not found");
 
+  const recipeIds = options.flatMap((option) => (typeof option === "string" ? [] : [option.recipeId]));
+  const names = new Map(
+    (await db.select({ id: recipes.id, name: recipes.name }).from(recipes).where(inArray(recipes.id, recipeIds))).map((r) => [r.id, r.name]),
+  );
+  if (names.size !== recipeIds.length) throw notFoundError("Recipe not found");
+  const choices = options.map((option) =>
+    typeof option === "string"
+      ? { label: option, recipeId: null }
+      : { label: names.get(option.recipeId)!.trim().slice(0, 100), recipeId: option.recipeId },
+  );
+  if (new Set(choices.map(({ label }) => label.toLowerCase())).size !== choices.length) throw invalidError("Two choices are the same");
+
   const id = randomUUID();
   db.transaction((tx) => {
     tx.insert(polls)
@@ -85,7 +112,7 @@ export async function createPoll(input: unknown, createdByMemberId: string | nul
         createdAt: now.toISOString(),
       })
       .run();
-    tx.insert(pollOptions).values(options.map((label, sortOrder) => ({ id: randomUUID(), pollId: id, label, sortOrder }))).run();
+    tx.insert(pollOptions).values(choices.map((choice, sortOrder) => ({ id: randomUUID(), pollId: id, ...choice, sortOrder }))).run();
     tx.insert(pollVoters).values(memberIds.map((memberId) => ({ pollId: id, memberId }))).run();
   });
   return getPoll(id, createdByMemberId);

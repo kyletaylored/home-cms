@@ -3,7 +3,7 @@ import { PageBody } from "@/components/page-body";
 import { PageHeader } from "@/components/page-header";
 import { hasRole } from "@/lib/auth/rbac";
 import { requireUserOrDevice } from "@/lib/auth/session";
-import { householdTimeZone } from "@/lib/date-household";
+import { householdTimeZone, householdToday } from "@/lib/date-household";
 import { db } from "@/lib/db/client";
 import { familyMembers } from "@/lib/db/schema";
 import { getPolls } from "@/lib/polls/service";
@@ -25,6 +25,7 @@ export default async function PollsPage() {
         viewer={viewer}
         canManage={user !== null && hasRole(user, "family_manager")}
         timeZone={await householdTimeZone()}
+        today={await householdToday()}
       />
     </PageBody>
   );

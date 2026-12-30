@@ -678,19 +678,28 @@ export const PollSchema = z.object({
       votes: z.number().nullable(),
       /** Has the most votes. More than one can on a tie. Always false while the poll is open. */
       won: z.boolean(),
+      /** The recipe it stands for. Null for plain text, or when the recipe was deleted. */
+      recipeId: z.string().nullable(),
+      /** What people who can vote avoid or dislike in that recipe. Only for an open poll and for winners. */
+      avoidanceFlags: z.array(AvoidanceFlagSchema),
     }),
   ),
   voters: z.array(z.object({ memberId: z.string(), voted: z.boolean() })),
   /** What the signed-in person voted for. Null on a shared screen. */
   myOptionId: z.string().nullable(),
 });
+const CreatePollOptionSchema = z.union([
+  z.string().trim().min(1, "Fill in every choice").max(100, "Use 100 characters or fewer for a choice"),
+  /** Takes the recipe's name. */
+  z.object({ recipeId: z.string().min(1) }),
+]);
 export const CreatePollSchema = z.object({
   question: z.string().trim().min(1, "Write a question").max(200, "Use 200 characters or fewer"),
   options: z
-    .array(z.string().trim().min(1, "Fill in every choice").max(100, "Use 100 characters or fewer for a choice"))
+    .array(CreatePollOptionSchema)
     .min(2, "Add at least two choices")
     .max(POLL_MAX_OPTIONS, `Add at most ${POLL_MAX_OPTIONS} choices`)
-    .refine((options) => new Set(options.map((o) => o.toLowerCase())).size === options.length, "Two choices are the same"),
+    .refine((options) => new Set(options.map((o) => (typeof o === "string" ? o.toLowerCase() : `recipe ${o.recipeId}`))).size === options.length, "Two choices are the same"),
   memberIds: z.array(z.string().min(1)).min(1, "Choose who can vote").max(100),
   /** ISO time with a zone, like 2026-07-15T18:00:00Z. */
   closesAt: z.iso.datetime({ offset: true }).optional(),

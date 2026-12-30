@@ -193,8 +193,10 @@ a first-class design concern" section for the process to follow.
 - **`polls`** — a question the family votes on, started by a manager. `createdByMemberId` is `set null`, so a poll outlives
   who started it. Whether it is open isn't stored: it is open while `closedAt` is null and `closesAt` (optional) hasn't
   passed, so no job has to end it. Both are ISO times in UTC.
-- **`poll_options`** — its choices, in `sortOrder`. Cascades with the poll. A choice is only a label for now. When a poll can
-  be about recipes or outings, give it a nullable reference to them here, and don't make a second kind of poll.
+- **`poll_options`** — its choices, in `sortOrder`. Cascades with the poll. `recipeId` (nullable, `set null`) says which recipe a
+  choice stands for. `label` keeps the recipe's name from when the poll started, so a result outlives the recipe. Planning the
+  winner makes an ordinary meal plan entry or calendar event, and the poll doesn't remember it. For another kind of choice,
+  add a nullable reference here, and don't make a second kind of poll.
 - **`poll_voters`** — who may vote and what they voted, one row per person and poll (the primary key), so nobody can vote
   twice. `optionId` is null until they vote. Cascades with the poll and with the family member, whose vote then no longer
   counts. What someone voted is sent to nobody but that person. `lib/polls/service.ts` leaves out the counts until the poll

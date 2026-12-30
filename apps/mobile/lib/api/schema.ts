@@ -2306,7 +2306,10 @@ export interface paths {
          */
         get: operations["getPolls"];
         put?: never;
-        /** Start a poll (family_manager+) */
+        /**
+         * Start a poll (family_manager+)
+         * @description A choice is text, or `{ recipeId }` for a recipe, which gives it the recipe's name.
+         */
         post: operations["postPolls"];
         delete?: never;
         options?: never;
@@ -2971,7 +2974,9 @@ export interface components {
         };
         CreatePoll: {
             question: string;
-            options: string[];
+            options: (string | {
+                recipeId: string;
+            })[];
             memberIds: string[];
             /** Format: date-time */
             closesAt?: string;
@@ -3529,6 +3534,18 @@ export interface components {
                 label: string;
                 votes: number | null;
                 won: boolean;
+                recipeId: string | null;
+                avoidanceFlags: {
+                    memberId: string;
+                    memberName: string;
+                    avoidanceValue: string;
+                    /** @enum {string} */
+                    severity: "dislike" | "avoid";
+                    catalogId?: string | null;
+                    groupId?: string | null;
+                    matchedIngredientName?: string | null;
+                    unmatched?: boolean;
+                }[];
             }[];
             voters: {
                 memberId: string;
@@ -17234,7 +17251,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description A family member in `memberIds` doesn't exist */
+            /** @description A family member in `memberIds` or a recipe in `options` doesn't exist */
             404: {
                 headers: {
                     [name: string]: unknown;

@@ -1,0 +1,1 @@
+ALTER TABLE `poll_options` ADD `recipe_id` text REFERENCES recipes(id) ON DELETE set null;

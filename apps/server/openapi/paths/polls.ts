@@ -23,6 +23,7 @@ export function registerPollPaths(registry: OpenAPIRegistry) {
     path: "/polls",
     tags: ["Polls"],
     summary: "Start a poll (family_manager+)",
+    description: "A choice is text, or `{ recipeId }` for a recipe, which gives it the recipe's name.",
     security: bearerAuth,
     request: { body: jsonBody(Schemas.CreatePoll) },
     responses: {
@@ -30,7 +31,7 @@ export function registerPollPaths(registry: OpenAPIRegistry) {
       400: commonErrors[400],
       401: commonErrors[401],
       403: commonErrors[403],
-      404: errorResponse("A family member in `memberIds` doesn't exist", "NOT_FOUND"),
+      404: errorResponse("A family member in `memberIds` or a recipe in `options` doesn't exist", "NOT_FOUND"),
     },
   });
 

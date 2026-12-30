@@ -29,8 +29,8 @@ const poll = (changes: Partial<Poll> = {}): Poll => ({
   createdByMemberId: "alex",
   createdAt: "2026-07-01T10:00:00.000Z",
   options: [
-    { id: "pizza", label: "Pizza", votes: null, won: false },
-    { id: "tacos", label: "Tacos", votes: null, won: false },
+    { id: "pizza", label: "Pizza", votes: null, won: false, recipeId: null, avoidanceFlags: [] },
+    { id: "tacos", label: "Tacos", votes: null, won: false, recipeId: null, avoidanceFlags: [] },
   ],
   voters: [
     { memberId: "alex", voted: false },
@@ -43,8 +43,8 @@ const ended = (pizza: number, tacos: number) =>
   poll({
     open: false,
     options: [
-      { id: "pizza", label: "Pizza", votes: pizza, won: pizza >= tacos },
-      { id: "tacos", label: "Tacos", votes: tacos, won: tacos >= pizza },
+      { id: "pizza", label: "Pizza", votes: pizza, won: pizza >= tacos, recipeId: null, avoidanceFlags: [] },
+      { id: "tacos", label: "Tacos", votes: tacos, won: tacos >= pizza, recipeId: null, avoidanceFlags: [] },
     ],
     voters: [
       { memberId: "alex", voted: true },
