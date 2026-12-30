@@ -125,7 +125,8 @@ test.describe("Google Calendar sync error states", () => {
     });
 
     await page.goto("/planner");
-    await page.getByRole("button", { name: "Publish to calendar" }).click();
+    await page.getByRole("button", { name: "More planner actions" }).click();
+    await page.getByRole("menuitem", { name: "Publish to calendar" }).click();
 
     const alert = page.getByRole("alert").filter({ hasText: "Couldn't publish to Google Calendar" });
     await expect(alert).toBeVisible();

@@ -95,7 +95,7 @@ export default async function FamilyPage() {
         title="Family"
         description="Manage who's in your household, and everyone's chore balance."
         actions={
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" size="lg">
             <Link href="/family/photos">
               <Images className="h-4 w-4" />
               Photos

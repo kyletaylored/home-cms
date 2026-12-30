@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Gift, Banknote, PartyPopper, CheckCircle2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { memberFill } from "@/components/member-fill";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -124,20 +125,23 @@ export function RewardsView({
   return (
     <div className="space-y-8">
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">
+        <h2 className="text-xl font-bold">
           Balances
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {members.map((member) => {
             const balance = balanceFor(member.id, balances);
             const selected = viewingMemberId === member.id;
+            const fill = memberFill(member.avatarColor ?? DEFAULT_MEMBER_COLOR);
             return (
               <div
                 key={member.id}
                 className={cn(
-                  "flex flex-col gap-3 rounded-lg border bg-card p-4 text-left",
-                  selected ? "border-primary ring-1 ring-primary" : "border-border",
+                  "flex flex-col gap-3 rounded-lg p-4 text-left",
+                  fill.className,
+                  selected && "ring-2 ring-primary",
                 )}
+                style={fill.style}
               >
                 <button
                   type="button"
@@ -147,21 +151,21 @@ export function RewardsView({
                 >
                 <div className="flex items-center gap-2">
                   <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white"
                     style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
                   >
                     {initials(member.name)}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{member.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">
+                    <p className="truncate text-base font-semibold">{member.name}</p>
+                    <p className="truncate text-xs">
                       {member.isKid ? "Kid" : "Parent"}
                     </p>
                   </div>
                 </div>
-                <p className="text-sm tabular-nums">
-                  <span className="font-medium">{formatPoints(balance.points)} pts</span>
-                  <span className="text-muted-foreground">
+                <p className="tabular-nums">
+                  <span className="text-2xl font-bold">{formatPoints(balance.points)} pts</span>
+                  <span className="text-sm">
                     {" · "}
                     {formatCents(balance.currencyCents, currency)}
                   </span>
@@ -189,7 +193,7 @@ export function RewardsView({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">
+        <h2 className="text-xl font-bold">
           Reward catalog
         </h2>
         {rewards.length === 0 ? (
@@ -217,13 +221,13 @@ export function RewardsView({
                 reward.costType === "points" ? `${formatPoints(available)} pts` : formatCents(available, currency);
 
               return (
-                <div key={reward.id} data-testid="reward-card" className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
+                <div key={reward.id} data-testid="reward-card" className="flex flex-col gap-3 rounded-lg bg-card p-4">
                   <div className="flex items-start gap-3">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary text-2xl">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-background text-2xl">
                       {reward.icon ?? "🎁"}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-base font-medium">{reward.name}</p>
+                      <p className="truncate text-lg font-semibold">{reward.name}</p>
                       {reward.description && (
                         <p className="line-clamp-2 text-sm text-muted-foreground">{reward.description}</p>
                       )}
@@ -241,7 +245,7 @@ export function RewardsView({
                       />
                     </div>
                     {affordable ? (
-                      <p className="flex items-center gap-1 text-sm font-medium text-primary">
+                      <p className="flex items-center gap-1 text-sm font-semibold text-primary-text">
                         <CheckCircle2 className="h-4 w-4" /> Ready to redeem
                       </p>
                     ) : (

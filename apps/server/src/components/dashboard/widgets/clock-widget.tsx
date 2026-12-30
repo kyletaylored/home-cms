@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { useUnits } from "@/lib/units/units-context";
 
 // Lazy-initialized so the very first client render already has a real
@@ -21,14 +21,13 @@ export function ClockWidget() {
 
   return (
     <Card className="flex h-full flex-col overflow-hidden">
-      <CardHeader className="shrink-0 pb-2">
-        <CardTitle className="text-sm text-muted-foreground">Clock</CardTitle>
-      </CardHeader>
-      <CardContent className="min-h-0 flex-1 overflow-y-auto">
-        <p className="text-xl font-medium tabular-nums" suppressHydrationWarning>
+      {/* The time needs no visible title. */}
+      <CardContent className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto p-5">
+        <CardTitle className="sr-only">Clock</CardTitle>
+        <p className="text-4xl font-bold tabular-nums tracking-tight" suppressHydrationWarning>
           {now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: timeFormat === "12h" })}
         </p>
-        <p className="text-sm text-muted-foreground" suppressHydrationWarning>
+        <p className="mt-1 text-base font-medium" suppressHydrationWarning>
           {now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}
         </p>
       </CardContent>

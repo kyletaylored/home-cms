@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { MEAL_SLOTS, type MealSlot, type MealPlanEntry, type Recipe } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
+import { dayState, weekColumns } from "@/components/day";
+import { ScrollToToday } from "@/components/scroll-to-today";
 import { PlannerDayColumn, SLOT_LABELS, entryName } from "@/components/planner-day";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,6 +61,7 @@ export function PlannerGrid({
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
   const recipeEntries = entries.filter((e) => e.entryKind === "recipe" && e.recipe);
+  const states = DAY_LABELS.map((_, day) => dayState(isoDayOffset(weekStart, day), today));
   const editingName = editing ? entryName(editing) : "meal";
   const linkedLeftovers = editing
     ? entries.filter((e) => e.entryKind === "leftovers" && e.leftoverSourceEntryId === editing.id)
@@ -132,13 +135,14 @@ export function PlannerGrid({
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-4 xl:grid-cols-(--week)" style={weekColumns(states)}>
+        <ScrollToToday />
         {DAY_LABELS.map((label, day) => (
           <PlannerDayColumn
             key={day}
             label={label}
             dayNumber={dayNumber(weekStart, day)}
-            isToday={today === isoDayOffset(weekStart, day)}
+            state={states[day]!}
             entries={entries.filter((e) => e.dayOfWeek === day)}
             onAdd={() => openPicker(day)}
             onDrop={() => handleDrop(day)}

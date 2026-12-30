@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
 import { PageBody } from "@/components/page-body";
-import { PageHeader } from "@/components/page-header";
 import { hasRole } from "@/lib/auth/rbac";
 import { requireUserOrDevice } from "@/lib/auth/session";
 import { householdTimeZone, householdToday } from "@/lib/date-household";
@@ -18,7 +17,6 @@ export default async function PollsPage() {
 
   return (
     <PageBody>
-      <PageHeader title="Polls" description="Decide together. The result shows when a poll ends." />
       <PollsView
         polls={await getPolls(viewer.memberId)}
         members={members.map(({ id, name, avatarColor }) => ({ id, name, avatarColor }))}

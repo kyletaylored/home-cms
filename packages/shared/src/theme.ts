@@ -2,10 +2,10 @@
 // stored, and every colour the app needs is worked out from them here, so any accent gives text people can read.
 // Plain values only, no platform imports (rule 7).
 import { z } from "zod";
-import { RADIUS, THEME, type ThemeMode, type ThemeRole } from "./design";
+import { MEMBER_TINT, RADIUS, THEME, type ThemeMode, type ThemeRole } from "./design";
 
 export type ThemeColors = Record<ThemeRole, string>;
-type SurfaceColors = Omit<ThemeColors, "primary" | "primaryForeground" | "primaryLight" | "primaryText">;
+type SurfaceColors = Omit<ThemeColors, Extract<ThemeRole, `primary${string}`>>;
 
 export const THEME_SURFACES = ["warm", "neutral", "cool"] as const;
 export type ThemeSurface = (typeof THEME_SURFACES)[number];
@@ -46,54 +46,54 @@ const SURFACES: Record<ThemeSurface, Record<ThemeMode, SurfaceColors>> = {
   warm: THEME,
   neutral: {
     light: {
-      background: "#f6f6f5",
+      background: "#e0e0df",
       foreground: "#1b1b1a",
-      card: "#fefefe",
-      popover: "#fefefe",
-      secondary: "#ececeb",
-      mutedForeground: "#5d5d5b",
-      destructive: "#c22d2a",
+      card: "#fdfdfd",
+      popover: "#fdfdfd",
+      secondary: "#cfcfce",
+      mutedForeground: "#444444",
+      destructive: "#a81c1a",
       destructiveForeground: "#fdfaf4",
-      border: "rgb(27 27 26 / 0.1)",
-      input: "rgb(27 27 26 / 0.16)",
+      border: "rgb(27 27 26 / 0.26)",
+      input: "#6d6d6d",
     },
     dark: {
-      background: "#131313",
-      foreground: "#ebebea",
-      card: "#191919",
-      popover: "#1f1f1f",
-      secondary: "#242424",
-      mutedForeground: "#a5a5a3",
-      destructive: "#ea6a64",
+      background: "#0b0b0b",
+      foreground: "#efefee",
+      card: "#242423",
+      popover: "#242423",
+      secondary: "#373737",
+      mutedForeground: "#bbbbbb",
+      destructive: "#f5958f",
       destructiveForeground: "#170c0b",
-      border: "rgb(235 235 234 / 0.09)",
-      input: "rgb(235 235 234 / 0.14)",
+      border: "rgb(239 239 238 / 0.22)",
+      input: "#8a8a8a",
     },
   },
   cool: {
     light: {
-      background: "#f3f6f8",
-      foreground: "#161c21",
-      card: "#fcfdfe",
-      popover: "#fcfdfe",
-      secondary: "#e6ebef",
-      mutedForeground: "#54606a",
-      destructive: "#c22d2a",
+      background: "#dbe1e6",
+      foreground: "#181b1d",
+      card: "#fdfefe",
+      popover: "#fdfefe",
+      secondary: "#c8d0d7",
+      mutedForeground: "#3f4549",
+      destructive: "#a81c1a",
       destructiveForeground: "#fdfaf4",
-      border: "rgb(22 28 33 / 0.1)",
-      input: "rgb(22 28 33 / 0.16)",
+      border: "rgb(24 27 29 / 0.26)",
+      input: "#686e73",
     },
     dark: {
-      background: "#101417",
-      foreground: "#e4eaee",
-      card: "#161b1f",
-      popover: "#1b2126",
-      secondary: "#20272c",
-      mutedForeground: "#9ba7b0",
-      destructive: "#ea6a64",
+      background: "#0a0b0c",
+      foreground: "#ebeff3",
+      card: "#202427",
+      popover: "#202427",
+      secondary: "#32393d",
+      mutedForeground: "#b5bdc2",
+      destructive: "#f5958f",
       destructiveForeground: "#170c0b",
-      border: "rgb(228 234 238 / 0.09)",
-      input: "rgb(228 234 238 / 0.14)",
+      border: "rgb(235 239 243 / 0.22)",
+      input: "#838b92",
     },
   },
 };
@@ -162,16 +162,17 @@ export function themeColors({ surface, accent }: Pick<ThemeSettings, "surface" |
   if (mode === "light") {
     const primaryForeground = THEME.light.primaryForeground;
     const primary = readable(accent, [primaryForeground, base.background, base.card, base.secondary], "darker", BUTTON_CONTRAST);
-    const primaryLight = toHex({ h, s: Math.min(s, 0.5), l: 0.905 });
+    const primaryLight = readable(toHex({ h, s: Math.min(s, 0.45), l: 0.82 }), [base.mutedForeground], "lighter");
     const primaryText = readable(primary, [primaryLight, base.background, base.card, base.secondary], "darker");
-    return { ...base, primary, primaryForeground, primaryLight, primaryText };
+    return { ...base, primary, primaryForeground, primaryLight, primaryText, primaryStrong: primary, primaryStrongForeground: primaryForeground };
   }
   const primaryForeground = toHex({ h, s: Math.min(s, 0.35), l: 0.06 });
   const bright = toHex({ h, s: Math.min(s, 0.6), l: Math.max(l, 0.62) });
   const primary = readable(bright, [primaryForeground, base.background, base.card, base.secondary], "lighter", BUTTON_CONTRAST);
-  const primaryLight = toHex({ h, s: Math.min(s, 0.3), l: 0.16 });
+  const primaryLight = readable(toHex({ h, s: Math.min(s, 0.35), l: 0.23 }), [base.mutedForeground], "darker");
   const primaryText = readable(toHex({ ...toHsl(primary), l: Math.max(toHsl(primary).l, 0.74) }), [primaryLight, base.secondary], "lighter");
-  return { ...base, primary, primaryForeground, primaryLight, primaryText };
+  const primaryStrong = readable(toHex({ h, s: Math.min(s, 0.5), l: 0.3 }), [base.foreground], "darker", BUTTON_CONTRAST);
+  return { ...base, primary, primaryForeground, primaryLight, primaryText, primaryStrong, primaryStrongForeground: base.foreground };
 }
 
 /** Member colours are made for white text on top, so as a small dot they are too dim on a dark page. */
@@ -182,6 +183,14 @@ export function memberDotColor(color: string, mode: ThemeMode): string {
   if (!/^#[0-9a-f]{6}$/i.test(color)) return color;
   const brighter = channels(color).map((c) => Math.round(Math.min(1, c * MEMBER_DOT_BRIGHTNESS[mode]) * 255));
   return `#${brighter.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** The fill behind something a member owns: their colour over the card, as `member-fill` does on the web. */
+export function memberTint(color: string, card: string, mode: ThemeMode): string {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) return card;
+  const [tint, base] = [channels(color), channels(card)];
+  const mixed = tint.map((c, i) => Math.round((c * MEMBER_TINT[mode] + base[i]! * (1 - MEMBER_TINT[mode])) * 255));
+  return `#${mixed.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 }
 
 /** The theme from its stored JSON. Anything missing or unreadable gives the default, so a page always has colours. */

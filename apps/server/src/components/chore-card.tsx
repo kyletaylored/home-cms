@@ -3,14 +3,14 @@ import { Check, Home, SkipForward, Undo2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { MemberAvatar } from "@/components/member-avatar";
-import { MemberDot } from "@/components/member-dot";
+import { memberFill } from "@/components/member-fill";
+import { PRESSABLE } from "@/components/owned-row";
 
 /**
- * One chore as a large tap target (96px tall). Tapping marks it done; a done chore is struck through
- * with a check, disabled, and keeps its owner's dot. When `onUndo` is passed for a done chore, a
- * separate Undo button sits beside the disabled card so accidental taps on a shared screen can be
- * reversed without making the whole card tappable again. The reward text ("10 pts · $1.00") is
- * passed in already formatted so the card does no data work.
+ * One chore as a large tap target (96px tall), filled with its owner's colour, with an empty box on the right that says it
+ * can be ticked off. Tapping marks it done: the fill goes, the name is struck through and the box fills. `onUndo` and
+ * `onSkipTurn` add a separate button beside it, so a stray tap on a shared screen can be reversed without making the whole
+ * card tappable again. The reward text ("10 pts · $1.00") is passed in already formatted so the card does no data work.
  */
 export function ChoreCard({
   name,
@@ -44,110 +44,65 @@ export function ChoreCard({
   skipping?: boolean;
 }) {
   const nameId = useId();
-
-  if (done && onUndo) {
-    return (
-      <div className="flex min-h-24 w-full items-center gap-2 rounded-lg border border-border bg-card pr-3 shadow-sm">
-        <button
-          type="button"
-          onClick={onTap}
-          disabled
-          aria-pressed
-          className="flex min-h-24 min-w-0 flex-1 cursor-default items-center gap-4 p-4 text-left"
-        >
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-secondary text-3xl">
-            <Check className="h-5 w-5 text-primary" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-2 text-base font-medium text-muted-foreground line-through">
-              {color && <MemberDot color={color} />}
-              <span id={nameId} className="truncate">{name}</span>
-            </p>
-            <p className="mt-1 text-sm tabular-nums text-muted-foreground">{reward}</p>
-            {meta && <p className="mt-0.5 truncate text-xs text-muted-foreground">{meta}</p>}
-          </div>
-        </button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          loading={undoing}
-          onClick={onUndo}
-          aria-describedby={nameId}
-          className="shrink-0"
-        >
-          <Undo2 className="h-4 w-4" aria-hidden="true" />
-          Undo
-        </Button>
-      </div>
-    );
-  }
-
-  if (!done && onSkipTurn) {
-    return (
-      <div
-        className={cn(
-          "flex min-h-24 w-full items-center gap-2 rounded-lg border border-border bg-card pr-3 shadow-sm transition-colors hover:bg-secondary/60",
-          celebrating && "animate-chore-pop",
-        )}
-      >
-        <button
-          type="button"
-          onClick={onTap}
-          aria-pressed={false}
-          className="flex min-h-24 min-w-0 flex-1 items-center gap-4 p-4 text-left"
-        >
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-secondary text-3xl">
-            {icon ?? "🧹"}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-2 text-base font-medium">
-              {color && <MemberDot color={color} />}
-              <span id={nameId} className="truncate">{name}</span>
-            </p>
-            <p className="mt-1 text-sm tabular-nums text-muted-foreground">{reward}</p>
-            {meta && <p className="mt-0.5 truncate text-xs text-muted-foreground">{meta}</p>}
-          </div>
-        </button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          loading={skipping}
-          onClick={onSkipTurn}
-          aria-describedby={nameId}
-          className="min-h-(--touch-target) shrink-0"
-        >
-          <SkipForward className="h-4 w-4" aria-hidden="true" />
-          Skip turn
-        </Button>
-      </div>
-    );
-  }
+  const fill = memberFill(color);
+  const sideAction =
+    done && onUndo ? (
+      <Button type="button" variant="outline" size="sm" loading={undoing} onClick={onUndo} aria-describedby={nameId} className="shrink-0">
+        <Undo2 className="h-4 w-4" aria-hidden="true" />
+        Undo
+      </Button>
+    ) : !done && onSkipTurn ? (
+      <Button type="button" variant="outline" size="sm" loading={skipping} onClick={onSkipTurn} aria-describedby={nameId} className="shrink-0">
+        <SkipForward className="h-4 w-4" aria-hidden="true" />
+        Skip turn
+      </Button>
+    ) : null;
 
   return (
-    <button
-      type="button"
-      onClick={onTap}
-      disabled={done}
-      aria-pressed={done}
+    <div
       className={cn(
-        "flex min-h-24 w-full items-center gap-4 rounded-lg border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-secondary/60 disabled:cursor-default disabled:hover:bg-card",
+        "flex min-h-24 w-full flex-wrap items-center rounded-lg text-foreground",
+        // The card lies on the page, so an "Anyone" chore needs the card colour to be seen.
+        done ? "bg-card/50" : color ? fill.className : "bg-card",
+        sideAction && "pr-3",
         celebrating && "animate-chore-pop",
       )}
+      style={done ? undefined : fill.style}
     >
-      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-secondary text-3xl">
-        {done ? <Check className="h-5 w-5 text-primary" /> : (icon ?? "🧹")}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className={cn("flex items-center gap-2 text-base font-medium", done && "text-muted-foreground line-through")}>
-          {color && <MemberDot color={color} />}
-          <span className="truncate">{name}</span>
-        </p>
-        <p className="mt-1 text-sm tabular-nums text-muted-foreground">{reward}</p>
-        {meta && <p className="mt-0.5 truncate text-xs text-muted-foreground">{meta}</p>}
-      </div>
-    </button>
+      <button
+        type="button"
+        onClick={onTap}
+        disabled={done}
+        aria-pressed={done}
+        className={cn("flex min-h-24 min-w-0 flex-1 basis-52 items-center gap-3 rounded-lg p-4 text-left disabled:cursor-default", !done && PRESSABLE)}
+      >
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-card text-3xl" aria-hidden>
+          {icon ?? "🧹"}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span
+            id={nameId}
+            className={cn("line-clamp-2 break-words text-lg font-semibold leading-snug", done && "font-normal text-muted-foreground line-through")}
+          >
+            {name}
+          </span>
+          <span className={cn("mt-1 block text-sm tabular-nums", done && "text-muted-foreground")}>{reward}</span>
+          {meta && <span className={cn("mt-0.5 block text-xs", done && "text-muted-foreground")}>{meta}</span>}
+        </span>
+        {/* Drawn, not a Checkbox: that is a button, and this whole card already is one. aria-pressed carries the state. */}
+        <span
+          aria-hidden
+          className={cn(
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border-2 border-primary bg-card",
+            done && "bg-primary text-primary-foreground",
+          )}
+        >
+          {done && <Check className="h-7 w-7" strokeWidth={3} />}
+        </span>
+      </button>
+      {/* Under the chore when there is no room beside it, so the name keeps its width. */}
+      {sideAction && <div className="py-3 pl-4">{sideAction}</div>}
+    </div>
   );
 }
 
@@ -167,15 +122,15 @@ export function ChoreGroupHeader({
   anyone?: boolean;
 }) {
   return (
-    <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
+    <div className="mb-3 flex items-center gap-3">
       {anyone ? (
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
           <Home className="h-4 w-4" />
         </span>
       ) : avatarColor !== undefined ? (
-        <MemberAvatar name={title} avatarColor={avatarColor} className="h-8 w-8 text-xs" />
+        <MemberAvatar name={title} avatarColor={avatarColor} className="h-10 w-10 text-base font-semibold" />
       ) : null}
-      <h2 className="text-base font-medium">{title}</h2>
+      <h2 className="text-xl font-bold">{title}</h2>
       <span className="text-sm tabular-nums text-muted-foreground">{count}</span>
     </div>
   );

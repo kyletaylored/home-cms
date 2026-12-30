@@ -13,7 +13,7 @@ import { test, expect } from "./fixtures";
  * - Edit and delete: clicking an event in any view opens an "Edit event" dialog with Save and a confirmed Delete.
  *   The journey tests below use the API for the edit/delete step of a created event; the per-view tests at the end
  *   drive the dialog itself.
- * - Export: an "Export .ics" link on /calendar downloads /api/calendar-events/export (text/calendar).
+ * - Export: "Export .ics" in the "…" menu on /calendar downloads /api/calendar-events/export (text/calendar).
  *
  * Shared database: each test uses its own random date in 2041 (days 14-23, so the month grid label is unique) and
  * unique titles. Every event is deleted again in `finally`.
@@ -178,7 +178,7 @@ test.describe("calendar journey", () => {
 
       // Back in the month grid, the event shows inside its day cell.
       await page.getByRole("tab", { name: "Month", exact: true }).click();
-      await expect(page.getByRole("button", { name: title, exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: new RegExp(`^${title}`) })).toBeVisible();
 
       const id = await findEventId(baseURL, date, title);
       expect(id, "the created event is stored").toBeTruthy();
@@ -328,7 +328,8 @@ test.describe("calendar journey", () => {
     try {
       await page.goto(`/calendar?view=week&date=${date}`);
       await page.waitForLoadState("networkidle");
-      const link = page.getByRole("link", { name: "Export .ics", exact: true });
+      await page.getByRole("button", { name: "More calendar actions" }).click();
+      const link = page.getByRole("menuitem", { name: "Export .ics", exact: true });
       await expect(link).toBeVisible();
       const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
       expect(download.suggestedFilename()).toMatch(/\.ics$/);

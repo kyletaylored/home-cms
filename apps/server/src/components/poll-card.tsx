@@ -99,7 +99,7 @@ export function PollCard({
   const heading = (
     <div className="flex items-start justify-between gap-2">
       <div className="min-w-0">
-        <h3 className="break-words text-base font-medium">{poll.question}</h3>
+        <h3 className="break-words text-xl font-bold leading-7">{poll.question}</h3>
         <p className="text-sm text-muted-foreground" suppressHydrationWarning>
           {!poll.open ? "Ended" : poll.closesAt ? `Ends ${endTime(poll.closesAt, timeZone)}` : "Open until someone ends it"}
           {", "}
@@ -109,7 +109,7 @@ export function PollCard({
       {actions && <div className="flex shrink-0 gap-1">{actions}</div>}
     </div>
   );
-  const frame = bare ? "space-y-3" : "space-y-4 rounded-lg border border-border bg-card p-6";
+  const frame = bare ? "space-y-3" : "space-y-4 rounded-lg bg-card p-6";
 
   if (!poll.open) {
     const winners = poll.options.filter((option) => option.won).length;
@@ -126,9 +126,9 @@ export function PollCard({
                 </span>
                 <span className="shrink-0 tabular-nums text-muted-foreground">{plural(option.votes ?? 0, "vote")}</span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary" aria-hidden>
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-secondary" aria-hidden>
                 <div
-                  className={cn("h-full rounded-full", option.won ? "bg-primary" : "bg-muted-foreground/40")}
+                  className={cn("h-full rounded-full", option.won ? "bg-primary" : "bg-input")}
                   style={{ width: `${votedCount ? ((option.votes ?? 0) / votedCount) * 100 : 0}%` }}
                 />
               </div>
@@ -182,8 +182,8 @@ export function PollCard({
                 aria-disabled={!voterId || saving}
                 onClick={() => vote(option.id)}
                 className={cn(
-                  "flex min-h-(--touch-target) w-full items-center justify-between gap-3 rounded-md border px-4 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:opacity-60",
-                  mine ? "border-primary bg-primary-light text-primary-text" : "border-input bg-background not-aria-disabled:hover:bg-secondary",
+                  "flex min-h-(--touch-target) w-full items-center justify-between gap-3 rounded-md border px-4 py-2 text-left text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:opacity-60",
+                  mine ? "border-primary bg-primary-light text-primary-text" : "border-input bg-card not-aria-disabled:hover:bg-secondary",
                 )}
               >
                 <span className="min-w-0 break-words">{option.label}</span>

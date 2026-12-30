@@ -29,7 +29,7 @@ export default async function ChoresPage() {
         description={ownOnly ? "Your chores for today." : "Today's chores, grouped by who's doing them."}
         actions={
           canManage ? (
-            <Button variant="outline" size="sm" asChild>
+            <Button variant="outline" size="lg" asChild>
               <Link href="/chores/manage">
                 <Settings className="h-4 w-4" />
                 Manage chores

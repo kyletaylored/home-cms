@@ -123,7 +123,7 @@ export function FamilyBalancesSection({
   return (
     <div className="space-y-8">
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">
+        <h2 className="text-xl font-bold">
           Current balances
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -162,7 +162,7 @@ export function FamilyBalancesSection({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">
+        <h2 className="text-xl font-bold">
           Transaction history
         </h2>
         {history.length === 0 ? (
@@ -171,7 +171,7 @@ export function FamilyBalancesSection({
             description="Completed chores and redemptions show up here"
           />
         ) : (
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="overflow-hidden rounded-lg bg-card">
             {[...groups.entries()].map(([day, entries]) => (
               <div key={day}>
                 <div className="bg-secondary px-4 py-2 text-xs font-medium text-muted-foreground">{formatDay(day)}</div>

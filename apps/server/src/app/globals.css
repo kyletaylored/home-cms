@@ -13,61 +13,74 @@
      * Generated from THEME in packages/shared/src/design.ts — change the token there, then here;
      * design-tokens.test.ts fails if the two drift. Warm kitchen neutrals plus one accent, the leaf
      * green. Member colours (MEMBER_COLORS) are the only other colour that means anything. */
-    --background: #f8f5f0;
+    --background: #e8dfd0;
     --foreground: #1e1a15;
-    --surface: #f8f5f0;
-    --card: #fefdfa;
+    --surface: #e8dfd0;
+    --card: #fffdf9;
     --card-foreground: #1e1a15;
-    --popover: #fefdfa;
+    --popover: #fffdf9;
     --popover-foreground: #1e1a15;
     --primary: #095c34;
     --primary-foreground: #fdfaf4;
-    --primary-light: #dcf2df;
-    --primary-text: #005129;
-    --secondary: #efebe4;
+    --primary-light: #bfe3c8;
+    --primary-text: #004a25;
+    --primary-strong: #095c34;
+    --primary-strong-foreground: #fdfaf4;
+    --secondary: #d9cebb;
     --secondary-foreground: #1e1a15;
-    --muted: #efebe4;
-    --muted-foreground: #645c53;
-    --accent: #efebe4;
+    --muted: #d9cebb;
+    --muted-foreground: #4b433a;
+    --accent: #d9cebb;
     --accent-foreground: #1e1a15;
-    --destructive: #c9302d;
+    --destructive: #a81c1a;
     --destructive-foreground: #fdfaf4;
-    --border: rgb(30 26 21 / 0.1);
-    --input: rgb(30 26 21 / 0.16);
+    --border: rgb(30 26 21 / 0.26);
+    --input: #766c61;
     --ring: #095c34;
     --radius: 0.875rem;
     --radius-control: 10px;
     --radius-tag: 6px;
     /* Raised in dark, where a member's colour as a small dot would be too dim. See lib/theme-css.ts. */
     --member-dot-brightness: 1;
+    /* How much of a member's colour `member-fill` mixes in (MEMBER_TINT). */
+    --member-tint: 24%;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .dark {
-    --background: #151311;
-    --foreground: #eee9e1;
-    --surface: #151311;
-    --card: #1b1916;
-    --card-foreground: #eee9e1;
-    --popover: #201e1b;
-    --popover-foreground: #eee9e1;
+    --background: #0d0b0a;
+    --foreground: #f3eee6;
+    --surface: #0d0b0a;
+    --card: #27231e;
+    --card-foreground: #f3eee6;
+    --popover: #27231e;
+    --popover-foreground: #f3eee6;
     --primary: #61b380;
     --primary-foreground: #0a140e;
-    --primary-light: #1d3425;
-    --primary-text: #8ecfa4;
-    --secondary: #25221f;
-    --secondary-foreground: #eee9e1;
-    --muted: #25221f;
-    --muted-foreground: #aaa39a;
-    --accent: #25221f;
-    --accent-foreground: #eee9e1;
-    --destructive: #ea6a64;
+    --primary-light: #254f36;
+    --primary-text: #a9dfbb;
+    --primary-strong: #1f5a39;
+    --primary-strong-foreground: #f3eee6;
+    --secondary: #3d372f;
+    --secondary-foreground: #f3eee6;
+    --muted: #3d372f;
+    --muted-foreground: #c2bab0;
+    --accent: #3d372f;
+    --accent-foreground: #f3eee6;
+    --destructive: #f5958f;
     --destructive-foreground: #170c0b;
-    --border: rgb(238 233 225 / 0.09);
-    --input: rgb(238 233 225 / 0.14);
+    --border: rgb(243 238 230 / 0.22);
+    --input: #92897e;
     --ring: #61b380;
     --member-dot-brightness: 1.6;
+    --member-tint: 42%;
   }
+}
+
+/* The fill of a row or chip that a member owns. Use memberFill() (components/member-fill.ts), which
+ * gives a plain card with a hairline when nobody owns it. Text on it is always `text-foreground`. */
+@utility member-fill {
+  background-color: color-mix(in srgb, var(--member) var(--member-tint), var(--card));
 }
 
 @layer base {

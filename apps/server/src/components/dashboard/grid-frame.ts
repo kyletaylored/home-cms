@@ -5,7 +5,7 @@ import type { LayoutItem } from "react-grid-layout";
 import { DASHBOARD_COLUMNS } from "@home-cms/shared";
 import type { Arrangement } from "@/lib/dashboard/arrange";
 
-export const ROW_HEIGHT = 140;
+export const ROW_HEIGHT = 164;
 
 /** Text grows on big screens (globals.css), so the rows grow with it. Only called once the grid has a width. */
 const rootScale = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;

@@ -130,7 +130,7 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
       <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
         <section className="md:col-span-1">
           <div className="md:sticky md:top-6 md:space-y-4">
-            <h2 className="text-lg font-medium">Ingredients</h2>
+            <h2 className="text-xl font-bold">Ingredients</h2>
             {components.length > 0 && (
               <div className="space-y-2">
                 {components.map((component) => (
@@ -146,13 +146,13 @@ export default async function RecipeDetailPage(props: { params: Promise<{ id: st
         </section>
 
         <section className="md:col-span-2">
-          <h2 className="mb-3 text-lg font-medium">Instructions</h2>
+          <h2 className="mb-3 text-xl font-bold">Instructions</h2>
           <RecipeSteps steps={steps} />
         </section>
       </div>
 
       <section>
-        <h2 className="mb-2 text-lg font-medium">Ratings</h2>
+        <h2 className="mb-2 text-xl font-bold">Ratings</h2>
         {ratings.length === 0 ? (
           <EmptyState
             title="No ratings yet"

@@ -354,6 +354,9 @@ export function DashboardEditor({
                     <button
                       type="button"
                       onClick={() => remove(id)}
+                      // Selecting the widget first would add a row to the toolbar and move this button away from the click.
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onFocus={(e) => e.stopPropagation()}
                       aria-label={`Remove ${labelOf(id)}`}
                       className="absolute -right-2 -top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 after:absolute after:-right-2 after:-top-2 after:size-(--touch-target) after:content-['']"
                     >

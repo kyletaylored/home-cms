@@ -47,19 +47,19 @@ export function EmptyState({
       role={variant === "unavailable" ? "status" : undefined}
       data-variant={variant}
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-lg border px-6 py-10 text-center",
-        variant === "all-done" ? "border-solid bg-primary-light" : "border-dashed",
+        "flex flex-col items-center justify-center gap-2 rounded-lg px-6 py-10 text-center",
+        variant === "all-done" ? "bg-primary-light" : "bg-card",
         className,
       )}
     >
       {Icon && (
         <Icon
-          className={cn("h-5 w-5", variant === "all-done" ? "text-primary-text" : "text-muted-foreground")}
+          className={cn("h-6 w-6", variant === "all-done" ? "text-primary-text" : "text-muted-foreground")}
           strokeWidth={1.5}
           aria-hidden
         />
       )}
-      <p className="text-sm font-medium">{title}</p>
+      <p className="text-[17px] font-semibold leading-6">{title}</p>
       {description && <p className="max-w-sm text-sm text-muted-foreground">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>

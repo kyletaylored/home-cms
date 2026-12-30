@@ -500,7 +500,7 @@ export function SettingsForm({
 
       <Card id="household" className="scroll-mt-20">
         <CardHeader>
-          <CardTitle className="text-base">Household &amp; meal planning</CardTitle>
+          <CardTitle>Household &amp; meal planning</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSave} className="space-y-4">
@@ -579,7 +579,7 @@ export function SettingsForm({
 
       <Card id="units" className="scroll-mt-20">
         <CardHeader>
-          <CardTitle className="text-base">Units &amp; formats</CardTitle>
+          <CardTitle>Units &amp; formats</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label className="block text-sm">
@@ -639,7 +639,7 @@ export function SettingsForm({
 
       <Card id="ai-providers" className="scroll-mt-20">
         <CardHeader>
-          <CardTitle className="text-base">AI providers</CardTitle>
+          <CardTitle>AI providers</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="space-y-2">

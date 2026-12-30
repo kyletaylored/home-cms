@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_THEME,
+  MEMBER_COLORS,
   THEME,
   THEME_PRESETS,
   THEME_SURFACES,
   contrastRatio,
+  memberTint,
   parseTheme,
   themeColors,
   type ThemeSettings,
@@ -44,9 +46,18 @@ describe("themeColors", () => {
             "accent text on a card": [t.primaryText, t.card],
             "delete button text": [t.destructiveForeground, t.destructive],
             "errors on a card": [t.destructive, t.card],
+            "text on the rail and on today": [t.primaryStrongForeground, t.primaryStrong],
+            "muted text on the selection": [t.mutedForeground, t.primaryLight],
           };
           for (const [label, [a, b]] of Object.entries(pairs)) {
             expect(contrastRatio(a, b), `${label}: ${surface} ${mode} ${accent}`).toBeGreaterThanOrEqual(4.5);
+          }
+          // The edge of a field or an empty checkbox is all that shows where it is.
+          for (const behind of [t.card, t.background]) {
+            expect(contrastRatio(t.input, behind), `field edge: ${surface} ${mode}`).toBeGreaterThanOrEqual(3);
+          }
+          for (const owner of MEMBER_COLORS) {
+            expect(contrastRatio(t.foreground, memberTint(owner, t.card, mode)), `text on ${owner}: ${surface} ${mode}`).toBeGreaterThanOrEqual(4.5);
           }
         }
       }
@@ -68,7 +79,7 @@ describe("themeCss", () => {
   });
 
   it("sets one mode, or both when each device decides", () => {
-    expect(themeCss(theme)).toMatch(/^:root\{color-scheme:light;.*--primary:#1f4e8c;.*--radius:1\.25rem/);
+    expect(themeCss(theme)).toMatch(/^:root\{color-scheme:light;.*--primary:#1d4984;.*--radius:1\.25rem/);
     expect(themeCss({ ...theme, mode: "dark" })).toMatch(/^:root\{color-scheme:dark;/);
     expect(themeCss({ ...theme, mode: "auto" })).toMatch(/color-scheme:light.*@media \(prefers-color-scheme:dark\)\{:root\{color-scheme:dark/);
   });

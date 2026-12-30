@@ -238,7 +238,7 @@ export default function SetupPage() {
           </p>
           {PACK_GROUPS.map(({ kind, label }) => (
             <section key={kind} className="space-y-2" aria-label={label}>
-              <h2 className="text-base font-medium">{label}</h2>
+              <h2 className="text-xl font-bold">{label}</h2>
               <StarterPackPicker kind={kind} value={packs} onChange={setPacks} />
             </section>
           ))}

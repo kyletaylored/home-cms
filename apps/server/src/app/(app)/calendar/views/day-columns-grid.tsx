@@ -2,6 +2,8 @@
 
 import type { UnifiedCalendarItem } from "@home-cms/shared";
 import type { CalendarMember } from "../types";
+import { dayState, weekColumns } from "@/components/day";
+import { ScrollToToday } from "@/components/scroll-to-today";
 import { CalendarDayColumn } from "@/components/calendar-day-column";
 
 // Shared day-column renderer behind both the day view (a single date) and
@@ -14,7 +16,7 @@ export function DayColumnsGrid({
   today,
   onAddEvent,
   onSelectEvent,
-  className = "grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7",
+  className = "grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-(--week)",
 }: {
   days: string[];
   items: UnifiedCalendarItem[];
@@ -27,7 +29,8 @@ export function DayColumnsGrid({
   const membersById = Object.fromEntries(members.map((m) => [m.id, m]));
 
   return (
-    <div className={`grid ${className}`}>
+    <div className={`grid ${className}`} style={weekColumns(days.map((date) => dayState(date, today)))}>
+      <ScrollToToday />
       {days.map((date) => (
         <CalendarDayColumn
           key={date}

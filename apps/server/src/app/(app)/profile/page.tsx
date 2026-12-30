@@ -14,7 +14,7 @@ export default async function ProfilePage() {
       <PageHeader title="Profile" parent={{ href: "/dashboard", label: "Home" }} />
 
       <section>
-        <h2 className="mb-3 text-base font-medium">Your information</h2>
+        <h2 className="mb-3 text-xl font-bold">Your information</h2>
         <div className="space-y-4">
           <AvatarUpload name={user.name} src={resolveAvatarSrc(user)} hasCustomPhoto={Boolean(user.avatarUrl)} />
           <ProfileForm
@@ -24,7 +24,7 @@ export default async function ProfilePage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-base font-medium">Google account</h2>
+        <h2 className="mb-3 text-xl font-bold">Google account</h2>
         <GoogleCalendarLink connected={Boolean(user.googleRefreshToken)} />
       </section>
     </PageBody>

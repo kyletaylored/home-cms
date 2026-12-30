@@ -96,10 +96,10 @@ export default async function RecipesPage(
             />
             {canAdd && (
               <>
-                <Button asChild variant="outline">
+                <Button asChild variant="outline" size="lg">
                   <Link href="/recipes/generate">Generate with AI</Link>
                 </Button>
-                <Button asChild>
+                <Button asChild size="lg">
                   <Link href="/recipes/new">New recipe</Link>
                 </Button>
               </>

@@ -33,7 +33,7 @@ export default async function RewardsPage() {
         description={`${childUserId ? "Your" : "Everyone's"} balance, and what it can buy. Cashing out needs the household PIN.`}
         actions={
           canManage ? (
-            <Button variant="outline" size="sm" asChild>
+            <Button variant="outline" size="lg" asChild>
               <Link href="/rewards/manage">
                 <Settings className="h-4 w-4" />
                 Manage rewards

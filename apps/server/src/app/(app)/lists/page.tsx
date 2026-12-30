@@ -5,7 +5,6 @@ import { db } from "@/lib/db/client";
 import { familyMembers, lists, listItems } from "@/lib/db/schema";
 import { ListsView } from "./lists-view";
 import { PageBody } from "@/components/page-body";
-import { PageHeader } from "@/components/page-header";
 
 export default async function ListsPage() {
   const actor = await requireUserOrDevice();
@@ -24,10 +23,6 @@ export default async function ListsPage() {
 
   return (
     <PageBody>
-      <PageHeader
-        title="Lists"
-        description="Packing lists, wishlists, anything that isn't the weekly shopping list."
-      />
       <ListsView lists={withItems} childMemberId={childMember?.id ?? null} />
     </PageBody>
   );

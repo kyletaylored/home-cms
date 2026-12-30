@@ -1,11 +1,11 @@
 "use client";
 
 import { EmptyState } from "@/components/empty-state";
-import { MemberDot } from "@/components/member-dot";
-import { Plus } from "lucide-react";
+import { OwnedRow } from "@/components/owned-row";
+import { cn } from "@/lib/utils";
 import type { UnifiedCalendarItem } from "@home-cms/shared";
 import type { CalendarMember } from "../types";
-import { isItemDone, itemDotColor, itemMeta } from "@/lib/calendar/item-meta";
+import { isItemDone, itemMeta } from "@/lib/calendar/item-meta";
 
 // Chronological, grouped by date. UnifiedCalendarItem only carries a plain
 // `date`, not a time-of-day, for meal/task/chore kinds — so this groups by
@@ -31,58 +31,37 @@ export function AgendaView({
 
   return (
     <div className="space-y-3">
-      {onAddEvent && (
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={() => onAddEvent(days.includes(today) ? today : days[0])}
-          className="inline-flex h-9 min-h-(--touch-target) items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Plus className="h-4 w-4" />
-          Add event
-        </button>
-      </div>
-      )}
       {days.map((date) => {
         const dayItems = items.filter((item) => item.date === date);
         if (!dayItems.length) return null;
         const isToday = date === today;
         return (
           <div key={date} className="flex gap-3">
-            <div className="w-16 shrink-0 pt-1 text-right">
-              <p className={`text-sm font-medium tabular-nums ${isToday ? "text-primary" : ""}`}>{date.slice(8, 10)}</p>
-              <p className="text-xs text-muted-foreground">
+            <div
+              className={cn(
+                "flex w-16 shrink-0 flex-col items-center self-start rounded-md py-1.5",
+                isToday ? "bg-primary-strong text-primary-strong-foreground" : "bg-card",
+              )}
+            >
+              <span className="text-xs font-semibold">
                 {new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}
-              </p>
+              </span>
+              <span className="text-2xl font-bold leading-7 tabular-nums">{Number(date.slice(8, 10))}</span>
+              {isToday && <span className="text-xs font-semibold">Today</span>}
             </div>
-            <div className={`flex-1 space-y-2 border-l pl-3 ${isToday ? "border-primary" : "border-border"}`} >
+            <div className="min-w-0 flex-1 space-y-2 rounded-lg bg-card p-2">
               {dayItems.map((item) => {
-                const dot = itemDotColor(item, membersById);
-                const done = isItemDone(item);
-                const row = (
-                  <>
-                    <MemberDot color={dot} />
-                    <span className={`flex-1 truncate text-sm font-medium ${done ? "text-muted-foreground line-through" : ""}`}>
-                      {item.title}
-                    </span>
-                    <span className="text-xs text-muted-foreground">{itemMeta(item, membersById)}</span>
-                  </>
-                );
-                const rowClass = "flex items-center gap-2 rounded-lg border bg-secondary/50 px-3 py-2";
-                // Only calendar_events rows are editable; meals, tasks and chores aren't.
-                return item.kind === "event" && onSelectEvent ? (
-                  <button
-                    type="button"
+                const member = item.kind !== "meal" && item.memberId ? membersById[item.memberId] : undefined;
+                return (
+                  <OwnedRow
                     key={`${item.kind}-${item.id}`}
-                    onClick={() => onSelectEvent(item.id)}
-                    className={`${rowClass} min-h-(--touch-target) w-full text-left transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring`}
-                  >
-                    {row}
-                  </button>
-                ) : (
-                  <div key={`${item.kind}-${item.id}`} className={rowClass}>
-                    {row}
-                  </div>
+                    owner={member}
+                    title={item.title}
+                    meta={itemMeta(item, membersById)}
+                    done={isItemDone(item)}
+                    // Only calendar_events rows are editable; meals, tasks and chores aren't.
+                    onClick={item.kind === "event" && onSelectEvent ? () => onSelectEvent(item.id) : undefined}
+                  />
                 );
               })}
             </div>

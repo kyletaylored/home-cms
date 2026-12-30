@@ -15,7 +15,7 @@ export function BirthdaysWidget({ birthdays }: { birthdays: UpcomingBirthday[] }
   return (
     <Card className="flex h-full flex-col overflow-hidden">
       <CardHeader className="shrink-0 pb-2">
-        <CardTitle className="text-sm text-muted-foreground">Upcoming birthdays</CardTitle>
+        <CardTitle>Upcoming birthdays</CardTitle>
       </CardHeader>
       <CardContent className="min-h-0 flex-1 space-y-2 overflow-y-auto">
         {birthdays.length === 0 ? (
@@ -25,15 +25,15 @@ export function BirthdaysWidget({ birthdays }: { birthdays: UpcomingBirthday[] }
         ) : (
           <ul className="space-y-2">
             {birthdays.map((b) => (
-              <li key={b.memberId} className="flex items-center gap-2 text-sm">
+              <li key={b.memberId} className="flex items-center gap-2.5 text-base font-medium">
                 <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
                   style={{ backgroundColor: b.avatarColor ?? DEFAULT_MEMBER_COLOR }}
                 >
                   {initials(b.name)}
                 </span>
                 <span className="truncate flex-1">{b.name}</span>
-                <span className="text-xs text-muted-foreground">{daysUntilLabel(b.daysUntil)}</span>
+                <span className="text-sm font-normal text-muted-foreground">{daysUntilLabel(b.daysUntil)}</span>
               </li>
             ))}
           </ul>

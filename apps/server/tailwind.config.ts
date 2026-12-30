@@ -31,6 +31,8 @@ export default {
           foreground: "var(--primary-foreground)",
           light: "var(--primary-light)",
           text: "var(--primary-text)",
+          strong: "var(--primary-strong)",
+          "strong-foreground": "var(--primary-strong-foreground)",
         },
         secondary: {
           DEFAULT: "var(--secondary)",
@@ -56,6 +58,9 @@ export default {
           DEFAULT: "var(--card)",
           foreground: "var(--card-foreground)",
         },
+      },
+      fontSize: {
+        xs: ["0.8125rem", "1.125rem"], // TYPE_SCALE.meta: 13px, to read from a step away
       },
       borderRadius: {
         // Radius by size: cards and panels, controls, then tags and small buttons. The values are RADIUS, set in globals.css (design-tokens.test.ts checks it), so a theme can change them.

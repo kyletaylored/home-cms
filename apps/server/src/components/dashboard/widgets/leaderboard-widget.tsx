@@ -27,21 +27,21 @@ export function LeaderboardWidget({
   return (
     <Card className="flex h-full flex-col overflow-hidden">
       <CardHeader className="shrink-0 pb-2">
-        <CardTitle className="text-sm text-muted-foreground">Rewards leaderboard</CardTitle>
+        <CardTitle>Rewards leaderboard</CardTitle>
       </CardHeader>
       <CardContent className="min-h-0 flex-1 overflow-y-auto">
         <ul className="space-y-2">
           {ranked.map(({ member, balance }, i) => (
-            <li key={member.id} className="flex items-center gap-2 text-sm">
+            <li key={member.id} className="flex items-center gap-2.5 text-base font-medium">
               <span className="w-5 shrink-0 text-center text-sm tabular-nums text-muted-foreground">{i + 1}</span>
               <span
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
                 style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
               >
                 {initials(member.name)}
               </span>
               <span className="truncate flex-1">{member.name}</span>
-              <span className="text-xs tabular-nums text-muted-foreground">
+              <span className="text-sm font-normal tabular-nums text-muted-foreground">
                 {formatPoints(balance.points)} pts · {formatCents(balance.currencyCents, currency)}
               </span>
             </li>

@@ -26,7 +26,7 @@ export function MemberBalanceCard({
   const progressPct =
     nextRewardCost && nextRewardCost > 0 ? Math.min(100, (points / nextRewardCost) * 100) : null;
   return (
-    <div className="space-y-3 rounded-lg border border-border bg-card p-4">
+    <div className="space-y-3 rounded-lg bg-card p-4">
       <div className="flex items-center gap-3">
         <MemberAvatar name={name} avatarColor={avatarColor} className="text-sm" />
         <div className="min-w-0">

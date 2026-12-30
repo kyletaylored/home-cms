@@ -2,39 +2,47 @@
 // checked by design-tokens.test.ts) and mobile (apps/mobile components/theme-provider.tsx, through theme.ts). See DESIGN.md.
 // Plain values only, no platform imports (rule 7).
 
-/** Theme colours by role. Warm kitchen neutrals plus one accent, the leaf green. */
+/**
+ * Theme colours by role. Warm kitchen neutrals plus one accent, the leaf green.
+ * `primaryStrong` is the accent for large solid areas: the rail and today. In dark it is deep, because the bright
+ * `primary` would glare from a wall at night. `input` is the edge of a control, at 3:1 or more.
+ */
 export const THEME = {
   light: {
-    background: "#f8f5f0",
+    background: "#e8dfd0",
     foreground: "#1e1a15",
-    card: "#fefdfa",
-    popover: "#fefdfa",
+    card: "#fffdf9",
+    popover: "#fffdf9",
     primary: "#095c34",
     primaryForeground: "#fdfaf4",
-    primaryLight: "#dcf2df",
-    primaryText: "#005129",
-    secondary: "#efebe4",
-    mutedForeground: "#645c53",
-    destructive: "#c9302d",
+    primaryLight: "#bfe3c8",
+    primaryText: "#004a25",
+    primaryStrong: "#095c34",
+    primaryStrongForeground: "#fdfaf4",
+    secondary: "#d9cebb",
+    mutedForeground: "#4b433a",
+    destructive: "#a81c1a",
     destructiveForeground: "#fdfaf4",
-    border: "rgb(30 26 21 / 0.1)",
-    input: "rgb(30 26 21 / 0.16)",
+    border: "rgb(30 26 21 / 0.26)",
+    input: "#766c61",
   },
   dark: {
-    background: "#151311",
-    foreground: "#eee9e1",
-    card: "#1b1916",
-    popover: "#201e1b",
+    background: "#0d0b0a",
+    foreground: "#f3eee6",
+    card: "#27231e",
+    popover: "#27231e",
     primary: "#61b380",
     primaryForeground: "#0a140e",
-    primaryLight: "#1d3425",
-    primaryText: "#8ecfa4",
-    secondary: "#25221f",
-    mutedForeground: "#aaa39a",
-    destructive: "#ea6a64",
+    primaryLight: "#254f36",
+    primaryText: "#a9dfbb",
+    primaryStrong: "#1f5a39",
+    primaryStrongForeground: "#f3eee6",
+    secondary: "#3d372f",
+    mutedForeground: "#c2bab0",
+    destructive: "#f5958f",
     destructiveForeground: "#170c0b",
-    border: "rgb(238 233 225 / 0.09)",
-    input: "rgb(238 233 225 / 0.14)",
+    border: "rgb(243 238 230 / 0.22)",
+    input: "#92897e",
   },
 } as const;
 export type ThemeMode = keyof typeof THEME;
@@ -78,6 +86,9 @@ export const DEFAULT_MEMBER_COLOR = MEMBER_COLORS[0];
 /** Dot colour for meals and unassigned items: colour on the calendar only ever means a person. */
 export const NEUTRAL_ITEM_COLOR = "#8a847a";
 
+/** How much of a member's colour fills the row or chip they own, over `card`. Text on it is always `foreground`. */
+export const MEMBER_TINT = { light: 0.24, dark: 0.42 };
+
 /** Radius by size, in px. Nested: inner = outer - padding, never below 4. */
 export const RADIUS = { tag: 6, control: 10, card: 14 } as const;
 
@@ -92,14 +103,16 @@ export const MOTION = {
   enter: 360,
 } as const;
 
-/** Type scale, in px: [size, line height]. Weights are 400 and 500; 600 for page titles only. */
+/** Type scale, in px: [size, line height]. Weights: 400 text, 500 labels, 600 names of things, 700 titles and dates. */
 export const TYPE_SCALE = {
-  meta: [12, 16],
+  meta: [13, 18],
   secondary: [14, 20],
   body: [15, 22],
-  cardTitle: [16, 22],
-  pageTitle: [24, 30],
-  figure: [30, 32],
+  rowTitle: [17, 24],
+  cardTitle: [20, 28],
+  pageTitle: [32, 40],
+  dayNumber: [32, 38],
+  figure: [36, 40],
 } as const;
 
 /** Minimum touch target, in px: 44 everywhere, 56 in kiosk mode. */
@@ -133,7 +146,7 @@ export const Z_INDEX = {
   toast: 100,
 } as const;
 
-/** Only floating layers get a shadow (soft, neutral). Everything else is a hairline border. */
+/** Only floating layers get a shadow (soft, neutral). A card stands out from the page by its colour alone. */
 export const ELEVATION = {
   flat: { shadow: "none", surfaces: ["page", "card", "input", "badge", "table"] },
   floating: { shadow: "shadow-sm", surfaces: ["popover", "menu", "select menu", "tooltip"] },

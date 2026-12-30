@@ -632,7 +632,7 @@ function FoodPickerContent({
         )}
 
         {showAddForm && (
-          <div className="space-y-3 rounded-lg border border-border bg-secondary/40 p-3">
+          <div className="space-y-3 rounded-lg bg-background p-3">
             <p className="text-sm font-medium">Add a missing food to the shared list</p>
             {addError && <Alert variant="error">{addError}</Alert>}
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -765,7 +765,7 @@ function FoodPickerContent({
           {!loading &&
             filteredCatalogByCategory.length === 0 &&
             (mode === "ingredients" || filteredGroups.length === 0) && (
-              <div className="flex flex-col items-start gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
+              <div className="flex flex-col items-start gap-2 rounded-lg bg-background p-4 text-sm text-muted-foreground">
                 <p className="flex items-center gap-2 text-foreground">
                   <TriangleAlert className="h-4 w-4 text-muted-foreground" aria-hidden />
                   No matches for &ldquo;{search.trim()}&rdquo;

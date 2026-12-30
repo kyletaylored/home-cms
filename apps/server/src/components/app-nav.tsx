@@ -79,9 +79,11 @@ function NavButton({ link, active, kiosk }: { link: NavLink; active: boolean; ki
       href={link.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-md px-1 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-xs font-medium leading-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-strong-foreground",
         kiosk && "min-h-16",
-        active ? "bg-primary-light text-primary-text" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+        active
+          ? "bg-primary-strong-foreground font-semibold text-primary-strong focus-visible:ring-primary-strong"
+          : "text-primary-strong-foreground hover:bg-primary-strong-foreground/15 active:bg-primary-strong-foreground/25",
       )}
     >
       <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
@@ -138,10 +140,10 @@ function TabLink({ link, active, kiosk }: { link: NavLink; active: boolean; kios
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active ? "text-primary-text" : "text-muted-foreground hover:text-foreground",
+        active ? "font-semibold text-primary-text" : "text-muted-foreground hover:text-foreground",
       )}
     >
-      <Icon className="h-5 w-5" strokeWidth={active ? 2 : 1.75} aria-hidden />
+      <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} aria-hidden />
       <span className="truncate">{link.label}</span>
     </Link>
   );

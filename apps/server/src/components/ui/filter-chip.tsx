@@ -11,13 +11,13 @@ const chipVariants = cva(
   {
     variants: {
       size: {
-        default: "h-9",
+        default: "h-10",
         // Kiosk and Kids Mode: 56px tap target.
         kiosk: "h-14 px-5 text-base",
       },
       pressed: {
         true: "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
-        false: "border-input bg-background hover:bg-accent hover:text-accent-foreground",
+        false: "border-input bg-card hover:bg-accent hover:text-accent-foreground",
       },
     },
     defaultVariants: { size: "default", pressed: false },
