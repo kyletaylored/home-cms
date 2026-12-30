@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { Poll } from "@home-cms/shared";
 
 const { db } = await import("@/lib/db/client");
-const { devices, familyMembers, pollOptions, polls, pollVoters, users } = await import("@/lib/db/schema");
+const { devices, familyMembers, ingredientCatalog, ingredients, memberAvoidances, pollOptions, polls, pollVoters, recipes, users } = await import("@/lib/db/schema");
 const { factoryResetFull } = await import("@/lib/db/factory-reset");
 const { signAccessToken } = await import("@/lib/auth/jwt");
 const { createPendingDevice, pairDevice } = await import("@/lib/auth/devices");
@@ -194,5 +194,49 @@ describe("ending and deleting", () => {
     await close(newer);
     const { data } = await (await GET(request("GET", as("child")))).json();
     expect(data.map((poll: Poll) => poll.id)).toEqual([older.id, newer.id]);
+  });
+});
+
+describe("recipes as choices", () => {
+  const recipe = async (name: string, ingredient?: string) => {
+    const id = randomUUID();
+    await db.insert(recipes).values({ id, name } as typeof recipes.$inferInsert);
+    if (ingredient) {
+      const catalogId = randomUUID();
+      await db.insert(ingredientCatalog).values({ id: catalogId, name: ingredient, nameNormalized: ingredient, category: "protein" } as typeof ingredientCatalog.$inferInsert);
+      await db.insert(ingredients).values({ id: randomUUID(), recipeId: id, catalogId } as typeof ingredients.$inferInsert);
+      for (const memberId of [members.toddler, members.adult]) {
+        await db
+          .insert(memberAvoidances)
+          .values({ id: randomUUID(), memberId, catalogId, avoidanceValue: ingredient, severity: "avoid" } as typeof memberAvoidances.$inferInsert);
+      }
+    }
+    return id;
+  };
+
+  it("takes the recipe's name and flags what the voters avoid", async () => {
+    const recipeId = await recipe("Shrimp tacos", "poll-test shrimp");
+    const { status, data } = await start({ options: [{ recipeId }, "Soup"], memberIds: [members.toddler, members.manager] });
+    expect(status).toBe(201);
+    expect(data.options[0]).toMatchObject({ label: "Shrimp tacos", recipeId });
+    expect(data.options[0]!.avoidanceFlags.map((flag) => flag.memberName)).toEqual(["toddler"]); // the other one can't vote
+    expect(data.options[1]).toMatchObject({ label: "Soup", recipeId: null, avoidanceFlags: [] });
+  });
+
+  it("refuses an unknown recipe, or two choices that read the same", async () => {
+    expect((await start({ options: [{ recipeId: "nope" }, "Soup"] })).status).toBe(404);
+    const recipeId = await recipe("Soup");
+    expect((await start({ options: [{ recipeId }, "soup"] })).status).toBe(400);
+    expect((await start({ options: [{ recipeId }, { recipeId }] })).status).toBe(400);
+    expect((await start({ options: [{ recipeId }, { recipeId: await recipe("soup") }] })).status).toBe(400);
+  });
+
+  it("keeps the choice and its votes when the recipe is deleted", async () => {
+    const recipeId = await recipe("Curry");
+    const { data: poll } = await start({ options: [{ recipeId }, "Soup"] });
+    await vote(poll, members.child, 0);
+    await db.delete(recipes).where(eq(recipes.id, recipeId));
+    const { data } = await close(poll);
+    expect(data.options[0]).toMatchObject({ label: "Curry", recipeId: null, votes: 1, won: true });
   });
 });

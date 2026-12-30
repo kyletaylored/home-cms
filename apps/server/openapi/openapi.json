@@ -2403,9 +2403,25 @@
           "options": {
             "type": "array",
             "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 100
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "recipeId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "recipeId"
+                  ]
+                }
+              ]
             },
             "minItems": 2,
             "maxItems": 8
@@ -5069,13 +5085,72 @@
                 },
                 "won": {
                   "type": "boolean"
+                },
+                "recipeId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "avoidanceFlags": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "memberId": {
+                        "type": "string"
+                      },
+                      "memberName": {
+                        "type": "string"
+                      },
+                      "avoidanceValue": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "type": "string",
+                        "enum": [
+                          "dislike",
+                          "avoid"
+                        ]
+                      },
+                      "catalogId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "groupId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "matchedIngredientName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "unmatched": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "memberId",
+                      "memberName",
+                      "avoidanceValue",
+                      "severity"
+                    ]
+                  }
                 }
               },
               "required": [
                 "id",
                 "label",
                 "votes",
-                "won"
+                "won",
+                "recipeId",
+                "avoidanceFlags"
               ]
             }
           },
@@ -37296,6 +37371,7 @@
           "Polls"
         ],
         "summary": "Start a poll (family_manager+)",
+        "description": "A choice is text, or `{ recipeId }` for a recipe, which gives it the recipe's name.",
         "security": [
           {
             "bearerAuth": []
@@ -37458,7 +37534,7 @@
             }
           },
           "404": {
-            "description": "A family member in `memberIds` doesn't exist",
+            "description": "A family member in `memberIds` or a recipe in `options` doesn't exist",
             "content": {
               "application/json": {
                 "schema": {

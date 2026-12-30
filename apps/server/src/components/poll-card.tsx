@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import type { Poll } from "@home-cms/shared";
+import { AvoidanceFlagList } from "@/components/avoidance-flag";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { MemberDot } from "@/components/member-dot";
 import { useToast } from "@/components/ui/use-toast";
@@ -39,6 +40,7 @@ export function PollCard({
   onChange,
   onStale,
   actions,
+  winnerAction,
   bare = false,
 }: {
   poll: Poll;
@@ -50,6 +52,8 @@ export function PollCard({
   onStale: () => void;
   /** Buttons for managers, beside the question. */
   actions?: React.ReactNode;
+  /** A button for managers under each winning choice. */
+  winnerAction?: (option: Poll["options"][number]) => React.ReactNode;
   /** Without the card's own border and padding, inside a dashboard widget. */
   bare?: boolean;
 }) {
@@ -128,6 +132,8 @@ export function PollCard({
                   style={{ width: `${votedCount ? ((option.votes ?? 0) / votedCount) * 100 : 0}%` }}
                 />
               </div>
+              {option.won && <AvoidanceFlagList flags={option.avoidanceFlags} />}
+              {option.won && winnerAction?.(option)}
             </li>
           ))}
         </ul>
@@ -169,7 +175,7 @@ export function PollCard({
         {poll.options.map((option) => {
           const mine = voterId !== null && voterId === own && poll.myOptionId === option.id;
           return (
-            <li key={option.id}>
+            <li key={option.id} className="space-y-1.5">
               <button
                 type="button"
                 aria-pressed={mine}
@@ -183,6 +189,7 @@ export function PollCard({
                 <span className="min-w-0 break-words">{option.label}</span>
                 {mine && <Check className="h-4 w-4 shrink-0" aria-hidden />}
               </button>
+              <AvoidanceFlagList flags={option.avoidanceFlags} />
             </li>
           );
         })}

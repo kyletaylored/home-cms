@@ -92,8 +92,8 @@ function Combobox({
         </button>
       </PopoverTrigger>
       <PopoverContent id={popoverId} align="start" className="w-(--radix-popover-trigger-width) min-w-56 p-0">
-        <Command shouldFilter={!onSearchChange}>
-          <CommandInput placeholder={searchPlaceholder} aria-label={searchPlaceholder} onValueChange={onSearchChange} />
+        <Command shouldFilter={!onSearchChange} label={searchPlaceholder}>
+          <CommandInput placeholder={searchPlaceholder} onValueChange={onSearchChange} />
           <CommandList aria-busy={loading || undefined}>
             {loading && (
               <CommandLoading>

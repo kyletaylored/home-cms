@@ -2,29 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, X } from "lucide-react";
-import { POLL_MAX_OPTIONS, type Poll } from "@home-cms/shared";
+import { CalendarPlus, Plus } from "lucide-react";
+import type { Poll } from "@home-cms/shared";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { EmptyState } from "@/components/empty-state";
 import { PollCard, type PollMember, type PollViewer } from "@/components/poll-card";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field } from "@/components/ui/field";
-import { FilterChip } from "@/components/ui/filter-chip";
-import { Input } from "@/components/ui/input";
-import { toInstant } from "@/lib/calendar/wallTime";
 import { useToast } from "@/components/ui/use-toast";
-
-/** Sends a request and gives back its data, or the message to show. */
-async function send<T>(url: string, method: string, body?: unknown): Promise<{ data: T } | { problem: string }> {
-  const res = await fetch(url, {
-    method,
-    ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
-  }).catch(() => null);
-  const answer = await res?.json().catch(() => null);
-  return res?.ok && answer ? { data: answer.data } : { problem: answer?.error?.message ?? "Couldn't reach the server. Try again" };
-}
+import { send } from "@/lib/send";
+import { NewPollDialog } from "./new-poll-dialog";
+import { PlanWinnerDialog, type PollOption } from "./plan-winner-dialog";
 
 export function PollsView({
   polls: serverPolls,
@@ -32,12 +19,15 @@ export function PollsView({
   viewer,
   canManage,
   timeZone,
+  today,
 }: {
   polls: Poll[];
   members: PollMember[];
   viewer: PollViewer;
   canManage: boolean;
   timeZone: string;
+  /** The household's date (YYYY-MM-DD). */
+  today: string;
 }) {
   const { toast } = useToast();
   const router = useRouter();
@@ -48,6 +38,7 @@ export function PollsView({
     setPolls(serverPolls);
   }
   const [creating, setCreating] = useState(false);
+  const [planning, setPlanning] = useState<PollOption | null>(null);
   const replace = (poll: Poll) => setPolls((current) => current.map((p) => (p.id === poll.id ? poll : p)));
 
   async function end(poll: Poll) {
@@ -73,6 +64,16 @@ export function PollsView({
           timeZone={timeZone}
           onChange={replace}
           onStale={router.refresh}
+          winnerAction={
+            canManage
+              ? (option) => (
+                  <Button variant="outline" size="sm" onClick={() => setPlanning(option)} aria-label={`Plan it: ${option.label}`}>
+                    <CalendarPlus className="h-4 w-4" />
+                    Plan it
+                  </Button>
+                )
+              : undefined
+          }
           actions={
             canManage && (
               <>
@@ -125,6 +126,7 @@ export function PollsView({
           {cards(ended)}
         </section>
       )}
+      {planning && <PlanWinnerDialog option={planning} today={today} onClose={() => setPlanning(null)} />}
       {creating && (
         <NewPollDialog
           members={members}
@@ -137,149 +139,5 @@ export function PollsView({
         />
       )}
     </div>
-  );
-}
-
-function NewPollDialog({
-  members,
-  timeZone,
-  onClose,
-  onCreated,
-}: {
-  members: PollMember[];
-  timeZone: string;
-  onClose: () => void;
-  onCreated: (poll: Poll) => void;
-}) {
-  const [question, setQuestion] = useState("");
-  const [options, setOptions] = useState(["", ""]);
-  const [voters, setVoters] = useState(() => new Set(members.map((member) => member.id)));
-  const [closesAt, setClosesAt] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const filled = options.map((option) => option.trim()).filter(Boolean);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setError(null);
-    const result = await send<Poll>("/api/polls", "POST", {
-      question,
-      options: filled,
-      memberIds: [...voters],
-      ...(closesAt ? { closesAt: toInstant(closesAt, timeZone) } : {}),
-    });
-    setSaving(false);
-    if ("problem" in result) setError(result.problem);
-    else onCreated(result.data);
-  }
-
-  return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>New poll</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={submit} className="space-y-4">
-          {error && (
-            <Alert variant="error" title="Couldn't start the poll">
-              {error}
-            </Alert>
-          )}
-          <Field label="Question" required>
-            {(control) => (
-              <Input
-                {...control}
-                className="min-h-(--touch-target)"
-                placeholder="What's for dinner on Friday?"
-                maxLength={200}
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-              />
-            )}
-          </Field>
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Choices</legend>
-            {options.map((option, i) => (
-              <div key={i} className="flex gap-2">
-                <Input
-                  aria-label={`Choice ${i + 1}`}
-                  className="min-h-(--touch-target)"
-                  maxLength={100}
-                  value={option}
-                  onChange={(e) => setOptions((current) => current.map((o, at) => (at === i ? e.target.value : o)))}
-                />
-                {options.length > 2 && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="min-h-(--touch-target) min-w-(--touch-target)"
-                    onClick={() => setOptions((current) => current.filter((_, at) => at !== i))}
-                  >
-                    <X className="h-4 w-4" aria-hidden />
-                    <span className="sr-only">Remove choice {i + 1}</span>
-                  </Button>
-                )}
-              </div>
-            ))}
-            {options.length < POLL_MAX_OPTIONS && (
-              <Button type="button" variant="outline" size="sm" onClick={() => setOptions((current) => [...current, ""])}>
-                <Plus className="h-4 w-4" />
-                Add choice
-              </Button>
-            )}
-          </fieldset>
-          <div role="group" aria-labelledby="poll-voters" className="space-y-2">
-            <p id="poll-voters" className="text-sm font-medium">
-              Who can vote
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {members.map((member) => (
-                <FilterChip
-                  key={member.id}
-                  pressed={voters.has(member.id)}
-                  memberColor={member.avatarColor}
-                  onPressedChange={(pressed) =>
-                    setVoters((current) => {
-                      const next = new Set(current);
-                      if (pressed) next.add(member.id);
-                      else next.delete(member.id);
-                      return next;
-                    })
-                  }
-                >
-                  {member.name}
-                </FilterChip>
-              ))}
-            </div>
-          </div>
-          <Field label="Ends" helper="Leave empty to end it yourself.">
-            {(control) => (
-              <Input
-                {...control}
-                type="datetime-local"
-                className="min-h-(--touch-target)"
-                value={closesAt}
-                onChange={(e) => setClosesAt(e.target.value)}
-              />
-            )}
-          </Field>
-          <DialogFooter>
-            <Button type="button" variant="ghost" className="min-h-(--touch-target)" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              className="min-h-(--touch-target)"
-              loading={saving}
-              disabled={!question.trim() || filled.length < 2 || voters.size === 0}
-            >
-              Start poll
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }

@@ -2,6 +2,63 @@ import { randomUUID } from "node:crypto";
 import type { Poll } from "@home-cms/shared";
 import { test, expect } from "./fixtures";
 
+/** A recipe wins, and the parent puts it in the meal plan, and another choice on the calendar. */
+test("a winning recipe goes in the meal plan", async ({ page }) => {
+  const question = `Dinner on Friday? ${randomUUID().slice(0, 6)}`;
+  await page.goto("/polls");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "New poll" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Question").fill(question);
+  // The list lies over the form, which keeps its height.
+  const form = page.locator("form").filter({ hasText: "Who can vote" }); // the open list hides the dialog from its role
+  const height = async () => (await form.boundingBox())!.height;
+  await page.waitForTimeout(300); // it opens with a short animation
+  const before = await height();
+  await dialog.getByRole("button", { name: "Add recipe" }).click();
+  await expect(page.getByRole("listbox", { name: "Recipes" })).toBeVisible();
+  expect(await height()).toBe(before);
+  const list = page.getByRole("listbox", { name: "Recipes" });
+  const recipe = (await list.getByRole("option").first().textContent())!;
+  await page.getByLabel("Search recipes").fill(recipe);
+  await expect(list.getByRole("option")).toHaveCount(1);
+  await list.getByRole("option", { name: recipe, exact: true }).click();
+  await expect(list).toHaveCount(0);
+  await dialog.getByLabel("Choice 2").fill("Bowling");
+  await dialog.getByRole("button", { name: "Start poll" }).click();
+
+  const card = page.getByTestId("poll-card").filter({ hasText: question });
+  await expect(card).toBeVisible();
+  const poll = ((await (await page.request.get("/api/polls")).json()).data as Poll[]).find((p) => p.question === question)!;
+  expect(poll.options[0]!.recipeId).not.toBeNull();
+  // One vote each: a tie, so a person decides.
+  for (const [i, option] of poll.options.entries()) {
+    const data = { memberId: poll.voters[i]!.memberId, optionId: option.id };
+    expect((await page.request.put(`/api/polls/${poll.id}/vote`, { data })).ok()).toBe(true);
+  }
+  await card.getByRole("button", { name: "End poll" }).click();
+
+  const date = "2031-03-05"; // a Wednesday that no other test uses
+  await card.getByRole("button", { name: `Plan it: ${recipe}` }).click();
+  await dialog.getByLabel("Date").fill(date);
+  await dialog.getByRole("button", { name: "Add to meal plan" }).click();
+  await expect(page.getByText("Added to the meal plan", { exact: true }).first()).toBeVisible();
+  const { data: plan } = await (await page.request.get("/api/meal-plans?week_start=2031-03-03")).json();
+  const entry = plan.entries.find((e: { recipeId: string }) => e.recipeId === poll.options[0]!.recipeId);
+  expect(entry).toMatchObject({ dayOfWeek: 2, mealSlot: "dinner", entryKind: "recipe" });
+  for (const { id } of plan.entries) await page.request.delete(`/api/meal-plans/${plan.id}/entries/${id}`);
+
+  await card.getByRole("button", { name: "Plan it: Bowling" }).click();
+  await dialog.getByLabel("Date").fill(date);
+  await dialog.getByLabel("Starts at").fill("14:00");
+  const created = page.waitForResponse((res) => res.url().endsWith("/api/calendar-events") && res.request().method() === "POST");
+  await dialog.getByRole("button", { name: "Add to calendar" }).click();
+  const { data: event } = await (await created).json();
+  expect(event).toMatchObject({ title: "Bowling", startAt: `${date}T14:00:00`, endAt: `${date}T15:00:00` });
+  await page.request.delete(`/api/calendar-events/${event.id}`);
+  await page.request.delete(`/api/polls/${poll.id}`);
+});
+
 /** A parent starts a poll, the family votes on a kitchen screen without a login, and the parent ends it. */
 test("a family votes on the kitchen screen and sees the result", async ({ page, browser, baseURL }, testInfo) => {
   const question = `What's for dinner? ${randomUUID().slice(0, 6)}`;
