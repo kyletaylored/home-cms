@@ -200,6 +200,15 @@ a first-class design concern" section for the process to follow.
   counts. What someone voted is sent to nobody but that person. `lib/polls/service.ts` leaves out the counts until the poll
   ends.
 
+## Photos
+
+- **`photos`** — family photos for the kitchen screen's slideshow, at most `PHOTO_LIMIT` because every backup holds them all.
+  `fileName` is a file in `uploads/photos`, served only by `/api/photos/[id]/image` to a login or a paired screen, not
+  publicly like recipe images. `hidden` keeps a photo but leaves it out of the slideshow, and out of a child's or a screen's
+  reach. `addedByMemberId` is `set null`, so photos outlive who added them; then only managers can change them. Deleting a row
+  goes through `deletePhoto` (`lib/photos/service.ts`), which deletes the file too. When the slideshow starts, and the night
+  clock, are in the `idle_screen` setting.
+
 ## Lists
 
 - **`lists`** / **`list_items`** — general-purpose, first-class lists (packing, wishlist, grocery

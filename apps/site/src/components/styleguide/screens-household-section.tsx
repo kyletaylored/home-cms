@@ -16,6 +16,7 @@ import { MemberAvatar } from "@/components/member-avatar";
 import { MemberBalanceCard } from "@/components/member-balance-card";
 import { MemberDot } from "@/components/member-dot";
 import { PinPad } from "@/components/pin-pad";
+import { IdleScreenView } from "@/components/idle-screen";
 import { PollCard } from "@/components/poll-card";
 import { ScreenShots } from "./screen-shots";
 import { Section, Specimen } from "./specimen";
@@ -61,6 +62,49 @@ const ENDED_POLL: Poll = {
   ],
 };
 const POLL_PROPS = { members: MEMBERS, viewer: { memberId: null, onlySelf: false }, timeZone: "UTC", onChange: () => {}, onStale: () => {} };
+
+const IDLE_PROPS = {
+  photo: null,
+  nextEvent: { title: "Soccer practice", startAt: "2026-01-01T16:00:00", allDay: false },
+  now: new Date("2026-01-01T14:05:00Z"),
+  timeZone: "UTC",
+  hour12: true,
+};
+
+export function PhotosSection() {
+  return (
+    <Section
+      id="photos"
+      title="Photos and idle screen"
+      description="What a kitchen screen shows when nobody touches it. It has its own dark colors, whatever the household's theme, so a photo stands out and the room stays calm."
+    >
+      <ScreenShots screen="idle-screen" title="Idle screen" />
+      <ScreenShots screen="photos" title="Photos" />
+      <div className="grid gap-5 md:grid-cols-2">
+        <Specimen
+          label="By day"
+          source="components/idle-screen.tsx"
+          isNew
+          rule="The whole photo shows, never cropped, and fades into the next one after 20 seconds. The time and the next event sit on one quiet bar. A tap anywhere goes Home."
+        >
+          <div className="dark relative h-72 overflow-hidden rounded-lg bg-background text-foreground">
+            <IdleScreenView {...IDLE_PROPS} night={false} />
+          </div>
+        </Specimen>
+        <Specimen
+          label="At night"
+          source="components/idle-screen.tsx"
+          isNew
+          rule="Only the time, dim on purpose: it must not light up the room. This is the one place where text may have low contrast."
+        >
+          <div className="dark relative h-72 overflow-hidden rounded-lg bg-background text-foreground">
+            <IdleScreenView {...IDLE_PROPS} night />
+          </div>
+        </Specimen>
+      </div>
+    </Section>
+  );
+}
 
 export function PollsSection() {
   return (

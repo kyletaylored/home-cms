@@ -21,6 +21,7 @@ const WARMUP_ROUTES = [
   "/calendar",
   "/lists",
   "/polls",
+  "/family/photos",
   "/family",
   "/profile",
   "/settings",

@@ -2217,6 +2217,55 @@ components:
         - timeZone
         - currency
         - theme
+    IdleScreen:
+      type: object
+      properties:
+        photoIds:
+          type: array
+          items:
+            type: string
+        nextEvent:
+          type:
+            - object
+            - "null"
+          properties:
+            title:
+              type: string
+            startAt:
+              type: string
+            allDay:
+              type: boolean
+          required:
+            - title
+            - startAt
+            - allDay
+      required:
+        - photoIds
+        - nextEvent
+    IdleScreenSettings:
+      type: object
+      properties:
+        delayMinutes:
+          type: integer
+          minimum: 0
+          maximum: 120
+        night:
+          type:
+            - object
+            - "null"
+          properties:
+            from:
+              type: string
+              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+            to:
+              type: string
+              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          required:
+            - from
+            - to
+      required:
+        - delayMinutes
+        - night
     ImportRecipeUrlAiResponse:
       type: object
       properties:
@@ -3516,6 +3565,29 @@ components:
         - url
         - thumbnail
         - photographer
+    Photo:
+      type: object
+      properties:
+        id:
+          type: string
+        takenAt:
+          type:
+            - string
+            - "null"
+        hidden:
+          type: boolean
+        addedByMemberId:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type: string
+      required:
+        - id
+        - takenAt
+        - hidden
+        - addedByMemberId
+        - createdAt
     Poll:
       type: object
       properties:
@@ -5040,6 +5112,13 @@ components:
               - delete
           minItems: 1
           maxItems: 13
+    UpdatePhoto:
+      type: object
+      properties:
+        hidden:
+          type: boolean
+      required:
+        - hidden
     UpdateProfile:
       type: object
       properties:
@@ -25698,6 +25777,639 @@ paths:
                       code:
                         type: string
                         example: CONFLICT
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /idle-screen:
+    get:
+      tags:
+        - Photos
+      summary: What a kitchen screen shows when nobody touches it
+      description: The photos that aren't hidden, the last one added first, and the
+        next calendar event in the next seven days, today included.
+      security:
+        - bearerAuth: []
+        - screenCookie: []
+      operationId: getIdleScreen
+      responses:
+        "200":
+          description: Photos and the next event
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/IdleScreen"
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /photos:
+    get:
+      tags:
+        - Photos
+      summary: List every photo, hidden ones too
+      description: The last one added first. A household keeps at most 500. Not for a
+        child's login.
+      security:
+        - bearerAuth: []
+      operationId: getPhotos
+      responses:
+        "200":
+          description: Photos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Photo"
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+    post:
+      tags:
+        - Photos
+      summary: Add a photo
+      description: "A JPEG, PNG or WebP file of at most 5MB, checked by its content.
+        It is kept as it was sent, so make it small and take out its location
+        first: the web app sends JPEG files of at most 1920 pixels, without any
+        details. Not for a child's login."
+      security:
+        - bearerAuth: []
+      operationId: postPhotos
+      requestBody:
+        description: The photo
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                takenAt:
+                  type: string
+                  format: date-time
+              required:
+                - image
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Photo"
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "400":
+          description: Validation failed — see error.message for the Zod issue
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "409":
+          description: There are 500 photos already
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: CONFLICT
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /photos/{id}:
+    patch:
+      tags:
+        - Photos
+      summary: Hide a photo from the kitchen screen, or show it again
+      description: For whoever added it, and for a family_manager or admin.
+      security:
+        - bearerAuth: []
+      operationId: patchPhotosById
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      requestBody:
+        description: Request body
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePhoto"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Photo"
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "400":
+          description: Validation failed — see error.message for the Zod issue
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Someone else added it, and the login is below family_manager
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "404":
+          description: No resource exists with the given id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: NOT_FOUND
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+    delete:
+      tags:
+        - Photos
+      summary: Delete a photo and its file
+      description: For whoever added it, and for a family_manager or admin.
+      security:
+        - bearerAuth: []
+      operationId: deletePhotosById
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties: {}
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Someone else added it, and the login is below family_manager
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "404":
+          description: No resource exists with the given id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: NOT_FOUND
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "409":
+          description: The file is in use. Nothing was deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: CONFLICT
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /photos/{id}/image:
+    get:
+      tags:
+        - Photos
+      summary: The picture itself
+      description: Unlike `/uploads`, this needs a login or a paired screen. A hidden
+        photo answers 404 to a screen and to a child's login.
+      security:
+        - bearerAuth: []
+        - screenCookie: []
+      operationId: getPhotosByIdImage
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: The image bytes. Only the browser that asked may cache them.
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "404":
+          description: No resource exists with the given id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:

@@ -33,6 +33,7 @@ import { CalendarAndPlannerSection, SearchResultsSection, ShoppingListSection } 
 import {
   ChoresSection,
   PollsSection,
+  PhotosSection,
   ConfirmationFlowsSection,
   FamilyManagementSection,
   NotificationsSection,
@@ -119,6 +120,7 @@ export default function StyleguidePage() {
             <CalendarAndPlannerSection />
             <ChoresSection />
             <PollsSection />
+            <PhotosSection />
             <RewardsSection />
             <FamilyManagementSection />
             <SettingsScreenSection />

@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { eq, desc } from "drizzle-orm";
+import { Images } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
@@ -8,6 +10,7 @@ import { getBalance } from "@/lib/chores/getBalance";
 import { FamilyView } from "./family-view";
 import { PageBody } from "@/components/page-body";
 import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
 
 export default async function FamilyPage() {
   const user = await requireUser();
@@ -91,6 +94,14 @@ export default async function FamilyPage() {
       <PageHeader
         title="Family"
         description="Manage who's in your household, and everyone's chore balance."
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/family/photos">
+              <Images className="h-4 w-4" />
+              Photos
+            </Link>
+          </Button>
+        }
       />
       <FamilyView
         members={membersWithAvoidances}

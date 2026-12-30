@@ -1,0 +1,55 @@
+---
+title: Photos
+description: Show your family's photos on the kitchen screen when nobody is using it, and a dim clock at night.
+---
+
+When nobody has touched a [kitchen screen](/features/kitchen-screen/) for five minutes, it shows your photos with the time,
+the date and the next event on the calendar. A tap goes back to Home.
+
+![A kitchen screen showing a photo of a lake, with the time and the next event below it](../../../assets/screens/idle-screen-1280.jpg)
+
+## Add photos
+
+Anyone with a login can do this, except children.
+
+1. On the **Family** page, select **Photos**.
+2. Select **Add photos** and pick as many as you like. On a phone, open Home CMS in the browser to pick them from your camera
+   roll. The mobile app can't add photos yet.
+
+![The Photos page, with a photo on each card and buttons to hide or delete it](../../../assets/screens/photos-1280.jpg)
+
+Your browser makes each photo smaller before it sends it, and leaves out details such as where it was taken. The original
+stays where it is. Any type that your browser can open works. If it can't open one, such as an iPhone's HEIC file on a
+Windows computer, the page says which.
+
+There is room for 500 photos. They are part of every [backup](/self-hosting/backups/), so many photos make your backups
+larger.
+
+The date under a photo is the date of the file. For a photo that you downloaded, that can be the day you downloaded it.
+
+## Hide or delete one
+
+Under each photo, the eye button takes it off the kitchen screen and keeps it on this page. The bin deletes it. You can do
+this with the photos you added, and family managers can with all of them.
+
+A kitchen screen that is already showing photos notices within ten minutes.
+
+## Choose when they show
+
+An admin sets this in **Settings > Idle screen**, for every kitchen screen at once:
+
+- **Show photos:** after 2, 5, 10 or 30 minutes without a touch, or never
+- **At night:** photos like in the day, or only a dim clock between the times you choose. The clock shows without any photos
+  too, but not when **Show photos** is set to never
+
+A screen with an open dialog or a selected text field waits at least ten minutes, in case someone comes back to it. A
+recipe stays open for at least half an hour, so it doesn't disappear while you cook.
+
+Photos only show on a kitchen screen that you [set up with a link](/features/kitchen-screen/#set-it-up-with-a-link), or on
+one that [uses a login](/features/kitchen-screen/#or-use-a-login) and has `/kiosk` turned on. The tablet has to
+[stay awake](/features/kitchen-screen/#keep-the-screen-on) for it.
+
+## Who can see them
+
+Only people with a login and your kitchen screens. A child's login and a screen that you set up
+with a link can't open hidden photos. On a screen that uses a grown-up's login, anyone can open the Photos page and see them.

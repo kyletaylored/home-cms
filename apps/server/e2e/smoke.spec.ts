@@ -18,6 +18,7 @@ const ROUTES = [
   "/lists",
   "/polls",
   "/family",
+  "/family/photos",
   "/profile",
   "/settings",
   "/users",

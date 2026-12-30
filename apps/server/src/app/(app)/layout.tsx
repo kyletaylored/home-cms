@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { parseIdleScreen } from "@home-cms/shared";
 import { eq } from "drizzle-orm";
 import { requireUserOrDevice } from "@/lib/auth/session";
 import { hasRole, isChild } from "@/lib/auth/rbac";
@@ -11,6 +12,8 @@ import { getUnitsPreferences } from "@/lib/units/getUnitsPreferences";
 import { UnitsProvider } from "@/lib/units/units-context";
 import { ScreenModeProvider } from "@/components/screen-mode";
 import { KeepFresh } from "@/components/keep-fresh";
+import { IdleScreen } from "@/components/idle-screen";
+import { householdTimeZone } from "@/lib/date-household";
 import { LogoutButton } from "./logout-button";
 import { SidebarNav, BottomNavBar } from "./nav-links";
 import { NotificationBell } from "./notification-bell";
@@ -61,6 +64,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {/* data-kiosk-mode switches on the 56px targets (--touch-target) and the kiosk: variant in globals.css. */}
       <div data-kiosk-mode={isKiosk ? "" : undefined} className={`flex min-h-screen ${containerClass}`}>
         <KeepFresh />
+        {isKiosk && (
+          <IdleScreen
+            settings={parseIdleScreen(await getSetting(SETTING_KEYS.IDLE_SCREEN))}
+            timeZone={await householdTimeZone()}
+            hour12={units.timeFormat === "12h"}
+          />
+        )}
         <AppSidebar className={asideClass}>
           <SidebarNav canOpenSettings={canOpenSettings} kiosk={isKiosk} child={child} />
         </AppSidebar>

@@ -21,6 +21,8 @@ const CHILD_CALLS = [
   "POST /api/rewards/:id/redeem", // their own, with the parent PIN
   "GET /api/polls",
   "PUT /api/polls/:id/vote", // their own
+  "GET /api/idle-screen",
+  "GET /api/photos/:id/image", // not hidden ones
   "GET /api/lists",
   "GET /api/lists/:id",
   "POST /api/lists/:id/items",

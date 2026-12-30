@@ -105,7 +105,7 @@ beforeAll(async () => {
 const READS: [string, (() => Call)?][] = [
   ["/auth/me"], ["/users"], ["/family-members"], ["/recipes"], ["/ingredient-groups"], ["/catalog"], ["/chores"],
   ["/chores/board"], ["/rewards"], ["/calendar-events"], ["/calendar/sync-status"], ["/calendar/view-preference"],
-  ["/tasks"], ["/health"], ["/household"], ["/lists"], ["/polls"], ["/settings"], ["/settings/active-provider"],
+  ["/tasks"], ["/health"], ["/household"], ["/lists"], ["/polls"], ["/photos"], ["/idle-screen"], ["/settings"], ["/settings/active-provider"],
   ["/settings/nav-orientation"], ["/settings/google-oauth"], ["/settings/smtp"], ["/dashboard/layout"],
   ["/dashboard/weather"], ["/notifications"], ["/jobs"], ["/backups"], ["/updates"], ["/devices"],
   ["/mcp-connections"], ["/assistant-actions"],
@@ -133,6 +133,7 @@ const NOT_CALLED = [
   "GET /google-auth/{nextauth}",
   "POST /google-auth/{nextauth}",
   "GET /meal-plans/{planId}/export",
+  "GET /photos/{id}/image",
   "GET /uploads/avatars/{filename}",
   "GET /uploads/members/{filename}",
   "GET /uploads/recipes/{filename}",
@@ -140,6 +141,7 @@ const NOT_CALLED = [
   // Send a file
   "POST /family-members/{id}/avatar",
   "POST /profile/avatar",
+  "POST /photos",
   "POST /recipes/{id}/image",
   // Ask Google, Pexels, an AI provider, a mail server or another website
   "GET /calendar/list",
@@ -168,6 +170,15 @@ describe("answers match the spec", () => {
     await call("get", path, options?.());
   });
 
+
+  it("photos", async () => {
+    const id = "photo";
+    await db.insert(t.photos).values({ id, fileName: "photo.jpg", createdAt: new Date().toISOString() });
+    expect(await call("get", "/photos")).toHaveLength(1);
+    await call("patch", "/photos/{id}", { params: { id }, body: { hidden: true } });
+    await call("delete", "/photos/{id}", { params: { id } });
+    await call("delete", "/photos/{id}", { params: { id }, status: 404 });
+  });
 
   it("signing in, the PIN and accounts", async () => {
     const session = await call("post", "/auth/login", { body: { username: DEMO_USERNAME, password: DEMO_PASSWORD } });
