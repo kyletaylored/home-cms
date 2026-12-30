@@ -7,7 +7,7 @@ import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { STARTING_LAYOUTS, startingLayout, toArrangement, type Arrangement } from "@/lib/dashboard/arrange";
-import type { UnifiedCalendarItem, MemberBalance } from "@home-cms/shared";
+import type { Poll, UnifiedCalendarItem, MemberBalance } from "@home-cms/shared";
 import type { ChoreBoardItem } from "@/lib/chores/getChoreBoard";
 import type { Forecast } from "@/lib/weather/getForecast";
 import type { getActiveListsWithItems } from "@/lib/lists/getListsWithItems";
@@ -26,6 +26,8 @@ import { TasksTodayWidget } from "./widgets/tasks-today-widget";
 import { ListPreviewWidget } from "./widgets/list-preview-widget";
 import { BirthdaysWidget } from "./widgets/birthdays-widget";
 import { LeaderboardWidget } from "./widgets/leaderboard-widget";
+import { PollWidget } from "./widgets/poll-widget";
+import type { PollViewer } from "@/components/poll-card";
 
 export interface DashboardWidgetRow {
   id: string;
@@ -56,6 +58,9 @@ interface DashboardData {
   balances: MemberBalance[];
   lists: Awaited<ReturnType<typeof getActiveListsWithItems>>;
   birthdays: UpcomingBirthday[];
+  poll: Poll | null;
+  viewer: PollViewer;
+  timeZone: string;
   /** Whether the viewer can open admin pages such as /settings. */
   isAdmin?: boolean;
   /** Hides widget editing and blocks removing widgets on a shared kiosk screen. */
@@ -88,6 +93,7 @@ const WIDGET_REGISTRY: Record<string, (data: DashboardData, row: Pick<DashboardW
   list_preview: (data, row) => <ListPreviewWidget widgetId={row.id} configJson={row.configJson} lists={data.lists} />,
   birthdays: (data) => <BirthdaysWidget birthdays={data.birthdays} />,
   leaderboard: (data) => <LeaderboardWidget members={data.members} balances={data.balances} />,
+  poll: (data) => <PollWidget poll={data.poll} members={data.members} viewer={data.viewer} timeZone={data.timeZone} />,
 };
 
 const NARROW_BREAKPOINT_PX = 640; // matches Tailwind's `sm`

@@ -20,6 +20,7 @@ const WARMUP_ROUTES = [
   "/rewards/manage",
   "/calendar",
   "/lists",
+  "/polls",
   "/family",
   "/profile",
   "/settings",

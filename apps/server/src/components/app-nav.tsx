@@ -13,6 +13,7 @@ import {
   CheckSquare,
   Star,
   Users,
+  Vote,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -44,6 +45,7 @@ export const NAV_GROUPS: NavLink[][] = [
   [
     { href: "/chores", label: "Chores", icon: CheckSquare },
     { href: "/rewards", label: "Rewards", icon: Star },
+    { href: "/polls", label: "Polls", icon: Vote },
     { href: "/family", label: "Family", icon: Users },
   ],
 ];
@@ -55,7 +57,7 @@ export const PHONE_TABS = new Set(["/dashboard", "/calendar", "/planner", "/chor
 // Kiosk mode's whole point is fewer icons — a curated subset of the full
 // nav, always excluding Settings (proxy.ts blocks it outright regardless of
 // this list, but there's no reason to show a dead-end icon for it either).
-export const KIOSK_HREFS = new Set(["/dashboard", "/calendar", "/chores", "/rewards", "/recipes"]);
+export const KIOSK_HREFS = new Set(["/dashboard", "/calendar", "/chores", "/rewards", "/polls", "/recipes"]);
 
 // A child gets the pages a kitchen screen opens, one of which (Lists) isn't in the kiosk navigation.
 export const CHILD_HREFS = new Set([...KIOSK_HREFS, "/lists"]);

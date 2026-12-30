@@ -60,6 +60,25 @@ async function addDemoLists(page: Page) {
   }
 }
 
+/** One open poll with one vote in, and one that has ended. */
+async function addDemoPolls(page: Page) {
+  if ((await (await page.request.get("/api/polls")).json()).data.length > 0) return;
+  const members = (await (await page.request.get("/api/family-members")).json()).data as { id: string }[];
+  const start = async (question: string, options: string[], votes: number[]) => {
+    const created = await page.request.post("/api/polls", { data: { question, options, memberIds: members.map((m) => m.id) } });
+    expect(created.status(), `start poll ${question}`).toBe(201);
+    const poll = (await created.json()).data;
+    for (const [i, choice] of votes.entries()) {
+      const data = { memberId: members.at(-1 - i)!.id, optionId: poll.options[choice].id };
+      expect((await page.request.put(`/api/polls/${poll.id}/vote`, { data })).status()).toBe(200);
+    }
+    return poll.id as string;
+  };
+  const ended = await start("What do we watch on movie night?", ["Paddington", "Toy Story", "The Lion King"], [1, 1, 0]);
+  expect((await page.request.post(`/api/polls/${ended}/close`)).status()).toBe(200);
+  await start("What's for dinner on Friday?", ["Homemade pizza", "Tacos", "Mac and cheese"], [0]);
+}
+
 const SCREENS: Screen[] = [
   { slug: "dashboard", path: "/dashboard", signedIn: true, server: "demo" },
   { slug: "recipes", path: "/recipes", signedIn: true, server: "demo" },
@@ -71,6 +90,7 @@ const SCREENS: Screen[] = [
   { slug: "chores", path: "/chores", signedIn: true, server: "demo" },
   { slug: "chores-manage", path: "/chores/manage", signedIn: true, server: "demo" },
   { slug: "lists", path: "/lists", signedIn: true, server: "demo", prepare: addDemoLists },
+  { slug: "polls", path: "/polls", signedIn: true, server: "demo", prepare: addDemoPolls },
   { slug: "kiosk", path: "/dashboard", signedIn: true, server: "demo", kiosk: true },
   { slug: "rewards", path: "/rewards", signedIn: true, server: "demo" },
   { slug: "family", path: "/family", signedIn: true, server: "demo" },

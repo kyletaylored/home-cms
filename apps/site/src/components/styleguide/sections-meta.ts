@@ -76,6 +76,7 @@ export const STYLEGUIDE_GROUPS = [
       { id: "shopping-list", title: "Shopping list" },
       { id: "calendar-and-planner", title: "Calendar and planner" },
       { id: "chores", title: "Chores" },
+      { id: "polls", title: "Polls" },
       { id: "rewards", title: "Rewards" },
       { id: "family-management", title: "Family management" },
       { id: "settings", title: "Settings" },

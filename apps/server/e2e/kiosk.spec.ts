@@ -10,7 +10,7 @@ import { test, expect } from "./fixtures";
  */
 
 /** The trimmed kiosk nav, by href (the Home item is labelled "Home" but points at /dashboard). */
-const KIOSK_HREFS = ["/dashboard", "/calendar", "/chores", "/rewards", "/recipes"];
+const KIOSK_HREFS = ["/dashboard", "/calendar", "/chores", "/rewards", "/polls", "/recipes"];
 /** Links that only the full nav shows. */
 const FULL_ONLY_HREFS = ["/settings", "/planner", "/shopping", "/lists", "/family"];
 

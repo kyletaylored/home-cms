@@ -327,7 +327,7 @@ pnpm --filter server openapi:check
 ```
 
 - Mobile changes: also `pnpm --filter mobile check-types` and `pnpm --filter mobile test`.
-- Docs changes: also `pnpm --filter site build`.
+- Docs changes: also `pnpm --filter site check-types` and `pnpm --filter site build`.
 - Screen changes: also the Playwright specs that cover them, run from Bash.
 - Add a test for each behaviour you change.
 - If `apps/server/next-env.d.ts` changed, restore it.

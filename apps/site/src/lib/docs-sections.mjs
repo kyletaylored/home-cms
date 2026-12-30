@@ -11,6 +11,7 @@ export const DOCS_SECTIONS = [
       "features/ai-assistants",
       "features/shopping-list",
       "features/chores-and-rewards",
+      "features/polls",
       "features/family",
       "features/kitchen-screen",
       "features/kids-mode",

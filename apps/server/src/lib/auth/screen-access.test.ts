@@ -96,6 +96,7 @@ describe("what opens on a kitchen screen", () => {
       "(app)/chores/page.tsx",
       "(app)/dashboard/page.tsx",
       "(app)/lists/page.tsx",
+      "(app)/polls/page.tsx",
       "(app)/recipes/[id]/page.tsx",
       "(app)/recipes/page.tsx",
       "(app)/rewards/page.tsx",
@@ -108,6 +109,7 @@ describe("what opens on a kitchen screen", () => {
       "api/chores/[id]/complete/route.ts",
       "api/chores/[id]/completions/[completionId]/route.ts",
       "api/lists/[id]/items/[itemId]/route.ts",
+      "api/polls/[id]/vote/route.ts",
       "api/rewards/[id]/redeem/route.ts",
       "api/tasks/[id]/route.ts",
     ]);

@@ -27,7 +27,7 @@ export const TOUR: TourStep[] = [
     text: "Events, dinners, tasks and chores share one calendar, so nobody has to ask what's happening on Sunday.",
     look: ["Each person has a colour, shown under the week", "Meals appear by themselves once they're planned"],
     screen: "calendar",
-    alt: "The calendar in week view. Most days show a planned dinner, and Sunday has soccer practice and library books to return.",
+    alt: "The calendar in week view, with planned dinners, soccer practice for one child and library books to return.",
     doc: "features/calendar/",
   },
   {

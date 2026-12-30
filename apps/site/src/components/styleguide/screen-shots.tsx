@@ -22,6 +22,7 @@ export type ScreenSlug =
   | "chores-manage"
   | "lists"
   | "kiosk"
+  | "polls"
   | "rewards"
   | "family"
   | "settings"

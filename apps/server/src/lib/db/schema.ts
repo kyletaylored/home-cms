@@ -680,6 +680,50 @@ export const listItems = sqliteTable(
   }),
 );
 
+// A question the family votes on. Open until a manager ends it or `closesAt` passes; nothing has to run at that moment,
+// since open or closed is worked out when it is read.
+export const polls = sqliteTable("polls", {
+  id: text("id").primaryKey(),
+  question: text("question").notNull(),
+  closesAt: text("closes_at"), // ISO datetime, UTC; null = until someone ends it
+  closedAt: text("closed_at"), // ISO datetime, UTC; set when a manager ends it early
+  createdByMemberId: text("created_by_member_id").references(() => familyMembers.id, { onDelete: "set null" }),
+  createdAt: text("created_at").notNull(), // ISO datetime, UTC
+});
+
+export const pollOptions = sqliteTable(
+  "poll_options",
+  {
+    id: text("id").primaryKey(),
+    pollId: text("poll_id")
+      .notNull()
+      .references(() => polls.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (table) => ({
+    pollIdx: index("poll_options_poll_idx").on(table.pollId),
+  }),
+);
+
+// Who may vote, and what they voted: one row per person and poll, so nobody can have two votes.
+export const pollVoters = sqliteTable(
+  "poll_voters",
+  {
+    pollId: text("poll_id")
+      .notNull()
+      .references(() => polls.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: "cascade" }),
+    optionId: text("option_id").references(() => pollOptions.id, { onDelete: "set null" }), // null = hasn't voted
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.pollId, table.memberId] }),
+    memberIdx: index("poll_voters_member_idx").on(table.memberId),
+  }),
+);
+
 // Checked-state overlay for the computed weekly shopping list
 // (lib/shopping/aggregate.ts). The list itself stays live-computed from
 // meal_plan_entries -> ingredients -> ingredient_catalog with no stored

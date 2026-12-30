@@ -660,6 +660,46 @@ export const UpdateListItemSchema = z.object({
   sortOrder: z.number().optional(),
 });
 
+// Polls
+export const POLL_MAX_OPTIONS = 8;
+export const PollSchema = z.object({
+  id: z.string(),
+  question: z.string(),
+  /** ISO time, UTC. Null when it stays open until someone ends it. */
+  closesAt: z.string().nullable(),
+  open: z.boolean(),
+  createdByMemberId: z.string().nullable(),
+  createdAt: z.string(),
+  options: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      /** Null while the poll is open, so nobody votes for what is ahead. */
+      votes: z.number().nullable(),
+      /** Has the most votes. More than one can on a tie. Always false while the poll is open. */
+      won: z.boolean(),
+    }),
+  ),
+  voters: z.array(z.object({ memberId: z.string(), voted: z.boolean() })),
+  /** What the signed-in person voted for. Null on a shared screen. */
+  myOptionId: z.string().nullable(),
+});
+export const CreatePollSchema = z.object({
+  question: z.string().trim().min(1, "Write a question").max(200, "Use 200 characters or fewer"),
+  options: z
+    .array(z.string().trim().min(1, "Fill in every choice").max(100, "Use 100 characters or fewer for a choice"))
+    .min(2, "Add at least two choices")
+    .max(POLL_MAX_OPTIONS, `Add at most ${POLL_MAX_OPTIONS} choices`)
+    .refine((options) => new Set(options.map((o) => o.toLowerCase())).size === options.length, "Two choices are the same"),
+  memberIds: z.array(z.string().min(1)).min(1, "Choose who can vote").max(100),
+  /** ISO time with a zone, like 2026-07-15T18:00:00Z. */
+  closesAt: z.iso.datetime({ offset: true }).optional(),
+});
+export const VotePollSchema = z.object({
+  memberId: z.string().min(1),
+  optionId: z.string().min(1),
+});
+
 // Digitize-anything assistant — extract an event from a photo (e.g. a
 // school flyer) and/or pasted text, using the existing Gemini integration.
 // At least one of text/imageBase64 is required (enforced by .refine below).

@@ -1,4 +1,4 @@
-import { MEMBER_COLORS, type MemberBalance } from "@home-cms/shared";
+import { MEMBER_COLORS, type MemberBalance, type Poll } from "@home-cms/shared";
 import { Banknote } from "lucide-react";
 import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -16,6 +16,7 @@ import { MemberAvatar } from "@/components/member-avatar";
 import { MemberBalanceCard } from "@/components/member-balance-card";
 import { MemberDot } from "@/components/member-dot";
 import { PinPad } from "@/components/pin-pad";
+import { PollCard } from "@/components/poll-card";
 import { ScreenShots } from "./screen-shots";
 import { Section, Specimen } from "./specimen";
 
@@ -32,6 +33,64 @@ const BALANCES: MemberBalance[] = [
   { memberId: "m2", points: 40, currencyCents: 300 },
   { memberId: "m3", points: 120, currencyCents: 0 },
 ];
+
+const POLL: Poll = {
+  id: "p1",
+  question: "What's for dinner on Friday?",
+  closesAt: null,
+  open: true,
+  createdByMemberId: "m1",
+  createdAt: "2026-01-01T12:00:00.000Z",
+  options: [
+    { id: "o1", label: "Homemade pizza", votes: null, won: false },
+    { id: "o2", label: "Tacos", votes: null, won: false },
+  ],
+  voters: [
+    { memberId: "m1", voted: true },
+    { memberId: "m2", voted: false },
+    { memberId: "m3", voted: true },
+  ],
+  myOptionId: null,
+};
+const ENDED_POLL: Poll = {
+  ...POLL,
+  open: false,
+  options: [
+    { id: "o1", label: "Homemade pizza", votes: 2, won: true },
+    { id: "o2", label: "Tacos", votes: 0, won: false },
+  ],
+};
+const POLL_PROPS = { members: MEMBERS, viewer: { memberId: null, onlySelf: false }, timeZone: "UTC", onChange: () => {}, onStale: () => {} };
+
+export function PollsSection() {
+  return (
+    <Section
+      id="polls"
+      title="Polls"
+      description="One question, a few choices, one vote each. The same card is on the Polls page and in the Home widget."
+    >
+      <ScreenShots screen="polls" title="Polls" />
+      <div className="grid gap-5 md:grid-cols-2">
+        <Specimen
+          label="Open poll"
+          source="components/poll-card.tsx"
+          isNew
+          rule="On a shared screen you tap your name, then your choice, and the name clears for the next person. A check shows who has voted, never what they chose."
+        >
+          <PollCard poll={POLL} {...POLL_PROPS} />
+        </Specimen>
+        <Specimen
+          label="Ended poll"
+          source="components/poll-card.tsx"
+          isNew
+          rule="The winner is named in words as well as in green, and a tie is called a tie. Bars are quiet, and the counts beside them carry the numbers."
+        >
+          <PollCard poll={ENDED_POLL} {...POLL_PROPS} />
+        </Specimen>
+      </div>
+    </Section>
+  );
+}
 
 function PinPadDemo() {
   const [pin, setPin] = useState("12");

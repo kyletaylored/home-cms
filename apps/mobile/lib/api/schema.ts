@@ -2293,6 +2293,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/polls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List polls, open ones first
+         * @description At most 50: open ones, newest first, then the last to end. While a poll is open, only who has voted is shown, plus the signed-in person's own vote (not in kiosk mode). The counts come when it ends.
+         */
+        get: operations["getPolls"];
+        put?: never;
+        /** Start a poll (family_manager+) */
+        post: operations["postPolls"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/polls/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a poll and its votes (family_manager+) */
+        delete: operations["deletePollsById"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/polls/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End a poll now (family_manager+)
+         * @description Shows the result. A poll that has already ended stays as it is.
+         */
+        post: operations["postPollsByIdClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/polls/{id}/vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Vote, or change a vote
+         * @description One vote per family member. A kitchen screen and any login but a child's can vote for whoever is in front of it; a child's login only for that child.
+         */
+        put: operations["putPollsByIdVote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2802,6 +2880,13 @@ export interface components {
             amount: number;
             note?: string;
             pin: string;
+        };
+        CreatePoll: {
+            question: string;
+            options: string[];
+            memberIds: string[];
+            /** Format: date-time */
+            closesAt?: string;
         };
         CreateRecipe: {
             name: string;
@@ -3322,6 +3407,25 @@ export interface components {
             thumbnail: string;
             photographer: string;
         };
+        Poll: {
+            id: string;
+            question: string;
+            closesAt: string | null;
+            open: boolean;
+            createdByMemberId: string | null;
+            createdAt: string;
+            options: {
+                id: string;
+                label: string;
+                votes: number | null;
+                won: boolean;
+            }[];
+            voters: {
+                memberId: string;
+                voted: boolean;
+            }[];
+            myOptionId: string | null;
+        };
         RecipeComponent: {
             id: string;
             recipeId: string;
@@ -3821,6 +3925,10 @@ export interface components {
             /** Format: email */
             email: string | null;
             avatarUrl: string | null;
+        };
+        VotePoll: {
+            memberId: string;
+            optionId: string;
         };
     };
     responses: never;
@@ -16884,6 +16992,413 @@ export interface operations {
                         data: null;
                         error: {
                             /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getPolls: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Polls */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Poll"][];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postPolls: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Request body */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePoll"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Poll"];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Validation failed — see error.message for the Zod issue */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Authenticated, but the account's role doesn't permit this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description A family member in `memberIds` doesn't exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example NOT_FOUND */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    deletePollsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: Record<string, never>;
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Authenticated, but the account's role doesn't permit this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description No resource exists with the given id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example NOT_FOUND */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postPollsByIdClose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The poll, with its result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Poll"];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Authenticated, but the account's role doesn't permit this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description No resource exists with the given id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example NOT_FOUND */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    putPollsByIdVote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description Request body */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VotePoll"];
+            };
+        };
+        responses: {
+            /** @description The poll, with the vote recorded */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Poll"];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Validation failed — see error.message for the Zod issue */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description This person can't vote in this poll, or a child voted for someone else */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description The poll or choice doesn't exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example NOT_FOUND */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description The poll has ended */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example CONFLICT */
                             code: string;
                             message: string;
                         };
