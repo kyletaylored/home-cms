@@ -724,6 +724,17 @@ export const pollVoters = sqliteTable(
   }),
 );
 
+// Family photos for the kitchen screen's slideshow. The files are in uploads/photos (lib/images/uploads.ts) and are only
+// served to someone signed in or a paired screen, unlike recipe images and avatars.
+export const photos = sqliteTable("photos", {
+  id: text("id").primaryKey(),
+  fileName: text("file_name").notNull(),
+  takenAt: text("taken_at"), // ISO datetime, UTC; the web app sends the file's own date; null = not known
+  hidden: integer("hidden").notNull().default(0), // 0|1; kept, but left out of the slideshow
+  addedByMemberId: text("added_by_member_id").references(() => familyMembers.id, { onDelete: "set null" }),
+  createdAt: text("created_at").notNull(), // ISO datetime, UTC
+});
+
 // Checked-state overlay for the computed weekly shopping list
 // (lib/shopping/aggregate.ts). The list itself stays live-computed from
 // meal_plan_entries -> ingredients -> ingredient_catalog with no stored
@@ -936,6 +947,7 @@ export const SETTING_KEYS = {
   RUM_SITE: "rum_site",
   CUSTOM_CODE: "custom_code", // HTML (scripts, styles) an admin adds to every page; never log it
   THEME: "theme", // JSON: ThemeSettingsSchema in @home-cms/shared; missing = the default theme
+  IDLE_SCREEN: "idle_screen", // JSON: IdleScreenSettingsSchema in @home-cms/shared; missing = the defaults
   SETUP_COMPLETE: "setup_complete",
   ONBOARDING_HIDDEN: "onboarding_hidden", // '1' once the "Finish setting up" card on Home is finished, or an admin hides it
   BACKUP_ENABLED: "backup_enabled", // '1' | '0', default '1'

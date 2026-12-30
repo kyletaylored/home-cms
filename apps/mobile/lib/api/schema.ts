@@ -2371,6 +2371,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/idle-screen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a kitchen screen shows when nobody touches it
+         * @description The photos that aren't hidden, the last one added first, and the next calendar event in the next seven days, today included.
+         */
+        get: operations["getIdleScreen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List every photo, hidden ones too
+         * @description The last one added first. A household keeps at most 500. Not for a child's login.
+         */
+        get: operations["getPhotos"];
+        put?: never;
+        /**
+         * Add a photo
+         * @description A JPEG, PNG or WebP file of at most 5MB, checked by its content. It is kept as it was sent, so make it small and take out its location first: the web app sends JPEG files of at most 1920 pixels, without any details. Not for a child's login.
+         */
+        post: operations["postPhotos"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/photos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a photo and its file
+         * @description For whoever added it, and for a family_manager or admin.
+         */
+        delete: operations["deletePhotosById"];
+        options?: never;
+        head?: never;
+        /**
+         * Hide a photo from the kitchen screen, or show it again
+         * @description For whoever added it, and for a family_manager or admin.
+         */
+        patch: operations["patchPhotosById"];
+        trace?: never;
+    };
+    "/photos/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The picture itself
+         * @description Unlike `/uploads`, this needs a login or a paired screen. A hidden photo answers 404 to a screen and to a child's login.
+         */
+        get: operations["getPhotosByIdImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3032,6 +3120,21 @@ export interface components {
                 mode: "light" | "dark" | "auto";
             };
         };
+        IdleScreen: {
+            photoIds: string[];
+            nextEvent: {
+                title: string;
+                startAt: string;
+                allDay: boolean;
+            } | null;
+        };
+        IdleScreenSettings: {
+            delayMinutes: number;
+            night: {
+                from: string;
+                to: string;
+            } | null;
+        };
         ImportRecipeUrlAiResponse: {
             recipe: {
                 name: string;
@@ -3406,6 +3509,13 @@ export interface components {
             url: string;
             thumbnail: string;
             photographer: string;
+        };
+        Photo: {
+            id: string;
+            takenAt: string | null;
+            hidden: boolean;
+            addedByMemberId: string | null;
+            createdAt: string;
         };
         Poll: {
             id: string;
@@ -3858,6 +3968,9 @@ export interface components {
         UpdateMcpConnection: {
             name?: string;
             permissions?: ("calendar:read" | "meals:read" | "meals:write" | "recipes:read" | "recipes:write" | "lists:read" | "lists:write" | "tasks:read" | "tasks:write" | "chores:read" | "chores:write" | "balances:read" | "delete")[];
+        };
+        UpdatePhoto: {
+            hidden: boolean;
         };
         UpdateProfile: {
             name?: string;
@@ -17399,6 +17512,454 @@ export interface operations {
                         data: null;
                         error: {
                             /** @example CONFLICT */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getIdleScreen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Photos and the next event */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IdleScreen"];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getPhotos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Photos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Photo"][];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Authenticated, but the account's role doesn't permit this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postPhotos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The photo */
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    image: string;
+                    /** Format: date-time */
+                    takenAt?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Photo"];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Validation failed — see error.message for the Zod issue */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Authenticated, but the account's role doesn't permit this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description There are 500 photos already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example CONFLICT */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    deletePhotosById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: Record<string, never>;
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Someone else added it, and the login is below family_manager */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description No resource exists with the given id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example NOT_FOUND */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description The file is in use. Nothing was deleted */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example CONFLICT */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    patchPhotosById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description Request body */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePhoto"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Photo"];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Validation failed — see error.message for the Zod issue */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Someone else added it, and the login is below family_manager */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description No resource exists with the given id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example NOT_FOUND */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getPhotosByIdImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image bytes. Only the browser that asked may cache them. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description No resource exists with the given id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example NOT_FOUND */
                             code: string;
                             message: string;
                         };

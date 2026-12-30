@@ -180,6 +180,7 @@ export const TOUCH_SCREENS: TouchScreen[] = [
   { name: "polls", path: "/polls" },
   { name: "new poll", path: "/polls", open: openDialog("New poll") },
   { name: "family", path: "/family" },
+  { name: "photos", path: "/family/photos" },
   { name: "add family member", path: "/family", open: openDialog("Add family member") },
   { name: "profile", path: "/profile" },
   { name: "settings", path: "/settings", kiosk: false },

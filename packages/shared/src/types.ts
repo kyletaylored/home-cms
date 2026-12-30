@@ -56,6 +56,8 @@ import {
   MemberBalanceSchema,
   ListSchema,
   PollSchema,
+  PhotoSchema,
+  IdleScreenSchema,
   CreateListSchema,
   UpdateListSchema,
   ListItemSchema,
@@ -152,6 +154,8 @@ export type RedeemRewardRequest = z.infer<typeof RedeemRewardRequestSchema>;
 export type CreatePayoutRequest = z.infer<typeof CreatePayoutRequestSchema>;
 export type MemberBalance = z.infer<typeof MemberBalanceSchema>;
 export type Poll = z.infer<typeof PollSchema>;
+export type Photo = z.infer<typeof PhotoSchema>;
+export type IdleScreen = z.infer<typeof IdleScreenSchema>;
 export type List = z.infer<typeof ListSchema>;
 export type CreateList = z.infer<typeof CreateListSchema>;
 export type UpdateList = z.infer<typeof UpdateListSchema>;

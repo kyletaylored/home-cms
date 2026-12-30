@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { CustomCodeSchema, ThemeSettingsSchema, UpdateSettingsSchema } from "@home-cms/shared";
+import { CustomCodeSchema, IdleScreenSettingsSchema, ThemeSettingsSchema, UpdateSettingsSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { requireRole } from "@/lib/auth/rbac";
 import { db } from "@/lib/db/client";
@@ -84,6 +84,13 @@ export async function PATCH(request: NextRequest) {
     const checked = ThemeSettingsSchema.safeParse(parseJson(theme));
     if (!checked.success) return err(ErrorCodes.VALIDATION_ERROR, "theme must be JSON with surface, accent, corners and mode", 400);
     parsed.data[SETTING_KEYS.THEME] = JSON.stringify(checked.data);
+  }
+
+  const idleScreen = parsed.data[SETTING_KEYS.IDLE_SCREEN];
+  if (idleScreen !== undefined) {
+    const checked = IdleScreenSettingsSchema.safeParse(parseJson(idleScreen));
+    if (!checked.success) return err(ErrorCodes.VALIDATION_ERROR, "idle_screen must be JSON with delayMinutes and night", 400);
+    parsed.data[SETTING_KEYS.IDLE_SCREEN] = JSON.stringify(checked.data);
   }
 
   const timezone = parsed.data[SETTING_KEYS.HOUSEHOLD_TIMEZONE];

@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { SettingsSection } from "@/components/settings-section";
+import { IdleScreenSection } from "./idle-screen-section";
 import { SETTINGS_SECTIONS, SettingsSectionNav } from "./settings-section-nav";
 import { AppearanceSection } from "./appearance-section";
 import { CustomCodeSection } from "./custom-code-section";
@@ -471,6 +472,8 @@ export function SettingsForm({
       </SettingsSection>
 
       {screensSection}
+
+      <IdleScreenSection settings={initial} />
 
       {assistantsSection}
 

@@ -700,6 +700,34 @@ export const VotePollSchema = z.object({
   optionId: z.string().min(1),
 });
 
+// Photos for the kitchen screen. The picture itself is at /api/photos/{id}/image.
+/** Every backup holds every photo, so there is an end to how many. */
+export const PHOTO_LIMIT = 500;
+export const PhotoSchema = z.object({
+  id: z.string(),
+  /** ISO time, UTC. Null when it isn't known. */
+  takenAt: z.string().nullable(),
+  /** Kept, but not shown on the kitchen screen. */
+  hidden: z.boolean(),
+  addedByMemberId: z.string().nullable(),
+  createdAt: z.string(),
+});
+export const UpdatePhotoSchema = z.object({ hidden: z.boolean() });
+
+/** What a kitchen screen shows when nobody touches it. */
+export const IdleScreenSchema = z.object({
+  photoIds: z.array(z.string()),
+  /** Within seven days, today included. */
+  nextEvent: z
+    .object({
+      title: z.string(),
+      /** Household time without a zone, like 2026-07-15T16:00:00, or only the date for an all-day event. */
+      startAt: z.string(),
+      allDay: z.boolean(),
+    })
+    .nullable(),
+});
+
 // Digitize-anything assistant — extract an event from a photo (e.g. a
 // school flyer) and/or pasted text, using the existing Gemini integration.
 // At least one of text/imageBase64 is required (enforced by .refine below).

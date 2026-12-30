@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync, readFileSync, existsSync, unlinkSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, unlinkSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 
 // User-generated image uploads (recipe photos, profile avatars, member avatars)
@@ -10,6 +10,7 @@ const UPLOADS_ROOT = resolve(join(dirname(databasePath), "uploads"));
 export const UPLOADS_DIR = join(UPLOADS_ROOT, "recipes");
 export const AVATAR_UPLOADS_DIR = join(UPLOADS_ROOT, "avatars");
 export const MEMBER_AVATAR_UPLOADS_DIR = join(UPLOADS_ROOT, "members");
+export const PHOTO_UPLOADS_DIR = join(UPLOADS_ROOT, "photos");
 const MEMBER_AVATAR_PUBLIC_PREFIX = "/api/uploads/members/";
 
 export type SupportedImageMimeType = "image/jpeg" | "image/png" | "image/webp";
@@ -76,6 +77,11 @@ export function saveMemberAvatar(memberId: string, data: Buffer): string {
   return saveImage(MEMBER_AVATAR_UPLOADS_DIR, "/api/uploads/members", memberId, data);
 }
 
+/** Returns the file's name, not a URL: photos are only served by /api/photos/[id]/image, which checks who asks. */
+export function savePhoto(photoId: string, data: Buffer): string {
+  return saveImage(PHOTO_UPLOADS_DIR, "", photoId, data).slice(1);
+}
+
 // Guards against path traversal (`../../etc/passwd`) — filename must resolve
 // to a path directly inside the given upload directory.
 function readFile(dir: string, filename: string): Buffer | null {
@@ -95,6 +101,15 @@ export function readUploadedAvatar(filename: string): Buffer | null {
 
 export function readUploadedMemberAvatar(filename: string): Buffer | null {
   return readFile(MEMBER_AVATAR_UPLOADS_DIR, filename);
+}
+
+export function readPhoto(fileName: string): Buffer | null {
+  return readFile(PHOTO_UPLOADS_DIR, fileName);
+}
+
+/** `fileName` comes from the photos table. A file that is already gone is fine. */
+export function deletePhotoFile(fileName: string): void {
+  rmSync(join(PHOTO_UPLOADS_DIR, fileName), { force: true });
 }
 
 /**

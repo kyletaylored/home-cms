@@ -118,6 +118,8 @@ describe("the calls a child's login may make", () => {
         "GET /api/rewards",
         "POST /api/rewards/[id]/redeem",
         "PUT /api/polls/[id]/vote",
+        "GET /api/idle-screen",
+        "GET /api/photos/[id]/image",
         "GET /api/lists",
         "GET /api/lists/[id]",
         "POST /api/lists/[id]/items",

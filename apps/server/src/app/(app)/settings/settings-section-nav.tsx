@@ -12,6 +12,7 @@ export interface SettingsNavItem {
 export const SETTINGS_SECTIONS: readonly SettingsNavItem[] = [
   { id: "users", label: "Users" },
   { id: "screens", label: "Screens" },
+  { id: "idle-screen", label: "Idle screen" },
   { id: "assistants", label: "AI assistants" },
   { id: "appearance", label: "Appearance" },
   { id: "navigation", label: "Navigation" },

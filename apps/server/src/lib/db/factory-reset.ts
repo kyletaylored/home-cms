@@ -28,6 +28,7 @@ import {
   polls,
   pollOptions,
   pollVoters,
+  photos,
   tasks,
   calendarEvents,
   calendarSyncConflicts,
@@ -47,7 +48,7 @@ import {
   SETTING_KEYS,
 } from "./schema";
 import { backfillAdminFamilyMembers } from "./backfill";
-import { UPLOADS_DIR, AVATAR_UPLOADS_DIR, MEMBER_AVATAR_UPLOADS_DIR } from "@/lib/images/uploads";
+import { UPLOADS_DIR, AVATAR_UPLOADS_DIR, MEMBER_AVATAR_UPLOADS_DIR, PHOTO_UPLOADS_DIR } from "@/lib/images/uploads";
 import { clearJobRunnerAnchors } from "@/lib/jobs/runner";
 
 export type FactoryResetMode = "data-only" | "full";
@@ -92,6 +93,7 @@ const HOUSEHOLD_TABLES = [
   pollVoters,
   pollOptions,
   polls,
+  photos,
   tasks,
   calendarSyncConflicts,
   calendarEvents,
@@ -120,6 +122,7 @@ function emptyUploads(): void {
   emptyDir(UPLOADS_DIR);
   emptyDir(AVATAR_UPLOADS_DIR);
   emptyDir(MEMBER_AVATAR_UPLOADS_DIR);
+  emptyDir(PHOTO_UPLOADS_DIR);
 }
 
 // Deletes everything the household entered, and its uploaded images. Keeps

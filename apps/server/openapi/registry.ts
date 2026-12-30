@@ -19,6 +19,7 @@ import { registerBackupPaths } from "./paths/backups";
 import { registerUpdatePaths } from "./paths/updates";
 import { registerDevicePaths } from "./paths/devices";
 import { registerAssistantPaths } from "./paths/assistants";
+import { registerPhotoPaths } from "./paths/photos";
 import { registerPollPaths } from "./paths/polls";
 
 registerAuthPaths(registry);
@@ -37,6 +38,7 @@ registerUpdatePaths(registry);
 registerDevicePaths(registry);
 registerAssistantPaths(registry);
 registerPollPaths(registry);
+registerPhotoPaths(registry);
 
 // requireAuth answers 403 to a child's login on every route that isn't on its list.
 function addChildRefusals() {

@@ -79,6 +79,63 @@ async function addDemoPolls(page: Page) {
   await start("What's for dinner on Friday?", ["Homemade pizza", "Tacos", "Mac and cheese"], [0]);
 }
 
+/** Three drawn landscapes, so the captures need no real photos. */
+async function addDemoPhotos(page: Page) {
+  if ((await (await page.request.get("/api/photos")).json()).data.length > 0) return;
+  await page.goto("/family/photos");
+  await page.waitForLoadState("networkidle");
+  const files = await page.evaluate(() => {
+    const scenes = [
+      { sky: ["#7db4dc", "#fbe3c0"], sun: [1050, 380, "#fff3d6"], hills: ["#8fa9b8", "#5f8a7a", "#2f5d4c"], water: "#5b93b3" },
+      { sky: ["#f2a65a", "#f9dcc4"], sun: [500, 560, "#fff0c9"], hills: ["#b56576", "#6d597a", "#355070"], water: "#c9806a" },
+      { sky: ["#a9d6e5", "#edf6f9"], sun: [1250, 260, "#ffffff"], hills: ["#a3b18a", "#588157", "#3a5a40"], water: "" },
+    ] as const;
+    return scenes.map(({ sky, sun, hills, water }, scene) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1600;
+      canvas.height = 1000;
+      const draw = canvas.getContext("2d")!;
+      const air = draw.createLinearGradient(0, 0, 0, 700);
+      air.addColorStop(0, sky[0]);
+      air.addColorStop(1, sky[1]);
+      draw.fillStyle = air;
+      draw.fillRect(0, 0, 1600, 1000);
+      draw.fillStyle = sun[2];
+      draw.beginPath();
+      draw.arc(sun[0], sun[1], 70, 0, Math.PI * 2);
+      draw.fill();
+      hills.forEach((color, layer) => {
+        draw.fillStyle = color;
+        draw.beginPath();
+        draw.moveTo(0, 1000);
+        for (let x = 0; x <= 1600; x += 10) {
+          const wave = Math.sin(x / (260 - layer * 50) + scene * 2 + layer * 1.7) + 0.4 * Math.sin(x / 90 + layer + scene);
+          draw.lineTo(x, 520 + layer * 90 - wave * (90 - layer * 20));
+        }
+        draw.lineTo(1600, 1000);
+        draw.fill();
+      });
+      if (water) {
+        draw.fillStyle = water;
+        draw.fillRect(0, 760, 1600, 240);
+        draw.fillStyle = "rgb(255 255 255 / 0.25)";
+        for (let i = 0; i < 40; i++) draw.fillRect((i * 617) % 1600, 775 + ((i * i * 37) % 215), 40 + ((i * 31) % 90), 3);
+      }
+      return canvas.toDataURL("image/jpeg", 0.9).split(",")[1]!;
+    });
+  });
+  // The lake last, so it is first in the list.
+  for (const [i, file] of [...files].reverse().entries()) {
+    const added = await page.request.post("/api/photos", {
+      multipart: {
+        image: { name: `photo-${i}.jpg`, mimeType: "image/jpeg", buffer: Buffer.from(file, "base64") },
+        takenAt: `2026-0${6 + i}-1${i}T12:00:00Z`,
+      },
+    });
+    expect(added.status(), "add a photo").toBe(201);
+  }
+}
+
 const SCREENS: Screen[] = [
   { slug: "dashboard", path: "/dashboard", signedIn: true, server: "demo" },
   { slug: "recipes", path: "/recipes", signedIn: true, server: "demo" },
@@ -91,6 +148,7 @@ const SCREENS: Screen[] = [
   { slug: "chores-manage", path: "/chores/manage", signedIn: true, server: "demo" },
   { slug: "lists", path: "/lists", signedIn: true, server: "demo", prepare: addDemoLists },
   { slug: "polls", path: "/polls", signedIn: true, server: "demo", prepare: addDemoPolls },
+  { slug: "photos", path: "/family/photos", signedIn: true, server: "demo", prepare: addDemoPhotos },
   { slug: "kiosk", path: "/dashboard", signedIn: true, server: "demo", kiosk: true },
   { slug: "rewards", path: "/rewards", signedIn: true, server: "demo" },
   { slug: "family", path: "/family", signedIn: true, server: "demo" },
@@ -162,6 +220,41 @@ test.describe("design screens", () => {
       }
     });
   }
+
+  // The kitchen screen after nobody touched it for five minutes.
+  test("design screens idle-screen", async ({ browser, baseURL }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium-desktop", "captured once, in chromium-desktop");
+    const context = await browser.newContext({ baseURL, storageState: AUTH_FILE, reducedMotion: "reduce", viewport: VIEWPORTS[0] });
+    try {
+      const page = await context.newPage();
+      await addDemoPhotos(page);
+      // Always the same photo, whatever order the slideshow picks.
+      await page.route("**/api/idle-screen", async (route) => {
+        const response = await route.fetch();
+        const json = await response.json();
+        json.data.photoIds = json.data.photoIds.slice(0, 1);
+        await route.fulfill({ response, json });
+      });
+      const morning = new Date();
+      morning.setHours(8, 5, 0, 0);
+      await page.clock.install({ time: morning });
+      await page.goto("/kiosk");
+      await page.waitForLoadState("networkidle");
+      await page.clock.runFor(290_000);
+      const idle = page.getByTestId("idle-screen");
+      await expect(async () => {
+        await page.clock.runFor(5_000);
+        await expect(idle).toBeVisible({ timeout: 1_000 });
+      }).toPass();
+      await expect(idle.locator("img")).toHaveJSProperty("naturalWidth", 1600);
+      for (const { width, height } of VIEWPORTS) {
+        await page.setViewportSize({ width, height });
+        await page.screenshot({ path: join(OUT_DIR, `idle-screen-${width}.jpg`), type: "jpeg", quality: 80 });
+      }
+    } finally {
+      await context.close();
+    }
+  });
 
   // One part of a page rather than a whole screen: Settings > Screens while a tablet is being set up.
   test("design screens screens-setup", async ({ page }, testInfo) => {

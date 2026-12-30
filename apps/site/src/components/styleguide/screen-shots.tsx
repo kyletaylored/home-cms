@@ -23,6 +23,8 @@ export type ScreenSlug =
   | "lists"
   | "kiosk"
   | "polls"
+  | "photos"
+  | "idle-screen"
   | "rewards"
   | "family"
   | "settings"
