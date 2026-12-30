@@ -21,6 +21,7 @@ const baseProps = {
   lists: [],
   birthdays: [],
   poll: null,
+  nutrition: [],
   viewer: { memberId: null, onlySelf: false },
   timeZone: "UTC",
 };

@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AvoidanceFlagList } from "@/components/avoidance-flag";
 import { ComplexityBadge } from "@/components/complexity-badge";
+import { NutritionWidget } from "@/components/dashboard/widgets/nutrition-widget";
 import { IngredientAutocomplete } from "@/components/ingredient-autocomplete";
 import { MemberDot } from "@/components/member-dot";
 import { PageHeader } from "@/components/page-header";
@@ -245,13 +246,17 @@ export function RecipeDetailSection() {
         </Specimen>
         <Specimen
           label="Nutrition coverage"
-          source="components/nutrition-panel.tsx"
-          rule="Used on the planner, not here. A collapsible panel with one bar per food group the household tracks: the bar is accent, and the count (3/4) is always written beside it."
+          source="components/dashboard/widgets/nutrition-widget.tsx"
+          isNew
+          rule="A Home widget that people add if they want it, never above the week plan. One bar per food group with a goal, and the count is always written beside it."
           className="md:col-span-2"
         >
-          <p className="text-sm text-muted-foreground">
-            It loads goals and the week's plan from the server, so this page shows the rule and not the panel.
-          </p>
+          <NutritionWidget
+            groups={[
+              { group: "vegetable", planned: 3, goal: 5 },
+              { group: "protein", planned: 4, goal: 4 },
+            ]}
+          />
         </Specimen>
       </div>
     </Section>

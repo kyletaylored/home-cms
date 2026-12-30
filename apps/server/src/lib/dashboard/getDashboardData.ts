@@ -11,6 +11,7 @@ import { computeUpcomingBirthdays } from "@/lib/family/getUpcomingBirthdays";
 import type { MemberBalance, Poll, UnifiedCalendarItem } from "@home-cms/shared";
 import type { DashboardWidgetRow, DashboardCatalogEntry } from "@/components/dashboard/dashboard-grid";
 import { getPolls } from "@/lib/polls/service";
+import { getWeekNutrition, type FoodGroupProgress } from "@/lib/planner/nutrition";
 import { householdTimeZone, householdToday } from "@/lib/date-household";
 
 export interface DashboardData {
@@ -28,6 +29,8 @@ export interface DashboardData {
   birthdays: ReturnType<typeof computeUpcomingBirthdays>;
   /** The newest open poll, or else the latest result. Null if this viewer's Home can't show it. */
   poll: Poll | null;
+  /** Empty if this viewer's Home can't show it. */
+  nutrition: FoodGroupProgress[];
   viewer: { memberId: string | null; onlySelf: boolean };
   timeZone: string;
 }
@@ -138,6 +141,7 @@ export async function getDashboardData(
     lists,
     birthdays,
     poll,
+    nutrition: canArrange || widgets.some((w) => w.widgetDefinitionId === "nutrition") ? await getWeekNutrition() : [],
     viewer: viewerOfPolls,
     timeZone: await householdTimeZone(),
   };

@@ -57,7 +57,7 @@ import { useState } from 'react';
 - `<ComplexityBadge complexity={number} />` — quiet outline tag, `components/complexity-badge.tsx`
 - `<AvoidanceFlagList flags={AvoidanceFlag[]} />` — inline chip list, `components/avoidance-flag.tsx`
 - `<IngredientAutocomplete onSelect={fn} />` — debounced catalog search, `components/ingredient-autocomplete.tsx`
-- `<NutritionPanel weekStart={string} />` — collapsible food group coverage, `components/nutrition-panel.tsx`
+- `<NutritionWidget groups={FoodGroupProgress[]} />` — food group coverage on Home, `components/dashboard/widgets/nutrition-widget.tsx`
 - `<UserAvatar name={string} src={resolvedUrl} />` — takes an already-resolved `src`, `components/user-avatar.tsx`
 - Dashboard widgets live in `components/dashboard/`
 
