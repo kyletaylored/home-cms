@@ -8,9 +8,10 @@ import { getForecast } from "@/lib/weather/getForecast";
 import { getBalance } from "@/lib/chores/getBalance";
 import { getActiveListsWithItems } from "@/lib/lists/getListsWithItems";
 import { computeUpcomingBirthdays } from "@/lib/family/getUpcomingBirthdays";
-import type { MemberBalance, UnifiedCalendarItem } from "@home-cms/shared";
+import type { MemberBalance, Poll, UnifiedCalendarItem } from "@home-cms/shared";
 import type { DashboardWidgetRow, DashboardCatalogEntry } from "@/components/dashboard/dashboard-grid";
-import { householdToday } from "@/lib/date-household";
+import { getPolls } from "@/lib/polls/service";
+import { householdTimeZone, householdToday } from "@/lib/date-household";
 
 export interface DashboardData {
   widgets: DashboardWidgetRow[];
@@ -25,6 +26,10 @@ export interface DashboardData {
   balances: MemberBalance[];
   lists: Awaited<ReturnType<typeof getActiveListsWithItems>>;
   birthdays: ReturnType<typeof computeUpcomingBirthdays>;
+  /** The newest open poll, or else the latest result. Null if this viewer's Home can't show it. */
+  poll: Poll | null;
+  viewer: { memberId: string | null; onlySelf: boolean };
+  timeZone: string;
 }
 
 async function screenLayoutMember(memberId: string | null): Promise<{ id: string } | undefined> {
@@ -41,7 +46,7 @@ async function screenLayoutMember(memberId: string | null): Promise<{ id: string
 // A paired kitchen screen shows the widgets of the member who added it. If that member is gone, it shows the
 // household's oldest layout.
 export async function getDashboardData(
-  viewer: { userId: string; isChild?: boolean } | { screenOfMemberId: string | null },
+  viewer: { userId: string; isChild?: boolean; /** Kiosk mode with a login. */ sharedScreen?: boolean } | { screenOfMemberId: string | null },
 ): Promise<DashboardData> {
   // Everything here reaches the browser, so a child only gets their own balance.
   const ownBalanceOnly = "userId" in viewer && viewer.isChild;
@@ -111,6 +116,14 @@ export async function getDashboardData(
   const showsBirthdays = "userId" in viewer || widgets.some((w) => w.widgetDefinitionId === "birthdays");
   const birthdays = showsBirthdays ? computeUpcomingBirthdays(allMembers, today) : [];
 
+  const viewerOfPolls = {
+    // Nobody is signed in on a kitchen screen, although it shows the layout of whoever added it.
+    memberId: "userId" in viewer && !viewer.sharedScreen ? (member?.id ?? null) : null,
+    onlySelf: Boolean(ownBalanceOnly),
+  };
+  const showsPoll = canArrange || widgets.some((w) => w.widgetDefinitionId === "poll");
+  const [poll = null] = showsPoll ? await getPolls(viewerOfPolls.memberId, { limit: 1 }) : [];
+
   return {
     widgets,
     catalog,
@@ -124,5 +137,8 @@ export async function getDashboardData(
     balances,
     lists,
     birthdays,
+    poll,
+    viewer: viewerOfPolls,
+    timeZone: await householdTimeZone(),
   };
 }

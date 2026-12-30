@@ -19,6 +19,8 @@ const CHILD_CALLS = [
   "DELETE /api/chores/:id/completions/:completionId", // their own
   "GET /api/rewards",
   "POST /api/rewards/:id/redeem", // their own, with the parent PIN
+  "GET /api/polls",
+  "PUT /api/polls/:id/vote", // their own
   "GET /api/lists",
   "GET /api/lists/:id",
   "POST /api/lists/:id/items",

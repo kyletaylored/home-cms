@@ -29,7 +29,7 @@ test("a tablet is set up with a link, shows the everyday pages, and stops when i
     await expect(section.getByText(`${name} is set up`)).toBeVisible({ timeout: 15_000 });
 
     // Everyday pages open without asking the API for anything a screen may not have.
-    for (const path of ["/", "/dashboard", "/calendar", "/chores", "/rewards", "/recipes", "/lists"]) {
+    for (const path of ["/", "/dashboard", "/calendar", "/chores", "/rewards", "/polls", "/recipes", "/lists"]) {
       await tablet.goto(path);
       await tablet.waitForLoadState("networkidle");
       expect(new URL(tablet.url()).pathname).toBe(path === "/" ? "/dashboard" : path);

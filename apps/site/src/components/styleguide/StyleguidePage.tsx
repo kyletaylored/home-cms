@@ -32,6 +32,7 @@ import { RecipeCardSection, RecipeDetailSection, RecipeFormSection } from "./scr
 import { CalendarAndPlannerSection, SearchResultsSection, ShoppingListSection } from "./screens-planning-section";
 import {
   ChoresSection,
+  PollsSection,
   ConfirmationFlowsSection,
   FamilyManagementSection,
   NotificationsSection,
@@ -117,6 +118,7 @@ export default function StyleguidePage() {
             <ShoppingListSection />
             <CalendarAndPlannerSection />
             <ChoresSection />
+            <PollsSection />
             <RewardsSection />
             <FamilyManagementSection />
             <SettingsScreenSection />

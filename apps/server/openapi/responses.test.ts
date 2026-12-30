@@ -105,7 +105,7 @@ beforeAll(async () => {
 const READS: [string, (() => Call)?][] = [
   ["/auth/me"], ["/users"], ["/family-members"], ["/recipes"], ["/ingredient-groups"], ["/catalog"], ["/chores"],
   ["/chores/board"], ["/rewards"], ["/calendar-events"], ["/calendar/sync-status"], ["/calendar/view-preference"],
-  ["/tasks"], ["/health"], ["/household"], ["/lists"], ["/settings"], ["/settings/active-provider"],
+  ["/tasks"], ["/health"], ["/household"], ["/lists"], ["/polls"], ["/settings"], ["/settings/active-provider"],
   ["/settings/nav-orientation"], ["/settings/google-oauth"], ["/settings/smtp"], ["/dashboard/layout"],
   ["/dashboard/weather"], ["/notifications"], ["/jobs"], ["/backups"], ["/updates"], ["/devices"],
   ["/mcp-connections"], ["/assistant-actions"],
@@ -285,6 +285,16 @@ describe("answers match the spec", () => {
     await call("patch", "/rewards/{id}", { params: { id: reward.id }, body: { cost: 40 } });
     await call("delete", "/rewards/{id}", { params: { id: reward.id } });
     await call("post", "/starter-packs", { body: { packs: [{ id: STARTER_PACKS[0]!.id }] }, status: 201 });
+  });
+
+  it("polls", async () => {
+    const poll = await call("post", "/polls", { body: { question: "Dinner?", options: ["Pizza", "Pasta"], memberIds: [ids.kid] }, status: 201 });
+    const params = { id: poll.id };
+    const vote = { memberId: ids.kid, optionId: poll.options[0].id };
+    await call("put", "/polls/{id}/vote", { params, body: vote });
+    await call("post", "/polls/{id}/close", { params });
+    await call("put", "/polls/{id}/vote", { params, body: vote, status: 409 });
+    await call("delete", "/polls/{id}", { params });
   });
 
   it("the calendar, tasks and lists", async () => {

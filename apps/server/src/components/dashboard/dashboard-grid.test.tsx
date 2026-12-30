@@ -20,6 +20,9 @@ const baseProps = {
   balances: [],
   lists: [],
   birthdays: [],
+  poll: null,
+  viewer: { memberId: null, onlySelf: false },
+  timeZone: "UTC",
 };
 
 describe("DashboardGrid", () => {

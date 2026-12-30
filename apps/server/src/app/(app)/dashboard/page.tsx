@@ -16,7 +16,7 @@ export default async function DashboardPage() {
   const isKiosk = isDevice || isChild(actor.user) || (await cookies()).get("kiosk_mode")?.value === "1";
   const [data, onboarding] = await Promise.all([
     getDashboardData(
-      actor.kind === "user" ? { userId: actor.user.id, isChild: isChild(actor.user) } : { screenOfMemberId: actor.device.addedByMemberId },
+      actor.kind === "user" ? { userId: actor.user.id, isChild: isChild(actor.user), sharedScreen: isKiosk && !isChild(actor.user) } : { screenOfMemberId: actor.device.addedByMemberId },
     ),
     isAdmin && !isKiosk ? getOnboardingSteps() : null,
   ]);
