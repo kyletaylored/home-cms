@@ -17,6 +17,19 @@
     "typescript": "5.9.3"
   },
   "pnpm": {
+    "overrides": {
+      "@xmldom/xmldom@<0.8.15": "^0.8.15",
+      "node-forge@<1.5.0": "^1.5.0",
+      "postcss@<8.5.23": "^8.5.35",
+      "happy-dom": "^21.0.4",
+      "react-native-markdown-display>markdown-it": "^14.3.3",
+      "react-native-svg>css-select": "^7.0.0",
+      "svgo>css-select": "^7.0.0",
+      "css-what@<8": "^8.1.0",
+      "parse5@>=7.0.0 <8.1.1": "^8.1.1",
+      "babel-plugin-react-compiler>zod": "^4.6.7",
+      "@remix-run/server-runtime>turbo-stream": "^3.2.1"
+    },
     "neverBuiltDependencies": [
       "better-sqlite3"
     ],
