@@ -4,7 +4,8 @@ This file is the rulebook for how Home CMS looks and behaves, on the web app and
 live version, with every token and component rendered, is the **design system page** on the docs site (`/design/`, source in
 `apps/site/src/pages/design.astro` and `apps/site/src/components/styleguide/`). It renders the web
 app's real components, so it is not part of the app image. Preview it with `pnpm --filter site dev`.
-Read both before adding or changing a screen.
+Read both before adding or changing a screen. If you are adding a component, widget or feature, start with
+[Building something new](#building-something-new).
 
 - **Tokens:** [`packages/shared/src/design.ts`](packages/shared/src/design.ts). This is the single
   source for colours, member colours, radius, spacing, motion, type, focus ring, status roles, z-index,
@@ -24,33 +25,74 @@ Read both before adding or changing a screen.
 | **Product** | A shared household screen and phone app where one family plans meals, keeps its calendar and runs chores and rewards, on a server it owns |
 | **Character** | Warm, orderly, legible to a kid at arm's length |
 | **World** | The kitchen: the fridge door, a paper week planner, recipe cards, a wall calendar |
-| **Moments** | The week (planner and calendar) and recipe cards with real food photos. These are where colour and richness belong; everything around them stays quiet |
-| **Signature** | A family member's colour dot (`<MemberDot>`) next to anything they own or are assigned |
+| **Name** | "Fridge door": white cards and coloured notes on a darker door, with today impossible to miss |
+| **Moments** | The week, with today as a solid green column; the things people have to do, filled with their colour; recipe cards with real food photos |
+| **Signature** | Whatever someone owns or has to do is filled with their colour and carries their avatar or name |
 
-The chrome is quiet: warm neutrals, hairline borders and one accent. The family's own content carries
-the colour.
+**The frame is quiet, the content is not.** Page, cards and controls use warm neutrals and one accent, so that three
+things stand out, in this order: what day it is, what has to be done and by whom, and the one main action. A screen where
+nothing stands out is as wrong as one where everything does.
+
+## Building something new
+
+Work through this list for every new component, widget, page or feature. Each point links to the rule behind it.
+
+1. **Decide what the eye should land on first,** and write it down in one sentence: "Who does what today". Only that gets
+   the largest type or the strongest fill. Everything else on the screen steps back.
+2. **Put it on a card.** The page is `background`, content sits on `bg-card` without a border, and a row or chip inside the
+   card is either filled with its owner's colour or outlined. Never lay text for reading straight on the page except
+   headings ([Colour](#colour)).
+3. **Say who owns it.** Anything a person owns, does or attends uses `OwnedRow`, or `memberFill(color)` for another shape,
+   and shows that person's avatar or name. Things nobody owns are plain and outlined ([Who owns it](#who-owns-it)).
+4. **Give the title the most weight.** A card's title is larger and darker than anything listed in it except a date or
+   a key figure. Never make a title small, grey or lighter than its contents ([Type](#type)).
+5. **One filled button.** The page's main action is the only `variant="default"` button at the top of a daily screen, with
+   `size="lg"`, in `PageHeader`. Other actions are outlined, and rare ones go in a "…" menu.
+6. **Anything you can press looks pressable** without a pointer over it: a filled or outlined shape, an empty checkbox, or
+   an underlined link. It also answers to the pointer, a press and the keyboard ([States](#states)). Text alone is not a button.
+7. **Mark today with `DayCard` or `DayHeader`,** and always with the word "Today". Mark something late with `OverdueTag`.
+8. **Never by colour alone.** Every fill, tag and state also has a word, an avatar or an icon.
+9. **Reuse before you draw.** Look in the [Components](#components) table first. If two screens need the new shape, make it
+   a component, add it to that table and give it a specimen on the design page.
+10. **Check it** at 1280, 768 and 375px, in light and dark, in kiosk mode, and with one cool theme from Settings >
+    Appearance. Then squint at the screenshot: the thing from point 1 should still be the first thing you see.
+
+| You are adding | Start from |
+| --- | --- |
+| A row someone ticks off | `OwnedRow` with `<Checkbox size="lg">` in `trailing` |
+| A row that is only read, such as in a widget | `OwnedRow compact` |
+| A big tappable card for children or the kitchen screen | `ChoreCard` |
+| Something laid out by day | `DayCard`, `DayHeader`, `DayAddButton`, `weekColumns` |
+| A Home widget | `Card` with a `CardTitle`, rows from this table, and one `WidgetLink` at the end |
+| A page | `PageBody`, then `PageHeader` with its action, then cards |
+| A coloured shape of your own | `memberFill(color)` for a person, `primary-light` for a selection. Nothing else is coloured |
+| The same on the phone app | `memberTint(color, colors.card, mode)` and the same token classes |
 
 ## Colour
 
-- **One accent per theme (`primary`).** It is the leaf green unless the household picks another. Use it for the primary action, the current selection
-  and "today". It should cover a few percent of a screen, not more.
-- **Member colour is the only other colour that means anything.** It means "who". Show it as an 8px
-  `<MemberDot>`, or as an avatar background with white initials.
-  - Things nobody owns (meals, unassigned items) get `NEUTRAL_ITEM_COLOR`.
-  - Never colour by category. "Meal" versus "Event" versus "Task" is muted text, not a tinted card.
+- **One accent per theme (`primary`).** It is the leaf green unless the household picks another. It has two strengths:
+  - `primary` for the main button, the current selection, checked boxes and progress.
+  - `primary-strong`, with `primary-strong-foreground` on it, for the two large solid areas: the navigation rail (the top
+    bar on a phone) and today's column. Don't add a third.
+- **Member colour is the only other colour that means anything.** It means "who".
+  - Never colour by category. "Meal" versus "Event" versus "Task" is a word, not a colour.
 - **Three text roles:**
   - `foreground` for primary text
   - `muted-foreground` for secondary text, meta and captions
   - `primary-text` for accent text
-- **Surfaces** are `background` (page), `card` (raised), `secondary` (inputs, active rows, quiet
-  fills).
-- **Borders** are hairlines (`border`, about 10% of the text colour). Depth comes from surface steps
-  and hairlines; only floating layers get a shadow (see Status, layers and focus).
-- **`destructive`** is for errors, deletes and "avoid" warnings only. Use it as text with a hairline,
-  never as a pink fill.
+- **Surfaces** step from dark to light, so a card can be seen without a border:
+  - `background` for the page, and for a neutral panel or thumbnail inside a card
+  - `card` for everything that holds content, and for fields and outlined buttons
+  - `secondary` for hover, table headers, tracks and icon tiles. Use it whole: `bg-secondary/40` can't be seen
+- **Borders:** cards have none. `border` is a hairline between rows, or around something plain nobody owns. `input` is a
+  solid line at 3:1 around every control: fields, outlined buttons, empty checkboxes, poll choices.
+- **`destructive`** is for errors, deletes, "avoid" warnings and what is late. Use it as text with a hairline. `OverdueTag` is the
+  one solid fill, because someone has to act on it. Never use a pink fill.
 - **Contrast:**
-  - Text reaches 4.5:1 on its surface in both themes. The token test checks this.
+  - Text reaches 4.5:1 on its surface in both themes, for every accent and every member's fill. The token tests check this.
+  - The edge of a control reaches 3:1.
   - Every `MEMBER_COLORS` entry carries white initials at 4.5:1. Any new swatch must too.
+- **Never lower the contrast to make something calmer.** Make it smaller or give it less space.
 - **Themes** (`packages/shared/src/theme.ts`): an admin picks the household's look in Settings > Appearance.
   - A theme is a background tone, an accent, corner sizes, and light, dark or each device's own setting. Every colour
     comes from those, and the accent gets darker or lighter until text reaches 4.5:1. Never store or accept CSS for a theme.
@@ -63,6 +105,16 @@ the colour.
 - **Dark mode** of the default theme uses the same warm ramp, not blue-grey. Every specimen on the design system page flips
   with its Light/Dark toggle.
 
+### Who owns it
+
+- **Fill it.** `memberFill(color)` mixes the member's colour into `card` (`MEMBER_TINT`: 24% in light, 42% in dark). `OwnedRow`,
+  `ChoreCard` and the calendar do this already.
+- **Name it.** The fill always comes with the person's avatar or name. On its own it is decoration.
+- **Text on a fill is `foreground`,** also the small print. `muted-foreground` and accent text are not checked on it.
+- **Nobody owns it** (a meal, a chore anyone can do): `memberFill(null)`, a plain card with a hairline. The word says what it is.
+- **Done** takes the fill away and strikes the title through, so what is left to do stands out.
+- **`<MemberDot>`** is for places too small for a fill: a legend, a filter chip, a month cell in a widget.
+
 ## Type
 
 - **Family:** DM Sans, the existing brand face.
@@ -70,15 +122,18 @@ the colour.
 
   | Use | Size / line height | Tailwind |
   | --- | --- | --- |
-  | Meta, counts | 12/16 | `text-xs` |
+  | Meta, counts | 13/18 | `text-xs` |
   | Secondary text | 14/20 | `text-sm` |
   | Body | 15/22 | `text-[15px]`, or `text-sm` in dense UI |
-  | Card title | 16/22 | `text-base font-medium` |
-  | Page title | 24/30 | `text-2xl font-semibold tracking-tight` (use `<PageHeader>`) |
-  | Key figure | 30/32 | `text-3xl font-medium tabular-nums` |
+  | Row title | 16 to 17/24 | `text-base font-semibold` (`OwnedRow`) |
+  | Card and section title | 20/28 | `text-xl font-bold` (`CardTitle`, `h2`) |
+  | Page title | 32/40, 28/36 on a phone | `<PageHeader>` |
+  | Date of a day | 32/38 | `<DayHeader>` |
+  | Key figure | 30/36 or 36/40 | `text-3xl font-bold tabular-nums` |
 
-- **Weights:** 400 and 500. Use 600 only for page titles. Build hierarchy from size and colour, not
-  weight.
+- **Weights:** 400 for text, 500 for labels, 600 for the names of things and buttons, 700 for titles, dates and figures.
+  Nothing heavier. Size, weight and colour go the same way: a larger thing is never paler than a smaller one beside it.
+- **Titles never fade.** `muted-foreground` is for what explains a title, not for the title.
 - **Case:** sentence case everywhere: "Chores due today", not "Chores Due Today". Never use
   uppercase labels with wide tracking.
 - **Numbers:** always `tabular-nums`, in one format per screen.
@@ -115,7 +170,7 @@ the colour.
   never with their own colours.
 - **No emoji as UI decoration:** not in labels, headings, toasts or empty states.
 - **User-chosen emoji are data:** the icons a family picks for chores, rewards, lists and members.
-  Render them plainly at text size inside a neutral `bg-secondary` box, never on a coloured tile.
+  Render them plainly at text size inside a neutral `bg-secondary` box (`bg-card` on a filled card), never on a coloured tile.
 
 ### Logo
 
@@ -165,14 +220,21 @@ patterns:
 
 | Component | Path | Use it for |
 | --- | --- | --- |
-| `PageHeader` | `components/page-header.tsx` | The top of every page: title, optional description, at most one primary and one secondary action |
+| `PageHeader` | `components/page-header.tsx` | The top of every page: title, optional description, at most one primary and one secondary action, both `size="lg"` |
+| `OwnedRow` | `components/owned-row.tsx` | One thing someone has to do or go to: avatar, title, meta and one control, filled with their colour |
+| `memberFill` | `components/member-fill.ts` | The same fill for another shape. Spread its `className` and `style` |
+| `PRESSABLE` | `components/owned-row.tsx` | Hover, press and focus classes for a filled row or card that is a button |
+| `DayCard`, `DayHeader`, `DayAddButton` | `components/day.tsx` | One day of a week. Today is the solid card with the word "Today" |
+| `ScrollToToday` | `components/scroll-to-today.tsx` | Opens a stacked week at today on a phone |
+| `OverdueTag` | `components/overdue-tag.tsx` | "Overdue", in words, an icon and a solid fill |
+| `WidgetLink` | `components/dashboard/widget-link.tsx` | The one link at the end of a Home widget |
 | `PageBody` | `components/page-body.tsx` | The width of every app page: `wide`, `reading` or `form` |
 | `Breadcrumbs` | `components/breadcrumbs.tsx` | The way back from any page below a main section. Pass `parent` to `PageHeader`; use it directly only above a hero image |
 | `StarterPackPicker` | `components/starter-pack-picker.tsx` | Ready-made content (`STARTER_PACKS` in `@home-cms/shared`). Offer whole packs first and single items second; never a wall of pills |
-| `MemberDot` | `components/member-dot.tsx` | "Who" on any item. Pass `null` for unowned items to get the neutral dot |
+| `MemberDot` | `components/member-dot.tsx` | "Who" where a fill doesn't fit. Pass `null` for unowned items to get the neutral dot |
 | `EmptyState` | `components/empty-state.tsx` | Any section with nothing in it: first use, filtered, all done, unavailable, no permission |
 | `UserAvatar` | `components/user-avatar.tsx` | Login users' photos, Gravatar or initials |
-| `Card` | `components/ui/card.tsx` | Raised groups of content. Hairline border, no rim, no hover lift |
+| `Card` | `components/ui/card.tsx` | Every group of content. No border, no shadow, no hover lift: the darker page shows its edge |
 | `Badge` | `components/ui/badge.tsx` | Quiet tags. Use `outline` or `secondary`; `destructive` is text with a hairline |
 | `itemColor`, `itemMeta` | `lib/calendar/item-meta.ts` | How a calendar item is coloured and described, everywhere it appears |
 
@@ -181,7 +243,8 @@ The full index, with live examples, is the Component index section of the design
 ### Navigation
 
 - **Desktop and landscape:** a left rail grouped by what a family does: Home / Calendar, Planner /
-  Recipes, Shopping, Lists / Chores, Rewards, Family. Settings sits at the bottom of the rail.
+  Recipes, Shopping, Lists / Chores, Rewards, Family. Settings sits at the bottom of the rail. The rail is
+  `primary-strong` with light labels, and the current page is the inverse: a light tile with accent text.
 - **Phone:** four daily tabs (Home, Calendar, Planner, Chores) plus "More". Kiosk mode shows its
   trimmed set as tabs.
 
@@ -201,8 +264,8 @@ token test fails if a primitive's focus ring, the overlay z-indexes or the break
 
 Every status has an icon and words, so none depends on colour.
 
-**Elevation:** only floating layers get a shadow. Page, cards, inputs, badges and tables are a hairline
-border with no shadow. Popovers, menus, select lists and tooltips get `shadow-sm`. Dialogs, sheets and
+**Elevation:** only floating layers get a shadow. On the page, depth comes from the step between `background` and `card`, not from
+borders or shadows. Popovers, menus, select lists and tooltips get `shadow-sm`. Dialogs, sheets and
 toasts get `shadow-lg`.
 
 **Z-index** (use a step, never a new number):
@@ -233,12 +296,12 @@ system page (hover, focus and active are simulated there with the same classes t
 | State | How it looks |
 | --- | --- |
 | Default | The resting style |
-| Hover | A colour step on buttons and interactive cards. Inputs, checkboxes, switches, tabs and sliders have no separate hover style |
+| Hover | A colour step on buttons and rows. A filled row gets a 2px inner edge (`PRESSABLE`), because its colour is taken. Inputs, checkboxes, switches, tabs and sliders have no separate hover style |
 | Focus-visible | The focus ring above |
-| Active | Buttons take the hover colour and press down to a 0.97 scale. Other controls have no separate press style |
+| Active | Buttons take the hover colour and press down to a 0.97 scale, rows to 0.99 (`PRESSABLE`). A finger never hovers, so this is all it sees: give everything pressable an `active:` style |
 | Disabled | 50% opacity, no pointer events, skipped by the keyboard. Explain why in nearby text |
 | Loading | `<Button loading>`: a centred spinner at the same width, `aria-busy` and `aria-disabled`; clicks are ignored but focus stays, and the label keeps the accessible name |
-| Selected | The primary fill (checkbox, switch) or the `background` pill (tab). Indeterminate checkboxes show a minus |
+| Selected | The primary fill (checkbox, switch) or the `card` pill with semibold text (tab). Indeterminate checkboxes show a minus |
 | Invalid | `aria-invalid` gives a destructive border (inputs, select, switch). Pair it with an inline message |
 | Read-only | Looks like a normal field, takes focus and is submitted. Only text inputs have it |
 
@@ -293,8 +356,8 @@ the chosen swatch or icon. A disabled slider is dimmed as a whole.
 - **List items:** `ListItem` is one row: a leading `MemberDot`, avatar or icon, a title, secondary text and
   trailing meta. Static rows are a `div`; interactive rows are a link or button with the hover step and
   focus ring, and never nest another control. Kiosk and Kids Mode rows are 56px.
-- **Tables:** `Table` compares columns of the same kind of thing. Hairline card border, no shadow, a muted
-  `text-xs` header. Numbers use `numeric` (right-aligned, `tabular-nums`) in head and cells. An empty table
+- **Tables:** `Table` compares columns of the same kind of thing. A `card` with no shadow and a
+  `secondary` header row. Numbers use `numeric` (right-aligned, `tabular-nums`) in head and cells. An empty table
   keeps its header and shows one `TableEmpty` row with the next step. On a phone it scrolls sideways inside
   its own card, never the page; two columns or fewer should be list items instead.
 - **Pagination:** `Pagination` matches the API envelope (1-based `page`, `limit`, `total`; pages are
@@ -325,7 +388,7 @@ something the user must see or act on, a badge labels an item.
   - `unavailable`: a feature is off or loading failed. Say which and offer "Try again"; a polite `role="status"` (a static alert present on load is not announced).
   - `no-permission`: say who can ("Ask a parent to add rewards"). Don't show a disabled button instead.
 
-  Without a `variant` it is the plain dashed box. No illustrations, no exclamation marks.
+  Without a `variant` it is a plain panel. No dashed boxes, no illustrations, no exclamation marks.
 
 ## Overlays
 
@@ -361,7 +424,7 @@ screen.
   a bottom bar on a phone. The layout picks by screen orientation unless someone forces one in Settings.
 - The rail groups links by what a family does and keeps Settings last. Admin-only links are hidden for
   everyone else, not disabled.
-- The current page has a light accent fill, accent text and `aria-current="page"`. A child page keeps
+- The current page is a light tile with accent text and `aria-current="page"`. A child page keeps
   its parent lit. The label always stays beside the icon.
 - The phone bar holds four daily tabs and More: five targets at least 56px tall, which is what fits at
   375px. Everything else goes in More, and More shows as current when the current page is inside it.
@@ -405,26 +468,41 @@ screen.
 
 ### Calendar and planner
 
-- Colour means a person. Each item has a member dot, and its meta line carries their name.
-- Today has an accent outline and a filled date. Screen readers hear "today" too.
+- Colour means a person. Each item is filled with its owner's colour, and its meta line carries their name. Meals are plain.
+- Today is a solid accent column with the word "Today", 1.7 times as wide as the others when all seven are side by side.
+  Its dates and labels are light, and what is planned sits on it in cards. Past dates are muted.
+- The weekday is small, the date large. A day that starts with its number can be found from across the kitchen.
+- A planned meal shows its photo when the recipe has one. Today's photo and name are larger.
 - Done tasks and chores are struck through. Only events open on tap.
-- An empty day says "No events" and keeps its add button.
+- An empty day says "No events" or "Nothing planned". Every day ends with an outlined button that says what it adds.
+- The main action is filled ("Add event", "Fill my week"). Export, publish and digitize are in the "…" menu.
 - On a phone the seven planner columns stack into one list, one card per day. A tablet shows four per row, so meal
-  names stay readable.
+  names stay readable. On a phone the page opens at today.
 - Dragging a meal to another day is a mouse shortcut. The button beside each meal moves or removes it by tap.
 - In month view, a tap anywhere in a day opens that day. With a mouse, an event chip opens the event.
 
 ### Chores
 
-- Children see today's chores as 96px cards, grouped by person. Parents manage the list on its own page.
-- One tap marks a chore done. A done chore is struck through with a check and can't be tapped again.
+- Children see today's chores as 96px cards, grouped by person and filled with that person's colour. Parents manage the list
+  on its own page.
+- A 40px empty box on the right says the card can be ticked. One tap marks it done: the fill goes, the name is struck
+  through, the box fills, and it can't be tapped again.
 - Every group names its person: avatar, name and count. Chores nobody owns go under Anyone.
 - Nothing due uses an empty state. Loading uses skeletons of the same height.
 - Spending points or cash asks a parent for the PIN. PIN keys are 56px tall.
 
+### Tasks and Home widgets
+
+- A task is an `OwnedRow`: the owner's avatar, a title of 16px or more, when it is due and whose it is, and a 32px tick box on the
+  right. Late tasks come first and carry `OverdueTag`.
+- A widget has one bold title and shows what it is about as filled rows, a figure of 30px or more, or a photo. A widget that is
+  a list of grey text lines isn't finished.
+- The time and the temperature are key figures. The clock has no visible title: the time says what it is.
+- Home's header carries the full date.
+
 ### Rewards
 
-- A balance card shows the name, Kid or Parent, points and cash. A kid also gets a progress bar toward
+- A balance card is filled with the member's colour, with the points as a key figure. It shows the name, Kid or Parent, points and cash. A kid also gets a progress bar toward
   the next reward, with the numbers in words.
 - Retiring a reward hides it and can be undone, so it doesn't ask. Delete asks first.
 - Dashboard balances and the leaderboard show initials and a name, never colour alone.
@@ -508,10 +586,10 @@ There is no notification centre. Pick by how long the message matters:
   0.01ms and turns transitions off. A loading spinner holds still, so busy state is also `aria-busy`.
 - **Errors:** inline text with an icon, `role="alert"`, and `aria-invalid` on the field. A toast is never the
   only place an error shows.
-- **Non-colour status:** a person is a dot plus their name; a warning is an icon plus words.
+- **Non-colour status:** a person is a fill, avatar or dot plus their name or initials; a warning is an icon plus words.
 - **Contrast:** text reaches 4.5:1 (AA) in both themes. The token test checks it.
 - **Touch:** 44px targets when the main pointer is a finger, 56px in kiosk mode and Kids Mode. With a mouse,
-  controls keep their compact size (`Button` is 36px).
+  controls keep their compact size (`Button` is 40px).
   - The primitives do this themselves with the `--touch-target` variable from `globals.css`. A hand-built control
     adds `min-h-(--touch-target)`, plus `min-w-(--touch-target)` if it is an icon. Don't write 44 or 56 yourself.
   - A control that should stay small (checkbox, switch, remove badge) gets a bigger invisible hit area from an
@@ -529,7 +607,7 @@ app does now:
 | --- | --- |
 | Card grids | Recipes: 1 column, 2 from `sm`, 3 from `lg`. Planner: 1 column, 4 from `md`, 7 from `xl`. Calendar week: 1, 2 from `sm`, 4 from `lg`, 7 from `xl` |
 | Buttons | Rows wrap. A form's main action is `w-full sm:w-auto` |
-| Form controls | 36px high with 14px text for a mouse. 44px with 16px text on touch screens (iOS Safari zooms into smaller text), 56px in kiosk mode. The pointer decides, not the width |
+| Form controls | 40px high with 14px text for a mouse. 44px with 16px text on touch screens (iOS Safari zooms into smaller text), 56px in kiosk mode. The pointer decides, not the width |
 | Calendar and planner | Week and planner stack to one column on phones. Month keeps seven columns and scrolls sideways inside its card. Agenda is a view the user picks |
 | Navigation | Left rail from `md`. Below it, a header and a bottom bar of four tabs plus "More", which opens a sheet |
 | Overflow | Wide content scrolls inside its own card; the page never scrolls sideways |
@@ -545,15 +623,20 @@ replacement instead.
 | Don't | Do |
 | --- | --- |
 | `uppercase tracking-wide` labels (MON, DINNER) | Sentence case, `text-xs text-muted-foreground` |
-| Coloured edge bars (`border-l-4`, `border-t-4`) | A hairline card, and `<MemberDot>` for a person |
+| Coloured edge bars (`border-l-4`, `border-t-4`) | A whole fill: `memberFill` for a person, `DayCard` for today |
 | Tailwind palette colours (`bg-indigo-500`, `text-amber-800`) | Theme tokens: `primary`, `muted-foreground`, `secondary`, `destructive` |
-| `font-bold`, `font-extrabold`, `font-black` | `font-medium`; `font-semibold` for page titles |
+| `font-extrabold`, `font-black` | `font-bold`, for titles, dates and figures only |
 | `transition-all` | `transition-colors`, `transition-[transform,opacity]` |
 | Gradients on surfaces, `animate-ping`/`bounce`, `hover:scale-*` | Solid surfaces and a colour step on hover |
 | `#6366f1` or any hardcoded member fallback | `DEFAULT_MEMBER_COLOR` |
 
 These also aren't linted, so watch for them in review:
 
+- a card whose border is the only thing that shows its edge
+- a list of plain text lines where each line is something to do
+- a title that is smaller or paler than what is under it
+- `/40`-style fades of `secondary`, and dashed boxes (only `ImageUpload`'s drop area has one)
+- a second filled button in a page header
 - emoji decoration
 - pills for counts (use plain `tabular-nums` text)
 - ISO dates
