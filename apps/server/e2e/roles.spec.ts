@@ -111,7 +111,8 @@ test.describe("household_member cannot reach admin pages", () => {
     });
   });
 
-  test("the calendar hides Export .ics and the export API returns 403 for a household_member @obscura", async ({
+  // Not tagged @obscura: Obscura does not hydrate the page, so the menu never opens there.
+  test("the calendar hides Export .ics and the export API returns 403 for a household_member", async ({
     page,
     context,
     request,
