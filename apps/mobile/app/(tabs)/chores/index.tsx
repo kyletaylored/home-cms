@@ -2,7 +2,9 @@ import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { ScrollView, View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { DEFAULT_MEMBER_COLOR, THEME, type ChoreBoardItem, type FamilyMember } from "@home-cms/shared";
+import { DEFAULT_MEMBER_COLOR, type ChoreBoardItem, type FamilyMember } from "@home-cms/shared";
+import { MemberDot } from "@/components/member-dot";
+import { useTheme } from "@/components/theme-provider";
 import { apiClient } from "@/lib/api/client";
 import type { ApiData } from "@/lib/api/contract";
 import { useMoney } from "@/lib/money";
@@ -36,6 +38,7 @@ function ChoreCard({
   money: (cents: number) => string;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
   const turnText = rotationLabel(item, members);
   return (
     <Pressable
@@ -53,11 +56,11 @@ function ChoreCard({
         }`}
       >
         {item.done ? (
-          <Ionicons name="checkmark" size={20} color={THEME.light.primaryText} />
+          <Ionicons name="checkmark" size={20} color={colors.primaryText} />
         ) : item.chore.icon ? (
           <Text style={{ fontSize: 22 }}>{item.chore.icon}</Text>
         ) : (
-          <Ionicons name="checkbox-outline" size={20} color={THEME.light.mutedForeground} />
+          <Ionicons name="checkbox-outline" size={20} color={colors.mutedForeground} />
         )}
       </View>
       <View className="flex-1">
@@ -123,7 +126,7 @@ export default function ChoresScreen() {
           return (
             <View key={member.id} className="gap-2">
               <View className="flex-row items-center gap-2">
-                <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }} />
+                <MemberDot color={member.avatarColor} />
                 <Text className="text-sm font-medium text-muted-foreground">{member.name}</Text>
               </View>
               <View className="gap-2">
@@ -165,7 +168,7 @@ export default function ChoresScreen() {
       </View>
 
       {pending && (
-        <View className="absolute inset-0 items-center justify-center bg-foreground/40 p-6">
+        <View className="absolute inset-0 items-center justify-center bg-scrim p-6">
           <View className="w-full max-w-sm gap-3 rounded-lg border border-border bg-card p-6">
             <Text className="text-center text-lg font-semibold text-foreground">Who did &quot;{pending.chore.name}&quot;?</Text>
             <View className="flex-row flex-wrap justify-center gap-2">

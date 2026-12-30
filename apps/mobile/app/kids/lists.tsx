@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { THEME } from "@home-cms/shared";
+import { useTheme } from "@/components/theme-provider";
 import { ErrorMessage } from "@/components/error-message";
 import { KidsTabs } from "@/components/kids-tabs";
 import { apiClient } from "@/lib/api/client";
@@ -13,6 +13,7 @@ type Item = NonNullable<List["items"]>[number];
 
 /** Things to ask for. What a child adds goes straight on the list, in their name. */
 export default function KidsListsScreen() {
+  const { colors } = useTheme();
   const memberId = useChildLogin((s) => s.member?.id);
   const [lists, setLists] = useState<List[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -87,7 +88,7 @@ export default function KidsListsScreen() {
           <TextInput
             className="flex-1 rounded-md border border-input bg-card px-3 text-foreground"
             style={{ minHeight: 56 }}
-            placeholderTextColor={THEME.light.mutedForeground}
+            placeholderTextColor={colors.mutedForeground}
             placeholder={`Add to ${list.name}`}
             value={label}
             onChangeText={setLabel}
@@ -126,7 +127,7 @@ export default function KidsListsScreen() {
               <Ionicons
                 name={item.checked ? "checkbox" : "square-outline"}
                 size={24}
-                color={item.checked ? THEME.light.primary : THEME.light.mutedForeground}
+                color={item.checked ? colors.primary : colors.mutedForeground}
               />
               <Text
                 className={`flex-1 text-lg ${item.checked ? "text-muted-foreground line-through" : "text-foreground"}`}
@@ -148,7 +149,7 @@ export default function KidsListsScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Remove ${item.label}`}
               >
-                <Ionicons name="close" size={24} color={THEME.light.mutedForeground} />
+                <Ionicons name="close" size={24} color={colors.mutedForeground} />
               </Pressable>
             )}
           </View>

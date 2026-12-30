@@ -1,4 +1,5 @@
-import { MEMBER_COLORS, NEUTRAL_ITEM_COLOR, RADIUS, THEME } from "@home-cms/shared";
+import { DEFAULT_THEME, MEMBER_COLORS, NEUTRAL_ITEM_COLOR } from "@home-cms/shared";
+import { themeVariables } from "../theme-provider";
 
 interface DirEntry {
   name: string;
@@ -52,45 +53,21 @@ const PALETTE_CLASS_RE =
 const NEUTRAL_PALETTE_RE = /\b(?:bg|text|border)-neutral-\d{2,3}\b/;
 const LITERAL_SURFACE_RE = /\b(?:bg-white|bg-black|text-black)\b/;
 const HEX_COLOR_RE = /#[0-9a-fA-F]{3,8}\b/;
+// A theme colour is a variable, and NativeWind drops a class that asks for an opacity of one.
+const THEME_OPACITY_RE = /\b(?:bg|text|border)-(?:background|foreground|card|popover|input|primary|secondary|muted|destructive|border|scrim)(?:-[a-z]+)?\/\d/;
+const FIXED_THEME_RE = /\bTHEME\.(?:light|dark)\b/;
 const SLOP_CLASS_RE = /\b(?:font-bold|font-extrabold|font-black|rounded-xl|rounded-2xl|rounded-t-xl|rounded-t-2xl|border-[lrtb]-4|transition-all)\b/;
 
 describe("mobile design tokens", () => {
-  it("tailwind.config.js mirrors THEME.light, MEMBER_COLORS, NEUTRAL_ITEM_COLOR, and RADIUS", () => {
-    const config = require(path.join(MOBILE_ROOT, "tailwind.config.js"));
-    const colors = config.theme.extend.colors;
-    const t = THEME.light;
+  it("tailwind.config.js only uses variables that the theme sets, and the shared member colours", () => {
+    const { colors, borderRadius } = require(path.join(MOBILE_ROOT, "tailwind.config.js")).theme.extend;
+    const { member, neutral, ...themed } = colors;
+    expect(neutral.item).toBe(NEUTRAL_ITEM_COLOR);
+    expect(member).toEqual(Object.fromEntries(MEMBER_COLORS.map((color, index) => [String(index + 1), color])));
 
-    expect(colors.background).toBe(t.background);
-    expect(colors.foreground).toBe(t.foreground);
-    expect(colors.card).toBe(t.card);
-    expect(colors.popover).toBe(t.popover);
-    expect(colors.input).toBe(t.input);
-    expect(colors.primary).toEqual({
-      DEFAULT: t.primary,
-      foreground: t.primaryForeground,
-      light: t.primaryLight,
-      text: t.primaryText,
-    });
-    expect(colors.secondary).toBe(t.secondary);
-    expect(colors.muted).toEqual({
-      DEFAULT: t.secondary,
-      foreground: t.mutedForeground,
-    });
-    expect(colors.destructive).toEqual({
-      DEFAULT: t.destructive,
-      foreground: t.destructiveForeground,
-    });
-    expect(colors.border).toBe(t.border);
-    expect(colors.neutral.item).toBe(NEUTRAL_ITEM_COLOR);
-    expect(colors.member).toEqual(
-      Object.fromEntries(MEMBER_COLORS.map((color, index) => [String(index + 1), color])),
-    );
-
-    expect(config.theme.extend.borderRadius).toEqual({
-      sm: `${RADIUS.tag}px`,
-      md: `${RADIUS.control}px`,
-      lg: `${RADIUS.card}px`,
-    });
+    const values = [themed, borderRadius].flatMap((group) => Object.values(group).flatMap((v) => (typeof v === "string" ? v : Object.values(v as object))));
+    const variables = themeVariables(DEFAULT_THEME, "light");
+    expect(values.filter((value) => !(/^var\((--[\w-]+)\)$/.exec(value)?.[1]! in variables))).toEqual([]);
   });
 
   it("screens and components use theme tokens instead of Tailwind palette colours or hardcoded hex values", () => {
@@ -113,6 +90,12 @@ describe("mobile design tokens", () => {
         }
         if (HEX_COLOR_RE.test(line)) {
           violations.push(`${relative}:${lineNo} uses hardcoded hex colour: ${line.trim()}`);
+        }
+        if (THEME_OPACITY_RE.test(line)) {
+          violations.push(`${relative}:${lineNo} uses an opacity on a theme colour: ${line.trim()}`);
+        }
+        if (FIXED_THEME_RE.test(line)) {
+          violations.push(`${relative}:${lineNo} uses a fixed theme colour instead of useTheme(): ${line.trim()}`);
         }
         if (SLOP_CLASS_RE.test(line)) {
           violations.push(`${relative}:${lineNo} uses disallowed weight/radius/bar/transition class: ${line.trim()}`);

@@ -1,7 +1,9 @@
 import { useRef, useState } from "react";
-import { ScrollView, View, Text, TextInput, Pressable, Switch } from "react-native";
-import { CUISINES, THEME } from "@home-cms/shared";
+import { ScrollView, View, Text, TextInput, Pressable } from "react-native";
+import { CUISINES } from "@home-cms/shared";
 import type { CatalogItem } from "@home-cms/shared";
+import { Switch } from "@/components/switch";
+import { useTheme } from "@/components/theme-provider";
 import { ErrorMessage } from "@/components/error-message";
 import { apiClient, ApiOfflineError } from "@/lib/api/client";
 import { OFFLINE_MESSAGE, useSaveRecipe } from "@/lib/hooks/use-save-recipe";
@@ -13,6 +15,7 @@ interface IngredientRow {
 }
 
 export default function NewRecipeScreen() {
+  const { colors } = useTheme();
   const { save, saving, error } = useSaveRecipe();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -77,14 +80,14 @@ export default function NewRecipeScreen() {
       <View className="gap-4 p-4">
         <TextInput
           className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
-          placeholderTextColor={THEME.light.mutedForeground}
+          placeholderTextColor={colors.mutedForeground}
           placeholder="Recipe name"
           value={name}
           onChangeText={setName}
         />
         <TextInput
           className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
-          placeholderTextColor={THEME.light.mutedForeground}
+          placeholderTextColor={colors.mutedForeground}
           placeholder="Description"
           value={description}
           onChangeText={setDescription}
@@ -95,8 +98,6 @@ export default function NewRecipeScreen() {
           <Switch
             value={kidFriendly}
             onValueChange={setKidFriendly}
-            trackColor={{ false: THEME.light.secondary, true: THEME.light.primary }}
-            thumbColor={THEME.light.card}
           />
           <Text className="text-foreground">Kid-friendly</Text>
         </View>
@@ -124,7 +125,7 @@ export default function NewRecipeScreen() {
           <Text className="font-medium text-foreground">Ingredients</Text>
           <TextInput
             className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
-            placeholderTextColor={THEME.light.mutedForeground}
+            placeholderTextColor={colors.mutedForeground}
             placeholder="Search ingredients"
             value={ingredientSearch}
             onChangeText={searchIngredients}
@@ -144,7 +145,7 @@ export default function NewRecipeScreen() {
               <Text className="flex-1 text-foreground">{row.name}</Text>
               <TextInput
                 className="w-32 rounded-md border border-input bg-card px-3 py-2 text-foreground"
-                placeholderTextColor={THEME.light.mutedForeground}
+                placeholderTextColor={colors.mutedForeground}
                 placeholder="Quantity"
                 value={row.quantity}
                 onChangeText={(value) =>
@@ -157,7 +158,7 @@ export default function NewRecipeScreen() {
 
         <TextInput
           className="min-h-[120px] rounded-md border border-input bg-card px-3 py-2 text-foreground"
-          placeholderTextColor={THEME.light.mutedForeground}
+          placeholderTextColor={colors.mutedForeground}
           placeholder="Instructions (markdown)"
           value={instructions}
           onChangeText={setInstructions}

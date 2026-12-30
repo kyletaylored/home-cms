@@ -174,6 +174,16 @@ export function themeColors({ surface, accent }: Pick<ThemeSettings, "surface" |
   return { ...base, primary, primaryForeground, primaryLight, primaryText };
 }
 
+/** Member colours are made for white text on top, so as a small dot they are too dim on a dark page. */
+export const MEMBER_DOT_BRIGHTNESS: Record<ThemeMode, number> = { light: 1, dark: 1.6 };
+
+/** A member's #rrggbb colour for their dot, for the phone app. The web does the same with a CSS filter. */
+export function memberDotColor(color: string, mode: ThemeMode): string {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) return color;
+  const brighter = channels(color).map((c) => Math.round(Math.min(1, c * MEMBER_DOT_BRIGHTNESS[mode]) * 255));
+  return `#${brighter.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
 /** The theme from its stored JSON. Anything missing or unreadable gives the default, so a page always has colours. */
 export function parseTheme(value: string | null | undefined): ThemeSettings {
   try {

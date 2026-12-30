@@ -3,8 +3,9 @@ import { View, Text, TextInput, Pressable } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { useSharedValue, useAnimatedStyle, withSequence, withTiming } from "react-native-reanimated";
-import { CUISINES, DEFAULT_MEMBER_COLOR, THEME } from "@home-cms/shared";
+import { CUISINES, DEFAULT_MEMBER_COLOR } from "@home-cms/shared";
 import type { Recipe, FamilyMember } from "@home-cms/shared";
+import { useTheme } from "@/components/theme-provider";
 import { RecipeCard } from "@/components/recipe-card";
 import { KidsTabs } from "@/components/kids-tabs";
 import { apiClient } from "@/lib/api/client";
@@ -12,6 +13,7 @@ import { getHouseholdDates } from "@/lib/household-dates";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 
 export default function KidsBrowseScreen() {
+  const { colors } = useTheme();
   const { memberId, memberName, select } = useKidSession();
   const [kids, setKids] = useState<FamilyMember[]>([]);
   const [search, setSearch] = useState("");
@@ -86,7 +88,7 @@ export default function KidsBrowseScreen() {
 
       <TextInput
         className="mx-4 mb-2 rounded-md border border-input bg-card px-3 py-2 text-foreground"
-        placeholderTextColor={THEME.light.mutedForeground}
+        placeholderTextColor={colors.mutedForeground}
         placeholder="Search"
         value={search}
         onChangeText={setSearch}
@@ -128,7 +130,7 @@ export default function KidsBrowseScreen() {
         pointerEvents="none"
         className="absolute inset-0 items-center justify-center"
       >
-        <Ionicons name="star" size={72} color={THEME.light.primary} />
+        <Ionicons name="star" size={72} color={colors.primary} />
       </Animated.View>
 
       {toast && (

@@ -1,5 +1,5 @@
 import * as SQLite from "expo-sqlite";
-import type { Recipe } from "@home-cms/shared";
+import type { Recipe, ThemeSettings } from "@home-cms/shared";
 import type { ApiData } from "@/lib/api/contract";
 
 type MealPlanWithEntries = ApiData<"get", "/meal-plans">;
@@ -71,6 +71,17 @@ export async function cacheTimeZone(timeZone: string | null): Promise<void> {
 
 export async function getCachedTimeZone(): Promise<string | null> {
   return getCacheValue<string>("household-time-zone").catch(() => null);
+}
+
+// Like the zone: without it the app opens in the standard look until the server answers.
+
+/** Pass null to forget it, when the app leaves this household's server. */
+export async function cacheTheme(theme: ThemeSettings | null): Promise<void> {
+  await setCacheValue("household-theme", theme).catch(() => {});
+}
+
+export async function getCachedTheme(): Promise<unknown> {
+  return getCacheValue<unknown>("household-theme").catch(() => null);
 }
 
 export async function getCacheAge(key: string): Promise<number | null> {

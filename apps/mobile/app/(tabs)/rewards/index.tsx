@@ -2,7 +2,9 @@ import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { ScrollView, View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { DEFAULT_MEMBER_COLOR, THEME, type Reward, type FamilyMember, type MemberBalance } from "@home-cms/shared";
+import type { Reward, FamilyMember, MemberBalance } from "@home-cms/shared";
+import { MemberDot } from "@/components/member-dot";
+import { useTheme } from "@/components/theme-provider";
 import { apiClient } from "@/lib/api/client";
 import { ErrorMessage } from "@/components/error-message";
 import { redeemProblem, RedeemPinSheet } from "@/components/redeem-pin-sheet";
@@ -13,6 +15,7 @@ function balanceFor(memberId: string, balances: MemberBalance[]): MemberBalance 
 }
 
 export default function RewardsScreen() {
+  const { colors } = useTheme();
   const money = useMoney();
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [members, setMembers] = useState<FamilyMember[]>([]);
@@ -127,7 +130,7 @@ export default function RewardsScreen() {
                 return (
                   <View key={member.id} className="min-w-[140px] flex-1 gap-1 rounded-lg border border-border bg-card p-3">
                     <View className="flex-row items-center gap-2">
-                      <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }} />
+                      <MemberDot color={member.avatarColor} />
                       <Text className="font-medium text-foreground">{member.name}</Text>
                     </View>
                     <Text className="text-xs text-muted-foreground">
@@ -150,7 +153,7 @@ export default function RewardsScreen() {
                     {reward.icon ? (
                       <Text style={{ fontSize: 18 }}>{reward.icon}</Text>
                     ) : (
-                      <Ionicons name="gift-outline" size={18} color={THEME.light.mutedForeground} />
+                      <Ionicons name="gift-outline" size={18} color={colors.mutedForeground} />
                     )}
                   </View>
                   <Text className="flex-1 font-medium text-foreground">{reward.name}</Text>

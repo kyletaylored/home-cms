@@ -3,6 +3,7 @@ import { ScrollView, RefreshControl, View, Text, Pressable, Modal } from "react-
 import { useRouter } from "expo-router";
 import type { Recipe, KidsPickWithRecipe } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
+import { useTheme } from "@/components/theme-provider";
 import { useApi } from "@/lib/hooks/use-api";
 import { useTabletLayout } from "@/lib/hooks/use-tablet-layout";
 import { apiClient, ApiOfflineError } from "@/lib/api/client";
@@ -13,6 +14,7 @@ const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export default function PlannerScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const { isTablet } = useTabletLayout();
   const weekStart = useHouseholdDates()?.weekStart;
   const [pickerDay, setPickerDay] = useState<number | null>(null);
@@ -122,7 +124,17 @@ export default function PlannerScreen() {
         </View>
       )}
 
-      <ScrollView refreshControl={<RefreshControl refreshing={loading} onRefresh={refetch} />}>
+      <ScrollView
+        refreshControl={
+          <RefreshControl
+            refreshing={loading}
+            onRefresh={refetch}
+            tintColor={colors.mutedForeground}
+            colors={[colors.primary]}
+            progressBackgroundColor={colors.card}
+          />
+        }
+      >
         <View className="gap-4 p-4">
           {kidPicks.length > 0 && (
             <View className="rounded-lg border border-border bg-primary-light p-3">
@@ -227,7 +239,7 @@ export default function PlannerScreen() {
         transparent
         onRequestClose={() => setAddToPlanPick(null)}
       >
-        <View className="flex-1 items-center justify-center bg-foreground/40 p-6">
+        <View className="flex-1 items-center justify-center bg-scrim p-6">
           <View className="w-full max-w-xs gap-2 rounded-lg border border-border bg-card p-4">
             <Text className="mb-2 font-medium text-foreground">Add {addToPlanPick?.recipe?.name} to which day?</Text>
             {DAY_LABELS.map((label, day) => (

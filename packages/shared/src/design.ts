@@ -1,5 +1,5 @@
 // Design tokens: the single source for Home CMS's look, shared by web (apps/server globals.css,
-// checked by design-tokens.test.ts) and mobile (apps/mobile tailwind.config.js). See DESIGN.md.
+// checked by design-tokens.test.ts) and mobile (apps/mobile components/theme-provider.tsx, through theme.ts). See DESIGN.md.
 // Plain values only, no platform imports (rule 7).
 
 /** Theme colours by role. Warm kitchen neutrals plus one accent, the leaf green. */

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
+import { DEFAULT_THEME } from "@home-cms/shared";
 import { signAccessToken } from "@/lib/auth/jwt";
 import { db } from "@/lib/db/client";
 import { mealRatings, recipes, settings, users, SETTING_KEYS } from "@/lib/db/schema";
@@ -48,13 +49,16 @@ afterEach(async () => {
 describe("GET /api/household", () => {
   it("gives any signed-in person the household time zone", async () => {
     const res = await GET(await request("/household", await login()));
-    expect(await res.json()).toEqual({ data: { timeZone: "America/Chicago", currency: "USD" }, error: null });
+    expect(await res.json()).toEqual({
+      data: { timeZone: "America/Chicago", currency: "USD", theme: DEFAULT_THEME },
+      error: null,
+    });
   });
 
   it("says UTC when no time zone is saved", async () => {
     await db.delete(settings).where(eq(settings.key, SETTING_KEYS.HOUSEHOLD_TIMEZONE));
     const res = await GET(await request("/household", await login()));
-    expect((await res.json()).data).toEqual({ timeZone: "UTC", currency: "USD" });
+    expect((await res.json()).data.timeZone).toBe("UTC");
   });
 
   it("gives the household's currency", async () => {
@@ -64,6 +68,20 @@ describe("GET /api/household", () => {
       expect((await res.json()).data.currency).toBe("EUR");
     } finally {
       await setSetting(SETTING_KEYS.UNIT_CURRENCY, "USD");
+    }
+  });
+
+  it("gives the household's theme, and the standard one when the saved one can't be read", async () => {
+    const theme = { surface: "cool", accent: "#1f4e8c", corners: "round", mode: "auto" };
+    const userId = await login();
+    const saved = async () => (await (await GET(await request("/household", userId))).json()).data.theme;
+    try {
+      await setSetting(SETTING_KEYS.THEME, JSON.stringify(theme));
+      expect(await saved()).toEqual(theme);
+      await setSetting(SETTING_KEYS.THEME, "{");
+      expect(await saved()).toEqual(DEFAULT_THEME);
+    } finally {
+      await db.delete(settings).where(eq(settings.key, SETTING_KEYS.THEME));
     }
   });
 

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { THEME, type MemberBalance, type Reward } from "@home-cms/shared";
+import type { MemberBalance, Reward } from "@home-cms/shared";
+import { useTheme } from "@/components/theme-provider";
 import { ErrorMessage } from "@/components/error-message";
 import { KidsTabs } from "@/components/kids-tabs";
 import { redeemProblem, RedeemPinSheet } from "@/components/redeem-pin-sheet";
@@ -11,6 +12,7 @@ import { useMoney } from "@/lib/money";
 
 /** A child's own points, and what they can get for them. A parent confirms with the PIN. */
 export default function KidsRewardsScreen() {
+  const { colors } = useTheme();
   const memberId = useChildLogin((s) => s.member?.id);
   const money = useMoney();
   const [rewards, setRewards] = useState<Reward[] | null>(null);
@@ -112,7 +114,7 @@ export default function KidsRewardsScreen() {
                     {reward.icon ? (
                       <Text style={{ fontSize: 24 }}>{reward.icon}</Text>
                     ) : (
-                      <Ionicons name="gift-outline" size={24} color={THEME.light.mutedForeground} />
+                      <Ionicons name="gift-outline" size={24} color={colors.mutedForeground} />
                     )}
                   </View>
                   <View className="flex-1">

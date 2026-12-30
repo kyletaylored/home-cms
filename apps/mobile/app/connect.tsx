@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View, Text, TextInput, Pressable, Modal, StyleSheet } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { THEME } from "@home-cms/shared";
+import { useTheme } from "@/components/theme-provider";
 import { ErrorMessage } from "@/components/error-message";
 import { checkServerHealth, loginToServer, SECURE_STORE_KEYS } from "@/lib/api/client";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
@@ -10,8 +10,10 @@ import { useKidSession } from "@/lib/hooks/use-kid-session";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 import { useResetTo } from "@/lib/hooks/use-reset-to";
 import { useSignedIn } from "@/lib/hooks/use-signed-in";
+import { useThemeSettings } from "@/lib/hooks/use-theme-settings";
 
 export default function ConnectScreen() {
+  const { colors } = useTheme();
   const resetTo = useResetTo();
   const kidsModeOn = useKidsMode((s) => s.on);
   const signedIn = useSignedIn((s) => s.signedIn);
@@ -52,6 +54,8 @@ export default function ConnectScreen() {
         setError("The server didn't say whose login this is. Try again, or ask an admin to check it.");
         return;
       }
+      // Another household: its theme may not load right away, and the last one's is wrong here.
+      if (serverUrl.replace(/\/$/, "") !== useSignedIn.getState().serverUrl) await useThemeSettings.getState().forget();
       await useSignedIn.getState().refresh();
       if (useChildLogin.getState().member) {
         resetTo("kids");
@@ -83,7 +87,7 @@ export default function ConnectScreen() {
 
         <TextInput
           className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
-          placeholderTextColor={THEME.light.mutedForeground}
+          placeholderTextColor={colors.mutedForeground}
           placeholder="http://192.168.1.100:4663"
           value={serverUrl}
           onChangeText={setServerUrl}
@@ -101,7 +105,7 @@ export default function ConnectScreen() {
 
         <TextInput
           className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
-          placeholderTextColor={THEME.light.mutedForeground}
+          placeholderTextColor={colors.mutedForeground}
           placeholder="Username"
           value={username}
           onChangeText={setUsername}
@@ -109,7 +113,7 @@ export default function ConnectScreen() {
         />
         <TextInput
           className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
-          placeholderTextColor={THEME.light.mutedForeground}
+          placeholderTextColor={colors.mutedForeground}
           placeholder="Password"
           value={password}
           onChangeText={setPassword}

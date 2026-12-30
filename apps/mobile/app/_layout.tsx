@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
+import { AppState } from "react-native";
 import { Stack, SplashScreen, useNavigationContainerRef, useRootNavigationState, useSegments } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { THEME } from "@home-cms/shared";
+import { ThemeProvider, useTheme } from "@/components/theme-provider";
 import { whenSignedOut } from "@/lib/api/client";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 import { useResetTo, type Section } from "@/lib/hooks/use-reset-to";
 import { useSignedIn } from "@/lib/hooks/use-signed-in";
+import { useThemeSettings } from "@/lib/hooks/use-theme-settings";
 import "../global.css";
 
 SplashScreen.preventAutoHideAsync();
-
-const t = THEME.light;
 
 // Opened on top of the tabs. Inside `(tabs)`, each would get a tab of its own.
 const RECIPE_SCREENS = [
@@ -33,6 +33,7 @@ function redirectFrom(section: string | undefined, signedIn: boolean, kidsModeOn
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
   const signedIn = useSignedIn((s) => s.signedIn);
+  const serverUrl = useSignedIn((s) => s.serverUrl);
   const kidsModeOn = useKidsMode((s) => s.on);
   const [section] = useSegments();
   const navigation = useNavigationContainerRef();
@@ -44,7 +45,11 @@ export default function RootLayout() {
   useEffect(() => {
     whenSignedOut(() => void useSignedIn.getState().refresh());
     (async () => {
-      await Promise.all([useSignedIn.getState().refresh(), useKidsMode.getState().restore()]);
+      await Promise.all([
+        useSignedIn.getState().refresh(),
+        useKidsMode.getState().restore(),
+        useThemeSettings.getState().restore(),
+      ]);
       await useChildLogin.getState().restore();
       setReady(true);
       // Not waited for, so the app still opens when the server can't be reached.
@@ -53,6 +58,17 @@ export default function RootLayout() {
       if (result === "left") resetTo("(tabs)");
     })();
   }, [resetTo]);
+
+  // An admin can pick another theme on the web at any time, so it is asked for again whenever the app is opened.
+  useEffect(() => {
+    if (!ready || !signedIn) return;
+    const { refresh } = useThemeSettings.getState();
+    refresh();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") refresh();
+    });
+    return () => subscription.remove();
+  }, [ready, signedIn, serverUrl]);
 
   useEffect(() => {
     if (navigationReady && redirect) resetTo(redirect);
@@ -78,26 +94,35 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="connect" />
-        <Stack.Screen name="(tabs)" />
-        {RECIPE_SCREENS.map(({ name, title }) => (
-          <Stack.Screen
-            key={name}
-            name={name}
-            options={{
-              title,
-              headerShown: true,
-              headerBackTitleVisible: false,
-              headerStyle: { backgroundColor: t.card },
-              headerShadowVisible: false,
-              headerTintColor: t.foreground,
-            }}
-          />
-        ))}
-        <Stack.Screen name="kids" options={{ presentation: "fullScreenModal" }} />
-      </Stack>
+      <ThemeProvider>
+        <RootStack />
+      </ThemeProvider>
     </GestureHandlerRootView>
+  );
+}
+
+function RootStack() {
+  const { colors } = useTheme();
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="connect" />
+      <Stack.Screen name="(tabs)" />
+      {RECIPE_SCREENS.map(({ name, title }) => (
+        <Stack.Screen
+          key={name}
+          name={name}
+          options={{
+            title,
+            headerShown: true,
+            headerBackTitleVisible: false,
+            headerStyle: { backgroundColor: colors.card },
+            headerShadowVisible: false,
+            headerTintColor: colors.foreground,
+          }}
+        />
+      ))}
+      <Stack.Screen name="kids" options={{ presentation: "fullScreenModal" }} />
+    </Stack>
   );
 }

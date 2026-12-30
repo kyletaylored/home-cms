@@ -1,5 +1,6 @@
 import React from "react";
-import { BackHandler, Text } from "react-native";
+import { AppState, BackHandler, Text } from "react-native";
+import { DEFAULT_THEME, type ThemeSettings } from "@home-cms/shared";
 import { act, fireEvent, renderRouter, screen, type RenderResult } from "expo-router/testing-library";
 import { router, SplashScreen } from "expo-router";
 import { apiClient, loginToServer } from "@/lib/api/client";
@@ -7,6 +8,7 @@ import { useChildLogin } from "@/lib/hooks/use-child-login";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 import { useSignedIn } from "@/lib/hooks/use-signed-in";
+import { useThemeSettings } from "@/lib/hooks/use-theme-settings";
 import RootLayout from "../../app/_layout";
 import TabsLayout from "../../app/(tabs)/_layout";
 import KidsLayout from "../../app/kids/_layout";
@@ -18,7 +20,9 @@ import StartScreen from "../../app/index";
 
 const mockStored = new Map<string, string>();
 let mockRole: string | null = "admin"; // null: the server can't be reached
+let mockTheme: ThemeSettings | null = null;
 const mockGet = async (path: string) => {
+  if (path === "/household" && mockTheme) return { data: { timeZone: "UTC", currency: "USD", theme: mockTheme }, error: null };
   if (path === "/auth/me") {
     if (!mockRole) throw new Error("offline");
     return { data: { id: "user-1", role: mockRole }, error: null };
@@ -48,6 +52,8 @@ jest.mock("@/lib/cache/local-cache", () => ({
   cacheRecipes: jest.fn(),
   getCachedRecipes: jest.fn(async () => []),
   cacheTimeZone: jest.fn(),
+  cacheTheme: jest.fn(async () => {}),
+  getCachedTheme: jest.fn(async () => null),
 }));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock("react-native-gesture-handler", () => ({ GestureHandlerRootView: "View" }));
@@ -74,6 +80,7 @@ async function openApp(initialUrl = "/") {
   useSignedIn.setState({ signedIn: false });
   useChildLogin.setState({ member: null });
   useKidSession.setState({ memberId: null, memberName: null });
+  useThemeSettings.setState({ settings: DEFAULT_THEME });
   app = renderRouter(
     {
       _layout: RootLayout,
@@ -178,6 +185,7 @@ const WAYS_IN: [string, () => Promise<void>][] = [
 
 beforeEach(() => {
   mockRole = "admin";
+  mockTheme = null;
   mockStored.clear();
   mockStored.set("SERVER_URL", "http://home").set("ACCESS_TOKEN", "token");
 });
@@ -212,6 +220,43 @@ describe("opening the app", () => {
     await openApp();
     expect(app.getPathname()).toBe("/connect");
     expect(screen.queryByText("Back to Kids Mode")).toBeNull(); // nothing there works without a server
+  });
+
+  it("takes the household's theme after signing in and each time it is opened again, and drops it on disconnect", async () => {
+    const harbor: ThemeSettings = { surface: "cool", accent: "#1f4e8c", corners: "soft", mode: "light" };
+    mockTheme = harbor;
+    mockStored.clear();
+    await openApp();
+    expect(useThemeSettings.getState().settings).toEqual(DEFAULT_THEME); // nobody has signed in yet
+
+    await signIn("right");
+    expect(useThemeSettings.getState().settings).toEqual(harbor);
+
+    mockTheme = { ...harbor, mode: "dark" };
+    act(() => (AppState.addEventListener as jest.Mock).mock.calls.at(-1)[1]("active"));
+    await settle();
+    expect(useThemeSettings.getState().settings).toEqual(mockTheme);
+
+    await press(screen.getByText("Settings"));
+    await press(screen.getByText("Disconnect"));
+    expect(useThemeSettings.getState().settings).toEqual(DEFAULT_THEME);
+  });
+
+  it.each([
+    ["drops the last household's theme on another server", "http://other", DEFAULT_THEME],
+    ["keeps the theme on the same server", "http://home", { ...DEFAULT_THEME, mode: "dark" }],
+  ])("%s, when it can't be loaded after signing in", async (_name, url, expected) => {
+    mockTheme = { ...DEFAULT_THEME, mode: "dark" };
+    await openApp();
+    mockTheme = null;
+    act(() => router.push("/connect"));
+    await settle();
+    fireEvent.changeText(screen.getByPlaceholderText(/^http/), url);
+    fireEvent.changeText(screen.getByPlaceholderText("Username"), "parent");
+    fireEvent.changeText(screen.getByPlaceholderText("Password"), "right");
+    await press(screen.getByText("Connect"));
+    expect(app.getPathname()).toBe("/planner");
+    expect(useThemeSettings.getState().settings).toEqual(expected);
   });
 
   it("has a tab for each section, and none for the screens inside them", async () => {
