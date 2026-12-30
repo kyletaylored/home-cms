@@ -104,7 +104,7 @@ export function StatesSection() {
     >
       <div className="overflow-x-auto rounded-lg border bg-card">
         <div className="md:min-w-[1050px] lg:min-w-0">
-          <div className="hidden border-b bg-secondary/50 md:grid md:grid-cols-[150px_repeat(9,minmax(0,1fr))]">
+          <div className="hidden border-b bg-background md:grid md:grid-cols-[150px_repeat(9,minmax(0,1fr))]">
             <p className="p-3 text-xs text-muted-foreground">Component</p>
             {COLUMNS.map((c) => (
               <p key={c} className="p-3 text-xs text-muted-foreground">

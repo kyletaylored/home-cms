@@ -66,8 +66,8 @@ export function SystemTokensSection() {
         <div className="grid gap-4 md:grid-cols-3">
           {ELEVATION_ROWS.map((row) => (
             <div key={row.key} className="min-w-0 space-y-2">
-              <div className={`flex h-20 items-center justify-center rounded-lg border bg-popover text-sm ${row.cls}`}>
-                {ELEVATION[row.key].shadow === "none" ? "border only" : ELEVATION[row.key].shadow}
+              <div className={`flex h-20 items-center justify-center rounded-lg bg-popover text-sm ${row.cls}`}>
+                {ELEVATION[row.key].shadow === "none" ? "no shadow" : ELEVATION[row.key].shadow}
               </div>
               <p className="text-sm font-medium">{row.name}</p>
               <p className="text-sm text-muted-foreground">{row.use}</p>
@@ -75,7 +75,7 @@ export function SystemTokensSection() {
           ))}
         </div>
         <p className="text-sm text-muted-foreground">
-          Only floating layers get a shadow, soft and neutral. Source: <Code>ELEVATION</Code>.
+          Only floating layers get a shadow. On the page, depth is the step from background to card. Source: <Code>ELEVATION</Code>.
         </p>
       </div>
 

@@ -109,7 +109,7 @@ export function CalendarAndPlannerSection() {
     <Section
       id="calendar-and-planner"
       title="Calendar and planner"
-      description="Recipes, events, tasks and chores laid out by day. Colour is the person; today is the accent."
+      description="Recipes, events, tasks and chores laid out by day. A fill is the person; the solid column is today."
     >
       <ScreenShots screen="calendar" title="Calendar" />
       <ScreenShots screen="planner" title="Weekly planner" />
@@ -117,21 +117,21 @@ export function CalendarAndPlannerSection() {
         <Specimen
           label="Calendar day column"
           source="components/calendar-day-column.tsx"
-          rule="Each chip is a person's dot, a title and a meta line with their name. Done items are struck through."
+          rule="Each chip is filled with its owner's colour, and says their name. Meals are plain. Done items are struck through."
         >
           <CalendarDayColumn date="2026-06-17" today="2026-06-16" items={DAY_ITEMS} membersById={MEMBERS} onSelectEvent={() => {}} onAddEvent={() => {}} />
         </Specimen>
         <Specimen
           label="Today"
           source="components/calendar-day-column.tsx"
-          rule="Today has an accent outline and a filled date. Screen readers hear it too."
+          rule="Today is a solid column with the word Today. Nothing else on the page is that large and that strong."
         >
           <CalendarDayColumn date="2026-06-16" today="2026-06-16" items={DAY_ITEMS.slice(0, 1).map((i) => ({ ...i, date: "2026-06-16" }))} membersById={MEMBERS} onAddEvent={() => {}} />
         </Specimen>
         <Specimen
           label="Empty day"
           source="components/calendar-day-column.tsx"
-          rule="A quiet day says No events. The add button stays so the next step is one tap."
+          rule="A quiet day says No events. The button stays so the next step is one tap."
         >
           <CalendarDayColumn date="2026-06-18" today="2026-06-16" items={[]} membersById={MEMBERS} onAddEvent={() => {}} />
         </Specimen>
@@ -140,23 +140,23 @@ export function CalendarAndPlannerSection() {
           source="components/planner-day.tsx"
           rule="Meals sit under their slot name. Recipes, leftovers and free text share one card size. The button beside each meal moves or removes it by tap."
         >
-          <PlannerDayColumn label="Wed" dayNumber={17} isToday={false} entries={PLAN_ENTRIES} onEditEntry={() => {}} />
+          <PlannerDayColumn label="Wed" dayNumber={17} state="upcoming" entries={PLAN_ENTRIES} onEditEntry={() => {}} />
         </Specimen>
         <Specimen
           label="Planner today and empty"
           source="components/planner-day.tsx"
-          rule="Today is outlined in the accent. An empty day is just its header and the add button."
+          rule="The same solid column as in the calendar. An empty day says so in words."
         >
-          <PlannerDayColumn label="Tue" dayNumber={16} isToday entries={[]} />
+          <PlannerDayColumn label="Tue" dayNumber={16} state="today" entries={[]} />
         </Specimen>
         <Specimen
           label="Phone"
           source="components/planner-day.tsx"
-          rule="Below 768px the seven columns stack into one list, a day per card, full width. A tablet shows four per row."
+          rule="Below 768px the seven columns stack into one list, a day per card, full width, and the page opens at today. A tablet shows four per row."
         >
           <div className={`${PHONE} space-y-3`}>
-            <PlannerDayColumn label="Tue" dayNumber={16} isToday entries={PLAN_ENTRIES.slice(0, 1)} onEditEntry={() => {}} />
-            <PlannerDayColumn label="Wed" dayNumber={17} isToday={false} entries={PLAN_ENTRIES} onEditEntry={() => {}} />
+            <PlannerDayColumn label="Tue" dayNumber={16} state="today" entries={PLAN_ENTRIES.slice(0, 1)} onEditEntry={() => {}} />
+            <PlannerDayColumn label="Wed" dayNumber={17} state="upcoming" entries={PLAN_ENTRIES} onEditEntry={() => {}} />
           </div>
         </Specimen>
       </div>

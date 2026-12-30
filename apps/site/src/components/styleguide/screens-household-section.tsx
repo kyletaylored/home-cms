@@ -162,7 +162,7 @@ export function ChoresSection() {
           label="Chore card, open and done"
           source="components/chore-card.tsx"
           isNew
-          rule="Ninety-six pixels tall, so it works on a wall display and for small hands. One tap marks it done. Done is struck through with a check and can't be tapped again; the owner's dot stays next to the name."
+          rule="Ninety-six pixels tall, so it works on a wall display and for small hands. One tap marks it done. Done is struck through with a check and can't be tapped again; the owner's fill goes, so what is left to do stands out."
         >
           <div className="space-y-3">
             <ChoreCard name="Feed the cat" icon="🐱" reward="5 pts" color={SAM} done={false} onTap={() => {}} />

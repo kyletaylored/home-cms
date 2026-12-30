@@ -18,7 +18,7 @@ export function FormSpecimens() {
   const [color, setColor] = useState<string>(DEFAULT_MEMBER_COLOR);
   return (
     <div className="grid gap-6 md:grid-cols-2">
-      <Specimen label="Input" source="components/ui/input.tsx" rule="Always paired with a visible label; the hairline border is the input token.">
+      <Specimen label="Input" source="components/ui/input.tsx" rule="Always paired with a visible label; the solid border is the input token.">
         <div className="space-y-2">
           <Label htmlFor="sg-name">Recipe name</Label>
           <Input id="sg-name" defaultValue="Honey Garlic Chicken Bowls" />
