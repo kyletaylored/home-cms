@@ -95,7 +95,7 @@ describe("ThemeProvider", () => {
       const colors = Object.entries(themeVariables(HARBOR, mode)).filter(([name]) => !name.startsWith("--radius"));
       expect(colors.filter(([, color]) => !/^#([0-9a-f]{6}|[0-9a-f]{8})$/.test(color))).toEqual([]);
     }
-    expect(themeVariables(DEFAULT_THEME, "light")["--border"]).toBe("#1e1a151a");
+    expect(themeVariables(DEFAULT_THEME, "light")["--border"]).toBe("#1e1a1542");
   });
 
   it("sets corners and a see-through backdrop", () => {

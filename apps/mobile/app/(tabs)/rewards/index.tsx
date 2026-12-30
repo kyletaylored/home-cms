@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { ScrollView, View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import type { Reward, FamilyMember, MemberBalance } from "@home-cms/shared";
+import { DEFAULT_MEMBER_COLOR, memberTint, type Reward, type FamilyMember, type MemberBalance } from "@home-cms/shared";
 import { MemberDot } from "@/components/member-dot";
 import { useTheme } from "@/components/theme-provider";
 import { apiClient } from "@/lib/api/client";
@@ -15,7 +15,7 @@ function balanceFor(memberId: string, balances: MemberBalance[]): MemberBalance 
 }
 
 export default function RewardsScreen() {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const money = useMoney();
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [members, setMembers] = useState<FamilyMember[]>([]);
@@ -123,19 +123,22 @@ export default function RewardsScreen() {
 
         {balances && (
           <View className="gap-2">
-            <Text className="text-sm font-medium text-muted-foreground">Balances</Text>
+            <Text className="text-xl font-bold text-foreground">Balances</Text>
             <View className="flex-row flex-wrap gap-2">
               {members.map((member) => {
                 const balance = balanceFor(member.id, balances);
                 return (
-                  <View key={member.id} className="min-w-[140px] flex-1 gap-1 rounded-lg border border-border bg-card p-3">
+                  <View
+                    key={member.id}
+                    className="min-w-[140px] flex-1 gap-1 rounded-lg p-3"
+                    style={{ backgroundColor: memberTint(member.avatarColor ?? DEFAULT_MEMBER_COLOR, colors.card, mode) }}
+                  >
                     <View className="flex-row items-center gap-2">
                       <MemberDot color={member.avatarColor} />
                       <Text className="font-medium text-foreground">{member.name}</Text>
                     </View>
-                    <Text className="text-xs text-muted-foreground">
-                      {balance.points} pts · {money(balance.currencyCents)}
-                    </Text>
+                    <Text className="text-2xl font-bold text-foreground">{balance.points} pts</Text>
+                    <Text className="text-sm text-foreground">{money(balance.currencyCents)}</Text>
                   </View>
                 );
               })}
@@ -144,10 +147,10 @@ export default function RewardsScreen() {
         )}
 
         <View className="gap-2">
-          <Text className="text-sm font-medium text-muted-foreground">Catalog</Text>
+          <Text className="text-xl font-bold text-foreground">Catalog</Text>
           <View className="gap-2">
             {rewards.map((reward) => (
-              <View key={reward.id} className="gap-2 rounded-lg border border-border bg-card p-4">
+              <View key={reward.id} className="gap-2 rounded-lg bg-card p-4">
                 <View className="flex-row items-center gap-2">
                   <View className="h-9 w-9 items-center justify-center rounded-md bg-secondary">
                     {reward.icon ? (
@@ -156,7 +159,7 @@ export default function RewardsScreen() {
                       <Ionicons name="gift-outline" size={18} color={colors.mutedForeground} />
                     )}
                   </View>
-                  <Text className="flex-1 font-medium text-foreground">{reward.name}</Text>
+                  <Text className="flex-1 text-lg font-semibold text-foreground">{reward.name}</Text>
                   <Text className="text-xs text-muted-foreground">
                     {reward.costType === "points" ? `${reward.cost} pts` : money(reward.cost)}
                   </Text>

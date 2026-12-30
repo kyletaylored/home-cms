@@ -13,7 +13,7 @@ export default function KidsPollsScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Text className="p-4 text-2xl font-semibold text-foreground">Polls</Text>
+      <Text className="p-4 text-2xl font-bold text-foreground">Polls</Text>
       <ScrollView
         className="flex-1"
         contentContainerClassName="gap-3 px-4 pb-4"

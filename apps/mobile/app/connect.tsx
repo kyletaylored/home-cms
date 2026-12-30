@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, Modal, StyleSheet } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import * as SecureStore from "expo-secure-store";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useTheme } from "@/components/theme-provider";
@@ -13,7 +14,7 @@ import { useSignedIn } from "@/lib/hooks/use-signed-in";
 import { useThemeSettings } from "@/lib/hooks/use-theme-settings";
 
 export default function ConnectScreen() {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const resetTo = useResetTo();
   const kidsModeOn = useKidsMode((s) => s.on);
   const signedIn = useSignedIn((s) => s.signedIn);
@@ -79,8 +80,10 @@ export default function ConnectScreen() {
 
   return (
     <View className="flex-1 items-center justify-center bg-background px-6">
-      <View className="w-full max-w-[360px] gap-3 rounded-lg border border-border bg-card p-6">
-        <Text className="text-center text-2xl font-semibold text-foreground">Home CMS</Text>
+      {/* No dark header on this screen. */}
+      <StatusBar style={mode === "dark" ? "light" : "dark"} />
+      <View className="w-full max-w-[360px] gap-3 rounded-lg bg-card p-6">
+        <Text className="text-center text-2xl font-bold text-foreground">Home CMS</Text>
         <Text className="text-center text-muted-foreground">Connect to your server</Text>
 
         <ErrorMessage>{error}</ErrorMessage>
@@ -97,7 +100,7 @@ export default function ConnectScreen() {
 
         <Pressable
           onPress={openScanner}
-          className="items-center rounded-md border border-border bg-card py-2"
+          className="items-center rounded-md border border-input bg-card py-2"
           accessibilityRole="button"
         >
           <Text className="text-foreground">Scan QR code</Text>

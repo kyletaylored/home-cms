@@ -62,7 +62,7 @@ export default function RecipesScreen() {
           <Pressable
             onPress={() => router.push("/recipes/generate")}
             accessibilityRole="button"
-            className="min-h-[44px] flex-1 items-center justify-center rounded-md border border-border bg-card px-3"
+            className="min-h-[44px] flex-1 items-center justify-center rounded-md border border-input bg-card px-3"
           >
             <Text className="font-medium text-foreground">Generate</Text>
           </Pressable>

@@ -83,7 +83,7 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-scrim">
         <View className="gap-4 rounded-t-lg border-t border-border bg-card p-6">
-          <Text className="text-center text-lg font-semibold text-foreground">Enter parent PIN</Text>
+          <Text className="text-center text-xl font-bold text-foreground">Enter parent PIN</Text>
 
           <PinPad
             onSubmit={submitPin}

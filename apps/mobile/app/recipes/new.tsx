@@ -135,7 +135,7 @@ export default function NewRecipeScreen() {
             <Pressable
               key={item.id}
               onPress={() => addIngredient(item)}
-              className="rounded-md border border-border bg-card px-3 py-1.5"
+              className="rounded-md border border-input bg-card px-3 py-1.5"
             >
               <Text className="text-foreground">{item.name}</Text>
             </Pressable>

@@ -29,7 +29,7 @@ export function RedeemPinSheet({
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-scrim">
         <View className="gap-4 rounded-t-lg border-t border-border bg-card p-6">
-          <Text className="text-center text-lg font-semibold text-foreground">{title}</Text>
+          <Text className="text-center text-xl font-bold text-foreground">{title}</Text>
           <Text className="text-center text-sm text-muted-foreground">{hint}</Text>
           <PinPad onSubmit={onSubmit} />
           <Pressable onPress={onClose} className="items-center py-2" style={{ minHeight: 56, justifyContent: "center" }}>

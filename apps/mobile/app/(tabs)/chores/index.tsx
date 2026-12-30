@@ -1,10 +1,9 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { ScrollView, View, Text, Pressable } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { DEFAULT_MEMBER_COLOR, type ChoreBoardItem, type FamilyMember } from "@home-cms/shared";
+import { ChoreTile } from "@/components/chore-tile";
 import { MemberDot } from "@/components/member-dot";
-import { useTheme } from "@/components/theme-provider";
 import { apiClient } from "@/lib/api/client";
 import type { ApiData } from "@/lib/api/contract";
 import { useMoney } from "@/lib/money";
@@ -38,37 +37,19 @@ function ChoreCard({
   money: (cents: number) => string;
   onPress: () => void;
 }) {
-  const { colors } = useTheme();
   const turnText = rotationLabel(item, members);
+  const owner = members.find((m) => m.id === item.memberId);
+  const meta = item.done ? "text-muted-foreground" : "text-foreground";
   return (
-    <Pressable
+    <ChoreTile
+      item={item}
+      color={owner ? (owner.avatarColor ?? DEFAULT_MEMBER_COLOR) : null}
+      label={`${item.chore.name}${turnText ? `, ${turnText}` : ""}`}
       onPress={onPress}
-      disabled={item.done}
-      accessibilityRole="button"
-      accessibilityLabel={`${item.chore.name}${turnText ? `, ${turnText}` : ""}${item.done ? ", done" : ""}`}
-      accessibilityState={{ disabled: item.done }}
-      className={`flex-row items-center gap-3 rounded-lg border border-border bg-card p-4 ${item.done ? "opacity-50" : ""}`}
-      style={{ minHeight: 72 }}
     >
-      <View
-        className={`h-10 w-10 items-center justify-center rounded-md ${
-          item.done ? "bg-primary-light" : "bg-secondary"
-        }`}
-      >
-        {item.done ? (
-          <Ionicons name="checkmark" size={20} color={colors.primaryText} />
-        ) : item.chore.icon ? (
-          <Text style={{ fontSize: 22 }}>{item.chore.icon}</Text>
-        ) : (
-          <Ionicons name="checkbox-outline" size={20} color={colors.mutedForeground} />
-        )}
-      </View>
-      <View className="flex-1">
-        <Text className={`font-medium text-foreground ${item.done ? "line-through" : ""}`}>{item.chore.name}</Text>
-        <Text className="text-xs text-muted-foreground">{rewardLabel(item.chore, money)}</Text>
-        {turnText ? <Text className="text-xs text-muted-foreground">{turnText}</Text> : null}
-      </View>
-    </Pressable>
+      <Text className={`text-sm ${meta}`}>{rewardLabel(item.chore, money)}</Text>
+      {turnText ? <Text className={`text-xs ${meta}`}>{turnText}</Text> : null}
+    </ChoreTile>
   );
 }
 
@@ -127,7 +108,7 @@ export default function ChoresScreen() {
             <View key={member.id} className="gap-2">
               <View className="flex-row items-center gap-2">
                 <MemberDot color={member.avatarColor} />
-                <Text className="text-sm font-medium text-muted-foreground">{member.name}</Text>
+                <Text className="text-xl font-bold text-foreground">{member.name}</Text>
               </View>
               <View className="gap-2">
                 {memberItems.map((item) => (
@@ -140,7 +121,7 @@ export default function ChoresScreen() {
 
         {dueItems.some((i) => !i.memberId) && (
           <View className="gap-2">
-            <Text className="text-sm font-medium text-muted-foreground">Anyone</Text>
+            <Text className="text-xl font-bold text-foreground">Anyone</Text>
             <View className="gap-2">
               {dueItems
                 .filter((i) => !i.memberId)
@@ -153,7 +134,7 @@ export default function ChoresScreen() {
 
         {doneItems.length > 0 && (
           <View className="gap-2">
-            <Text className="text-sm font-medium text-muted-foreground">Done today</Text>
+            <Text className="text-xl font-bold text-foreground">Done today</Text>
             <View className="gap-2">
               {doneItems.map((item) => (
                 <ChoreCard key={`${item.chore.id}-${item.memberId ?? "anyone"}`} item={item} members={members} money={money} onPress={() => {}} />
@@ -169,8 +150,8 @@ export default function ChoresScreen() {
 
       {pending && (
         <View className="absolute inset-0 items-center justify-center bg-scrim p-6">
-          <View className="w-full max-w-sm gap-3 rounded-lg border border-border bg-card p-6">
-            <Text className="text-center text-lg font-semibold text-foreground">Who did &quot;{pending.chore.name}&quot;?</Text>
+          <View className="w-full max-w-sm gap-3 rounded-lg bg-card p-6">
+            <Text className="text-center text-xl font-bold text-foreground">Who did &quot;{pending.chore.name}&quot;?</Text>
             <View className="flex-row flex-wrap justify-center gap-2">
               {members.map((member) => (
                 <Pressable

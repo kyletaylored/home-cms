@@ -22,14 +22,19 @@ function RecipeCardBase({ recipe, avoidanceFlags, size, onPress }: RecipeCardPro
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={recipe.name}
-        className="min-h-[64px] justify-center rounded-md border border-border bg-card p-2"
+        className="min-h-[64px] overflow-hidden rounded-md bg-background"
       >
-        <Text className="text-xs font-medium text-foreground" numberOfLines={1}>
-          {recipe.name}
-        </Text>
-        <Text className="text-xs text-muted-foreground" numberOfLines={1}>
-          {recipe.cuisine}
-        </Text>
+        {photo && <Image source={{ uri: photo }} className="h-24 w-full" accessibilityIgnoresInvertColors />}
+        <View className="p-2">
+          <Text className="text-base font-semibold text-foreground" numberOfLines={2}>
+            {recipe.name}
+          </Text>
+          {recipe.cuisine && (
+            <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+              {recipe.cuisine}
+            </Text>
+          )}
+        </View>
       </Pressable>
     );
   }
@@ -37,7 +42,7 @@ function RecipeCardBase({ recipe, avoidanceFlags, size, onPress }: RecipeCardPro
   if (size === "featured") {
     return (
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={recipe.name}>
-        <View className="min-h-[220px] items-center gap-2 rounded-lg border border-border bg-card p-4">
+        <View className="min-h-[220px] items-center gap-2 rounded-lg bg-card p-4">
           {photo ? (
             <Image
               source={{ uri: photo }}
@@ -49,7 +54,7 @@ function RecipeCardBase({ recipe, avoidanceFlags, size, onPress }: RecipeCardPro
               <Text className="text-sm text-muted-foreground">No photo yet</Text>
             </View>
           )}
-          <Text className="text-center text-lg font-medium text-foreground">{recipe.name}</Text>
+          <Text className="text-center text-xl font-bold text-foreground">{recipe.name}</Text>
           {recipe.complexity !== null && <ComplexityBadge complexity={recipe.complexity} />}
         </View>
       </Pressable>
@@ -58,7 +63,7 @@ function RecipeCardBase({ recipe, avoidanceFlags, size, onPress }: RecipeCardPro
 
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={recipe.name}>
-      <View className="gap-1 rounded-lg border border-border bg-card p-3">
+      <View className="gap-1 rounded-lg bg-card p-3">
         {photo && (
           <Image
             source={{ uri: photo }}
@@ -66,7 +71,7 @@ function RecipeCardBase({ recipe, avoidanceFlags, size, onPress }: RecipeCardPro
             accessibilityIgnoresInvertColors
           />
         )}
-        <Text className="text-base font-medium text-foreground">{recipe.name}</Text>
+        <Text className="text-lg font-bold text-foreground">{recipe.name}</Text>
         {recipe.description && (
           <Text className="text-sm text-muted-foreground" numberOfLines={2}>
             {recipe.description}

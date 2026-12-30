@@ -118,9 +118,9 @@ function RootStack() {
             title,
             headerShown: true,
             headerBackTitleVisible: false,
-            headerStyle: { backgroundColor: colors.card },
+            headerStyle: { backgroundColor: colors.primaryStrong },
             headerShadowVisible: false,
-            headerTintColor: colors.foreground,
+            headerTintColor: colors.primaryStrongForeground,
           }}
         />
       ))}

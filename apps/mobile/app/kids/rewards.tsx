@@ -75,7 +75,7 @@ export default function KidsRewardsScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Text className="p-4 text-2xl font-semibold text-foreground">
+      <Text className="p-4 text-2xl font-bold text-foreground">
         {balance ? `You have ${points(balance.points)}${hasMoney ? ` and ${money(balance.currencyCents)}` : ""}` : "Rewards"}
       </Text>
       <View className="px-4">
@@ -108,7 +108,7 @@ export default function KidsRewardsScreen() {
             const available = reward.costType === "points" ? balance.points : balance.currencyCents;
             const missing = reward.cost - available;
             return (
-              <View key={reward.id} className="gap-3 rounded-lg border border-border bg-card p-4">
+              <View key={reward.id} className="gap-3 rounded-lg bg-card p-4">
                 <View className="flex-row items-center gap-3">
                   <View className="h-12 w-12 items-center justify-center rounded-md bg-secondary">
                     {reward.icon ? (

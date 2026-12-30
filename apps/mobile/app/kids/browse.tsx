@@ -66,7 +66,7 @@ export default function KidsBrowseScreen() {
   if (!memberId) {
     return (
       <View className="flex-1 items-center justify-center gap-4 bg-background p-6">
-        <Text className="text-2xl font-semibold text-foreground">Who&apos;s picking dinner?</Text>
+        <Text className="text-2xl font-bold text-foreground">Who&apos;s picking dinner?</Text>
         {kids.map((kid) => (
           <Pressable
             key={kid.id}
@@ -84,7 +84,7 @@ export default function KidsBrowseScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Text className="p-4 text-2xl font-semibold text-foreground">Hi {memberName}, what do you want for dinner?</Text>
+      <Text className="p-4 text-2xl font-bold text-foreground">Hi {memberName}, what do you want for dinner?</Text>
 
       <TextInput
         className="mx-4 mb-2 rounded-md border border-input bg-card px-3 py-2 text-foreground"

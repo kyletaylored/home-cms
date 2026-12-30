@@ -38,7 +38,7 @@ export function KidsTabs({ current }: { current: KidsTab }) {
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit // six tabs are a tight fit on a narrow phone
-            className={tab === current ? "font-medium text-primary-text" : "text-muted-foreground"}
+            className={tab === current ? "font-semibold text-primary-text" : "text-muted-foreground"}
           >
             {label}
           </Text>

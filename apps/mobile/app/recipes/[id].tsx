@@ -48,7 +48,7 @@ export default function RecipeDetailScreen() {
   return (
     <ScrollView className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic">
       <View className="gap-4 p-4">
-        <Text className="text-2xl font-semibold text-foreground">{recipe.name}</Text>
+        <Text className="text-2xl font-bold text-foreground">{recipe.name}</Text>
         {recipe.description && <Text className="text-muted-foreground">{recipe.description}</Text>}
         <View className="flex-row flex-wrap items-center gap-2">
           {recipe.complexity !== null && <ComplexityBadge complexity={recipe.complexity} />}

@@ -102,7 +102,7 @@ export function PollCard({
 
   const winners = poll.options.filter((option) => option.won).length;
   return (
-    <View className="gap-3 rounded-lg border border-border bg-card p-4">
+    <View className="gap-3 rounded-lg bg-card p-4">
       <View className="gap-1">
         <Text accessibilityRole="header" className={`${kids ? "text-xl" : "text-lg"} font-medium text-foreground`}>
           {poll.question}
