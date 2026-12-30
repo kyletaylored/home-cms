@@ -14,10 +14,12 @@ import "../global.css";
 SplashScreen.preventAutoHideAsync();
 
 // Opened on top of the tabs. Inside `(tabs)`, each would get a tab of its own.
-const RECIPE_SCREENS = [
+const TOP_SCREENS = [
   { name: "recipes/[id]", title: "Recipe" },
   { name: "recipes/new", title: "New recipe" },
   { name: "recipes/generate", title: "Generate a recipe" },
+  { name: "polls/index", title: "Polls" },
+  { name: "polls/new", title: "New poll" },
 ];
 
 /** The section to go to instead of the one on screen, or null to stay. */
@@ -74,15 +76,15 @@ export default function RootLayout() {
     if (navigationReady && redirect) resetTo(redirect);
   }, [navigationReady, redirect, resetTo]);
 
-  // A link can open a recipe with nothing behind it to go back to. Not done with `initialRouteName`: that loads the
+  // A link can open a recipe or the polls with nothing behind it to go back to. Not done with `initialRouteName`: that loads the
   // planner on every launch, before the sign-in and Kids Mode checks above.
-  const loneRecipe =
-    ready && navigationReady && !redirect && section === "recipes" && navigationState?.routes.length === 1
+  const loneScreen =
+    ready && navigationReady && !redirect && (section === "recipes" || section === "polls") && navigationState?.routes.length === 1
       ? navigationState.routes[0]
       : null;
   useEffect(() => {
-    if (loneRecipe) navigation.reset({ index: 1, routes: [{ name: "(tabs)" }, loneRecipe] });
-  }, [loneRecipe, navigation]);
+    if (loneScreen) navigation.reset({ index: 1, routes: [{ name: "(tabs)" }, loneScreen] });
+  }, [loneScreen, navigation]);
 
   // Kept up until the right screen is showing, so another one doesn't flash by first.
   const showing = ready && !redirect;
@@ -108,7 +110,7 @@ function RootStack() {
       <Stack.Screen name="index" />
       <Stack.Screen name="connect" />
       <Stack.Screen name="(tabs)" />
-      {RECIPE_SCREENS.map(({ name, title }) => (
+      {TOP_SCREENS.map(({ name, title }) => (
         <Stack.Screen
           key={name}
           name={name}

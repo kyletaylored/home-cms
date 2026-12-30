@@ -20,7 +20,7 @@ function datesIn(timeZone: string | null): HouseholdDates {
 }
 
 /** The household's time zone from the server, else the last one it gave. */
-async function loadTimeZone(): Promise<string | null> {
+export async function loadTimeZone(): Promise<string | null> {
   try {
     const { data } = await apiClient.get("/household");
     if (data) {
