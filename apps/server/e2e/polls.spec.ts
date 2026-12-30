@@ -10,11 +10,20 @@ test("a winning recipe goes in the meal plan", async ({ page }) => {
   await page.getByRole("button", { name: "New poll" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Question").fill(question);
+  // The list lies over the form, which keeps its height.
+  const form = page.locator("form").filter({ hasText: "Who can vote" }); // the open list hides the dialog from its role
+  const height = async () => (await form.boundingBox())!.height;
+  await page.waitForTimeout(300); // it opens with a short animation
+  const before = await height();
   await dialog.getByRole("button", { name: "Add recipe" }).click();
-  const first = dialog.getByRole("list", { name: "Recipes" }).getByRole("button").first();
-  const recipe = (await first.textContent())!;
-  await dialog.getByLabel("Search recipes").fill(recipe);
-  await dialog.getByRole("list", { name: "Recipes" }).getByRole("button", { name: recipe, exact: true }).click();
+  await expect(page.getByRole("listbox", { name: "Recipes" })).toBeVisible();
+  expect(await height()).toBe(before);
+  const list = page.getByRole("listbox", { name: "Recipes" });
+  const recipe = (await list.getByRole("option").first().textContent())!;
+  await page.getByLabel("Search recipes").fill(recipe);
+  await expect(list.getByRole("option")).toHaveCount(1);
+  await list.getByRole("option", { name: recipe, exact: true }).click();
+  await expect(list).toHaveCount(0);
   await dialog.getByLabel("Choice 2").fill("Bowling");
   await dialog.getByRole("button", { name: "Start poll" }).click();
 

@@ -266,6 +266,8 @@ the chosen swatch or icon. A disabled slider is dimmed as a whole.
   empty it, and the clear button hands focus back to the field. Inside a dialog or popover Esc closes the
   overlay instead, because Radix handles it first. Search as the user types unless the search is expensive; then
   submit on Enter.
+- **Search results never resize what holds them.** A list of matches opens over the page or dialog (`Combobox`, or a
+  `Popover` with `Command`), and a dialog that is itself a list keeps one height while you type.
 - **Combobox:** use `Combobox` when a Select would be too long, roughly past seven options. It is a button
   with `role="combobox"` that opens a filterable list and works from the keyboard alone. Put it inside
   `Field` and spread Field's control props. For a server search, pass `onSearchChange`, debounce in the

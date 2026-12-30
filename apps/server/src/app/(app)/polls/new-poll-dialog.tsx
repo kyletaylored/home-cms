@@ -7,10 +7,12 @@ import { AvoidanceFlagList } from "@/components/avoidance-flag";
 import type { PollMember } from "@/components/poll-card";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toInstant } from "@/lib/calendar/wallTime";
 import { send } from "@/lib/send";
 
@@ -36,12 +38,10 @@ export function NewPollDialog({
   const [closesAt, setClosesAt] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [picking, setPicking] = useState(false);
   const filled = options.filter((option) => option.label.trim());
 
   /** In the first empty row, or a new one. */
   function addRecipe(recipe: Recipe) {
-    setPicking(false);
     setOptions((current) => {
       const at = current.findIndex((option) => !option.label.trim());
       const choice = { label: recipe.name, recipe };
@@ -144,22 +144,9 @@ export function NewPollDialog({
                 </Button>
               )}
               {filled.length < POLL_MAX_OPTIONS && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="min-h-(--touch-target)"
-                  aria-expanded={picking}
-                  onClick={() => setPicking(!picking)}
-                >
-                  <BookOpen className="h-4 w-4" />
-                  Add recipe
-                </Button>
+                <AddRecipe chosen={options.flatMap((option) => option.recipe?.id ?? [])} onPick={addRecipe} />
               )}
             </div>
-            {picking && filled.length < POLL_MAX_OPTIONS && (
-              <RecipeSearch chosen={options.flatMap((option) => option.recipe?.id ?? [])} onPick={addRecipe} />
-            )}
           </fieldset>
           <div role="group" aria-labelledby="poll-voters" className="space-y-2">
             <p id="poll-voters" className="text-sm font-medium">
@@ -215,12 +202,15 @@ export function NewPollDialog({
   );
 }
 
-function RecipeSearch({ chosen, onPick }: { chosen: string[]; onPick: (recipe: Recipe) => void }) {
+/** Searches the recipes in a list over the form, so the form keeps its height. */
+function AddRecipe({ chosen, onPick }: { chosen: string[]; onPick: (recipe: Recipe) => void }) {
+  const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [recipes, setRecipes] = useState<Recipe[] | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    if (!open) return;
     let stale = false;
     const timer = setTimeout(async () => {
       const result = await send<{ items: Recipe[] }>(`/api/recipes?limit=20&search=${encodeURIComponent(search.trim())}`, "GET");
@@ -232,40 +222,53 @@ function RecipeSearch({ chosen, onPick }: { chosen: string[]; onPick: (recipe: R
       stale = true;
       clearTimeout(timer);
     };
-  }, [search]);
+  }, [open, search]);
 
-  const shown = recipes?.filter((recipe) => !chosen.includes(recipe.id));
   return (
-    <div className="space-y-2 rounded-md border border-border p-3">
-      <Input
-        type="search"
-        aria-label="Search recipes"
-        placeholder="Search recipes"
-        className="min-h-(--touch-target)"
-        autoFocus
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} // or it would start the poll
-      />
-      {failed ? (
-        <p className="text-sm text-muted-foreground">Couldn&apos;t load the recipes</p>
-      ) : shown?.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No recipes found</p>
-      ) : (
-        <ul className="max-h-56 overflow-y-auto" aria-label="Recipes">
-          {shown?.map((recipe) => (
-            <li key={recipe.id}>
-              <button
-                type="button"
-                onClick={() => onPick(recipe)}
-                className="flex min-h-(--touch-target) w-full items-center rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              >
-                {recipe.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <Popover
+      modal // or the list can't scroll inside the dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setSearch("");
+      }}
+    >
+      <PopoverTrigger asChild>
+        <Button type="button" variant="outline" size="sm" className="min-h-(--touch-target)">
+          <BookOpen className="h-4 w-4" />
+          Add recipe
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" collisionPadding={16} aria-label="Add recipe" className="w-80 p-0">
+        <Command shouldFilter={false} label="Search recipes">
+          <CommandInput placeholder="Search recipes" value={search} onValueChange={setSearch} />
+          <CommandList label="Recipes" className="h-56">
+            {failed ? (
+              <p className="px-3 py-6 text-center text-sm text-muted-foreground">Couldn&apos;t load the recipes</p>
+            ) : (
+              recipes && <CommandEmpty>No recipes found</CommandEmpty>
+            )}
+            {!failed && (
+              <CommandGroup>
+                {recipes
+                  ?.filter((recipe) => !chosen.includes(recipe.id))
+                  .map((recipe) => (
+                    <CommandItem
+                      key={recipe.id}
+                      value={recipe.id}
+                      onSelect={() => {
+                        setOpen(false);
+                        onPick(recipe);
+                      }}
+                    >
+                      {recipe.name}
+                    </CommandItem>
+                  ))}
+              </CommandGroup>
+            )}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

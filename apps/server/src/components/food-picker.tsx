@@ -598,7 +598,7 @@ function FoodPickerContent({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-2xl">
+      <DialogContent className="flex h-[85vh] flex-col sm:max-w-2xl" /* one height, so a search doesn't resize it */>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
