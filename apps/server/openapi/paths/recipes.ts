@@ -69,14 +69,6 @@ const RecipeDetailSchema = Schemas.Recipe.extend({
   ratings: z.array(Schemas.MealRating),
 });
 
-// POST /recipes/{id}/ratings and POST /kids-picks both construct and return
-// the freshly-inserted row directly in JS (no DB round-trip re-read), so the
-// response is missing the `createdAt` column that the DB schema defines with
-// a default — omit it here so the documented response matches the actual
-// payload instead of the full stored-row shape.
-const RatingCreateResponseSchema = Schemas.MealRating.omit({ createdAt: true });
-const KidsPickCreateResponseSchema = Schemas.KidsPick.omit({ createdAt: true });
-
 export function registerRecipePaths(registry: OpenAPIRegistry) {
   // --- Recipes ---------------------------------------------------------
 
@@ -313,7 +305,7 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
       body: jsonBody(CreateMealRatingSchema),
     },
     responses: {
-      201: jsonResponse(RatingCreateResponseSchema, "Created"),
+      201: jsonResponse(Schemas.MealRating, "Created"),
       400: commonErrors[400],
       401: commonErrors[401],
       404: notFound,
@@ -408,8 +400,8 @@ export function registerRecipePaths(registry: OpenAPIRegistry) {
     security: bearerAuth,
     request: { body: jsonBody(CreateKidsPickSchema) },
     responses: {
-      200: jsonResponse(KidsPickCreateResponseSchema, "Already existed — returning the existing pick"),
-      201: jsonResponse(KidsPickCreateResponseSchema, "Created"),
+      200: jsonResponse(Schemas.KidsPick, "Already existed — returning the existing pick"),
+      201: jsonResponse(Schemas.KidsPick, "Created"),
       400: commonErrors[400],
       401: commonErrors[401],
       403: commonErrors[403],

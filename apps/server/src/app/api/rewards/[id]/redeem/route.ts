@@ -58,7 +58,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     const available = reward.costType === "points" ? balance.points : balance.currencyCents;
     if (available < reward.cost) return null;
 
-    const row = {
+    const values = {
       id: randomUUID(),
       memberId: member.id,
       currency: reward.costType,
@@ -71,8 +71,8 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     // Single-household app: every member's balance belongs to the one household, and the Kids Mode PIN
     // (checked above, before any lookup) is the gate for spending it, not a per-user filter.
     // no-dd-sa:datadog/typescript-accesscontrol
-    await db.insert(bankTransactions).values(row);
-    return row;
+    const [row] = await db.insert(bankTransactions).values(values).returning();
+    return row!;
   });
   if (!transaction) {
     return err(ErrorCodes.VALIDATION_ERROR, "Not enough balance for this reward", 400);

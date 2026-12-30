@@ -19,7 +19,7 @@ export async function getTask(taskId: string) {
 
 export async function createTask(input: unknown, memberId: string | null) {
   const data = parseInput(CreateTaskSchema, input);
-  const task = {
+  const values = {
     id: randomUUID(),
     title: data.title,
     description: data.description ?? null,
@@ -28,8 +28,8 @@ export async function createTask(input: unknown, memberId: string | null) {
     completedAt: null,
     createdByMemberId: memberId,
   };
-  await db.insert(tasks).values(task);
-  return task;
+  const [task] = await db.insert(tasks).values(values).returning();
+  return task!;
 }
 
 // Also how a task gets marked complete/reopened — set/clear completedAt.

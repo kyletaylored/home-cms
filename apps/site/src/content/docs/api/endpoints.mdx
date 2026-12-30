@@ -6,11 +6,15 @@ sidebar:
 ---
 
 import ApiEndpoints from '../../../components/docs/ApiEndpoints.astro';
+import ApiShapes from '../../../components/docs/ApiShapes.astro';
 
-This list comes from the OpenAPI spec, which is generated from the server's code. For each endpoint's parameters, request
-body and responses, open
+The page shows each endpoint's parameters, request body and answers. The blocks show what is in `data`, written like a TypeScript
+type: `?` marks a field that can be left out. A name such as `Recipe` stands for one of the [shared shapes](#shapes).
+
+This page is generated from the server's OpenAPI spec, which a test compares with real answers. To load the spec in a tool such
+as [Swagger Editor](https://editor.swagger.io/), use
 [`openapi.json`](https://github.com/kyletaylored/home-cms/blob/main/apps/server/openapi/openapi.json), or
-`/api/openapi.json` on your own server, in a tool such as [Swagger Editor](https://editor.swagger.io/).
+`/api/openapi.json` on your own server.
 
 Read the [API overview](/api/overview/) first for sign-in, roles and errors.
 
@@ -125,3 +129,7 @@ Read the [API overview](/api/overview/) first for sign-in, roles and errors.
 ## Health
 
 <ApiEndpoints tag="Health" />
+
+## Shapes
+
+<ApiShapes />

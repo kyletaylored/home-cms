@@ -855,6 +855,12 @@
               "null"
             ]
           },
+          "googleUpdatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "deletedAt": {
             "type": [
               "string",
@@ -881,6 +887,7 @@
           "createdByMemberId",
           "assignedMemberId",
           "googleEventId",
+          "googleUpdatedAt",
           "deletedAt",
           "createdAt",
           "updatedAt"
@@ -2755,6 +2762,12 @@
               null
             ]
           },
+          "birthday": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "createdAt": {
             "type": "string"
           },
@@ -2825,6 +2838,7 @@
           "icon",
           "userId",
           "rewardPreference",
+          "birthday",
           "createdAt"
         ]
       },
@@ -4608,6 +4622,12 @@
           "weekStart": {
             "type": "string"
           },
+          "createdBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "notes": {
             "type": [
               "string",
@@ -4621,6 +4641,7 @@
         "required": [
           "id",
           "weekStart",
+          "createdBy",
           "notes",
           "createdAt"
         ]
@@ -4737,6 +4758,18 @@
               "null"
             ]
           },
+          "sourceType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "readAt": {
             "type": [
               "string",
@@ -4757,6 +4790,8 @@
           "title",
           "body",
           "linkHref",
+          "sourceType",
+          "sourceId",
           "readAt",
           "createdAt"
         ]
@@ -7218,6 +7253,7 @@
           "Auth"
         ],
         "summary": "Log in with username/email + password",
+        "operationId": "postAuthLogin",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -7375,6 +7411,7 @@
         ],
         "summary": "Invalidate a refresh token (mobile Bearer-token flow)",
         "description": "Distinct from POST /auth/logout-web, which clears the web app's httpOnly session cookies.",
+        "operationId": "postAuthLogout",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -7479,6 +7516,7 @@
         ],
         "summary": "Clear the web app's session cookies",
         "description": "Reads/deletes the `accessToken`/`refreshToken` httpOnly cookies directly; no body.",
+        "operationId": "postAuthLogoutWeb",
         "responses": {
           "200": {
             "description": "Logged out",
@@ -7533,6 +7571,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getAuthMe",
         "responses": {
           "200": {
             "description": "The authenticated user",
@@ -7620,6 +7659,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchAuthMe",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -7843,6 +7883,7 @@
         ],
         "summary": "Exchange a refresh token for a new access + refresh token pair",
         "description": "Rotates the refresh token: the old one is invalidated on use. Sent again within a minute, it returns the same new pair, in case the first answer was lost, unless that pair has been used or ended since.",
+        "operationId": "postAuthRefresh",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -7878,11 +7919,16 @@
                         },
                         "refreshToken": {
                           "type": "string"
+                        },
+                        "refreshExpiresAt": {
+                          "type": "string",
+                          "description": "When the new refresh token ends (ISO 8601)"
                         }
                       },
                       "required": [
                         "accessToken",
-                        "refreshToken"
+                        "refreshToken",
+                        "refreshExpiresAt"
                       ]
                     },
                     "error": {
@@ -7996,6 +8042,7 @@
         ],
         "summary": "Request a password reset email",
         "description": "Always returns 200 regardless of whether the identifier matched an account, whether that account has an email, or whether SMTP is configured — this endpoint never reveals account existence.",
+        "operationId": "postAuthForgotPassword",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -8101,6 +8148,7 @@
         ],
         "summary": "Complete a password reset using an emailed token",
         "description": "Ends every session of this login, and the AI assistants connected as this person or by them.",
+        "operationId": "postAuthResetPassword",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -8254,6 +8302,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postAuthVerifyPin",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -8447,6 +8496,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getUsers",
         "responses": {
           "200": {
             "description": "All users, each with its linked family_members row if any",
@@ -8465,6 +8515,9 @@
                           {
                             "type": "object",
                             "properties": {
+                              "createdAt": {
+                                "type": "string"
+                              },
                               "familyMember": {
                                 "anyOf": [
                                   {
@@ -8477,6 +8530,7 @@
                               }
                             },
                             "required": [
+                              "createdAt",
                               "familyMember"
                             ]
                           }
@@ -8594,6 +8648,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postUsers",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -8653,7 +8708,22 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/User"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/User"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "createdAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "createdAt"
+                          ]
+                        }
+                      ]
                     },
                     "error": {
                       "type": [
@@ -8879,6 +8949,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchUsersById",
         "parameters": [
           {
             "schema": {
@@ -8935,7 +9006,22 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/User"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/User"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "createdAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "createdAt"
+                          ]
+                        }
+                      ]
                     },
                     "error": {
                       "type": [
@@ -9156,6 +9242,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteUsersById",
         "parameters": [
           {
             "schema": {
@@ -9364,6 +9451,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postUsersByIdSignOut",
         "parameters": [
           {
             "schema": {
@@ -9534,6 +9622,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getFamilyMembers",
         "responses": {
           "200": {
             "description": "All family members",
@@ -9641,6 +9730,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postFamilyMembers",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -9862,6 +9952,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchFamilyMembersById",
         "parameters": [
           {
             "schema": {
@@ -10122,6 +10213,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteFamilyMembersById",
         "parameters": [
           {
             "schema": {
@@ -10330,6 +10422,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postFamilyMembersByIdAvatar",
         "parameters": [
           {
             "schema": {
@@ -10560,6 +10653,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteFamilyMembersByIdAvatar",
         "parameters": [
           {
             "schema": {
@@ -10729,6 +10823,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getFamilyMembersByIdAvoidances",
         "parameters": [
           {
             "schema": {
@@ -10864,6 +10959,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postFamilyMembersByIdAvoidances",
         "parameters": [
           {
             "schema": {
@@ -11144,6 +11240,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postFamilyMembersByIdAvoidancesBulk",
         "parameters": [
           {
             "schema": {
@@ -11396,6 +11493,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchFamilyMembersByIdAvoidancesByAvoidanceId",
         "parameters": [
           {
             "schema": {
@@ -11645,6 +11743,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteFamilyMembersByIdAvoidancesByAvoidanceId",
         "parameters": [
           {
             "schema": {
@@ -11823,6 +11922,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getFamilyMembersByIdBalance",
         "parameters": [
           {
             "schema": {
@@ -11992,6 +12092,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postFamilyMembersByIdPayout",
         "parameters": [
           {
             "schema": {
@@ -12281,6 +12382,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getRecipes",
         "parameters": [
           {
             "schema": {
@@ -12471,6 +12573,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postRecipes",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -12780,6 +12883,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postRecipesImportUrl",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -13269,6 +13373,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postRecipesImagesBulkFetch",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -13473,6 +13578,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postRecipesImportUrlAi",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -13962,6 +14068,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getRecipesById",
         "parameters": [
           {
             "schema": {
@@ -14126,6 +14233,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchRecipesById",
         "parameters": [
           {
             "schema": {
@@ -14338,6 +14446,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteRecipesById",
         "parameters": [
           {
             "schema": {
@@ -14508,6 +14617,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postRecipesByIdImage",
         "parameters": [
           {
             "schema": {
@@ -14740,6 +14850,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getRecipesByIdRatings",
         "parameters": [
           {
             "schema": {
@@ -14875,6 +14986,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postRecipesByIdRatings",
         "parameters": [
           {
             "schema": {
@@ -14931,50 +15043,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "recipeId": {
-                          "type": "string"
-                        },
-                        "rating": {
-                          "type": "number",
-                          "minimum": 1,
-                          "maximum": 5
-                        },
-                        "ratedBy": {
-                          "type": "string"
-                        },
-                        "ratedByMemberId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "notes": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "cookedOn": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "recipeId",
-                        "rating",
-                        "ratedBy",
-                        "ratedByMemberId",
-                        "notes",
-                        "cookedOn"
-                      ]
+                      "$ref": "#/components/schemas/MealRating"
                     },
                     "error": {
                       "type": [
@@ -15159,6 +15228,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getIngredientGroups",
         "responses": {
           "200": {
             "description": "Ingredient groups with ingredient counts",
@@ -15286,6 +15356,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getCatalog",
         "parameters": [
           {
             "schema": {
@@ -15447,6 +15518,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postCatalog",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -15685,6 +15757,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getKidsPicks",
         "parameters": [
           {
             "schema": {
@@ -15820,6 +15893,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postKidsPicks",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -15856,27 +15930,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "recipeId": {
-                          "type": "string"
-                        },
-                        "memberId": {
-                          "type": "string"
-                        },
-                        "weekStart": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "recipeId",
-                        "memberId",
-                        "weekStart"
-                      ]
+                      "$ref": "#/components/schemas/KidsPick"
                     },
                     "error": {
                       "type": [
@@ -15914,27 +15968,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "recipeId": {
-                          "type": "string"
-                        },
-                        "memberId": {
-                          "type": "string"
-                        },
-                        "weekStart": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "recipeId",
-                        "memberId",
-                        "weekStart"
-                      ]
+                      "$ref": "#/components/schemas/KidsPick"
                     },
                     "error": {
                       "type": [
@@ -16084,6 +16118,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteKidsPicksById",
         "parameters": [
           {
             "schema": {
@@ -16254,6 +16289,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getMealPlans",
         "parameters": [
           {
             "schema": {
@@ -16446,6 +16482,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchMealPlansByPlanId",
         "parameters": [
           {
             "schema": {
@@ -16669,6 +16706,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postMealPlansByPlanIdEntries",
         "parameters": [
           {
             "schema": {
@@ -16887,6 +16925,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchMealPlansByPlanIdEntriesById",
         "parameters": [
           {
             "schema": {
@@ -17111,6 +17150,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteMealPlansByPlanIdEntriesById",
         "parameters": [
           {
             "schema": {
@@ -17292,6 +17332,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postMealPlansByPlanIdAutofill",
         "parameters": [
           {
             "schema": {
@@ -17522,6 +17563,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getMealPlansByPlanIdExport",
         "parameters": [
           {
             "schema": {
@@ -17664,6 +17706,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getShoppingList",
         "parameters": [
           {
             "schema": {
@@ -17839,6 +17882,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "putShoppingListChecks",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -18046,6 +18090,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getChores",
         "responses": {
           "200": {
             "description": "All chores",
@@ -18189,6 +18234,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postChores",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -18411,6 +18457,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getChoresById",
         "parameters": [
           {
             "schema": {
@@ -18596,6 +18643,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchChoresById",
         "parameters": [
           {
             "schema": {
@@ -18853,6 +18901,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteChoresById",
         "parameters": [
           {
             "schema": {
@@ -19022,6 +19071,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getChoresByIdAssignments",
         "parameters": [
           {
             "schema": {
@@ -19157,6 +19207,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postChoresByIdAssignments",
         "parameters": [
           {
             "schema": {
@@ -19441,6 +19492,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchChoresByIdAssignmentsByAssignmentId",
         "parameters": [
           {
             "schema": {
@@ -19689,6 +19741,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteChoresByIdAssignmentsByAssignmentId",
         "parameters": [
           {
             "schema": {
@@ -19870,6 +19923,7 @@
             "screenCookie": []
           }
         ],
+        "operationId": "postChoresByIdComplete",
         "parameters": [
           {
             "schema": {
@@ -20103,6 +20157,7 @@
             "screenCookie": []
           }
         ],
+        "operationId": "deleteChoresByIdCompletionsByCompletionId",
         "parameters": [
           {
             "schema": {
@@ -20281,6 +20336,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postChoresByIdSkipTurn",
         "parameters": [
           {
             "schema": {
@@ -20485,6 +20541,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getChoresBoard",
         "responses": {
           "200": {
             "description": "Today's chore board plus the family roster",
@@ -20591,6 +20648,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getRewards",
         "responses": {
           "200": {
             "description": "All rewards",
@@ -20681,6 +20739,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postRewards",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -20878,6 +20937,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getRewardsById",
         "parameters": [
           {
             "schema": {
@@ -21044,6 +21104,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchRewardsById",
         "parameters": [
           {
             "schema": {
@@ -21283,6 +21344,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteRewardsById",
         "parameters": [
           {
             "schema": {
@@ -21456,6 +21518,7 @@
             "screenCookie": []
           }
         ],
+        "operationId": "postRewardsByIdRedeem",
         "parameters": [
           {
             "schema": {
@@ -21727,6 +21790,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getCalendarEvents",
         "parameters": [
           {
             "schema": {
@@ -21875,6 +21939,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postCalendarEvents",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -22076,6 +22141,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getCalendarEventsById",
         "parameters": [
           {
             "schema": {
@@ -22242,6 +22308,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchCalendarEventsById",
         "parameters": [
           {
             "schema": {
@@ -22482,6 +22549,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteCalendarEventsById",
         "parameters": [
           {
             "schema": {
@@ -22652,6 +22720,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getCalendarEventsExport",
         "parameters": [
           {
             "schema": {
@@ -22810,6 +22879,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getCalendarList",
         "responses": {
           "200": {
             "description": "Writable Google calendars",
@@ -22991,6 +23061,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getCalendarSyncStatus",
         "responses": {
           "200": {
             "description": "Current Google Calendar sync status and recent conflicts",
@@ -23115,6 +23186,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postCalendarSync",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -23313,6 +23385,7 @@
             "screenCookie": []
           }
         ],
+        "operationId": "getCalendarUnified",
         "parameters": [
           {
             "schema": {
@@ -23467,6 +23540,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getCalendarViewPreference",
         "responses": {
           "200": {
             "description": "The member's preference, or defaults",
@@ -23589,6 +23663,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "putCalendarViewPreference",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -23819,6 +23894,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getTasks",
         "responses": {
           "200": {
             "description": "All tasks",
@@ -23943,6 +24019,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postTasks",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -24130,6 +24207,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getTasksById",
         "parameters": [
           {
             "schema": {
@@ -24300,6 +24378,7 @@
             "screenCookie": []
           }
         ],
+        "operationId": "patchTasksById",
         "parameters": [
           {
             "schema": {
@@ -24540,6 +24619,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteTasksById",
         "parameters": [
           {
             "schema": {
@@ -24705,6 +24785,7 @@
         ],
         "summary": "Liveness/readiness check",
         "description": "No auth required — used by container health checks and uptime monitors.",
+        "operationId": "getHealth",
         "responses": {
           "200": {
             "description": "Service is up",
@@ -24772,6 +24853,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getHousehold",
         "responses": {
           "200": {
             "description": "Household details",
@@ -24908,6 +24990,7 @@
         ],
         "summary": "NextAuth Google OAuth redirect/callback handler",
         "description": "Catch-all route delegating to NextAuth's internal handler for the `google-calendar` and `google-login` providers (sign-in kickoff, OAuth callback, CSRF/session endpoints, etc). This isn't a conventional JSON API — NextAuth issues redirects (302) to Google or back into the app, and sets/reads its own session cookies. No auth token is required (this *is* part of how a session gets established), and there's no meaningful request/response schema to model beyond \"NextAuth handled it.\" `{nextauth}` covers paths like `signin/google-login`, `callback/google-calendar`, `csrf`, `session`, etc.",
+        "operationId": "getGoogleAuthByNextauth",
         "parameters": [
           {
             "schema": {
@@ -24930,6 +25013,7 @@
         ],
         "summary": "NextAuth Google OAuth redirect/callback handler (POST variant)",
         "description": "Same catch-all handler as GET /google-auth/{nextauth} — used by NextAuth for e.g. the sign-in POST that kicks off the Google OAuth redirect.",
+        "operationId": "postGoogleAuthByNextauth",
         "parameters": [
           {
             "schema": {
@@ -24959,6 +25043,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postAiGenerate",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -25276,6 +25361,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postAiDigitizeEvent",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -25504,6 +25590,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getImagesSearch",
         "parameters": [
           {
             "schema": {
@@ -25675,6 +25762,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getLists",
         "responses": {
           "200": {
             "description": "All active lists, each with its items array",
@@ -25765,6 +25853,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postLists",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -25967,6 +26056,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getListsById",
         "parameters": [
           {
             "schema": {
@@ -26098,6 +26188,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchListsById",
         "parameters": [
           {
             "schema": {
@@ -26311,6 +26402,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteListsById",
         "parameters": [
           {
             "schema": {
@@ -26481,6 +26573,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postListsByIdItems",
         "parameters": [
           {
             "schema": {
@@ -26691,6 +26784,7 @@
             "screenCookie": []
           }
         ],
+        "operationId": "patchListsByIdItemsByItemId",
         "parameters": [
           {
             "schema": {
@@ -26912,6 +27006,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteListsByIdItemsByItemId",
         "parameters": [
           {
             "schema": {
@@ -27090,6 +27185,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postProfileAvatar",
         "requestBody": {
           "description": "Avatar image file",
           "required": true,
@@ -27274,6 +27370,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteProfileAvatar",
         "responses": {
           "200": {
             "description": "Reverted",
@@ -27394,6 +27491,7 @@
         ],
         "summary": "Fetch an uploaded avatar image",
         "description": "Publicly readable, like a Gravatar URL — profile photos aren't sensitive data, and mobile's <Image>/web's <Avatar> can't attach the app's auth cookie/header to a plain image request anyway. No Authorization header required. Content-Type is derived from the file's magic bytes with `X-Content-Type-Options: nosniff`; non-image files return 404.",
+        "operationId": "getUploadsAvatarsByFilename",
         "parameters": [
           {
             "schema": {
@@ -27429,6 +27527,7 @@
         ],
         "summary": "Fetch an uploaded family member avatar image",
         "description": "Publicly readable, like profile avatars — household member photos aren't sensitive data, and mobile's <Image>/web's <img> can't attach the app's auth cookie/header to a plain image request anyway. No Authorization header required. Content-Type is derived from the file's magic bytes with `X-Content-Type-Options: nosniff`; non-image files return 404.",
+        "operationId": "getUploadsMembersByFilename",
         "parameters": [
           {
             "schema": {
@@ -27464,6 +27563,7 @@
         ],
         "summary": "Fetch an uploaded recipe/meal photo",
         "description": "Publicly readable, like the Pexels URLs a recipe image can also point to — these are meal photos, not sensitive data. No Authorization header required. Content-Type is derived from the file's magic bytes with `X-Content-Type-Options: nosniff`; non-image files return 404.",
+        "operationId": "getUploadsRecipesByFilename",
         "parameters": [
           {
             "schema": {
@@ -27504,6 +27604,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getSettings",
         "responses": {
           "200": {
             "description": "key -> value map of non-sensitive settings",
@@ -27629,6 +27730,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchSettings",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -27837,6 +27939,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postSettingsGeminiKey",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -28012,6 +28115,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteSettingsGeminiKey",
         "responses": {
           "200": {
             "description": "Cleared",
@@ -28137,6 +28241,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postSettingsOpenaiKey",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -28312,6 +28417,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteSettingsOpenaiKey",
         "responses": {
           "200": {
             "description": "Cleared",
@@ -28437,6 +28543,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postSettingsAnthropicKey",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -28612,6 +28719,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteSettingsAnthropicKey",
         "responses": {
           "200": {
             "description": "Cleared",
@@ -28737,6 +28845,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getSettingsActiveProvider",
         "responses": {
           "200": {
             "description": "The active provider",
@@ -28872,6 +28981,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "putSettingsActiveProvider",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -29055,6 +29165,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "putSettingsCalendarSync",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -29295,6 +29406,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getSettingsNavOrientation",
         "responses": {
           "200": {
             "description": "The member's nav orientation preference",
@@ -29417,6 +29529,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "putSettingsNavOrientation",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -29625,6 +29738,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postSettingsPexelsKey",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -29800,6 +29914,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteSettingsPexelsKey",
         "responses": {
           "200": {
             "description": "Cleared",
@@ -29925,6 +30040,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getSettingsGoogleOauth",
         "responses": {
           "200": {
             "description": "Current credential source",
@@ -30055,6 +30171,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postSettingsGoogleOauth",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -30247,6 +30364,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteSettingsGoogleOauth",
         "responses": {
           "200": {
             "description": "Source after clearing (typically the env-var fallback)",
@@ -30379,6 +30497,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postSettingsKidsPin",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -30568,6 +30687,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getSettingsSmtp",
         "responses": {
           "200": {
             "description": "Configuration status",
@@ -30698,6 +30818,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postSettingsSmtp",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -30876,6 +30997,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteSettingsSmtp",
         "responses": {
           "200": {
             "description": "Cleared",
@@ -31011,6 +31133,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postSettingsSmtpTest",
         "responses": {
           "200": {
             "description": "Test email sent",
@@ -31181,6 +31304,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postSettingsFactoryReset",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -31417,6 +31541,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getDashboardLayout",
         "responses": {
           "200": {
             "description": "The member's dashboard layout",
@@ -31635,6 +31760,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "putDashboardLayout",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -31953,6 +32079,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getDashboardWeather",
         "responses": {
           "200": {
             "description": "Current forecast, or null if unavailable",
@@ -32096,6 +32223,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "putDashboardLayoutReorder",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -32342,6 +32470,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postDashboardLayoutWidgets",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -32596,6 +32725,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchDashboardLayoutWidgetsById",
         "parameters": [
           {
             "schema": {
@@ -32835,6 +32965,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteDashboardLayoutWidgetsById",
         "parameters": [
           {
             "schema": {
@@ -33005,6 +33136,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getNotifications",
         "responses": {
           "200": {
             "description": "Merged, sorted notifications",
@@ -33097,6 +33229,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postNotificationsByIdRead",
         "parameters": [
           {
             "schema": {
@@ -33196,6 +33329,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postNotificationsReadAll",
         "responses": {
           "200": {
             "description": "All unread notifications marked read",
@@ -33286,6 +33420,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postStarterPacks",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -33513,6 +33648,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getJobs",
         "responses": {
           "200": {
             "description": "Scheduled jobs with current state",
@@ -33640,6 +33776,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postJobsByIdRun",
         "parameters": [
           {
             "schema": {
@@ -33844,6 +33981,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getBackups",
         "responses": {
           "200": {
             "description": "Current backup overview",
@@ -33966,6 +34104,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchBackups",
         "requestBody": {
           "description": "Backup settings fields to update",
           "required": true,
@@ -34136,6 +34275,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postBackupsRun",
         "responses": {
           "200": {
             "description": "Completed backup job state and refreshed overview",
@@ -34330,6 +34470,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getBackupsByFilenameDownload",
         "parameters": [
           {
             "schema": {
@@ -34527,6 +34668,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getUpdates",
         "responses": {
           "200": {
             "description": "Current update status",
@@ -34649,6 +34791,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchUpdates",
         "requestBody": {
           "description": "Update-check preference",
           "required": true,
@@ -34819,6 +34962,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postUpdatesCheck",
         "responses": {
           "200": {
             "description": "Completed update-check job state and status",
@@ -35013,6 +35157,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getDevices",
         "responses": {
           "200": {
             "description": "The household's screens, newest first",
@@ -35138,6 +35283,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postDevices",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -35308,6 +35454,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteDevicesById",
         "parameters": [
           {
             "schema": {
@@ -35473,6 +35620,7 @@
         ],
         "summary": "Turn this browser into a kitchen screen",
         "description": "Public, because a new tablet has no login. Send `code` or `token` from the setup link. On success the response sets the httpOnly `deviceToken` and `kiosk_mode` cookies and ends any login in this browser. Wrong codes are limited to 10 per address and 30 for the whole server within 15 minutes. Tokens can't be guessed and aren't limited.",
+        "operationId": "postDevicesPair",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -35651,6 +35799,7 @@
             "connectionSecret": []
           }
         ],
+        "operationId": "postMcp",
         "requestBody": {
           "description": "A JSON-RPC message",
           "required": true,
@@ -35913,6 +36062,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getMcpConnections",
         "responses": {
           "200": {
             "description": "Working connections, newest first",
@@ -36038,6 +36188,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "postMcpConnections",
         "requestBody": {
           "description": "Request body",
           "required": true,
@@ -36243,6 +36394,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "patchMcpConnectionsById",
         "parameters": [
           {
             "schema": {
@@ -36456,6 +36608,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "deleteMcpConnectionsById",
         "parameters": [
           {
             "schema": {
@@ -36626,6 +36779,7 @@
             "bearerAuth": []
           }
         ],
+        "operationId": "getAssistantActions",
         "parameters": [
           {
             "schema": {

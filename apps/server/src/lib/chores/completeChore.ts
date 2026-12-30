@@ -41,7 +41,7 @@ export async function completeChore(choreId: string, input: unknown, options: Co
   const { rewardType, rewardAmount } = resolveReward(chore, member);
   const today = await householdToday();
 
-  const completion = {
+  const values = {
     id: randomUUID(),
     choreId,
     completedByMemberId: member.id,
@@ -50,7 +50,7 @@ export async function completeChore(choreId: string, input: unknown, options: Co
     rewardAmount,
   };
   const record = async () => db.transaction((tx) => {
-    tx.insert(choreCompletions).values(completion).run();
+    const completion = tx.insert(choreCompletions).values(values).returning().get();
 
     if (chore.rotationMode === "per_completion") {
       const activeAssignments = tx
@@ -65,11 +65,13 @@ export async function completeChore(choreId: string, input: unknown, options: Co
           .run();
       }
     }
+    return completion;
   });
 
+  let completion;
   if (options.onlyIfOpen) {
     // The lock keeps two taps, or a tap on a screen that is behind, from counting twice.
-    const recorded = await withBalanceLock(choreId, async () => {
+    completion = await withBalanceLock(choreId, async () => {
       const open = (await getChoreBoard()).some(
         (item) =>
           item.chore.id === choreId &&
@@ -77,14 +79,13 @@ export async function completeChore(choreId: string, input: unknown, options: Co
           !item.done &&
           (item.memberId === null || item.memberId === member.id),
       );
-      if (open) await record();
-      return open;
+      return open ? record() : null;
     });
-    if (!recorded) {
+    if (!completion) {
       throw new ServiceError(ErrorCodes.FORBIDDEN, "This chore is already done, or isn't due for them today", 403);
     }
   } else {
-    await record();
+    completion = await record();
   }
 
   // Notify managers/admins (parents), not the completing member themselves

@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     where: eq(familyMembers.userId, authResult.user.id),
   });
 
-  const event = {
+  const values = {
     id: randomUUID(),
     title: parsed.data.title,
     description: parsed.data.description ?? null,
@@ -58,9 +58,10 @@ export async function POST(request: NextRequest) {
     sourceId: null,
     createdByMemberId: creatorMember?.id ?? null,
     assignedMemberId: parsed.data.assignedMemberId ?? null,
+    // Set here because SQLite's own default only has seconds, and calendar sync compares it with Google's.
+    updatedAt: new Date().toISOString(),
   };
-  // Set here because SQLite's own default only has seconds, and calendar sync compares it with Google's.
-  await db.insert(calendarEvents).values({ ...event, updatedAt: new Date().toISOString() });
+  const [event] = await db.insert(calendarEvents).values(values).returning();
 
-  return ok(event, 201);
+  return ok(toApiEvent(event!), 201);
 }

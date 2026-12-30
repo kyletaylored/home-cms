@@ -37,7 +37,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
   }
 
-  const rating = {
+  const values = {
     id: randomUUID(),
     recipeId: params.id,
     rating: parsed.data.rating,
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     notes: parsed.data.notes ?? null,
     cookedOn: parsed.data.cookedOn ?? (await householdToday()),
   };
-  await db.insert(mealRatings).values(rating);
+  const [rating] = await db.insert(mealRatings).values(values).returning();
 
   return ok(rating, 201);
 }

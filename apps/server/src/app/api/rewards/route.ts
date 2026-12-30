@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     where: eq(familyMembers.userId, authResult.user.id),
   });
 
-  const reward = {
+  const values = {
     id: randomUUID(),
     name: parsed.data.name,
     description: parsed.data.description ?? null,
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     icon: parsed.data.icon ?? null,
     createdByMemberId: creatorMember?.id ?? null,
   };
-  await db.insert(rewards).values(reward);
+  const [reward] = await db.insert(rewards).values(values).returning();
 
   return ok(reward, 201);
 }

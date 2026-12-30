@@ -71,13 +71,13 @@ export async function POST(request: NextRequest) {
     .limit(1);
   if (existing.length > 0) return ok(existing[0], 200);
 
-  const pick = {
+  const values = {
     id: randomUUID(),
     recipeId: parsed.data.recipeId,
     memberId: parsed.data.memberId,
     weekStart: parsed.data.weekStart,
   };
-  await db.insert(kidsPicks).values(pick);
+  const [pick] = await db.insert(kidsPicks).values(values).returning();
 
   return ok(pick, 201);
 }

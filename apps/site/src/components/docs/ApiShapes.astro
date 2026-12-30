@@ -1,0 +1,14 @@
+---
+import { SHAPES } from "../../lib/api-endpoints";
+---
+
+{
+  SHAPES.map(({ name, text }) => (
+    <details id={`shape-${name}`}>
+      <summary>
+        <code>{name}</code>
+      </summary>
+      <pre tabindex="0"><code>{text}</code></pre>
+    </details>
+  ))
+}

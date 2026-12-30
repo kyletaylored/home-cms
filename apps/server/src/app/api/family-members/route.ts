@@ -37,16 +37,17 @@ export async function POST(request: NextRequest) {
     return err(ErrorCodes.VALIDATION_ERROR, "Invalid family member data", 400);
   }
 
-  const member = {
+  const values = {
     id: randomUUID(),
     name: parsed.data.name,
     isKid: parsed.data.isKid,
     avatarColor: parsed.data.avatarColor ?? DEFAULT_MEMBER_COLOR,
     icon: parsed.data.icon ?? null,
     avatarUrl: null,
+    rewardPreference: parsed.data.rewardPreference ?? null,
     birthday: parsed.data.birthday ?? null,
   };
-  await db.insert(familyMembers).values(member);
+  const [member] = await db.insert(familyMembers).values(values).returning();
 
   return ok({ ...member, avoidances: [] }, 201);
 }

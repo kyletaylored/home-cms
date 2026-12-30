@@ -52,7 +52,7 @@ If nothing here needs to change, say so in the pull request.
 - Every command readers run needs a Windows equivalent when it differs there: use synced tabs (`<Tabs syncKey="os">`),
   and `src/components/docs/GenerateKey.astro` for random keys. PowerShell commands must work in Windows PowerShell 5.1
 - No placeholder content — NAS guides and API reference pages must be complete and accurate
-- The API endpoint lists come from `apps/server/openapi/openapi.json` (`src/components/docs/ApiEndpoints.astro`). A new
+- The API reference comes from `apps/server/openapi/openapi.json` (`src/lib/api-endpoints.ts`). A new
   tag in the spec needs a heading in `src/content/docs/api/endpoints.mdx`
 - Moving or merging a docs page needs an entry in `REDIRECTS` in `src/lib/docs-sections.mjs`. Never remove one, and never
   move an address in the `permanent` list in `scripts/check-build.mjs`: installed copies of the app link to them

@@ -40,7 +40,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     where: eq(familyMembers.userId, authResult.user.id),
   });
 
-  const transaction = {
+  const values = {
     id: randomUUID(),
     memberId: member.id,
     currency: parsed.data.currency,
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     note: parsed.data.note ?? null,
     recordedByMemberId: recordedByMember?.id ?? null,
   };
-  await db.insert(bankTransactions).values(transaction);
+  const [transaction] = await db.insert(bankTransactions).values(values).returning();
 
   return ok(transaction, 201);
 }
