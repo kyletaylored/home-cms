@@ -111,7 +111,7 @@ async function requestTokens(expired: string | null): Promise<boolean> {
 }
 
 async function request<T>(
-  method: "GET" | "POST" | "PATCH" | "DELETE",
+  method: Uppercase<Method>,
   path: string,
   body?: unknown,
   isRetry = false,
@@ -171,6 +171,7 @@ function call<M extends Method>(method: M) {
 export const apiClient = {
   get: call("get"),
   post: call("post"),
+  put: call("put"),
   patch: call("patch"),
   delete: call("delete"),
 };

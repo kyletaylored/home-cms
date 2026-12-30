@@ -94,8 +94,10 @@ async function openApp(initialUrl = "/") {
       "recipes/[id]": RecipeScreen,
       "recipes/new": NewRecipeScreen,
       "recipes/generate": page("generate"),
+      "polls/index": page("the polls"),
+      "polls/new": page("a new poll"),
       "kids/_layout": KidsLayout,
-      ...Object.fromEntries(["browse", "picks", "chores", "lists", "rewards"].map((name) => [`kids/${name}`, page(`kids ${name}`)])),
+      ...Object.fromEntries(["browse", "picks", "chores", "lists", "rewards", "polls"].map((name) => [`kids/${name}`, page(`kids ${name}`)])),
     },
     { initialUrl },
   ) as unknown as App;
@@ -311,6 +313,16 @@ describe("opening the app", () => {
     plannerOpened.mockClear();
     await openApp();
     expect(plannerOpened).toHaveBeenCalledTimes(times);
+  });
+
+  it("opens the polls from the tabs, and from a link with the tabs behind them", async () => {
+    await openApp();
+    await press(screen.getByLabelText("Polls"));
+    expect(app.getPathname()).toBe("/polls");
+    await openApp("/polls");
+    expect(app.getPathname()).toBe("/polls");
+    await goBack();
+    expect(app.getPathname()).toBe("/planner");
   });
 
   it.each([
