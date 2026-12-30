@@ -17,7 +17,8 @@ export async function loginAction(
   const valid = await verifyPassword(password, user.passwordHash);
   if (!valid) return { error: "Wrong username or password" };
 
-  await startSession(user.id, rememberMe);
+  // Fails when the password was changed while we were checking the old one.
+  if (!(await startSession(user, rememberMe))) return { error: "Wrong username or password" };
 
   return { success: true };
 }

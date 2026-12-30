@@ -132,6 +132,9 @@ export type RewardCurrency = (typeof REWARD_CURRENCIES)[number];
 export const BANK_TRANSACTION_TYPES = ["redemption", "payout", "adjustment"] as const;
 export type BankTransactionType = (typeof BANK_TRANSACTION_TYPES)[number];
 
+/** The most days one calendar request may cover, both ends included. The month view needs 42. */
+export const CALENDAR_RANGE_MAX_DAYS = 62;
+
 // A calendar_events row with sourceType=null is a standalone event (school
 // play, birthday) — chores are never represented here (see calendar_events'
 // schema comment), so this list only covers what actually syncs to Google.

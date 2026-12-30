@@ -8018,7 +8018,9 @@ export interface paths {
         get: {
             parameters: {
                 query: {
+                    /** @description First day (YYYY-MM-DD) */
                     start: string;
+                    /** @description Last day, included (YYYY-MM-DD). At most 62 days in all */
                     end: string;
                 };
                 header?: never;
@@ -8043,7 +8045,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description VALIDATION_ERROR — start and end (ISO dates) are required */
+                /** @description VALIDATION_ERROR — start and end must be dates (YYYY-MM-DD), in order, and cover 62 days or fewer */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -10338,7 +10340,7 @@ export interface paths {
         head?: never;
         /**
          * Update non-sensitive settings (admin only)
-         * @description Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key (ending in `_encrypted`, `_iv` or `_hash`) through this generic endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a valid IANA time zone name, or when `custom_code` is longer than 50,000 characters. `custom_code` is HTML, scripts included, that the web app adds to its pages for everyone in the household. A new `household_timezone` also moves synced calendar events to that clock, so it is refused with 409 while a calendar sync runs.
+         * @description Rejects (400, VALIDATION_ERROR) any attempt to set a sensitive key (ending in `_encrypted`, `_iv` or `_hash`) through this generic endpoint — those have their own POST/DELETE endpoints (gemini-key, openai-key, anthropic-key, pexels-key, google-oauth, smtp, kids-pin) so they can be encrypted/hashed rather than stored as plain text. Also 400 when `household_timezone` is not a valid IANA time zone name, when `custom_code` is longer than 50,000 characters, or when `theme` is not JSON like `{"surface":"warm","accent":"#095c34","corners":"soft","mode":"auto"}`. `custom_code` is HTML, scripts included, that the web app adds to its pages for everyone in the household. A new `household_timezone` also moves synced calendar events to that clock, so it is refused with 409 while a calendar sync runs.
          */
         patch: {
             parameters: {
@@ -12416,7 +12418,126 @@ export interface paths {
                 };
             };
         };
-        put?: never;
+        /**
+         * Save the signed-in member's whole dashboard
+         * @description Replaces the dashboard with the widgets in the body, all or nothing. The grid has four columns; x and y count from 0. The order of the array is the order in which a phone stacks the widgets. Each widget type can be there once. A type that was already there keeps its id and configJson; one that is left out is removed, with its configJson. Creates the layout if the member has none yet.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": {
+                        widgets: {
+                            widgetDefinitionId: string;
+                            x: number;
+                            y: number;
+                            w: number;
+                            h: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description The saved dashboard */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                layoutId: string;
+                                widgets: {
+                                    id: string;
+                                    widgetDefinitionId: string;
+                                    sortOrder: number;
+                                    gridX: number | null;
+                                    gridY: number | null;
+                                    widthCols: number | null;
+                                    heightRows: number | null;
+                                    configJson: string | null;
+                                }[];
+                            };
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            } | null;
+                        };
+                    };
+                };
+                /** @description Validation failed — see error.message for the Zod issue */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example VALIDATION_ERROR */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing, expired, or invalid access token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example UNAUTHORIZED */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Authenticated, but the account's role doesn't permit this action */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example FORBIDDEN */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description No resource exists with the given id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: null;
+                            error: {
+                                /** @example NOT_FOUND */
+                                code: string;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -12516,7 +12637,7 @@ export interface paths {
         get?: never;
         /**
          * Persist the signed-in member's dashboard grid layout
-         * @description Persists a react-grid-layout drag/resize — gridX/gridY/widthCols/heightRows are the real positioning signal; sortOrder is derived (y * 1000 + x) and stored alongside for the non-interactive fallback list. layout must cover the complete set of widget ids already on the member's layout — a partial list, or any id not belonging to the member's layout, rejects the whole request rather than applying it partially.
+         * @description Persists a react-grid-layout drag/resize — gridX/gridY/widthCols/heightRows are the real positioning signal; sortOrder, the order on a phone, is reset to follow the grid (y * 1000 + x). The web app uses PUT /dashboard/layout, which keeps an order of its own. layout must cover the complete set of widget ids already on the member's layout — a partial list, or any id not belonging to the member's layout, rejects the whole request rather than applying it partially.
          */
         put: {
             parameters: {
@@ -15254,6 +15375,12 @@ export interface components {
             createdAt: string;
             updatedAt: string;
         };
+        CalendarRange: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+        };
         CalendarSyncConflictDetail: {
             id: string;
             calendarEventId: string;
@@ -16219,6 +16346,15 @@ export interface components {
                 }[];
             };
         };
+        SaveDashboardLayoutRequest: {
+            widgets: {
+                widgetDefinitionId: string;
+                x: number;
+                y: number;
+                w: number;
+                h: number;
+            }[];
+        };
         ScheduledJob: {
             id: string;
             name: string;
@@ -16326,6 +16462,15 @@ export interface components {
             completedAt: string | null;
             createdByMemberId: string | null;
             createdAt: string;
+        };
+        ThemeSettings: {
+            /** @enum {string} */
+            surface: "warm" | "neutral" | "cool";
+            accent: string;
+            /** @enum {string} */
+            corners: "sharp" | "soft" | "round";
+            /** @enum {string} */
+            mode: "light" | "dark" | "auto";
         };
         UnifiedCalendarItem: {
             /** @enum {string} */

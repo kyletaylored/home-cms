@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export function MemberDot({ color, className }: { color: string | null | undefined; className?: string }) {
   return (
     <span
-      className={cn("inline-block h-2 w-2 shrink-0 rounded-full", !color && "bg-muted-foreground/50", className)}
+      className={cn("inline-block h-2 w-2 shrink-0 rounded-full brightness-(--member-dot-brightness)", !color && "bg-muted-foreground/50", className)}
       style={color ? { backgroundColor: color } : undefined}
       aria-hidden
     />

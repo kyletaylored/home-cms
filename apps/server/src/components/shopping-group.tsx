@@ -28,7 +28,7 @@ export function ShoppingGroup({
   const pickedUp = items.filter((item) => checked[item.name]).length;
 
   return (
-    <div data-testid="shopping-section" className="overflow-hidden rounded-xl border border-border bg-card">
+    <div data-testid="shopping-section" className="overflow-hidden rounded-lg border border-border bg-card">
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <button
           type="button"

@@ -1,10 +1,13 @@
+import { randomUUID } from "node:crypto";
 import { type NextRequest } from "next/server";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import { SaveDashboardLayoutRequestSchema } from "@home-cms/shared";
 import { requireAuth } from "@/lib/auth/middleware";
 import { db } from "@/lib/db/client";
 import { dashboardLayouts, dashboardLayoutWidgets, dashboardWidgetDefinitions } from "@/lib/db/schema";
-import { resolveMemberId } from "@/lib/dashboard/layoutHelpers";
-import { ok } from "@/lib/api/response";
+import { ensureLayoutId, resolveMemberId } from "@/lib/dashboard/layoutHelpers";
+import { ErrorCodes } from "@/lib/api/errors";
+import { err, ok } from "@/lib/api/response";
 
 // Resolves the signed-in user's family_members row the same way other
 // member-scoped routes do (e.g. calendar/view-preference). Also returns
@@ -50,4 +53,59 @@ export async function GET(request: NextRequest) {
   }));
 
   return ok({ layoutId: layout.id, widgets, catalog });
+}
+
+// Saves the whole dashboard at once, so the editor can undo and cancel without the server knowing. A widget type
+// that stays keeps its row, and with it its settings (configJson); the others are added or removed.
+export async function PUT(request: NextRequest) {
+  const authResult = await requireAuth(request);
+  if (authResult instanceof Response) return authResult;
+
+  const memberId = await resolveMemberId(authResult.user.id);
+  if (!memberId) return err(ErrorCodes.NOT_FOUND, "No family member profile linked to this account", 404);
+
+  const parsed = SaveDashboardLayoutRequestSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
+
+  const definitions = await db.select({ id: dashboardWidgetDefinitions.id }).from(dashboardWidgetDefinitions);
+  const known = new Set(definitions.map((d) => d.id));
+  if (!parsed.data.widgets.every((w) => known.has(w.widgetDefinitionId))) {
+    return err(ErrorCodes.VALIDATION_ERROR, "Unknown widget type", 400);
+  }
+
+  const layoutId = await ensureLayoutId(memberId);
+  const saved = db.transaction((tx) => {
+    const ofLayout = eq(dashboardLayoutWidgets.layoutId, layoutId);
+    const existing = tx.select().from(dashboardLayoutWidgets).where(ofLayout).orderBy(dashboardLayoutWidgets.sortOrder).all();
+    const kept = new Set<string>();
+    for (const [sortOrder, widget] of parsed.data.widgets.entries()) {
+      const place = { sortOrder, gridX: widget.x, gridY: widget.y, widthCols: widget.w, heightRows: widget.h };
+      const row = existing.find((e) => e.widgetDefinitionId === widget.widgetDefinitionId);
+      if (row) {
+        tx.update(dashboardLayoutWidgets).set(place).where(eq(dashboardLayoutWidgets.id, row.id)).run();
+        kept.add(row.id);
+      } else {
+        tx.insert(dashboardLayoutWidgets)
+          .values({ id: randomUUID(), layoutId, widgetDefinitionId: widget.widgetDefinitionId, ...place })
+          .run();
+      }
+    }
+    const removed = existing.filter((e) => !kept.has(e.id)).map((e) => e.id);
+    if (removed.length > 0) tx.delete(dashboardLayoutWidgets).where(inArray(dashboardLayoutWidgets.id, removed)).run();
+    return tx.select().from(dashboardLayoutWidgets).where(ofLayout).orderBy(dashboardLayoutWidgets.sortOrder).all();
+  });
+
+  return ok({
+    layoutId,
+    widgets: saved.map(({ id, widgetDefinitionId, sortOrder, gridX, gridY, widthCols, heightRows, configJson }) => ({
+      id,
+      widgetDefinitionId,
+      sortOrder,
+      gridX,
+      gridY,
+      widthCols,
+      heightRows,
+      configJson,
+    })),
+  });
 }

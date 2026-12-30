@@ -269,7 +269,7 @@ export function ManageChoresSection({
           return (
             <div
               key={chore.id}
-              className={cn("rounded-xl border border-border bg-card", chore.active ? undefined : "opacity-60")}
+              className={cn("rounded-lg border border-border bg-card", chore.active ? undefined : "opacity-60")}
             >
               <div className="flex items-center gap-2 p-3 sm:gap-4 sm:p-4">
                 <button

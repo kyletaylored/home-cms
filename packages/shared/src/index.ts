@@ -4,3 +4,4 @@ export * from "./types";
 export * from "./design";
 export * from "./starter-packs";
 export * from "./dates";
+export * from "./theme";

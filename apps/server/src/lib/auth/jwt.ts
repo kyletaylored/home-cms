@@ -2,7 +2,9 @@ import { randomBytes } from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { refreshTokens, users } from "@/lib/db/schema";
+import { refreshTokens, users, type User } from "@/lib/db/schema";
+
+const JWT_ALGORITHM = "HS256";
 
 function getSecret() {
   const secret = process.env.JWT_SECRET;
@@ -45,7 +47,7 @@ function sessionVersionOf(userId: string, conn: Pick<typeof db, "select"> = db):
 
 export async function signAccessToken(userId: string, sessionVersion = sessionVersionOf(userId) ?? 0): Promise<string> {
   return new SignJWT({ userId, sessionVersion })
-    .setProtectedHeader({ alg: "HS256" })
+    .setProtectedHeader({ alg: JWT_ALGORITHM })
     .setIssuedAt()
     .setExpirationTime(accessTokenExpiry())
     .sign(getSecret());
@@ -58,7 +60,7 @@ export async function signAccessToken(userId: string, sessionVersion = sessionVe
 export async function verifyAccessToken(
   token: string,
 ): Promise<{ userId: string } | null> {
-  const verified = await jwtVerify(token, getSecret()).catch(() => null);
+  const verified = await jwtVerify(token, getSecret(), { algorithms: [JWT_ALGORITHM] }).catch(() => null);
   if (typeof verified?.payload.userId !== "string") return null;
   const { userId, sessionVersion } = verified.payload as { userId: string; sessionVersion?: number };
   // Tokens from before the number was added count as 0, so updating the server signs nobody out.
@@ -72,14 +74,37 @@ export function generateRefreshToken(): string {
 }
 
 // `duration` defaults to the non-remembered expiry; pass `refreshTokenExpiry(true)`
-// for a "Remember me" login.
-export async function storeRefreshToken(
+// for a "Remember me" login. To sign someone in, use `createSession`.
+export function storeRefreshToken(
   token: string,
   userId: string,
-  duration?: string,
-): Promise<void> {
-  const expiresAt = new Date(Date.now() + parseDurationMs(duration ?? refreshTokenExpiry(false))).toISOString();
-  await db.insert(refreshTokens).values({ token, userId, expiresAt });
+  duration = refreshTokenExpiry(false),
+  conn: Pick<typeof db, "insert"> = db,
+): void {
+  const expiresAt = new Date(Date.now() + parseDurationMs(duration)).toISOString();
+  conn.insert(refreshTokens).values({ token, userId, expiresAt }).run();
+}
+
+export type SignedInUser = Pick<User, "id" | "sessionVersion" | "passwordHash">;
+
+/**
+ * Makes the tokens for a new sign-in. Pass the user row the password was checked against: if the password has changed or
+ * their sessions have been ended since it was read, this returns null and stores nothing. (Changing your own password
+ * keeps your sessions, so the session number alone doesn't show it.)
+ */
+export async function createSession(
+  user: SignedInUser,
+  duration = refreshTokenExpiry(false),
+): Promise<{ accessToken: string; refreshToken: string } | null> {
+  const accessToken = await signAccessToken(user.id, user.sessionVersion);
+  const refreshToken = generateRefreshToken();
+  const stored = db.transaction((tx) => {
+    const now = tx.select().from(users).where(eq(users.id, user.id)).get();
+    if (now?.sessionVersion !== user.sessionVersion || now.passwordHash !== user.passwordHash) return false;
+    storeRefreshToken(refreshToken, user.id, duration, tx);
+    return true;
+  });
+  return stored ? { accessToken, refreshToken } : null;
 }
 
 async function storedUserId(token: string): Promise<string | null> {

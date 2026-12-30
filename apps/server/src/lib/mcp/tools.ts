@@ -1,6 +1,6 @@
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { FOOD_GROUPS, MEAL_SLOTS, type AssistantPermission, type Recipe, type UnifiedCalendarItem } from "@home-cms/shared";
+import { CALENDAR_RANGE_MAX_DAYS, FOOD_GROUPS, MEAL_SLOTS, type AssistantPermission, type Recipe, type UnifiedCalendarItem } from "@home-cms/shared";
 import { invalidError, notFoundError } from "@/lib/api/errors";
 import { addDays } from "@/lib/calendar/dateRange";
 import { getUnifiedRange } from "@/lib/calendar/getUnifiedRange";
@@ -49,8 +49,6 @@ export interface AssistantTool<T extends z.ZodObject = z.ZodObject> {
 function tool<T extends z.ZodObject>(definition: AssistantTool<T>): AssistantTool {
   return definition as unknown as AssistantTool;
 }
-
-const MAX_CALENDAR_DAYS = 62;
 
 /** The calendar shows other areas too. Each needs its own permission. */
 const CALENDAR_NEEDS: Record<UnifiedCalendarItem["kind"], AssistantPermission> = {
@@ -178,14 +176,14 @@ export const ASSISTANT_TOOLS: readonly AssistantTool[] = [
     name: "get_calendar",
     title: "Calendar",
     description:
-      `Events between two dates, up to ${MAX_CALENDAR_DAYS} days, with the meals, dated tasks and chores this connection ` +
+      `Events between two dates, up to ${CALENDAR_RANGE_MAX_DAYS} days, with the meals, dated tasks and chores this connection ` +
       "may see. Times are in the household's time zone.",
     needs: ["calendar:read"],
     kind: "read",
     input: z.object({ start: date, end: date.describe("Last day, included") }),
     run: async (session, { start, end }) => {
       if (end < start) throw invalidError("end must not be before start");
-      if (end > addDays(start, MAX_CALENDAR_DAYS)) throw invalidError(`Ask for ${MAX_CALENDAR_DAYS} days or fewer`);
+      if (end >= addDays(start, CALENDAR_RANGE_MAX_DAYS)) throw invalidError(`Ask for ${CALENDAR_RANGE_MAX_DAYS} days or fewer`);
       const items = (await getUnifiedRange(start, end)).filter(({ kind }) => session.permissions.has(CALENDAR_NEEDS[kind]));
       const eventIds = items.filter((item) => item.kind === "event").map((item) => item.id);
       const events = eventIds.length

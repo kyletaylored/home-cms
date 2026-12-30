@@ -404,7 +404,7 @@ export function CalendarShell({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-2">
           <MemberDot color={null} />
           Meal

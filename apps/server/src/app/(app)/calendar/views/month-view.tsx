@@ -39,7 +39,7 @@ export function MonthView({
         <MoveHorizontal className="h-3.5 w-3.5" aria-hidden />
         Scroll sideways to see all 7 days
       </p>
-      <div className="overflow-x-auto rounded-xl border bg-card">
+      <div className="overflow-x-auto rounded-lg border bg-card">
         <div className="min-w-160">
         <div className="grid grid-cols-7 border-b border-border">
           {DAY_LABELS.map((label) => (

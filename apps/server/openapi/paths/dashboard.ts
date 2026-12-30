@@ -1,5 +1,6 @@
 import type { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
+import { SaveDashboardLayoutRequestSchema } from "@home-cms/shared";
 import { bearerAuth, commonErrors, jsonBody, jsonResponse, notFound } from "../common";
 
 const DashboardWidgetSchema = z.object({
@@ -87,6 +88,32 @@ export function registerDashboardPaths(registry: OpenAPIRegistry) {
   });
 
   registry.registerPath({
+    method: "put",
+    path: "/dashboard/layout",
+    tags: ["Dashboard"],
+    summary: "Save the signed-in member's whole dashboard",
+    description:
+      "Replaces the dashboard with the widgets in the body, all or nothing. The grid has four columns; x and y count " +
+      "from 0. The order of the array is the order in which a phone stacks the widgets. Each widget type can be " +
+      "there once. A type that was already there keeps its id and configJson; one that is left out is removed, with its " +
+      "configJson. Creates the layout if the member has none yet.",
+    security: bearerAuth,
+    request: {
+      body: jsonBody(SaveDashboardLayoutRequestSchema),
+    },
+    responses: {
+      200: jsonResponse(
+        z.object({ layoutId: z.string(), widgets: z.array(DashboardWidgetSchema.omit({ label: true })) }),
+        "The saved dashboard",
+      ),
+      400: commonErrors[400],
+      401: commonErrors[401],
+      403: commonErrors[403],
+      404: notFound,
+    },
+  });
+
+  registry.registerPath({
     method: "get",
     path: "/dashboard/weather",
     tags: ["Dashboard"],
@@ -111,8 +138,8 @@ export function registerDashboardPaths(registry: OpenAPIRegistry) {
     summary: "Persist the signed-in member's dashboard grid layout",
     description:
       "Persists a react-grid-layout drag/resize — gridX/gridY/widthCols/heightRows are the real " +
-      "positioning signal; sortOrder is derived (y * 1000 + x) and stored alongside for the " +
-      "non-interactive fallback list. layout must cover the complete set of widget ids already on " +
+      "positioning signal; sortOrder, the order on a phone, is reset to follow the grid (y * 1000 + x). " +
+      "The web app uses PUT /dashboard/layout, which keeps an order of its own. layout must cover the complete set of widget ids already on " +
       "the member's layout — a partial list, or any id not belonging to the member's layout, " +
       "rejects the whole request rather than applying it partially.",
     security: bearerAuth,

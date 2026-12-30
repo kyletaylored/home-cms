@@ -38,7 +38,7 @@ export function CalendarDayColumn({
   return (
     <div
       className={cn(
-        "flex min-h-48 flex-col overflow-hidden rounded-xl border bg-card",
+        "flex min-h-48 flex-col overflow-hidden rounded-lg border bg-card",
         isToday ? "border-primary" : "border-border",
       )}
     >

@@ -75,7 +75,7 @@ export function PlannerDayColumn({
   return (
     <div
       className={cn(
-        "flex min-h-40 flex-col gap-3 overflow-hidden rounded-xl border bg-card p-3",
+        "flex min-h-40 flex-col gap-3 overflow-hidden rounded-lg border bg-card p-3",
         isToday ? "border-primary" : "border-border",
       )}
       onDragOver={onDrop ? (e) => e.preventDefault() : undefined}

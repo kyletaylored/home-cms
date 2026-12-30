@@ -59,7 +59,7 @@ export function PinPad({
             type="button"
             onClick={() => press(key)}
             aria-label={key === "back" ? "Backspace" : key === "clear" ? "Clear" : `Digit ${key}`}
-            className="flex h-14 w-20 items-center justify-center rounded-xl bg-secondary text-lg font-medium text-foreground transition-colors hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-14 w-20 items-center justify-center rounded-lg bg-secondary text-lg font-medium text-foreground transition-colors hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {key === "back" ? (
               <Delete className="h-5 w-5" aria-hidden />

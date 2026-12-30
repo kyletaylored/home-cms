@@ -9,7 +9,8 @@
 
 @layer base {
   :root {
-    /* Generated from THEME in packages/shared/src/design.ts — change the token there, then here;
+    /* The default theme. Another one from Settings > Appearance replaces these on the page (lib/theme-css.ts).
+     * Generated from THEME in packages/shared/src/design.ts — change the token there, then here;
      * design-tokens.test.ts fails if the two drift. Warm kitchen neutrals plus one accent, the leaf
      * green. Member colours (MEMBER_COLORS) are the only other colour that means anything. */
     --background: #f8f5f0;
@@ -35,6 +36,10 @@
     --input: rgb(30 26 21 / 0.16);
     --ring: #095c34;
     --radius: 0.875rem;
+    --radius-control: 10px;
+    --radius-tag: 6px;
+    /* Raised in dark, where a member's colour as a small dot would be too dim. See lib/theme-css.ts. */
+    --member-dot-brightness: 1;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -61,12 +66,16 @@
     --border: rgb(238 233 225 / 0.09);
     --input: rgb(238 233 225 / 0.14);
     --ring: #61b380;
+    --member-dot-brightness: 1.6;
   }
 }
 
 @layer base {
   * {
     @apply border-border;
+  }
+  :root {
+    accent-color: var(--primary); /* native checkboxes */
   }
   body {
     @apply bg-background text-foreground antialiased;
@@ -181,4 +190,8 @@
     width: 1.5rem;
     height: 1.5rem;
   }
+}
+/* The grid library draws its resize corner in black, which can't be seen in dark. */
+.react-grid-item > .react-resizable-handle::after {
+  border-color: var(--muted-foreground);
 }

@@ -4,9 +4,14 @@ import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { users, refreshTokens } from "@/lib/db/schema";
-import { hashPassword } from "@/lib/auth/password";
-import { verifyAccessToken, durationToSeconds } from "@/lib/auth/jwt";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { verifyAccessToken, durationToSeconds, endAllSessions } from "@/lib/auth/jwt";
 import { POST } from "./route";
+
+vi.mock("@/lib/auth/password", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/auth/password")>();
+  return { ...original, verifyPassword: vi.fn(original.verifyPassword) };
+});
 
 const PASSWORD = "correct-horse-battery";
 
@@ -102,6 +107,17 @@ describe("POST /api/auth/login", () => {
     await POST(loginReq({ username: user.username, password: "wrong" }));
     const after = await db.select().from(refreshTokens).where(eq(refreshTokens.userId, user.id));
     expect(after.length).toBe(before.length);
+  });
+
+  it("refuses the old password when the sessions are ended while it is being checked", async () => {
+    const user = await createUser();
+    vi.mocked(verifyPassword).mockImplementationOnce(async () => {
+      await endAllSessions(user.id);
+      return true;
+    });
+    const res = await POST(loginReq({ username: user.username, password: PASSWORD }));
+    expect(res.status).toBe(401);
+    expect(await db.select().from(refreshTokens).where(eq(refreshTokens.userId, user.id))).toHaveLength(0);
   });
 
   it("returns 400 when the body is missing fields", async () => {

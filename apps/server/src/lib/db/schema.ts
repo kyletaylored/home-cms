@@ -573,10 +573,8 @@ export const dashboardLayouts = sqliteTable(
   }),
 );
 
-// Which widgets are on a layout, and (eventually) where. v1 only ever
-// reads sortOrder — gridX/gridY/widthCols/heightRows are nullable and
-// unused until a drag-and-drop UI is built, at which point this table (not
-// a schema migration) is where that position data lives.
+// Which widgets are on a layout, and where: gridX/gridY/widthCols/heightRows
+// on the grid (null until the first save), sortOrder on a phone.
 export const dashboardLayoutWidgets = sqliteTable("dashboard_layout_widgets", {
   id: text("id").primaryKey(),
   layoutId: text("layout_id")
@@ -893,6 +891,7 @@ export const SETTING_KEYS = {
   RUM_CLIENT_TOKEN: "rum_client_token",
   RUM_SITE: "rum_site",
   CUSTOM_CODE: "custom_code", // HTML (scripts, styles) an admin adds to every page; never log it
+  THEME: "theme", // JSON: ThemeSettingsSchema in @home-cms/shared; missing = the default theme
   SETUP_COMPLETE: "setup_complete",
   ONBOARDING_HIDDEN: "onboarding_hidden", // '1' once the "Finish setting up" card on Home is finished, or an admin hides it
   BACKUP_ENABLED: "backup_enabled", // '1' | '0', default '1'

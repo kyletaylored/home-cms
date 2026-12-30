@@ -18,6 +18,7 @@ import {
   RADIUS,
   SPACING,
   THEME,
+  THEME_PRESETS,
   TOUCH_TARGET,
   TYPE_SCALE,
   type ThemeRole,
@@ -26,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/brand-mark";
 import { MemberDot } from "@/components/member-dot";
 import { initials } from "@/lib/avatar-shared";
+import { themeVars } from "@/lib/theme-css";
 import { Code, Section, Specimen } from "./specimen";
 import { ReplayChore } from "./motion-demo";
 
@@ -66,7 +68,7 @@ export function ColourSection() {
     <Section
       id="colour"
       title="Colour"
-      description="Warm neutral chrome and one accent, the leaf green. Every other colour in the UI is a family member."
+      description="Quiet neutral chrome and one accent, the leaf green unless the household picks another. Every other colour in the UI is a family member."
     >
       <div className="divide-y rounded-lg border bg-card">
         {(Object.keys(ROLE_META) as ThemeRole[]).map((role) => (
@@ -84,6 +86,32 @@ export function ColourSection() {
       <p className="text-sm text-muted-foreground">
         Source: <Code>packages/shared/src/design.ts</Code> (THEME), mirrored in <Code>app/globals.css</Code> and checked by a test.
       </p>
+      <Specimen
+        label="Themes"
+        isNew
+        source="packages/shared/src/theme.ts"
+        rule="Picked in Settings > Appearance. A theme is a background tone, an accent and corner sizes; the colours are worked out from them. Use token classes only, and every theme works."
+      >
+        <div className="grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {THEME_PRESETS.map(({ id, name, ...look }) => (
+            <div key={id} className="flex">
+              {(["light", "dark"] as const).map((mode) => (
+                <div
+                  key={mode}
+                  style={themeVars({ ...look, mode }, mode)}
+                  className="min-w-0 flex-1 space-y-2 border border-border bg-background p-3 text-sm text-foreground"
+                >
+                  <p>{name}</p>
+                  <p className="flex items-center gap-2 text-muted-foreground">
+                    <MemberDot color={DEFAULT_MEMBER_COLOR} /> {mode}
+                  </p>
+                  <span className="inline-flex rounded-md bg-primary px-3 py-1.5 font-medium text-primary-foreground">Save</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </Specimen>
     </Section>
   );
 }

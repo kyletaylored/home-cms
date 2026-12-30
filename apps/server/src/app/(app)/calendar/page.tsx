@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { requireUserOrDevice } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
 import { householdToday } from "@/lib/date-household";
@@ -46,7 +47,7 @@ export default async function CalendarPage(props: {
     ? (searchParams.view as CalendarViewKind)
     : "week";
   const today = await householdToday();
-  const date = searchParams.date ?? today;
+  const date = z.iso.date().catch(today).parse(searchParams.date);
 
   const { start, end } = rangeForView(view, date);
   const [items, members, syncOwnerId] = await Promise.all([

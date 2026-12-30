@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { getActiveListsWithItems } from "@/lib/lists/getListsWithItems";
@@ -24,6 +25,7 @@ export function ListPreviewWidget({
   configJson: string | null;
   lists: ListWithItems[];
 }) {
+  const router = useRouter();
   const isScreen = useIsPairedScreen();
   const configuredListId = configJson ? (JSON.parse(configJson) as { listId?: string }).listId ?? null : null;
   const [pendingListId, setPendingListId] = useState<string | null>(null);
@@ -43,6 +45,7 @@ export function ListPreviewWidget({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ configJson: JSON.stringify({ listId }) }),
     }).catch(() => {});
+    router.refresh(); // so the choice is still there after opening and closing the editor
   }
 
   async function toggleItem(listId: string, itemId: string, checked: boolean) {

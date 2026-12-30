@@ -141,18 +141,15 @@ test.describe("tapping instead of a mouse", () => {
   });
 
   test("a dashboard widget can be removed with a tap", async ({ page }) => {
-    let removed = 0;
-    // Answered here, so the shared demo dashboard keeps its widget.
-    await page.route("**/api/dashboard/layout/widgets/*", (route) => {
-      removed++;
-      return route.fulfill({ json: { data: {}, error: null } });
-    });
     await page.goto("/dashboard");
     await settled(page);
     await page.getByRole("button", { name: "Edit widgets", exact: true }).tap();
     await page.getByRole("button", { name: "Remove Weather", exact: true }).tap();
     await expect(page.getByRole("button", { name: "Remove Weather", exact: true })).toHaveCount(0);
-    expect(removed).toBe(1);
+    // Nothing is saved before Done, so the shared demo dashboard keeps its widget.
+    await page.getByRole("button", { name: "Cancel", exact: true }).tap();
+    await expect(page.getByRole("button", { name: "Edit widgets", exact: true })).toBeVisible();
+    await expect(page.getByText("Weather", { exact: true })).toBeVisible();
   });
 });
 

@@ -1,5 +1,4 @@
 import type { Config } from "tailwindcss";
-import { RADIUS } from "@home-cms/shared";
 
 export default {
   darkMode: "class",
@@ -59,10 +58,10 @@ export default {
         },
       },
       borderRadius: {
-        // Radius by size: cards/panels 14px, controls 10px, tags and small buttons 6px.
-        lg: "var(--radius)", // RADIUS.card, set in globals.css (design-tokens.test.ts checks it)
-        md: `${RADIUS.control}px`,
-        sm: `${RADIUS.tag}px`,
+        // Radius by size: cards and panels, controls, then tags and small buttons. The values are RADIUS, set in globals.css (design-tokens.test.ts checks it), so a theme can change them.
+        lg: "var(--radius)",
+        md: "var(--radius-control)",
+        sm: "var(--radius-tag)",
       },
       animation: {
         "chore-pop": "chorePop 0.18s var(--ease)",

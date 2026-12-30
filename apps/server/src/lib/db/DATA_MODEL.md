@@ -219,9 +219,11 @@ a first-class design concern" section for the process to follow.
   one — there's no session to view a dashboard with.
 - **`dashboard_layout_widgets`** — join table: **dashboard_layouts ↔ dashboard_widget_definitions**,
   carrying `gridX`/`gridY`/`widthCols`/`heightRows` (the real positioning signal, driving the
-  `react-grid-layout` grid in `dashboard-grid.tsx`) plus a derived `sortOrder` (`y * 1000 + x`,
-  recomputed on every layout save) used only by the non-interactive fallback rendering path (narrow
-  viewports, and a member with no real layout yet). `configJson` holds per-instance config — its
+  `react-grid-layout` grid in `dashboard-grid.tsx`) plus `sortOrder`, the order in which a phone
+  stacks the widgets. It follows the grid (left to right, top to bottom) until someone changes it on a phone, so
+  one row covers both screen sizes. The editor saves a whole dashboard at once (`PUT /api/dashboard/layout`,
+  matched by widget type), which keeps the row and `configJson` of every widget that stays.
+  The older `PUT /api/dashboard/layout/reorder` resets the phone order to follow the grid. `configJson` holds per-instance config — its
   first real use is `list_preview`'s `{ listId }`, set via `PATCH /api/dashboard/layout/widgets/{id}`.
   Deliberately three separate tables rather than one, so the grid columns could be added purely
   additively (no schema migration needed when `react-grid-layout` was wired up) — that's exactly
@@ -255,6 +257,9 @@ a first-class design concern" section for the process to follow.
   secret should follow this exact ENC/IV pairing rather than inventing a new storage shape.
   `custom_code` holds HTML, scripts included, that the web app adds to its pages. It is stored and shown as typed, so only the
   admin-only `PATCH /api/settings` may write it. A data-only reset keeps it, a full reset removes it, and backups include it.
+  `theme` is the household's look (Settings > Appearance) as JSON: background tone, accent, corners, and light, dark or auto.
+  Only these choices are stored. The colours are worked out from them (`theme.ts` in `@home-cms/shared`), so a page never
+  gets stored CSS.
 
 ## Scheduled jobs
 

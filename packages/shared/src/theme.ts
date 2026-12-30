@@ -1,0 +1,185 @@
+// The household's theme: Settings > Appearance on the web. Three small choices (background tone, accent, corners) are
+// stored, and every colour the app needs is worked out from them here, so any accent gives text people can read.
+// Plain values only, no platform imports (rule 7).
+import { z } from "zod";
+import { RADIUS, THEME, type ThemeMode, type ThemeRole } from "./design";
+
+export type ThemeColors = Record<ThemeRole, string>;
+type SurfaceColors = Omit<ThemeColors, "primary" | "primaryForeground" | "primaryLight" | "primaryText">;
+
+export const THEME_SURFACES = ["warm", "neutral", "cool"] as const;
+export type ThemeSurface = (typeof THEME_SURFACES)[number];
+export const THEME_CORNERS = ["sharp", "soft", "round"] as const;
+export type ThemeCorners = (typeof THEME_CORNERS)[number];
+/** `auto` follows each device's own light or dark setting. */
+export const THEME_MODES = ["light", "dark", "auto"] as const;
+export type ThemeModeSetting = (typeof THEME_MODES)[number];
+
+export const ThemeSettingsSchema = z.object({
+  surface: z.enum(THEME_SURFACES),
+  accent: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a colour like #095c34").toLowerCase(),
+  corners: z.enum(THEME_CORNERS),
+  mode: z.enum(THEME_MODES),
+});
+export type ThemeSettings = z.infer<typeof ThemeSettingsSchema>;
+
+export const DEFAULT_THEME: ThemeSettings = { surface: "warm", accent: THEME.light.primary, corners: "soft", mode: "light" };
+
+/** Ready-made combinations. Light or dark is chosen separately, so each works in both. */
+export const THEME_PRESETS: readonly (Omit<ThemeSettings, "mode"> & { id: string; name: string })[] = [
+  { id: "leaf", name: "Leaf", surface: "warm", accent: DEFAULT_THEME.accent, corners: "soft" },
+  { id: "honey", name: "Honey", surface: "warm", accent: "#8a5200", corners: "round" },
+  { id: "harbor", name: "Harbor", surface: "cool", accent: "#1f4e8c", corners: "soft" },
+  { id: "lagoon", name: "Lagoon", surface: "cool", accent: "#0b6470", corners: "round" },
+  { id: "plum", name: "Plum", surface: "neutral", accent: "#7a2f6b", corners: "soft" },
+  { id: "graphite", name: "Graphite", surface: "neutral", accent: "#3d3d3d", corners: "sharp" },
+];
+
+/** Corner radii in px, by the same three sizes as RADIUS. */
+export const THEME_RADIUS: Record<ThemeCorners, Record<keyof typeof RADIUS, number>> = {
+  sharp: { tag: 2, control: 4, card: 6 },
+  soft: RADIUS,
+  round: { tag: 8, control: 14, card: 20 },
+};
+
+const SURFACES: Record<ThemeSurface, Record<ThemeMode, SurfaceColors>> = {
+  warm: THEME,
+  neutral: {
+    light: {
+      background: "#f6f6f5",
+      foreground: "#1b1b1a",
+      card: "#fefefe",
+      popover: "#fefefe",
+      secondary: "#ececeb",
+      mutedForeground: "#5d5d5b",
+      destructive: "#c22d2a",
+      destructiveForeground: "#fdfaf4",
+      border: "rgb(27 27 26 / 0.1)",
+      input: "rgb(27 27 26 / 0.16)",
+    },
+    dark: {
+      background: "#131313",
+      foreground: "#ebebea",
+      card: "#191919",
+      popover: "#1f1f1f",
+      secondary: "#242424",
+      mutedForeground: "#a5a5a3",
+      destructive: "#ea6a64",
+      destructiveForeground: "#170c0b",
+      border: "rgb(235 235 234 / 0.09)",
+      input: "rgb(235 235 234 / 0.14)",
+    },
+  },
+  cool: {
+    light: {
+      background: "#f3f6f8",
+      foreground: "#161c21",
+      card: "#fcfdfe",
+      popover: "#fcfdfe",
+      secondary: "#e6ebef",
+      mutedForeground: "#54606a",
+      destructive: "#c22d2a",
+      destructiveForeground: "#fdfaf4",
+      border: "rgb(22 28 33 / 0.1)",
+      input: "rgb(22 28 33 / 0.16)",
+    },
+    dark: {
+      background: "#101417",
+      foreground: "#e4eaee",
+      card: "#161b1f",
+      popover: "#1b2126",
+      secondary: "#20272c",
+      mutedForeground: "#9ba7b0",
+      destructive: "#ea6a64",
+      destructiveForeground: "#170c0b",
+      border: "rgb(228 234 238 / 0.09)",
+      input: "rgb(228 234 238 / 0.14)",
+    },
+  },
+};
+
+function channels(hex: string): [number, number, number] {
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = channels(hex).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast between two #rrggbb colours, from 1 to 21. Text needs 4.5. */
+export function contrastRatio(a: string, b: string): number {
+  const [x, y] = [luminance(a), luminance(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+interface Hsl {
+  h: number;
+  s: number;
+  l: number;
+}
+
+function toHsl(hex: string): Hsl {
+  const [r, g, b] = channels(hex);
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  const l = max - d / 2;
+  if (d === 0) return { h: 0, s: 0, l };
+  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: h * 60, s: d / (1 - Math.abs(2 * l - 1)), l };
+}
+
+function toHex({ h, s, l }: Hsl): string {
+  const a = s * Math.min(l, 1 - l);
+  const channel = (n: number) => {
+    const k = (n + h / 30) % 12;
+    return Math.round((l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255).toString(16).padStart(2, "0");
+  };
+  return `#${channel(0)}${channel(8)}${channel(4)}`;
+}
+
+/** The colour itself if it reaches `contrast` against all of `others`, or else the nearest darker (or lighter) one that does. */
+function readable(color: string, others: string[], towards: "darker" | "lighter", contrast = 4.5): string {
+  const hsl = toHsl(color);
+  let result = color;
+  while (others.some((other) => contrastRatio(result, other) < contrast)) {
+    hsl.l += towards === "darker" ? -0.01 : 0.01;
+    if (hsl.l <= 0 || hsl.l >= 1) return towards === "darker" ? "#000000" : "#ffffff";
+    result = toHex(hsl);
+  }
+  return result;
+}
+
+/** More than text needs, because buttons fade a little (`primary/90`) under the pointer. */
+const BUTTON_CONTRAST = 5.7;
+
+/** Every colour for a theme in light or dark. The accent keeps its hue, and gets darker or lighter until text on it can be read. */
+export function themeColors({ surface, accent }: Pick<ThemeSettings, "surface" | "accent">, mode: ThemeMode): ThemeColors {
+  const base = SURFACES[surface][mode];
+  const isDefaultAccent = accent.toLowerCase() === DEFAULT_THEME.accent;
+  if (isDefaultAccent && surface === "warm") return THEME[mode]; // tuned by hand
+  const { h, s, l } = toHsl(accent);
+  if (mode === "light") {
+    const primaryForeground = THEME.light.primaryForeground;
+    const primary = readable(accent, [primaryForeground, base.background, base.card, base.secondary], "darker", BUTTON_CONTRAST);
+    const primaryLight = toHex({ h, s: Math.min(s, 0.5), l: 0.905 });
+    const primaryText = readable(primary, [primaryLight, base.background, base.card, base.secondary], "darker");
+    return { ...base, primary, primaryForeground, primaryLight, primaryText };
+  }
+  const primaryForeground = toHex({ h, s: Math.min(s, 0.35), l: 0.06 });
+  const bright = toHex({ h, s: Math.min(s, 0.6), l: Math.max(l, 0.62) });
+  const primary = readable(bright, [primaryForeground, base.background, base.card, base.secondary], "lighter", BUTTON_CONTRAST);
+  const primaryLight = toHex({ h, s: Math.min(s, 0.3), l: 0.16 });
+  const primaryText = readable(toHex({ ...toHsl(primary), l: Math.max(toHsl(primary).l, 0.74) }), [primaryLight, base.secondary], "lighter");
+  return { ...base, primary, primaryForeground, primaryLight, primaryText };
+}
+
+/** The theme from its stored JSON. Anything missing or unreadable gives the default, so a page always has colours. */
+export function parseTheme(value: string | null | undefined): ThemeSettings {
+  try {
+    const parsed = ThemeSettingsSchema.safeParse(JSON.parse(value || "null"));
+    return parsed.success ? parsed.data : DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
+}

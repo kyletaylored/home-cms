@@ -166,7 +166,7 @@ export async function completeSetup(formData: FormData): Promise<{ error: string
     console.error("Couldn't create the Home layout during setup", error);
   }
   try {
-    await startSession(userId, true);
+    await startSession({ id: userId, sessionVersion: 0, passwordHash }, true);
   } catch (error) {
     console.error("Couldn't sign the new admin in after setup", error); // Home then sends them to sign in
   }
