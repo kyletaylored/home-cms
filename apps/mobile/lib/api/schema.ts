@@ -8770,7 +8770,7 @@ export interface paths {
         };
         /**
          * Household details every signed-in person's app needs
-         * @description Any signed-in person, whatever their role. Work out "today" and the current week in `timeZone`, not in UTC or the device's own zone. `UTC` when no zone is saved. `currency` is the ISO 4217 code for every amount of money, `USD` when none is saved.
+         * @description Any signed-in person, whatever their role. Work out "today" and the current week in `timeZone`, not in UTC or the device's own zone. `UTC` when no zone is saved. `currency` is the ISO 4217 code for every amount of money, `USD` when none is saved. `theme` is the look an admin picked in Settings, the standard one when none is saved.
          */
         get: {
             parameters: {
@@ -8791,6 +8791,15 @@ export interface paths {
                             data: {
                                 timeZone: string;
                                 currency: string;
+                                theme: {
+                                    /** @enum {string} */
+                                    surface: "warm" | "neutral" | "cool";
+                                    accent: string;
+                                    /** @enum {string} */
+                                    corners: "sharp" | "soft" | "round";
+                                    /** @enum {string} */
+                                    mode: "light" | "dark" | "auto";
+                                };
                             };
                             error: {
                                 /** @example VALIDATION_ERROR */
@@ -15835,6 +15844,15 @@ export interface components {
         Household: {
             timeZone: string;
             currency: string;
+            theme: {
+                /** @enum {string} */
+                surface: "warm" | "neutral" | "cool";
+                accent: string;
+                /** @enum {string} */
+                corners: "sharp" | "soft" | "round";
+                /** @enum {string} */
+                mode: "light" | "dark" | "auto";
+            };
         };
         ImportRecipeUrlAiResponse: {
             recipe: {

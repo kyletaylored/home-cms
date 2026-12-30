@@ -12,8 +12,8 @@ Read both before adding or changing a screen.
 - **Web theme:** [`apps/server/src/app/globals.css`](apps/server/src/app/globals.css). It holds the
   same values as CSS variables, and `src/lib/design-tokens.test.ts` fails if the two drift or a
   text colour drops below 4.5:1 contrast.
-- **Mobile theme:** [`apps/mobile/tailwind.config.js`](apps/mobile/tailwind.config.js). It reads the
-  same colour and radius tokens (`THEME`, `MEMBER_COLORS`, `NEUTRAL_ITEM_COLOR`, `RADIUS`).
+- **Mobile theme:** [`apps/mobile/tailwind.config.js`](apps/mobile/tailwind.config.js). Its colour
+  and radius classes are variables that `components/theme-provider.tsx` sets from the household's theme.
 - **Guards:** `apps/server/eslint.config.mjs` rejects the patterns listed under
   [What we don't do](#what-we-dont-do).
 
@@ -55,7 +55,8 @@ the colour.
   - A theme is a background tone, an accent, corner sizes, and light, dark or each device's own setting. Every colour
     comes from those, and the accent gets darker or lighter until text reaches 4.5:1. Never store or accept CSS for a theme.
   - So use the token classes for every colour and radius. A hardcoded one breaks in every theme but the default.
-  - The phone app always uses the default theme for now.
+  - In the phone app, use `useTheme()` where a prop takes a colour instead of a class (icons, placeholders, headers), and
+    `bg-scrim` behind a sheet. An opacity on a theme colour (`bg-primary/50`) does nothing there; the token test rejects it.
   - Only the leaf-on-warm default is tuned by hand (`THEME`). New presets go in `THEME_PRESETS`; write our own, and
     don't copy another product's.
 - **Member colours in dark:** `<MemberDot>` is brightened there, because the colours are made for white text on top.

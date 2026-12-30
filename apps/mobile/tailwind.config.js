@@ -1,9 +1,8 @@
-// Colours, member colours and radii come from the shared design tokens (packages/shared/src/design.ts),
-// the same source the web app's theme is checked against. See DESIGN.md. Requires the shared package to
-// be built (`pnpm --filter @home-cms/shared build`), like every other import of @home-cms/shared.
-const { THEME, MEMBER_COLORS, NEUTRAL_ITEM_COLOR, RADIUS } = require("@home-cms/shared");
-
-const t = THEME.light;
+// Theme colours and radii are variables that components/theme-provider.tsx sets from the household's theme. An opacity
+// such as `bg-primary/50` doesn't work on them. Member colours come straight from the shared design tokens
+// (packages/shared/src/design.ts). See DESIGN.md. Requires the shared package to be built
+// (`pnpm --filter @home-cms/shared build`), like every other import of @home-cms/shared.
+const { MEMBER_COLORS, NEUTRAL_ITEM_COLOR } = require("@home-cms/shared");
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -12,24 +11,30 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: t.background,
-        foreground: t.foreground,
-        card: t.card,
-        popover: t.popover,
-        input: t.input,
-        primary: { DEFAULT: t.primary, foreground: t.primaryForeground, light: t.primaryLight, text: t.primaryText },
-        secondary: t.secondary,
-        muted: { DEFAULT: t.secondary, foreground: t.mutedForeground },
-        destructive: { DEFAULT: t.destructive, foreground: t.destructiveForeground },
-        border: t.border,
+        background: "var(--background)",
+        foreground: "var(--foreground)",
+        card: "var(--card)",
+        popover: "var(--popover)",
+        input: "var(--input)",
+        primary: {
+          DEFAULT: "var(--primary)",
+          foreground: "var(--primaryForeground)",
+          light: "var(--primaryLight)",
+          text: "var(--primaryText)",
+        },
+        secondary: "var(--secondary)",
+        muted: { DEFAULT: "var(--secondary)", foreground: "var(--mutedForeground)" },
+        destructive: { DEFAULT: "var(--destructive)", foreground: "var(--destructiveForeground)" },
+        border: "var(--border)",
+        scrim: "var(--scrim)",
         member: Object.fromEntries(MEMBER_COLORS.map((c, i) => [String(i + 1), c])),
         neutral: { item: NEUTRAL_ITEM_COLOR },
       },
       borderRadius: {
-        // Radius by size: tags 6px, controls 10px, cards/panels 14px (matching apps/server).
-        sm: `${RADIUS.tag}px`,
-        md: `${RADIUS.control}px`,
-        lg: `${RADIUS.card}px`,
+        // Radius by size, as in apps/server.
+        sm: "var(--radius-tag)",
+        md: "var(--radius-control)",
+        lg: "var(--radius-card)",
       },
     },
   },

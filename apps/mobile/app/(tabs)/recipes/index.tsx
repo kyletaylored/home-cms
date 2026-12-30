@@ -1,14 +1,17 @@
 import { useCallback, useRef, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { FlashList } from "@shopify/flash-list";
-import { View, Text, TextInput, Pressable, Switch } from "react-native";
-import { CUISINES, THEME } from "@home-cms/shared";
+import { View, Text, TextInput, Pressable } from "react-native";
+import { CUISINES } from "@home-cms/shared";
 import type { Recipe } from "@home-cms/shared";
+import { Switch } from "@/components/switch";
+import { useTheme } from "@/components/theme-provider";
 import { RecipeCard } from "@/components/recipe-card";
 import { apiClient } from "@/lib/api/client";
 import { cacheRecipes, getCachedRecipes } from "@/lib/cache/local-cache";
 
 export default function RecipesScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [cuisine, setCuisine] = useState<string | null>(null);
@@ -66,7 +69,7 @@ export default function RecipesScreen() {
         </View>
         <TextInput
           className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
-          placeholderTextColor={THEME.light.mutedForeground}
+          placeholderTextColor={colors.mutedForeground}
           placeholder="Search recipes"
           value={search}
           onChangeText={setSearch}
@@ -85,8 +88,6 @@ export default function RecipesScreen() {
           <Switch
             value={kidFriendlyOnly}
             onValueChange={setKidFriendlyOnly}
-            trackColor={{ false: THEME.light.secondary, true: THEME.light.primary }}
-            thumbColor={THEME.light.card}
           />
           <Text className="text-sm text-foreground">Kid-friendly only</Text>
         </View>

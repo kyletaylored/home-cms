@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Alert, ScrollView, View, Text, TextInput, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { THEME } from "@home-cms/shared";
+import { useTheme } from "@/components/theme-provider";
 import { ErrorMessage } from "@/components/error-message";
 import { apiClient, ApiOfflineError } from "@/lib/api/client";
 import type { ApiData } from "@/lib/api/contract";
@@ -76,6 +76,7 @@ const GENERATE_FAILED: Record<ApiOfflineError["reason"], string> = {
 };
 
 export default function GenerateRecipeScreen() {
+  const { colors } = useTheme();
   const { save, saving, error: saveError, clearError: clearSaveError } = useSaveRecipe();
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
@@ -153,7 +154,7 @@ export default function GenerateRecipeScreen() {
       <View className="gap-4 p-4">
         <TextInput
           className="min-h-[80px] rounded-md border border-input bg-card px-3 py-2 text-foreground"
-          placeholderTextColor={THEME.light.mutedForeground}
+          placeholderTextColor={colors.mutedForeground}
           placeholder="Describe the meal you want"
           value={prompt}
           onChangeText={setPrompt}
@@ -196,7 +197,7 @@ export default function GenerateRecipeScreen() {
             {unmatched.length > 0 && (
               <View className="gap-1 rounded-md border border-border bg-secondary p-3">
                 <View className="flex-row items-center gap-2">
-                  <Ionicons name="warning-outline" size={16} color={THEME.light.foreground} />
+                  <Ionicons name="warning-outline" size={16} color={colors.foreground} />
                   <Text className="text-sm font-medium text-foreground">
                     Unmatched ingredients
                   </Text>

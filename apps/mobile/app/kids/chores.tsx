@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { useSharedValue, useAnimatedStyle, withSequence, withTiming } from "react-native-reanimated";
-import { DEFAULT_MEMBER_COLOR, THEME, type ChoreBoardItem, type FamilyMember } from "@home-cms/shared";
+import { DEFAULT_MEMBER_COLOR, type ChoreBoardItem, type FamilyMember } from "@home-cms/shared";
+import { useTheme } from "@/components/theme-provider";
 import { KidsTabs } from "@/components/kids-tabs";
 import { apiClient } from "@/lib/api/client";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 
 export default function KidsChoresScreen() {
+  const { colors } = useTheme();
   const { memberId, memberName, select } = useKidSession();
   const [kids, setKids] = useState<FamilyMember[]>([]);
   const [items, setItems] = useState<ChoreBoardItem[]>([]);
@@ -84,11 +86,11 @@ export default function KidsChoresScreen() {
               }`}
             >
               {item.done ? (
-                <Ionicons name="checkmark" size={20} color={THEME.light.primaryText} />
+                <Ionicons name="checkmark" size={20} color={colors.primaryText} />
               ) : item.chore.icon ? (
                 <Text style={{ fontSize: 22 }}>{item.chore.icon}</Text>
               ) : (
-                <Ionicons name="checkbox-outline" size={20} color={THEME.light.mutedForeground} />
+                <Ionicons name="checkbox-outline" size={20} color={colors.mutedForeground} />
               )}
             </View>
             <Text className={`flex-1 text-lg font-medium text-foreground ${item.done ? "line-through" : ""}`}>
@@ -100,7 +102,7 @@ export default function KidsChoresScreen() {
       </View>
 
       <Animated.View style={burstStyle} pointerEvents="none" className="absolute inset-0 items-center justify-center">
-        <Ionicons name="star" size={72} color={THEME.light.primary} />
+        <Ionicons name="star" size={72} color={colors.primary} />
       </Animated.View>
 
       <KidsTabs current="chores" />

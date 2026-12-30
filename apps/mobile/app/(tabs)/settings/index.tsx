@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { ScrollView, View, Text, Pressable } from "react-native";
 import * as SecureStore from "expo-secure-store";
-import { DEFAULT_MEMBER_COLOR, type FamilyMember } from "@home-cms/shared";
+import type { FamilyMember } from "@home-cms/shared";
+import { MemberDot } from "@/components/member-dot";
 import { apiClient, SECURE_STORE_KEYS } from "@/lib/api/client";
 import { useDisconnect } from "@/lib/hooks/use-disconnect";
 
@@ -33,10 +34,7 @@ export default function SettingsScreen() {
           <Text className="font-medium text-foreground">Family members</Text>
           {members.map((member) => (
             <View key={member.id} className="flex-row items-center gap-2">
-              <View
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: member.avatarColor ?? DEFAULT_MEMBER_COLOR }}
-              />
+              <MemberDot color={member.avatarColor} />
               <Text className="text-foreground">{member.name}</Text>
               {member.isKid === 1 && <Text className="text-xs text-muted-foreground">Kid</Text>}
             </View>

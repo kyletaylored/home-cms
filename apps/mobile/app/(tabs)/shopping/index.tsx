@@ -1,12 +1,14 @@
 import { ScrollView, View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { THEME, type ShoppingItem } from "@home-cms/shared";
+import type { ShoppingItem } from "@home-cms/shared";
+import { useTheme } from "@/components/theme-provider";
 import { useApi } from "@/lib/hooks/use-api";
 import { useShoppingChecks } from "@/lib/hooks/use-shopping-checks";
 import { useHouseholdDates } from "@/lib/household-dates";
 import { useTabletLayout } from "@/lib/hooks/use-tablet-layout";
 
 function ItemRow({ item, weekStart }: { item: ShoppingItem; weekStart: string }) {
+  const { colors } = useTheme();
   const checked = useShoppingChecks((s) => (s.weekStart === weekStart ? !!s.checked[item.name] : false));
   const toggle = useShoppingChecks((s) => s.toggle);
 
@@ -24,7 +26,7 @@ function ItemRow({ item, weekStart }: { item: ShoppingItem; weekStart: string })
           checked ? "border-primary bg-primary" : "border-input bg-card"
         }`}
       >
-        {checked && <Ionicons name="checkmark" size={14} color={THEME.light.primaryForeground} />}
+        {checked && <Ionicons name="checkmark" size={14} color={colors.primaryForeground} />}
       </View>
       <Text className={`flex-1 ${checked ? "text-muted-foreground line-through" : "text-foreground"}`}>
         {item.name} — {item.quantity}

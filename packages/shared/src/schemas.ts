@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ThemeSettingsSchema } from "./theme";
 
 import {
   CALENDAR_RANGE_MAX_DAYS,
@@ -237,6 +238,7 @@ export const HouseholdSchema = z.object({
   timeZone: z.string(),
   /** ISO 4217 code, like USD. */
   currency: z.string(),
+  theme: ThemeSettingsSchema,
 });
 
 // Meal plans

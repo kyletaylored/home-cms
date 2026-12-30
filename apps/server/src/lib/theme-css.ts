@@ -1,4 +1,4 @@
-import { DEFAULT_THEME, THEME_RADIUS, themeColors, type ThemeMode, type ThemeRole, type ThemeSettings } from "@home-cms/shared";
+import { DEFAULT_THEME, MEMBER_DOT_BRIGHTNESS, THEME_RADIUS, themeColors, type ThemeMode, type ThemeRole, type ThemeSettings } from "@home-cms/shared";
 
 /** The theme's CSS variables in globals.css (shadcn's names), and the design token each one holds. */
 export const CSS_VAR_TO_ROLE: Record<string, ThemeRole> = {
@@ -35,8 +35,7 @@ export function themeVars(theme: ThemeSettings, mode: ThemeMode): Record<`--${st
     "--radius": `${radius.card / 16}rem`,
     "--radius-control": `${radius.control}px`,
     "--radius-tag": `${radius.tag}px`,
-    // Member colours are made for white text on top, so as a small dot they are too dim on a dark page.
-    "--member-dot-brightness": mode === "dark" ? "1.6" : "1",
+    "--member-dot-brightness": String(MEMBER_DOT_BRIGHTNESS[mode]),
   };
 }
 

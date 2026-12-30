@@ -11,7 +11,9 @@ Expo React Native app (SDK 51, Expo Router v3). Connects to a self-hosted Home C
 - `lib/api/contract.ts` — turns those types into `apiClient`/`useApi` argument and response types
 - `lib/cache/local-cache.ts` — expo-sqlite offline cache
 - `lib/hooks/**` — `use-api.ts`, `use-tablet-layout.ts`, `use-shopping-checks.ts`
-- `components/**` — RecipeCard, ComplexityBadge, AvoidanceFlag, ErrorMessage
+- `lib/hooks/use-theme-settings.ts` — the household's theme, from `GET /household`; asked for each time the app is opened
+- `components/theme-provider.tsx` — sets that theme's colours and corners, for classes and for `useTheme()`
+- `components/**` — RecipeCard, ComplexityBadge, AvoidanceFlag, ErrorMessage, MemberDot, Switch
 
 ## Styling
 
@@ -20,6 +22,9 @@ Plain React Native primitives (`View`, `Text`, `Pressable`, `TextInput`) styled 
 didn't expose its style-shorthand props (`bg`, `p`, `space`, ...), which made every screen fail to
 typecheck; NativeWind was already a hard dependency for this project, so screens standardized on it
 instead of chasing exact Gluestack version pins.
+
+Colours come from the household's theme, so never use `THEME.light` or a fixed colour: use a class (`bg-card`), or
+`useTheme().colors` for a prop. Give React Native `#rrggbbaa`, not `rgb(0 0 0 / 0.1)`, which it draws as black.
 
 ## Rules
 

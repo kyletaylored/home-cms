@@ -6,6 +6,7 @@ import { useChildLogin } from "@/lib/hooks/use-child-login";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 import { useResetTo } from "@/lib/hooks/use-reset-to";
 import { useSignedIn } from "@/lib/hooks/use-signed-in";
+import { useThemeSettings } from "@/lib/hooks/use-theme-settings";
 
 /** Signs the app out and opens the sign-in screen. In Kids Mode, only after the PIN was accepted. */
 export function useDisconnect() {
@@ -18,6 +19,7 @@ export function useDisconnect() {
     await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
     await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
     await cacheTimeZone(null);
+    await useThemeSettings.getState().forget();
     await useSignedIn.getState().refresh();
     resetTo("connect");
     // Last, so the Kids Mode screens are gone and don't ask who is using them.

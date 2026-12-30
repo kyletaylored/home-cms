@@ -1,14 +1,13 @@
 import { useCallback, useState } from "react";
 import { Stack, useFocusEffect } from "expo-router";
 import { BackHandler, Pressable, Text } from "react-native";
-import { THEME } from "@home-cms/shared";
 import { PinExitSheet } from "@/components/pin-exit-sheet";
+import { useTheme } from "@/components/theme-provider";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 
-const t = THEME.light;
-
 export default function KidsLayout() {
+  const { colors } = useTheme();
   const [exitOpen, setExitOpen] = useState(false);
   const enter = useKidsMode((s) => s.enter);
   const ownLogin = useChildLogin((s) => s.member !== null);
@@ -32,9 +31,10 @@ export default function KidsLayout() {
         screenOptions={{
           headerBackVisible: false,
           gestureEnabled: false,
-          headerStyle: { backgroundColor: t.card },
+          headerStyle: { backgroundColor: colors.card },
+          contentStyle: { backgroundColor: colors.background },
           headerShadowVisible: false,
-          headerTintColor: t.foreground,
+          headerTintColor: colors.foreground,
           headerRight: () => (
             <Pressable
               onPress={() => setExitOpen(true)}
