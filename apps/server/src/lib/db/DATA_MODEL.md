@@ -233,7 +233,8 @@ a first-class design concern" section for the process to follow.
 
 - **`dashboard_widget_definitions`** — a static, seeded catalog of what widgets exist at all
   (`calendar_summary`, `upcoming_chores`, `clock`, `weather`, `meal_preview`, `family_balances`,
-  `calendar_month`, `member_schedule`, `tasks_today`, `list_preview`, `birthdays`, `leaderboard`).
+  `calendar_month`, `member_schedule`, `tasks_today`, `list_preview`, `birthdays`, `leaderboard`,
+  `poll`, `nutrition`).
   Not user-editable. `defaultWidthCols`/`defaultHeightRows` seed a newly-added widget instance's
   initial grid size.
 - **`dashboard_layouts`** — one row per family member (unique on `(memberId, name)`), auto-provisioned

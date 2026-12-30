@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PlannerGrid } from "@/components/planner-grid";
-import { NutritionPanel } from "@/components/nutrition-panel";
 import { PlannerActions } from "./planner-actions";
 import { addWeeks, formatWeekRange } from "@/lib/date";
 import { householdToday, householdWeekStart } from "@/lib/date-household";
@@ -87,8 +86,6 @@ export default async function PlannerPage(
           </div>
         }
       />
-
-      <NutritionPanel weekStart={weekStart} />
 
       <PlannerGrid planId={plan!.id} weekStart={weekStart} today={await householdToday()} entries={entries} />
     </PageBody>

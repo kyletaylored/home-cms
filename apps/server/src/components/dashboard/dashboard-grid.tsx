@@ -25,9 +25,11 @@ import { MemberScheduleWidget } from "./widgets/member-schedule-widget";
 import { TasksTodayWidget } from "./widgets/tasks-today-widget";
 import { ListPreviewWidget } from "./widgets/list-preview-widget";
 import { BirthdaysWidget } from "./widgets/birthdays-widget";
+import { NutritionWidget } from "./widgets/nutrition-widget";
 import { LeaderboardWidget } from "./widgets/leaderboard-widget";
 import { PollWidget } from "./widgets/poll-widget";
 import type { PollViewer } from "@/components/poll-card";
+import type { FoodGroupProgress } from "@/lib/planner/nutrition";
 
 export interface DashboardWidgetRow {
   id: string;
@@ -59,6 +61,7 @@ interface DashboardData {
   lists: Awaited<ReturnType<typeof getActiveListsWithItems>>;
   birthdays: UpcomingBirthday[];
   poll: Poll | null;
+  nutrition: FoodGroupProgress[];
   viewer: PollViewer;
   timeZone: string;
   /** Whether the viewer can open admin pages such as /settings. */
@@ -94,6 +97,7 @@ const WIDGET_REGISTRY: Record<string, (data: DashboardData, row: Pick<DashboardW
   birthdays: (data) => <BirthdaysWidget birthdays={data.birthdays} />,
   leaderboard: (data) => <LeaderboardWidget members={data.members} balances={data.balances} />,
   poll: (data) => <PollWidget poll={data.poll} members={data.members} viewer={data.viewer} timeZone={data.timeZone} />,
+  nutrition: (data) => <NutritionWidget groups={data.nutrition} />,
 };
 
 const NARROW_BREAKPOINT_PX = 640; // matches Tailwind's `sm`

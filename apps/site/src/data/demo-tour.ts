@@ -35,9 +35,9 @@ export const TOUR: TourStep[] = [
     label: "Meal planner",
     title: "Decide dinner once",
     text: "Put recipes, leftovers or a night out on each day. When you run out of ideas, Fill my week picks for the empty days.",
-    look: ["Fill my week, at the top", "Thursday's leftovers come from Monday's quesadillas", "The bars show which food groups the week still needs"],
+    look: ["Fill my week, at the top", "Thursday's leftovers come from Monday's quesadillas", "The green outline marks today"],
     screen: "planner",
-    alt: "The weekly planner, with dinners from Monday to Saturday and bars for protein, vegetables and grains.",
+    alt: "The weekly planner, with dinners from Monday to Saturday.",
     doc: "features/meal-planner/",
   },
   {

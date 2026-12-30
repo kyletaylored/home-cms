@@ -24,6 +24,7 @@ export const DASHBOARD_WIDGET_DEFINITIONS = [
   { id: "birthdays", label: "Upcoming Birthdays", defaultWidthCols: 1, defaultHeightRows: 2 },
   { id: "leaderboard", label: "Rewards Leaderboard", defaultWidthCols: 1, defaultHeightRows: 2 },
   { id: "poll", label: "Poll", defaultWidthCols: 1, defaultHeightRows: 3 },
+  { id: "nutrition", label: "Nutrition", defaultWidthCols: 1, defaultHeightRows: 2 },
 ] as const;
 
 // New members' auto-provisioned starting layout (lib/dashboard/
