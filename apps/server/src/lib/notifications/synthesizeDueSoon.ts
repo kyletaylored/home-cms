@@ -7,6 +7,8 @@ export interface SynthesizedNotification {
   title: string;
   body: string | null;
   linkHref: string | null;
+  sourceType: string;
+  sourceId: string;
   readAt: null;
   createdAt: string;
 }
@@ -35,6 +37,8 @@ export async function synthesizeDueSoonNotifications(memberId: string): Promise<
       title: `"${task.title}" is due soon`,
       body: null,
       linkHref: "/calendar",
+      sourceType: "task",
+      sourceId: task.id,
       readAt: null,
       createdAt: task.dueAt,
     }));
