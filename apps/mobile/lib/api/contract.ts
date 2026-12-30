@@ -3,7 +3,7 @@ import type { paths } from "./schema";
 // Types for calling the API through its OpenAPI spec. `schema.ts` is generated from the spec, so a path,
 // parameter, body or response that isn't in the contract fails `check-types`.
 
-export type Method = "get" | "post" | "patch" | "delete";
+export type Method = "get" | "post" | "put" | "patch" | "delete";
 
 type JsonContent<T> = T extends { content: { "application/json": infer Body } } ? Body : never;
 
