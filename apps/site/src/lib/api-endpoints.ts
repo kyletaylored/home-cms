@@ -88,7 +88,7 @@ function oneType(type: string, schema: Schema, indent: string): string {
 const jsonSchema = (content?: Content) => content?.content?.["application/json"]?.schema;
 
 /** The shared shapes the endpoints name, by name. */
-export const SHAPES = Object.entries(spec.components.schemas as Record<string, Schema>)
+export const SHAPES = Object.entries(spec.components.schemas as unknown as Record<string, Schema>)
   .map(([name, schema]) => ({ name, text: typeText(schema) }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
