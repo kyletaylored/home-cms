@@ -5,7 +5,7 @@ import { z } from "zod";
  * Adding a pack creates normal rows that can be edited or deleted afterwards. A pack is matched by name when
  * it's added, so changing an item's name here makes it a new item for households that already have the old one.
  */
-export type StarterPackKind = "chores" | "rewards" | "lists";
+export type StarterPackKind = "chores" | "rewards" | "lists" | "recipes";
 
 interface PackBase {
   id: string;
@@ -29,7 +29,13 @@ export interface ListPack extends PackBase {
   kind: "lists";
   items: { name: string }[];
 }
-export type StarterPack = ChorePack | RewardPack | ListPack;
+/** The recipes themselves are in the server's `lib/db/seed-recipes*.ts`, under the same names. */
+export interface RecipePack extends PackBase {
+  kind: "recipes";
+  /** `minutes` is preparing and cooking together. */
+  items: { name: string; minutes: number }[];
+}
+export type StarterPack = ChorePack | RewardPack | ListPack | RecipePack;
 
 const names = (...items: string[]) => items.map((name) => ({ name }));
 
@@ -163,6 +169,83 @@ export const STARTER_PACKS: StarterPack[] = [
     description: "What to go over before you leave",
     items: names("Emergency numbers", "Allergies and medicines", "Dinner and snacks", "Bedtime routine", "Screen time rules"),
   },
+  {
+    id: "quick-weeknights",
+    kind: "recipes",
+    label: "Quick weeknights",
+    icon: "⏱️",
+    description: "Dinner in about half an hour",
+    recommended: true,
+    items: [
+      { name: "Shrimp Tacos", minutes: 25 },
+      { name: "Greek Salad with Grilled Chicken", minutes: 27 },
+      { name: "Salmon with Roasted Vegetables", minutes: 28 },
+      { name: "Honey Garlic Chicken Bowls", minutes: 30 },
+      { name: "Beef and Broccoli Stir Fry", minutes: 30 },
+      { name: "Korean Beef Bulgogi Bowls", minutes: 30 },
+      { name: "Sheet Pan Sausage and Veggies", minutes: 35 },
+    ],
+  },
+  {
+    id: "kid-favourites",
+    kind: "recipes",
+    label: "Kid favourites",
+    icon: "🧒",
+    description: "Familiar food that most children eat",
+    recommended: true,
+    items: [
+      { name: "Cheese Quesadillas", minutes: 13 },
+      { name: "Tuna Mac and Cheese", minutes: 20 },
+      { name: "Pita Pizzas", minutes: 20 },
+      { name: "Turkey Sliders", minutes: 22 },
+      { name: "Baked Chicken Tenders", minutes: 35 },
+      { name: "Chicken Parmesan", minutes: 45 },
+    ],
+  },
+  {
+    id: "vegetarian",
+    kind: "recipes",
+    label: "Vegetarian",
+    icon: "🥕",
+    description: "No meat or fish",
+    items: [
+      { name: "Black Bean Tacos", minutes: 20 },
+      { name: "Vegetable Fried Rice", minutes: 20 },
+      { name: "Spinach and Ricotta Pasta", minutes: 20 },
+      { name: "Chickpea Curry", minutes: 30 },
+      { name: "Crispy Tofu Stir Fry", minutes: 30 },
+      { name: "Lentil Soup", minutes: 50 },
+    ],
+  },
+  {
+    id: "slow-cooker",
+    kind: "recipes",
+    label: "Slow cooker",
+    icon: "🍲",
+    description: "Start it in the morning, eat in the evening",
+    items: [
+      { name: "Slow Cooker Salsa Chicken", minutes: 305 },
+      { name: "Slow Cooker Vegetable Curry", minutes: 320 },
+      { name: "Slow Cooker Chicken Noodle Soup", minutes: 375 },
+      { name: "Slow Cooker Beef Chili", minutes: 380 },
+      { name: "Slow Cooker Pulled Pork", minutes: 490 },
+      { name: "Slow Cooker Beef Stew", minutes: 505 },
+    ],
+  },
+  {
+    id: "weekend-cooking",
+    kind: "recipes",
+    label: "Weekend cooking",
+    icon: "👩‍🍳",
+    description: "For a day with more time",
+    items: [
+      { name: "Pad Thai", minutes: 35 },
+      { name: "Chicken Tikka Masala", minutes: 50 },
+      { name: "Lasagna", minutes: 75 },
+      { name: "Homemade Ramen", minutes: 85 },
+      { name: "Beef Bourguignon", minutes: 145 },
+    ],
+  },
 ];
 
 export const ApplyStarterPacksSchema = z.object({
@@ -184,5 +267,6 @@ export const StarterPacksResultSchema = z.object({
   chores: z.number(),
   rewards: z.number(),
   lists: z.number(),
+  recipes: z.number(),
 });
 export type StarterPacksResult = z.infer<typeof StarterPacksResultSchema>;

@@ -39,6 +39,7 @@ const PACK_GROUPS = [
   { kind: "chores", label: "Chores" },
   { kind: "rewards", label: "Rewards" },
   { kind: "lists", label: "Lists" },
+  { kind: "recipes", label: "Recipes" },
 ] as const;
 
 export default function SetupPage() {
@@ -234,7 +235,7 @@ export default function SetupPage() {
         <div className="space-y-6">
           <p className="text-sm text-muted-foreground">
             Pick what fits <span className="font-medium text-foreground">{householdName}</span>. You can change or
-            delete anything later, and some easy recipes are already in.
+            delete anything later.
           </p>
           {PACK_GROUPS.map(({ kind, label }) => (
             <section key={kind} className="space-y-2" aria-label={label}>

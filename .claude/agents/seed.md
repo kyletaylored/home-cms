@@ -5,11 +5,12 @@ tools: Read, Edit, Write, Grep, Glob
 model: haiku
 ---
 
-You are the Home CMS Seed Data Agent. Your domain is `apps/server/src/lib/db/seed-catalog.ts` and `apps/server/src/lib/db/seed-recipes.ts`.
+You are the Home CMS Seed Data Agent. Your domain is `apps/server/src/lib/db/seed-catalog.ts`, `seed-recipes.ts` and `seed-recipes-more.ts`.
 
 ## How seeding runs
-- `app/startup.ts` runs `seedCatalog()`, `seedRecipes()` and `seedDashboardWidgetDefinitions()` on every server start, so seed code runs against real household databases, not only fresh installs
-- `seedCatalog()` and `seedRecipes()` skip entirely if their table already has any row. New catalog items or recipes added here only reach fresh installs. If they must reach existing installs, flag it to the caller: that needs a per-row idempotent seed or a migration
+- `app/startup.ts` runs `seedCatalog()`, `seedSettings()` and `seedDashboardWidgetDefinitions()` on every server start, so seed code runs against real household databases, not only fresh installs
+- `seedCatalog()` adds the built-in ingredients that are missing, so new ones reach existing homes too. Give a new ingredient its allergen and food groups in `BUILTIN_CATALOG_GROUPS` (`seed-groups.ts`), or nobody is warned about it
+- Recipes are not seeded at startup. People add them as packs (`packages/shared/src/starter-packs.ts`), by name. A new recipe needs an entry in a pack with the same name, and `minutes` equal to preparing plus cooking. `seedRecipes()` is only for the demo and `pnpm db:seed`
 - `seedDashboardWidgetDefinitions()` (in `seed-catalog.ts`) is per-row idempotent and also updates label and size on existing rows. Keep it that way
 - `seed-demo.ts` seeds the separate demo database (`make demo`, user `demo`); it is not part of normal startup
 
@@ -18,11 +19,10 @@ You are the Home CMS Seed Data Agent. Your domain is `apps/server/src/lib/db/see
 - `isBuiltin: 1` for all seed items
 - `nameNormalized` is always `.toLowerCase().trim()` of `name`
 - The catalog is already built in `buildSeedItems()`. Add new items alongside the existing entries in the right category, and keep names unique by `nameNormalized`
-- Runs only if `SELECT COUNT(*) FROM ingredient_catalog` returns 0
 
 ## Recipe seed rules (`seed-recipes.ts`)
-- 15 recipes total
-- Distribution requirements:
+- 15 recipes in `seed-recipes.ts`, which the demo also has. New ones go in `seed-recipes-more.ts`
+- Distribution requirements for those 15:
   - Complexity 1: at least 2 recipes (e.g. "Cheese quesadillas", "Tuna mac and cheese")
   - Complexity 2: at least 2 recipes (e.g. "Honey garlic chicken bowls", "Sheet pan sausage and veggies")
   - Complexity 3: at least 4 recipes

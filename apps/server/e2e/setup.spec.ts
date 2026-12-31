@@ -53,6 +53,8 @@ test("the wizard creates the household and the admin, who can then sign in", asy
   await page.getByRole("checkbox", { name: /^Pet care/ }).check();
   await page.getByRole("button", { name: /items in Daily basics/ }).click();
   await page.getByRole("checkbox", { name: "Get dressed" }).uncheck();
+  await expect(page.getByRole("checkbox", { name: /^Kid favourites/ })).toBeChecked();
+  await page.getByRole("checkbox", { name: /^Quick weeknights/ }).uncheck();
   await page.getByRole("button", { name: "Finish setup" }).click();
 
   // Signed in straight away, with what's left to do on Home.
@@ -89,6 +91,10 @@ test("the wizard creates the household and the admin, who can then sign in", asy
   await expect(page.getByText("Get dressed", { exact: true })).toHaveCount(0);
   await page.goto("/lists");
   await expect(page.getByText("Weekly reset", { exact: true })).toBeVisible();
+
+  await page.goto("/recipes");
+  await expect(page.getByText("Pita Pizzas", { exact: true })).toBeVisible();
+  await expect(page.getByText("Shrimp Tacos", { exact: true })).toHaveCount(0);
 
   // Hiding the checklist lasts.
   await page.goto("/dashboard");

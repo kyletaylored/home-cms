@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ListPlus } from "lucide-react";
 import type { StarterPackKind, StarterPacksResult } from "@home-cms/shared";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { StarterPackPicker, toPackRequest, type PackSelection } from "@/components/starter-pack-picker";
 
-/** "Add a pack": the button and dialog that add whole sets of chores, rewards or lists. */
+/** "Add a pack": the button and dialog that add whole sets of chores, rewards, lists or recipes. */
 export function StarterPacksDialog({
   kind,
   existingNames,
@@ -24,9 +25,11 @@ export function StarterPacksDialog({
 }: {
   kind: StarterPackKind;
   existingNames: string[];
-  onAdded: () => void | Promise<void>;
+  /** Leave out where the page loads its data on the server: it is asked for again. */
+  onAdded?: () => void | Promise<void>;
 }) {
   const { toast } = useToast();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [selection, setSelection] = useState<PackSelection>({});
   const [saving, setSaving] = useState(false);
@@ -56,7 +59,8 @@ export function StarterPacksDialog({
       toast({
         title: added === 0 ? "You already had all of these" : `Added ${added} ${added === 1 ? kind.slice(0, -1) : kind}`,
       });
-      await onAdded();
+      if (onAdded) await onAdded();
+      else router.refresh();
     } finally {
       setSaving(false);
     }

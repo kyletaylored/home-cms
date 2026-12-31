@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
-import { eq } from "drizzle-orm";
 import { db } from "./client";
 import {
   recipes,
@@ -18,7 +17,7 @@ interface SeedIngredient {
   optional?: boolean;
 }
 
-interface SeedComponent {
+export interface SeedComponent {
   role: ComponentRole;
   label: string;
   swappable?: boolean;
@@ -26,7 +25,7 @@ interface SeedComponent {
   ingredients: SeedIngredient[];
 }
 
-interface SeedRecipe {
+export interface SeedRecipe {
   name: string;
   description: string;
   instructions: string;
@@ -41,7 +40,7 @@ interface SeedRecipe {
   components: SeedComponent[];
 }
 
-const RECIPES: SeedRecipe[] = [
+export const RECIPES: SeedRecipe[] = [
   {
     name: "Cheese Quesadillas",
     description: "Crisp, golden tortillas stuffed with melted cheddar — ready in ten minutes flat.",
@@ -835,24 +834,22 @@ const RECIPES: SeedRecipe[] = [
   },
 ];
 
-async function getCatalogId(nameNormalized: string): Promise<string> {
-  const rows = await db
-    .select()
-    .from(ingredientCatalog)
-    .where(eq(ingredientCatalog.nameNormalized, nameNormalized))
-    .limit(1);
-  if (rows.length === 0) {
-    throw new Error(`Catalog item not found for seed recipe: "${nameNormalized}"`);
-  }
-  return rows[0].id;
-}
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-export async function seedRecipes() {
-  const existing = await db.select().from(recipes).limit(1);
-  if (existing.length === 0) {
-    for (const recipe of RECIPES) {
-      const recipeId = randomUUID();
-      await db.insert(recipes).values({
+/** Adds recipes with their parts and ingredients. Their ingredients have to be in the catalog (`seedCatalog`). */
+export function insertSeedRecipes(tx: Tx, toAdd: SeedRecipe[], createdByMemberId: string | null = null) {
+  if (toAdd.length === 0) return;
+  const catalog = new Map(
+    tx
+      .select({ id: ingredientCatalog.id, name: ingredientCatalog.nameNormalized })
+      .from(ingredientCatalog)
+      .all()
+      .map((row) => [row.name, row.id]),
+  );
+  for (const recipe of toAdd) {
+    const recipeId = randomUUID();
+    tx.insert(recipes)
+      .values({
         id: recipeId,
         name: recipe.name,
         description: recipe.description,
@@ -866,39 +863,54 @@ export async function seedRecipes() {
         foodGroups: JSON.stringify(recipe.foodGroups),
         tags: JSON.stringify(recipe.tags),
         source: "user",
-      });
-
-      for (const component of recipe.components) {
-        const componentId = randomUUID();
-        await db.insert(recipeComponents).values({
+        createdByMemberId,
+      })
+      .run();
+    for (const component of recipe.components) {
+      const componentId = randomUUID();
+      tx.insert(recipeComponents)
+        .values({
           id: componentId,
           recipeId,
           role: component.role,
           label: component.label,
           swappable: component.swappable ? 1 : 0,
           sortOrder: component.sortOrder,
-        });
-
-        for (const ingredient of component.ingredients) {
-          const catalogId = await getCatalogId(
-            ingredient.catalogName.toLowerCase().trim(),
-          );
-          await db.insert(ingredients).values({
-            id: randomUUID(),
-            recipeId,
-            catalogId,
-            componentId,
-            quantity: ingredient.quantity,
-            optional: ingredient.optional ? 1 : 0,
-          });
-        }
-      }
+        })
+        .run();
+      tx.insert(ingredients)
+        .values(
+          component.ingredients.map((ingredient) => {
+            const catalogId = catalog.get(ingredient.catalogName);
+            if (!catalogId) throw new Error(`Catalog item not found for seed recipe: "${ingredient.catalogName}"`);
+            return {
+              id: randomUUID(),
+              recipeId,
+              catalogId,
+              componentId,
+              quantity: ingredient.quantity,
+              optional: ingredient.optional ? 1 : 0,
+            };
+          }),
+        )
+        .run();
     }
+  }
+}
+
+/** For the demo and development. A real home picks recipe packs instead, in setup or on the Recipes page. */
+export async function seedRecipes() {
+  const existing = await db.select({ id: recipes.id }).from(recipes).limit(1);
+  if (existing.length === 0) {
+    db.transaction((tx) => insertSeedRecipes(tx, RECIPES));
     console.log(`Seeded ${RECIPES.length} recipes.`);
   } else {
     console.log("Recipes already seeded, skipping.");
   }
+  await seedSettings();
+}
 
+export async function seedSettings() {
   const existingSettings = await db.select().from(settings).limit(1);
   if (existingSettings.length === 0) {
     await db.insert(settings).values(DEFAULT_SETTINGS);

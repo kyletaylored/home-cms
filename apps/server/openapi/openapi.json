@@ -122,7 +122,12 @@
                     "big-goals",
                     "weekly-reset",
                     "weekend-trip",
-                    "babysitter-notes"
+                    "babysitter-notes",
+                    "quick-weeknights",
+                    "kid-favourites",
+                    "vegetarian",
+                    "slow-cooker",
+                    "weekend-cooking"
                   ]
                 },
                 "items": {
@@ -138,7 +143,7 @@
               ]
             },
             "minItems": 1,
-            "maxItems": 11
+            "maxItems": 16
           }
         },
         "required": [
@@ -6390,12 +6395,16 @@
           },
           "lists": {
             "type": "number"
+          },
+          "recipes": {
+            "type": "number"
           }
         },
         "required": [
           "chores",
           "rewards",
-          "lists"
+          "lists",
+          "recipes"
         ]
       },
       "Task": {
@@ -33751,8 +33760,8 @@
         "tags": [
           "Starter packs"
         ],
-        "summary": "Add ready-made sets of chores, rewards or lists",
-        "description": "The packs themselves are STARTER_PACKS in @home-cms/shared. Leave out `items` to add a whole pack. Anything the household already has under the same name is skipped, so repeating a request is safe. Chore and reward packs need family_manager or admin; list packs need only a signed-in user.",
+        "summary": "Add ready-made sets of chores, rewards, lists or recipes",
+        "description": "The packs themselves are STARTER_PACKS in @home-cms/shared. Leave out `items` to add a whole pack. Anything the household already has under the same name is skipped, so repeating a request is safe. Chore, reward and recipe packs need family_manager or admin; list packs need only a signed-in user.",
         "security": [
           {
             "bearerAuth": []
@@ -33785,7 +33794,12 @@
                             "big-goals",
                             "weekly-reset",
                             "weekend-trip",
-                            "babysitter-notes"
+                            "babysitter-notes",
+                            "quick-weeknights",
+                            "kid-favourites",
+                            "vegetarian",
+                            "slow-cooker",
+                            "weekend-cooking"
                           ]
                         },
                         "items": {
@@ -33801,7 +33815,7 @@
                       ]
                     },
                     "minItems": 1,
-                    "maxItems": 11
+                    "maxItems": 16
                   }
                 },
                 "required": [
@@ -33830,12 +33844,16 @@
                         },
                         "lists": {
                           "type": "number"
+                        },
+                        "recipes": {
+                          "type": "number"
                         }
                       },
                       "required": [
                         "chores",
                         "rewards",
-                        "lists"
+                        "lists",
+                        "recipes"
                       ]
                     },
                     "error": {

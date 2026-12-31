@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StarterPacksDialog } from "@/components/starter-packs-dialog";
 import { SearchResults } from "@/components/search-results";
 import { EmptyState } from "@/components/empty-state";
 import { CUISINES } from "@home-cms/shared";
@@ -47,7 +48,7 @@ export default async function RecipesPage(
   const page = Math.max(parseInt(searchParams.page ?? "1"), 1);
   const limit = 20;
 
-  const [rows, totalRows, missingImageRows, pexelsKey] = await Promise.all([
+  const [rows, totalRows, missingImageRows, pexelsKey, allNames] = await Promise.all([
     db
       .select()
       .from(recipesTable)
@@ -60,6 +61,7 @@ export default async function RecipesPage(
       .from(recipesTable)
       .where(or(isNull(recipesTable.imageUrl), eq(recipesTable.imageUrl, ""))),
     retrievePexelsKey(),
+    canManage ? db.select({ name: recipesTable.name }).from(recipesTable) : [],
   ]);
   const items = await Promise.all(rows.map((r) => serializeRecipe(r)));
   const total = totalRows[0]?.count ?? 0;
@@ -94,6 +96,7 @@ export default async function RecipesPage(
               missingCount={missingImageCount}
               canManage={canManage}
             />
+            {canManage && <StarterPacksDialog kind="recipes" existingNames={allNames.map((recipe) => recipe.name)} />}
             {canAdd && (
               <>
                 <Button asChild variant="outline" size="lg">
@@ -145,9 +148,11 @@ export default async function RecipesPage(
           variant="first-use"
           title="No recipes yet"
           description={
-            canAdd
-              ? "Add a family favourite, or generate one from what's in the pantry."
-              : "Recipes added on another device show up here."
+            canManage
+              ? "Add a pack to start with, or a family favourite of your own"
+              : canAdd
+                ? "Add a family favourite, or generate one from what's in the pantry."
+                : "Recipes added on another device show up here."
           }
           action={
             canAdd && (
