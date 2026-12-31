@@ -607,7 +607,7 @@ export const notifications = sqliteTable(
     memberId: text("member_id")
       .notNull()
       .references(() => familyMembers.id, { onDelete: "cascade" }),
-    type: text("type").notNull(), // 'chore_completed' | 'reward_redeemed' | ... open set
+    type: text("type").notNull(), // NotificationType in @home-cms/shared, not enforced here
     title: text("title").notNull(),
     body: text("body"),
     linkHref: text("link_href"), // nullable — where clicking the notification navigates
@@ -619,6 +619,22 @@ export const notifications = sqliteTable(
   (table) => ({
     memberReadIdx: index("notifications_member_read_idx").on(table.memberId, table.readAt),
     createdIdx: index("notifications_created_idx").on(table.createdAt),
+  }),
+);
+
+// Which kinds of notification a member chose to get or not to get. Only choices are stored: without a row, the kind's
+// default in @home-cms/shared applies.
+export const notificationPreferences = sqliteTable(
+  "notification_preferences",
+  {
+    memberId: text("member_id")
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: "cascade" }),
+    type: text("type").notNull(), // NotificationType
+    enabled: integer("enabled").notNull(),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.memberId, table.type] }),
   }),
 );
 
@@ -957,6 +973,8 @@ export const SETTING_KEYS = {
   BACKUP_DESTINATION_DIR: "backup_destination_dir", // optional absolute path override; empty = default backups/ or BACKUP_DIR env
   UPDATE_CHECK_ENABLED: "update_check_enabled", // '1' | '0', default '1'
   UPDATE_CHECK_STATE: "update_check_state", // JSON cache of the latest GitHub release check (no secrets)
+  LAST_ANNOUNCED_VERSION: "last_announced_version", // the newest version that admins were told about
+  LAST_RUN_VERSION: "last_run_version", // the app version at the last start, to notice an update
 } as const;
 
 export const DEFAULT_SETTINGS: Array<{ key: string; value: string }> = [

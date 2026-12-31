@@ -3,6 +3,7 @@ import { ScrollView, View, Text, Pressable } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import type { FamilyMember } from "@home-cms/shared";
 import { MemberDot } from "@/components/member-dot";
+import { NotificationChoices } from "@/components/notification-choices";
 import { apiClient, SECURE_STORE_KEYS } from "@/lib/api/client";
 import { useDisconnect } from "@/lib/hooks/use-disconnect";
 
@@ -29,6 +30,8 @@ export default function SettingsScreen() {
             <Text className="text-foreground">Disconnect</Text>
           </Pressable>
         </View>
+
+        <NotificationChoices />
 
         <View className="gap-2 rounded-lg bg-card p-4">
           <Text className="font-medium text-foreground">Family members</Text>

@@ -378,7 +378,7 @@ export function NotificationsSection() {
     <Section
       id="notifications"
       title="Notifications"
-      description="There is no notification centre, so nothing builds up out of sight. The app tells people things in four places, each with one job. Pick by how long the message matters."
+      description="The app tells people things in five places, each with one job. Pick by how long the message matters. The bell in the top bar, not shown here, lists what happened while one person was away, and they choose what they get."
     >
       <Toaster />
       <div className="grid gap-5 md:grid-cols-2">

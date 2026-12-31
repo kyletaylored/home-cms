@@ -1925,7 +1925,7 @@ export interface paths {
         };
         /**
          * Get the signed-in member's notifications (bell dropdown)
-         * @description Merges persisted notifications (chore_completed, reward_redeemed, ...) with ephemeral "due soon" ones computed fresh on every request from tasks.dueAt (never stored — there's no scheduled-job infra in this codebase yet). Sorted newest first, capped at 50 persisted rows. Returns an empty array if the account has no linked family member.
+         * @description Newest first, at most 50. Notifications about how things are now (task_due, dinner_tonight) are brought up to date first: a task that is done has none. Returns an empty array if the account has no linked family member.
          */
         get: operations["getNotifications"];
         put?: never;
@@ -1945,10 +1945,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Mark a single notification read
-         * @description A no-op (200, not an error) for synthesized "due soon" notification ids (prefixed "task-due:") — those have no backing row to update.
-         */
+        /** Mark a single notification read */
         post: operations["postNotificationsByIdRead"];
         delete?: never;
         options?: never;
@@ -1967,6 +1964,27 @@ export interface paths {
         put?: never;
         /** Mark all of the signed-in member's unread notifications read */
         post: operations["postNotificationsReadAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the kinds of notification the signed-in member can get, and which are on
+         * @description Only the kinds for their role. Empty if the account has no linked family member.
+         */
+        get: operations["getNotificationsPreferences"];
+        /** Turn one kind of notification on or off for the signed-in member */
+        put: operations["putNotificationsPreferences"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3481,6 +3499,12 @@ export interface components {
             /** @enum {string} */
             navOrientation: "auto" | "vertical" | "horizontal";
         };
+        NotificationChoice: {
+            type: string;
+            label: string;
+            description: string;
+            enabled: boolean;
+        };
         Notification: {
             id: string;
             memberId: string;
@@ -3986,6 +4010,11 @@ export interface components {
         UpdateMcpConnection: {
             name?: string;
             permissions?: ("calendar:read" | "meals:read" | "meals:write" | "recipes:read" | "recipes:write" | "lists:read" | "lists:write" | "tasks:read" | "tasks:write" | "chores:read" | "chores:write" | "balances:read" | "delete")[];
+        };
+        UpdateNotificationChoice: {
+            /** @enum {string} */
+            type: "chore_completed" | "reward_redeemed" | "task_due" | "dinner_tonight" | "backup_failed" | "calendar_sync_failed" | "app_update";
+            enabled: boolean;
         };
         UpdatePhoto: {
             hidden: boolean;
@@ -15380,7 +15409,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Merged, sorted notifications */
+            /** @description The notifications */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -15425,7 +15454,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Marked read (or no-op for a synthesized id) */
+            /** @description Marked read, or there is no such notification */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -15494,6 +15523,174 @@ export interface operations {
                         data: null;
                         error: {
                             /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getNotificationsPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The kinds */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            type: string;
+                            label: string;
+                            description: string;
+                            enabled: boolean;
+                        }[];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Authenticated, but the account's role doesn't permit this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    putNotificationsPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    type: "chore_completed" | "reward_redeemed" | "task_due" | "dinner_tonight" | "backup_failed" | "calendar_sync_failed" | "app_update";
+                    enabled: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description All the kinds, after the change */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            type: string;
+                            label: string;
+                            description: string;
+                            enabled: boolean;
+                        }[];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Validation failed — see error.message for the Zod issue */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Authenticated, but the account's role doesn't permit this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description No resource exists with the given id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example NOT_FOUND */
                             code: string;
                             message: string;
                         };

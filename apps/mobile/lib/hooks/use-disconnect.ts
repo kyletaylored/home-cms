@@ -4,6 +4,7 @@ import { apiClient, SECURE_STORE_KEYS } from "@/lib/api/client";
 import { cacheTimeZone } from "@/lib/cache/local-cache";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
+import { useNotifications } from "@/lib/hooks/use-notifications";
 import { useResetTo } from "@/lib/hooks/use-reset-to";
 import { useSignedIn } from "@/lib/hooks/use-signed-in";
 import { useThemeSettings } from "@/lib/hooks/use-theme-settings";
@@ -19,6 +20,7 @@ export function useDisconnect() {
     await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.ACCESS_TOKEN);
     await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.REFRESH_TOKEN);
     await cacheTimeZone(null);
+    useNotifications.getState().forget();
     await useThemeSettings.getState().forget();
     await useSignedIn.getState().refresh();
     resetTo("connect");

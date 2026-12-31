@@ -211,6 +211,13 @@
       "when": 1798661858436,
       "tag": "0029_rare_ted_forrester",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1798688242721,
+      "tag": "0030_brave_shaman",
+      "breakpoints": true
     }
   ]
 }

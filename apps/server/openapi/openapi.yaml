@@ -3474,6 +3474,22 @@ components:
             - horizontal
       required:
         - navOrientation
+    NotificationChoice:
+      type: object
+      properties:
+        type:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+        enabled:
+          type: boolean
+      required:
+        - type
+        - label
+        - description
+        - enabled
     Notification:
       type: object
       properties:
@@ -5169,6 +5185,24 @@ components:
               - delete
           minItems: 1
           maxItems: 13
+    UpdateNotificationChoice:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - chore_completed
+            - reward_redeemed
+            - task_due
+            - dinner_tonight
+            - backup_failed
+            - calendar_sync_failed
+            - app_update
+        enabled:
+          type: boolean
+      required:
+        - type
+        - enabled
     UpdatePhoto:
       type: object
       properties:
@@ -22719,17 +22753,16 @@ paths:
       tags:
         - Notifications
       summary: Get the signed-in member's notifications (bell dropdown)
-      description: Merges persisted notifications (chore_completed, reward_redeemed,
-        ...) with ephemeral "due soon" ones computed fresh on every request from
-        tasks.dueAt (never stored — there's no scheduled-job infra in this
-        codebase yet). Sorted newest first, capped at 50 persisted rows. Returns
-        an empty array if the account has no linked family member.
+      description: "Newest first, at most 50. Notifications about how things are now
+        (task_due, dinner_tonight) are brought up to date first: a task that is
+        done has none. Returns an empty array if the account has no linked
+        family member."
       security:
         - bearerAuth: []
       operationId: getNotifications
       responses:
         "200":
-          description: Merged, sorted notifications
+          description: The notifications
           content:
             application/json:
               schema:
@@ -22783,8 +22816,6 @@ paths:
       tags:
         - Notifications
       summary: Mark a single notification read
-      description: A no-op (200, not an error) for synthesized "due soon" notification
-        ids (prefixed "task-due:") — those have no backing row to update.
       security:
         - bearerAuth: []
       operationId: postNotificationsByIdRead
@@ -22796,7 +22827,7 @@ paths:
           in: path
       responses:
         "200":
-          description: Marked read (or no-op for a synthesized id)
+          description: Marked read, or there is no such notification
           content:
             application/json:
               schema:
@@ -22894,6 +22925,267 @@ paths:
                       code:
                         type: string
                         example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+  /notifications/preferences:
+    get:
+      tags:
+        - Notifications
+      summary: List the kinds of notification the signed-in member can get, and which
+        are on
+      description: Only the kinds for their role. Empty if the account has no linked
+        family member.
+      security:
+        - bearerAuth: []
+      operationId: getNotificationsPreferences
+      responses:
+        "200":
+          description: The kinds
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type:
+                          type: string
+                        label:
+                          type: string
+                        description:
+                          type: string
+                        enabled:
+                          type: boolean
+                      required:
+                        - type
+                        - label
+                        - description
+                        - enabled
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+    put:
+      tags:
+        - Notifications
+      summary: Turn one kind of notification on or off for the signed-in member
+      security:
+        - bearerAuth: []
+      operationId: putNotificationsPreferences
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - chore_completed
+                    - reward_redeemed
+                    - task_due
+                    - dinner_tonight
+                    - backup_failed
+                    - calendar_sync_failed
+                    - app_update
+                enabled:
+                  type: boolean
+              required:
+                - type
+                - enabled
+      responses:
+        "200":
+          description: All the kinds, after the change
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type:
+                          type: string
+                        label:
+                          type: string
+                        description:
+                          type: string
+                        enabled:
+                          type: boolean
+                      required:
+                        - type
+                        - label
+                        - description
+                        - enabled
+                  error:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "400":
+          description: Validation failed — see error.message for the Zod issue
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: VALIDATION_ERROR
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "401":
+          description: Missing, expired, or invalid access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: UNAUTHORIZED
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "403":
+          description: Authenticated, but the account's role doesn't permit this action
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: FORBIDDEN
+                      message:
+                        type: string
+                    required:
+                      - code
+                      - message
+                required:
+                  - data
+                  - error
+        "404":
+          description: No resource exists with the given id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: "null"
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        example: NOT_FOUND
                       message:
                         type: string
                     required:

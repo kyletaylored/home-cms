@@ -1,15 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { CreateChoreCompletionSchema } from "@home-cms/shared";
 import { ErrorCodes, invalidError, notFoundError, ServiceError } from "@/lib/api/errors";
-import { hasRole } from "@/lib/auth/rbac";
 import { withBalanceLock } from "@/lib/chores/balance-lock";
 import { getChoreBoard } from "@/lib/chores/getChoreBoard";
 import { resolveReward } from "@/lib/chores/resolveReward";
 import { householdToday } from "@/lib/date-household";
 import { db } from "@/lib/db/client";
-import { chores, choreAssignments, choreCompletions, familyMembers, users } from "@/lib/db/schema";
-import { emitNotification } from "@/lib/notifications/emit";
+import { chores, choreAssignments, choreCompletions, familyMembers } from "@/lib/db/schema";
+import { notifyAllowed } from "@/lib/notifications/emit";
 
 interface CompleteChoreOptions {
   /** Only a chore that is the member's (or anyone's), due today and not done yet, because chores pay out. */
@@ -88,26 +87,17 @@ export async function completeChore(choreId: string, input: unknown, options: Co
     completion = await record();
   }
 
-  // Notify managers/admins (parents), not the completing member themselves
-  // — even if a manager completes their own chore, they don't need a
-  // notification about their own action.
-  const managerMembers = await db
-    .select({ id: familyMembers.id, role: users.role })
-    .from(familyMembers)
-    .innerJoin(users, eq(familyMembers.userId, users.id))
-    .where(isNotNull(familyMembers.userId));
-  for (const manager of managerMembers) {
-    if (manager.id === member.id) continue;
-    if (!hasRole({ role: manager.role }, "family_manager")) continue;
-    await emitNotification({
-      memberId: manager.id,
+  // A parent isn't told about a chore they did themselves.
+  await notifyAllowed(
+    {
       type: "chore_completed",
       title: `${member.name} completed "${chore.name}"`,
       linkHref: "/chores",
       sourceType: "chore_completion",
       sourceId: completion.id,
-    });
-  }
+    },
+    { exceptMemberId: member.id },
+  );
 
   return completion;
 }

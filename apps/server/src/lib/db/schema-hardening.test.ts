@@ -15,6 +15,7 @@ import {
   dashboardLayouts,
   dashboardLayoutWidgets,
   notifications,
+  notificationPreferences,
   uiPreferences,
   shoppingListChecks,
 } from "@/lib/db/schema";
@@ -151,6 +152,15 @@ describe("notifications.memberId onDelete cascade", () => {
       where: eq(notifications.id, notificationId),
     });
     expect(notification).toBeUndefined();
+  });
+});
+
+describe("notification_preferences.memberId onDelete cascade", () => {
+  it("deletes the choices when the referenced family member is deleted", async () => {
+    const memberId = await createFamilyMember(`Member ${randomUUID().slice(0, 8)}`);
+    await db.insert(notificationPreferences).values({ memberId, type: "task_due", enabled: 0 });
+    await db.delete(familyMembers).where(eq(familyMembers.id, memberId));
+    expect(await db.select().from(notificationPreferences).where(eq(notificationPreferences.memberId, memberId))).toEqual([]);
   });
 });
 

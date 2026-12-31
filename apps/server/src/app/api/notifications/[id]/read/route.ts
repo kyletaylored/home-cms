@@ -10,10 +10,6 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   const authResult = await requireAuth(request);
   if (authResult instanceof Response) return authResult;
 
-  // Synthesized "due soon" notifications (see synthesizeDueSoonNotifications)
-  // have no backing row — marking one read is a no-op, not an error.
-  if (params.id.startsWith("task-due:")) return ok({});
-
   const member = await db.query.familyMembers.findFirst({ where: eq(familyMembers.userId, authResult.user.id) });
   if (!member) return ok({});
 

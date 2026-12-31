@@ -192,6 +192,7 @@ export async function runJob(id: string, options: RunJobOptions = {}): Promise<R
   state.runningJobs.add(id);
 
   let claimed = false;
+  let failedBefore = false;
   let timeZone = "UTC";
   try {
     // Resolve timezone before claiming the persisted row so a settings read
@@ -211,6 +212,7 @@ export async function runJob(id: string, options: RunJobOptions = {}): Promise<R
       if (existing?.last_status === "running") {
         return false;
       }
+      failedBefore = existing?.last_status === "failed";
 
       db.$client
         .prepare(
@@ -267,6 +269,11 @@ export async function runJob(id: string, options: RunJobOptions = {}): Promise<R
           updatedAt: finishedIso,
         })
         .where(eq(scheduledJobs.id, id));
+      if (failedBefore) {
+        await def.onRepeatedFailure?.(startedAt).catch((notifyError) => {
+          console.error(`Couldn't notify anyone that "${id}" failed:`, redactErrorMessage(notifyError));
+        });
+      }
     }
   } finally {
     state.runningJobs.delete(id);

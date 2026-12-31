@@ -33,13 +33,12 @@ import {
   type UpdateBackupSettings,
 } from "@home-cms/shared";
 import { db } from "@/lib/db/client";
-import { familyMembers, scheduledJobs, SETTING_KEYS, users } from "@/lib/db/schema";
+import { scheduledJobs, SETTING_KEYS } from "@/lib/db/schema";
 import { getSetting, setSetting } from "@/lib/db/settings";
-import { hasRole } from "@/lib/auth/rbac";
 import { computeNextRun, formatSchedule, resolveTimeZone } from "@/lib/jobs/schedule";
 import { redactErrorMessage } from "@/lib/jobs/redact";
 import type { JobTrigger } from "@/lib/jobs/types";
-import { emitNotification } from "@/lib/notifications/emit";
+import { notifyAllowed } from "@/lib/notifications/emit";
 import { APP_VERSION } from "@/lib/version";
 import { writeTarGzArchive, type TarEntryInput } from "./tar";
 
@@ -652,25 +651,13 @@ export async function notifyAdminsBackupFailed(message: string, trigger: JobTrig
       : message;
 
   const title = trigger === "manual" ? "Backup failed" : "Automatic backup failed";
-  const adminMembers = await db
-    .select({ id: familyMembers.id, role: users.role })
-    .from(familyMembers)
-    .innerJoin(users, eq(familyMembers.userId, users.id));
-
-  let notified = 0;
-  for (const member of adminMembers) {
-    if (!hasRole({ role: member.role }, "admin")) continue;
-    await emitNotification({
-      memberId: member.id,
-      type: "backup_failed",
-      title,
-      body: truncated,
-      linkHref: "/settings#backups",
-      sourceType: "backup",
-    });
-    notified++;
-  }
-  return notified;
+  return notifyAllowed({
+    type: "backup_failed",
+    title,
+    body: truncated,
+    linkHref: "/settings#backups",
+    sourceType: "backup",
+  });
 }
 
 /**

@@ -1,6 +1,7 @@
 import { Tabs, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, View } from "react-native";
+import { NotificationBell } from "@/components/notification-bell";
 import { useTheme } from "@/components/theme-provider";
 
 export default function TabsLayout() {
@@ -26,6 +27,7 @@ export default function TabsLayout() {
         headerTintColor: colors.primaryStrongForeground,
         headerRight: () => (
           <View style={{ flexDirection: "row", marginRight: 6 }}>
+            <NotificationBell />
             <Pressable
               onPress={() => router.push("/polls")}
               accessibilityRole="button"

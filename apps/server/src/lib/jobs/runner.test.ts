@@ -12,7 +12,7 @@ import {
   users,
 } from "@/lib/db/schema";
 import { setSetting } from "@/lib/db/settings";
-import { NOTIFICATION_RETENTION_DAYS, runCleanupJob } from "./cleanup";
+import { NOTIFICATION_RETENTION_DAYS, runCleanupJob, UNREAD_NOTIFICATION_RETENTION_DAYS } from "./cleanup";
 import { JOBS } from "./registry";
 import {
   listJobs,
@@ -54,7 +54,7 @@ beforeEach(async () => {
 });
 
 describe("runCleanupJob", () => {
-  it("deletes expired tokens and old read notifications while preserving active and unread rows", async () => {
+  it("deletes expired tokens and old notifications while preserving active and recent rows", async () => {
     const { userId, memberId } = await createTestUserAndMember();
     const now = new Date("2026-07-15T12:00:00.000Z");
     const expiredIso = new Date(now.getTime() - 60_000).toISOString();
@@ -104,12 +104,19 @@ describe("runCleanupJob", () => {
         readAt: null,
         createdAt: oldReadIso,
       },
+      {
+        id: randomUUID(),
+        memberId,
+        type: "chore_completed",
+        title: "Never read",
+        createdAt: new Date(now.getTime() - (UNREAD_NOTIFICATION_RETENTION_DAYS + 1) * 24 * 60 * 60_000).toISOString(),
+      },
     ]);
 
     const result = await runCleanupJob(now);
     expect(result.deletedRefreshTokens).toBe(1);
     expect(result.deletedPasswordResetTokens).toBe(1);
-    expect(result.deletedNotifications).toBe(2);
+    expect(result.deletedNotifications).toBe(3);
 
     const remainingRefresh = await db.select().from(refreshTokens);
     expect(remainingRefresh.map((r) => r.token)).toEqual([activeRefreshToken]);
@@ -178,6 +185,24 @@ describe("job runner locking and persistence", () => {
     const outcome = await runJob("persisted-running", { jobs: testJobs });
     expect(outcome).toEqual({ started: false, reason: "already_running" });
     expect(runSpy).not.toHaveBeenCalled();
+  });
+
+  it("tells someone from the second failure in a row", async () => {
+    const onRepeatedFailure = vi.fn(async () => {});
+    const run = vi.fn(async (): Promise<void> => { throw new Error("boom"); });
+    const jobs: JobDefinition[] = [
+      { id: "failing", name: "Failing", description: "", schedule: { kind: "interval", everyMinutes: 5 }, run, onRepeatedFailure },
+    ];
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await runJob("failing", { jobs });
+    expect(onRepeatedFailure).not.toHaveBeenCalled();
+    await runJob("failing", { jobs });
+    expect(onRepeatedFailure).toHaveBeenCalledTimes(1);
+    run.mockResolvedValueOnce();
+    await runJob("failing", { jobs });
+    await runJob("failing", { jobs });
+    expect(onRepeatedFailure).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
   });
 
   it("records failures cleanly and clears lastError on next success", async () => {

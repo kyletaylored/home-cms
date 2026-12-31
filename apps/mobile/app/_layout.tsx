@@ -6,6 +6,7 @@ import { ThemeProvider, useTheme } from "@/components/theme-provider";
 import { whenSignedOut } from "@/lib/api/client";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
+import { useNotifications } from "@/lib/hooks/use-notifications";
 import { useResetTo, type Section } from "@/lib/hooks/use-reset-to";
 import { useSignedIn } from "@/lib/hooks/use-signed-in";
 import { useThemeSettings } from "@/lib/hooks/use-theme-settings";
@@ -20,6 +21,7 @@ const TOP_SCREENS = [
   { name: "recipes/generate", title: "Generate a recipe" },
   { name: "polls/index", title: "Polls" },
   { name: "polls/new", title: "New poll" },
+  { name: "notifications/index", title: "Notifications" },
 ];
 
 /** The section to go to instead of the one on screen, or null to stay. */
@@ -45,7 +47,10 @@ export default function RootLayout() {
   const redirect = redirectFrom(section, signedIn, kidsModeOn);
 
   useEffect(() => {
-    whenSignedOut(() => void useSignedIn.getState().refresh());
+    whenSignedOut(() => {
+      useNotifications.getState().forget();
+      void useSignedIn.getState().refresh();
+    });
     (async () => {
       await Promise.all([
         useSignedIn.getState().refresh(),
@@ -76,10 +81,10 @@ export default function RootLayout() {
     if (navigationReady && redirect) resetTo(redirect);
   }, [navigationReady, redirect, resetTo]);
 
-  // A link can open a recipe or the polls with nothing behind it to go back to. Not done with `initialRouteName`: that loads the
+  // A link can open one of the TOP_SCREENS with nothing behind it to go back to. Not done with `initialRouteName`: that loads the
   // planner on every launch, before the sign-in and Kids Mode checks above.
   const loneScreen =
-    ready && navigationReady && !redirect && (section === "recipes" || section === "polls") && navigationState?.routes.length === 1
+    ready && navigationReady && !redirect && ["recipes", "polls", "notifications"].includes(section ?? "") && navigationState?.routes.length === 1
       ? navigationState.routes[0]
       : null;
   useEffect(() => {

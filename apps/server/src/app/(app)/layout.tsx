@@ -81,7 +81,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             avatarSrc={avatarSrc}
             showProfile={!isDevice && !child}
             logout={isKiosk ? undefined : <LogoutButton />}
-            notifications={isDevice ? undefined : <NotificationBell />}
+            notifications={isDevice ? undefined : <NotificationBell canChoose={!child} />}
           />
           <main className="flex-1 bg-background p-4 md:p-8">{children}</main>
           <BottomNavBar className={bottomBarClass} canOpenSettings={canOpenSettings} kiosk={isKiosk} child={child} />

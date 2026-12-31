@@ -271,7 +271,7 @@ export async function seedDemo() {
   ]);
 
   // Tasks — plain adult to-dos, distinct from chores; one due soon enough
-  // to show up as a synthesized "due soon" notification.
+  // to show up in the bell.
   await db.insert(tasks).values([
     {
       id: randomUUID(),

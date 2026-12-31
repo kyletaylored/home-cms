@@ -22,5 +22,7 @@ export interface JobDefinition {
   resolveSchedule?: () => Promise<JobSchedule>;
   /** Optional enable check. When false, scheduled ticks skip the job (manual runs still work). */
   isEnabled?: () => Promise<boolean>;
+  /** Called when a run fails and the one before it failed too. */
+  onRepeatedFailure?: (now: Date) => Promise<void>;
   run: (ctx: JobContext) => Promise<JobResult | void>;
 }

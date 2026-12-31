@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell } from "lucide-react";
 
@@ -16,13 +17,15 @@ interface NotificationItem {
 
 const POLL_INTERVAL_MS = 45_000;
 
-export function NotificationBell() {
+/** In both of the app's top bars, of which one shows. In the green one, `data-on-strong` around it gives it that bar's colours. */
+export function NotificationBell({ canChoose }: { canChoose: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
 
   function refresh() {
+    if (!containerRef.current?.offsetParent) return; // the one in the other top bar
     fetch("/api/notifications")
       .then((res) => res.json())
       .then((json) => setItems(json.data ?? []))
@@ -65,18 +68,18 @@ export function NotificationBell() {
         type="button"
         aria-label="Notifications"
         onClick={() => setOpen((o) => !o)}
-        className="relative flex h-10 w-10 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative flex h-10 w-10 min-h-(--touch-target) min-w-(--touch-target) items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring in-data-on-strong:text-primary-strong-foreground in-data-on-strong:focus-visible:ring-primary-strong-foreground"
       >
         {/* The dot sits on the icon, not the button, which grows on touch screens. */}
         <span className="relative">
           <Bell className="h-5 w-5" aria-hidden />
           {unreadCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-destructive" aria-hidden />
+            <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-destructive in-data-on-strong:h-2 in-data-on-strong:w-2 in-data-on-strong:bg-primary-strong-foreground in-data-on-strong:ring-2 in-data-on-strong:ring-primary-strong" aria-hidden />
           )}
         </span>
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-md border border-border bg-card shadow-sm">
+        <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-md border border-border bg-card text-card-foreground shadow-sm max-md:fixed max-md:inset-x-2 max-md:top-14 max-md:w-auto">
           <div className="flex items-center justify-between border-b border-border px-3 py-2">
             <p className="text-sm font-medium">Notifications</p>
             {unreadCount > 0 && (
@@ -107,6 +110,17 @@ export function NotificationBell() {
               ))
             )}
           </div>
+          {canChoose && (
+            <div className="border-t border-border px-3">
+              <Link
+                href="/profile#notifications"
+                onClick={() => setOpen(false)}
+                className="flex min-h-(--touch-target) items-center py-2 text-xs text-primary-text underline-offset-2 hover:underline"
+              >
+                Choose what you get
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </div>
