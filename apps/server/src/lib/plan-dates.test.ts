@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventTimes, weekAndDay } from "./plan-dates";
+import { eventTimes, weekAndDay } from "@home-cms/shared";
 
 describe("plan dates", () => {
   it("finds the week's Monday, also across a year", () => {

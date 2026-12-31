@@ -1,7 +1,15 @@
-import { render, screen, within } from "@testing-library/react-native";
+import { act, render, screen, within } from "@testing-library/react-native";
 import PlannerScreen from "@/app/(tabs)/planner/index";
 
-jest.mock("expo-router", () => ({ useRouter: () => ({ push: jest.fn() }) }));
+let mockFocus: () => void;
+const mockRefetch = jest.fn();
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ push: jest.fn() }),
+  useFocusEffect: (effect: () => void) => {
+    mockFocus = effect;
+    jest.requireActual<typeof import("react")>("react").useEffect(effect, [effect]);
+  },
+}));
 jest.mock("@/lib/household-dates", () => ({ useHouseholdDates: () => ({ today: "2026-12-30", weekStart: "2026-12-28" }) }));
 jest.mock("@/lib/hooks/use-image-url", () => ({ useImageUrl: () => null }));
 jest.mock("@/lib/api/client", () => ({ apiClient: { get: jest.fn().mockResolvedValue({ data: [] }) }, ApiOfflineError: class extends Error {} }));
@@ -11,7 +19,7 @@ jest.mock("@/lib/hooks/use-api", () => ({
     loading: false,
     offline: false,
     cacheAgeMs: null,
-    refetch: jest.fn(),
+    refetch: mockRefetch,
   }),
 }));
 
@@ -27,5 +35,13 @@ describe("planner", () => {
     expect(day("Sat").getByText("Leftovers")).toBeTruthy();
     expect(day("Thu").getByText("Nothing planned")).toBeTruthy();
     expect(await screen.findByLabelText("Add a meal for Thu")).toBeTruthy();
+  });
+
+  it("loads the plan again when someone comes back to it", async () => {
+    render(<PlannerScreen />);
+    await act(async () => {});
+    expect(mockRefetch).not.toHaveBeenCalled();
+    await act(async () => mockFocus());
+    expect(mockRefetch).toHaveBeenCalledTimes(1);
   });
 });

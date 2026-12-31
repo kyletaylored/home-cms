@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useRouter } from "expo-router";
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import type { Poll } from "@home-cms/shared";
 import { ErrorMessage } from "@/components/error-message";
+import { PlanWinnerSheet, type PollOption } from "@/components/plan-winner-sheet";
 import { PollCard } from "@/components/poll-card";
 import { apiClient, ApiOfflineError } from "@/lib/api/client";
 import { usePolls } from "@/lib/hooks/use-polls";
@@ -18,6 +20,7 @@ function explain(what: string, e: unknown) {
 export default function PollsScreen() {
   const router = useRouter();
   const { loaded, error, refreshing, load, refresh, replace } = usePolls();
+  const [planning, setPlanning] = useState<PollOption | null>(null);
 
   async function end(poll: Poll) {
     try {
@@ -87,6 +90,21 @@ export default function PollsScreen() {
           timeZone={loaded.timeZone}
           onChange={replace}
           onStale={load}
+          winnerAction={
+            loaded.manager
+              ? (option) => (
+                  <Pressable
+                    onPress={() => setPlanning(option)}
+                    className="items-center justify-center self-start rounded-md border border-input bg-card px-4"
+                    style={{ minHeight: 44 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Plan it: ${option.label}`}
+                  >
+                    <Text className="font-medium text-foreground">Plan it</Text>
+                  </Pressable>
+                )
+              : undefined
+          }
           actions={
             loaded.manager && (
               <View className="flex-row gap-2">
@@ -97,6 +115,9 @@ export default function PollsScreen() {
           }
         />
       ))}
+      {planning && (
+        <PlanWinnerSheet option={planning} timeZone={loaded?.timeZone} onClose={() => setPlanning(null)} />
+      )}
       {loaded?.polls.length === 0 && (
         <Text className="text-muted-foreground">
           {loaded.manager ? "No polls yet" : "No polls yet. A family manager can start one"}

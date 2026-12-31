@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, RefreshControl, View, Text, Pressable, Modal } from "react-native";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import type { Recipe, KidsPickWithRecipe } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
 import { useTheme } from "@/components/theme-provider";
@@ -54,6 +54,17 @@ export default function PlannerScreen() {
       },
       loadFromCache: async () => (weekStart ? getCachedPlan(weekStart) : null),
     },
+  );
+
+  // A poll's winner can be planned while this tab waits in the background. The first load is `useApi`'s own.
+  const seen = useRef(false);
+  const reload = useRef(refetch);
+  reload.current = refetch;
+  useFocusEffect(
+    useCallback(() => {
+      if (seen.current) void reload.current();
+      seen.current = true;
+    }, []),
   );
 
   async function openPicker(day: number) {
