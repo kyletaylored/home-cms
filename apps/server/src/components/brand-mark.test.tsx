@@ -22,7 +22,8 @@ describe("BrandMark", () => {
 
   it("has the theme background behind the mobile icon and splash screen", () => {
     const { expo } = JSON.parse(read("../../../mobile/app.json"));
-    expect(expo.splash.backgroundColor).toBe(THEME.light.background);
+    const [, splash] = expo.plugins.find((plugin: unknown) => Array.isArray(plugin) && plugin[0] === "expo-splash-screen");
+    expect(splash.backgroundColor).toBe(THEME.light.background);
     expect(expo.android.adaptiveIcon.backgroundColor).toBe(THEME.light.background);
   });
 
