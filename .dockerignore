@@ -18,3 +18,6 @@ apps/mobile
 apps/site
 **/.next
 **/.turbo
+# Tests of the docs site, which is left out above.
+apps/server/e2e-design
+apps/server/playwright.design.config.ts

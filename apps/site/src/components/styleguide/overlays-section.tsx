@@ -66,7 +66,6 @@ export function ToastsSection() {
         <Specimen
           label="Success, error, info"
           source="components/ui/toast.tsx"
-          isNew
           rule="Say what happened in a few words. Errors announce assertively (role status, aria-live assertive); the rest politely. A toast is never the only place an error shows."
         >
           <div className="flex flex-wrap gap-2">
@@ -144,7 +143,6 @@ export function DialogsSection() {
         <Specimen
           label="Destructive confirmation"
           source="components/ui/alert-dialog.tsx"
-          isNew
           rule="Name the thing and say it can't be undone. The action says what it does (Delete chore), never OK. Esc and the backdrop don't confirm; focus starts on Cancel."
         >
           <AlertDialog>
@@ -196,7 +194,6 @@ export function MenusSection() {
         <Specimen
           label="Dropdown menu"
           source="components/ui/dropdown-menu.tsx"
-          isNew
           rule="Opens from a visible button (an icon-only one needs an aria-label). Put Delete last, after a separator, as a destructive item: destructive text and an icon, never a fill."
         >
           <DropdownMenu>
@@ -224,7 +221,6 @@ export function MenusSection() {
         <Specimen
           label="Context menu"
           source="components/ui/context-menu.tsx"
-          isNew
           rule="A shortcut for pointer users, opened by right click or long press. Every action in it must also be reachable another way, such as a dropdown on the same item."
         >
           <ContextMenu>
@@ -264,7 +260,6 @@ export function TooltipsAndPopoversSection() {
         <Specimen
           label="Tooltip"
           source="components/ui/tooltip.tsx"
-          isNew
           rule="A hover and focus label for an icon-only control. Never essential information: touch screens can't hover. It wraps its own provider, so no root setup is needed."
         >
           <Tooltip>
@@ -279,7 +274,6 @@ export function TooltipsAndPopoversSection() {
         <Specimen
           label="Popover"
           source="components/ui/popover.tsx"
-          isNew
           rule="Opened by a click or tap and closed by Esc or an outside click. Use it when the content has links, fields or buttons."
         >
           <Popover>

@@ -84,7 +84,6 @@ export function PhotosSection() {
         <Specimen
           label="By day"
           source="components/idle-screen.tsx"
-          isNew
           rule="The whole photo shows, never cropped, and fades into the next one after 20 seconds. The time and the next event sit on one quiet bar. A tap anywhere goes Home."
         >
           <div className="dark relative h-72 overflow-hidden rounded-lg bg-background text-foreground">
@@ -94,7 +93,6 @@ export function PhotosSection() {
         <Specimen
           label="At night"
           source="components/idle-screen.tsx"
-          isNew
           rule="Only the time, dim on purpose: it must not light up the room. This is the one place where text may have low contrast."
         >
           <div className="dark relative h-72 overflow-hidden rounded-lg bg-background text-foreground">
@@ -118,7 +116,6 @@ export function PollsSection() {
         <Specimen
           label="Open poll"
           source="components/poll-card.tsx"
-          isNew
           rule="On a shared screen you tap your name, then your choice, and the name clears for the next person. A check shows who has voted, never what they chose. A recipe shows what the voters avoid in it."
         >
           <PollCard poll={POLL} {...POLL_PROPS} />
@@ -126,7 +123,6 @@ export function PollsSection() {
         <Specimen
           label="Ended poll"
           source="components/poll-card.tsx"
-          isNew
           rule="The winner is named in words as well as in green, and a tie is called a tie. Bars are quiet, and the counts beside them carry the numbers. A manager can plan the winner, and nothing is planned by itself."
         >
           <PollCard
@@ -161,7 +157,6 @@ export function ChoresSection() {
         <Specimen
           label="Chore card, open and done"
           source="components/chore-card.tsx"
-          isNew
           rule="Ninety-six pixels tall, so it works on a wall display and for small hands. One tap marks it done. Done is struck through with a check and can't be tapped again; the owner's fill goes, so what is left to do stands out."
         >
           <div className="space-y-3">
@@ -172,7 +167,6 @@ export function ChoresSection() {
         <Specimen
           label="Group header"
           source="components/chore-card.tsx"
-          isNew
           rule="Each group starts with the person's avatar, their name and a count, so colour never stands alone. Chores nobody owns go under Anyone, and a tap asks who did it."
         >
           <div className="space-y-2">
@@ -247,7 +241,6 @@ export function RewardsSection() {
         <Specimen
           label="Balance card"
           source="components/member-balance-card.tsx"
-          isNew
           rule="Name, Kid or Parent, points and cash. A kid also gets a progress bar toward the nearest reward, with the numbers in words beside it. Actions such as Record payout go inside the card."
         >
           <div className="grid gap-3 sm:grid-cols-2">
@@ -317,7 +310,6 @@ export function FamilyManagementSection() {
         <Specimen
           label="Member avatar and dot"
           source="components/member-avatar.tsx, components/member-dot.tsx"
-          isNew
           rule="A member is their colour plus their name or initials, together. The avatar shows the icon they picked or their initials. A dot is only ever used beside a name."
         >
           <ul className="space-y-3">
@@ -438,7 +430,6 @@ export function ConfirmationFlowsSection() {
         <Specimen
           label="Delete"
           source="components/confirm-delete.tsx"
-          isNew
           rule="Title names the thing (Delete Dishes). The description says what goes with it and that it can't be undone. The button says what it does (Delete chore) in the destructive style, and Cancel has focus first."
         >
           <ConfirmDelete

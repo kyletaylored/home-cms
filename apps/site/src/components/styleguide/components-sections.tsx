@@ -47,9 +47,8 @@ export function ButtonsSection() {
       <div className="grid gap-6 md:grid-cols-2">
         <Specimen
           label="loading"
-          isNew
           source="components/ui/button.tsx"
-          rule="Swaps the label for a centred spinner at the same width, disables the button and sets aria-busy. Use while a save is in flight."
+          rule="Swaps the label for a centred spinner at the same width, ignores clicks but keeps focus, and sets aria-busy. Use while a save is in flight."
         >
           <div className="flex flex-wrap items-center gap-3">
             <Button loading>Save</Button>
@@ -60,7 +59,6 @@ export function ButtonsSection() {
         </Specimen>
         <Specimen
           label="Icon with a label"
-          isNew
           source="components/ui/button.tsx"
           rule="The button supplies the gap and a 16px icon size, leading or trailing. Don't add mr-2 or ml-2 to the icon."
         >

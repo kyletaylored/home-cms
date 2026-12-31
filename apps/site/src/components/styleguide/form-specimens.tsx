@@ -24,7 +24,7 @@ export function FormSpecimens() {
           <Input id="sg-name" defaultValue="Honey Garlic Chicken Bowls" />
         </div>
       </Specimen>
-      <Specimen label="Textarea" isNew source="components/ui/textarea.tsx" rule="Same fill, border and focus ring as Input, for notes of a sentence or more. Wrap it in Field for the label, helper and counter.">
+      <Specimen label="Textarea" source="components/ui/textarea.tsx" rule="Same fill, border and focus ring as Input, for notes of a sentence or more. Wrap it in Field for the label, helper and counter.">
         <div className="space-y-2">
           <Label htmlFor="sg-note">Note</Label>
           <Textarea id="sg-note" defaultValue="Kid 2 likes the sauce on the side" />

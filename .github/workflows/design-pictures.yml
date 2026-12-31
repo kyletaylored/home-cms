@@ -1,0 +1,117 @@
+# Before and after pictures of the design system page, for pull requests that touch the design. A difference is not a
+# failure: the job lists what looks different, and a person decides whether each one is meant. It does fail when the page
+# itself is broken. See DESIGN.md, "Changing the system".
+name: Design pictures
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/design-pictures.yml"
+      - "apps/server/e2e-design/**"
+      - "apps/server/playwright.design.config.ts"
+      - "apps/server/src/app/globals.css"
+      - "apps/server/src/components/**"
+      - "apps/server/src/lib/avatar-shared.ts"
+      - "apps/server/src/lib/calendar/item-meta.ts"
+      - "apps/server/src/lib/theme-css.ts"
+      - "apps/server/tailwind.config.ts"
+      - "apps/site/astro.config.mjs"
+      - "apps/site/integrations/**"
+      - "apps/site/src/components/styleguide/**"
+      - "apps/site/src/pages/design*"
+      - "apps/site/src/pages/design/**"
+      - "apps/site/src/shims/**"
+      - "apps/site/src/styles/**"
+      - "packages/shared/src/design.ts"
+      - "packages/shared/src/theme.ts"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: design-pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pictures:
+    name: Design pictures
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # HEAD is the merge commit, so HEAD^1 is the base branch tip.
+          fetch-depth: 2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+
+      - name: Build the page (after)
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @home-cms/shared build
+          pnpm --filter site build
+
+      - name: Install Chromium
+        run: pnpm --filter server exec playwright install --with-deps chromium
+
+      - name: Test the page
+        run: pnpm --filter server design:test
+
+      - name: Build the page (before)
+        id: before
+        run: |
+          git worktree add "$RUNNER_TEMP/base" HEAD^1
+          cd "$RUNNER_TEMP/base"
+          pnpm install --frozen-lockfile
+          pnpm --filter @home-cms/shared build
+          pnpm --filter site build
+          if [ -f apps/site/dist/design/preview/index.html ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The base branch has no section previews yet, so there is nothing to compare." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Take the pictures (before)
+        if: steps.before.outputs.ready == 'true'
+        env:
+          SITE_DIST: ${{ runner.temp }}/base/apps/site/dist
+        # A section that is new here has no picture before; the comparison then reports it as missing.
+        run: pnpm --filter server design:before --reporter=line || true
+
+      - name: Compare
+        id: compare
+        if: steps.before.outputs.ready == 'true'
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/pictures.json
+          # --reporter replaces the reporters in the config, and their folder with them.
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/design
+        run: |
+          if pnpm --filter server design:compare --reporter=json,html; then
+            echo "Nothing on the design system page looks different." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "different=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "### These look different"
+              echo ""
+              jq -r '[.. | objects | select(has("ok") and has("title") and .ok == false) | "- " + .title] | unique | .[]' "$PLAYWRIGHT_JSON_OUTPUT_NAME"
+              echo ""
+              echo "Download the design-pictures artifact, unzip it and open \`index.html\` to see each one before and after."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload the pictures
+        if: steps.compare.outputs.different == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: design-pictures-attempt-${{ github.run_attempt }}
+          path: apps/server/playwright-report/design
+          if-no-files-found: error
+          retention-days: 14

@@ -4,6 +4,7 @@ test-results/
 playwright-report/
 e2e-recordings/
 e2e/.auth/
+e2e-design/.pictures/
 data/e2e.db*
 data/empty/
 data/uploads/

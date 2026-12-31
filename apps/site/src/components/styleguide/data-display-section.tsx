@@ -37,7 +37,7 @@ export function AlertsSection() {
       description="A message that stays on the page until the condition is gone. Every variant has an icon and words; warning and info are plain text, success is the accent, error is destructive."
     >
       <div className="grid gap-5 md:grid-cols-2">
-        <Specimen label="Alert info" source="components/ui/alert.tsx" isNew rule="Toast is temporary, Alert persists, Badge is metadata. If the user needs to act on it or may miss it, use an Alert.">
+        <Specimen label="Alert info" source="components/ui/alert.tsx" rule="Toast is temporary, Alert persists, Badge is metadata. If the user needs to act on it or may miss it, use an Alert.">
           <Alert title="Calendar sync paused">Sync resumes when the server is back online.</Alert>
         </Specimen>
         <Specimen label="Alert success" rule="Success is the accent on a light fill, with a check. Use it for a result the user should still see on return.">
@@ -83,7 +83,7 @@ export function LoadingAndProgressSection() {
       description="Skeletons stand in for content that is on its way. Progress reports a known amount."
     >
       <div className="grid gap-5 md:grid-cols-2">
-        <Specimen label="Skeleton" source="components/ui/skeleton.tsx" isNew rule="Match the final layout: same height, width and count as the content it replaces, so nothing jumps. The pulse stops under prefers-reduced-motion.">
+        <Specimen label="Skeleton" source="components/ui/skeleton.tsx" rule="Match the final layout: same height, width and count as the content it replaces, so nothing jumps. The pulse stops under prefers-reduced-motion.">
           <div aria-busy="true" aria-label="Loading chores" className="space-y-3">
             {[0, 1, 2].map((i) => (
               <div key={i} className="flex items-center gap-3">
@@ -96,7 +96,7 @@ export function LoadingAndProgressSection() {
             ))}
           </div>
         </Specimen>
-        <Specimen label="Progress determinate" source="components/ui/progress.tsx" isNew rule="Determinate only. Show the value as text beside the bar; aria-valuenow comes from Radix. Use a skeleton, not an invented percentage, when the amount is unknown.">
+        <Specimen label="Progress determinate" source="components/ui/progress.tsx" rule="Determinate only. Show the value as text beside the bar; aria-valuenow comes from Radix. Use a skeleton, not an invented percentage, when the amount is unknown.">
           <div className="space-y-4">
             <Progress label="Chores done today" valueText="3 of 5" value={60} />
             <Progress label="Weekly meals planned" value={25} />
@@ -116,14 +116,14 @@ export function AvatarsSection() {
       description="A person's photo, or their initials on their colour. A broken or missing image falls back to initials instead of an empty circle."
     >
       <div className="grid gap-5 md:grid-cols-2">
-        <Specimen label="Avatar group" source="components/ui/avatar-group.tsx" isNew rule="Overlap with a background ring, show up to four, then +N. The group is named with everyone in it ('Maple Reed, Sam Reed and 4 more') so the overflow is never lost.">
+        <Specimen label="Avatar group" source="components/ui/avatar-group.tsx" rule="Overlap with a background ring, show up to four, then +N. The group is named with everyone in it ('Maple Reed, Sam Reed and 4 more') so the overflow is never lost.">
           <div className="space-y-3">
             <AvatarGroup members={FAMILY.slice(0, 3)} />
             <AvatarGroup members={FAMILY} max={4} />
             <AvatarGroup members={FAMILY} max={4} size="sm" />
           </div>
         </Specimen>
-        <Specimen label="Image error falls back" source="components/user-avatar.tsx" isNew rule="Always pass the name. If src is empty or fails to load, the initials show on the member's colour (or the leaf green when there is none).">
+        <Specimen label="Image error falls back" source="components/user-avatar.tsx" rule="Always pass the name. If src is empty or fails to load, the initials show on the member's colour (or the leaf green when there is none).">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex flex-col items-center gap-1">
               <UserAvatar name="Maple Reed" src={BROKEN_IMAGE} color={BLUE} />
@@ -158,7 +158,7 @@ export function ListsAndTablesSection() {
       description="A list item is one row with a leading marker, text and trailing meta. A table is for comparing columns of the same kind of thing."
     >
       <div className="grid gap-5 md:grid-cols-2">
-        <Specimen label="List item, static and interactive" source="components/ui/list-item.tsx" isNew rule="Static rows show information; interactive rows are a link or button with hover and focus ring. Colour belongs to the person, via MemberDot or an avatar.">
+        <Specimen label="List item, static and interactive" source="components/ui/list-item.tsx" rule="Static rows show information; interactive rows are a link or button with hover and focus ring. Colour belongs to the person, via MemberDot or an avatar.">
           <ul className="space-y-1">
             <li>
               <ListItem leading={<MemberDot color={TEAL} />} title="Empty dishwasher" description="Sam, due today" trailing="5 pts" />
@@ -174,7 +174,7 @@ export function ListsAndTablesSection() {
             </li>
           </ul>
         </Specimen>
-        <Specimen label="Table, empty" source="components/ui/table.tsx" isNew rule="An empty table keeps its header and says what is empty in one row, with the next step.">
+        <Specimen label="Table, empty" source="components/ui/table.tsx" rule="An empty table keeps its header and says what is empty in one row, with the next step.">
           <Table>
             <TableHeader>
               <TableRow>
@@ -191,7 +191,6 @@ export function ListsAndTablesSection() {
       <Specimen
         label="Table"
         source="components/ui/table.tsx"
-        isNew
         rule="Numbers are right-aligned with tabular-nums, in the head and the cells. On a phone the table scrolls sideways inside its own card, never the page; for two columns or fewer use list items instead."
         stageClassName="p-0"
       >
@@ -236,7 +235,7 @@ export function PaginationSection() {
       description="Matches the API: a 1-based page, a limit and a total, so the page count is total divided by limit, rounded up."
     >
       <div className="grid gap-5">
-        <Specimen label="Pagination" source="components/ui/pagination.tsx" isNew rule="First, last and the current page with its neighbours; gaps are an ellipsis. The current page has aria-current. Below sm it collapses to Page N of M with 44px buttons.">
+        <Specimen label="Pagination" source="components/ui/pagination.tsx" rule="First, last and the current page with its neighbours; gaps are an ellipsis. The current page has aria-current. Below sm it collapses to Page N of M with 44px buttons.">
           <div className="space-y-4">
             <Pagination page={page} pages={pageCount(212, 24)} onPageChange={setPage} />
             <Pagination page={few} pages={3} onPageChange={setFew} />

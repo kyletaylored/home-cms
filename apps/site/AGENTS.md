@@ -17,6 +17,11 @@ Astro 7 + Starlight: the marketing pages and the documentation, served under `/h
   It is a React island that renders the web app's real components: `astro.config.mjs` aliases `@/` to
   `apps/server/src` and `next/link` to `src/shims/next-link.tsx`, and `src/styles/styleguide.css` loads
   the app's own `globals.css` theme. Specimens may only use client-safe app code.
+  - `component-guide.ts` and `component-examples.tsx` hold the component index. `integrations/component-docs.mjs` adds the
+    props from the components' types, and fails the build when a component in `components/ui/` has no entry or an entry
+    names something that doesn't exist
+  - `src/pages/design/preview.astro` shows one section by itself, for the size previews and the pictures
+  - Tests: `pnpm --filter server design:test`, after `pnpm --filter site build`
 - `src/lib/docs-sections.mjs`: the docs sidebar, in order. The sidebar and `llms.txt` both come from it
 - `src/components/site/SharedMeta.astro` (every page), `PageMeta.astro` (marketing pages) and
   `src/components/starlight/Head.astro` (docs): titles, social image and structured data

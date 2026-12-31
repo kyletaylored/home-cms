@@ -1,0 +1,23 @@
+---
+// One section of the design system page by itself: /design/preview/?section=buttons&theme=dark
+// The page loads it in frames of a real phone, tablet or desktop width, and apps/server/e2e-design takes its pictures.
+import "../../styles/styleguide.css";
+import PageMeta from "../../components/site/PageMeta.astro";
+import SectionPreview from "../../components/styleguide/SectionPreview";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <PageMeta title="Design system preview | Home CMS" description="One section of the Home CMS design system, by itself." />
+  </head>
+  <body class="bg-background font-sans text-foreground antialiased">
+    <main class="p-4 md:p-6">
+      <h1 class="sr-only">Design system preview</h1>
+      <SectionPreview client:only="react" />
+    </main>
+  </body>
+</html>

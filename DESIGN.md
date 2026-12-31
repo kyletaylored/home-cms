@@ -238,7 +238,7 @@ patterns:
 | `Badge` | `components/ui/badge.tsx` | Quiet tags. Use `outline` or `secondary`; `destructive` is text with a hairline |
 | `itemColor`, `itemMeta` | `lib/calendar/item-meta.ts` | How a calendar item is coloured and described, everywhere it appears |
 
-The full index, with live examples, is the Component index section of the design system page. Also: `Textarea` (`components/ui/textarea.tsx`, matches `Input`) and `Field` (`components/ui/field.tsx`, see Forms).
+The full index is the Component index section of the design system page, with code, props and when to use each one. Also: `Textarea` (`components/ui/textarea.tsx`, matches `Input`) and `Field` (`components/ui/field.tsx`, see Forms).
 
 ### Navigation
 
@@ -614,8 +614,7 @@ app does now:
 | Navigation | Left rail from `md`. Below it, a header and a bottom bar of four tabs plus "More", which opens a sheet |
 | Overflow | Wide content scrolls inside its own card; the page never scrolls sideways |
 
-The design system page shows fluid components in fixed 375px and 768px frames. Those frames don't apply
-viewport rules; resize the window to see a page layout change.
+The design system page shows any section at a real phone, tablet or desktop width with "Preview sizes".
 
 ## What we don't do
 
@@ -652,16 +651,25 @@ These also aren't linted, so watch for them in review:
    `globals.css`, and run the server tests (the token test checks both, and the other radii). Rebuild shared for mobile.
 2. **New pattern:** a pattern that appears on two or more screens becomes a component in
    `components/`, gets a row in the table above, and gets a specimen in
-   `apps/site/src/components/styleguide/`.
+   `apps/site/src/components/styleguide/`. It also gets:
+   - an entry in `component-guide.ts` there: what it's for, when to use something else, its accessibility and what it is
+     related to. Set `status: "experimental"` while it may still change, or `"planned"` before it is built
+   - an example in `component-examples.tsx`. Its props are read from the component, so describe them there with `/** … */`
 3. **Screenshots:** a change to a screen ends with screenshots at 1280×800, 768×1024 and 375×812
    (see AGENTS.md, "Show, don't just tell").
-4. **Quality gates:** a change to the system or to a screen isn't done until it has been checked against
+4. **Changelog:** a changed rule, token or shared component gets a line in `changelog-section.tsx`.
+5. **Quality gates:** a change to the system or to a screen isn't done until it has been checked against
    all of these:
    - light and dark themes
    - 375, 768 and 1280px widths
    - keyboard only, and with a screen reader for anything new that moves focus or announces
    - WCAG AA contrast
    - every state in the States table, including disabled, loading and invalid
-   - a `/design/` specimen with its usage rule
+   - a `/design/` specimen with its usage rule, and a guide entry
    - tests: the token test for a token, a component test or a smoke route for behaviour
    - screenshot coverage at the three widths (rule 3)
+   - the before and after pictures of the design system page. The "Design pictures" job makes them for each pull request
+     that touches the design and lists what looks different. It never fails because of a difference: check that each one is
+     meant. To do the same on your computer:
+     1. On `main`: `pnpm --filter site build`, then `pnpm --filter server design:before`
+     2. On your branch: `pnpm --filter site build`, then `pnpm --filter server design:compare`
