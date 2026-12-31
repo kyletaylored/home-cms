@@ -42,9 +42,9 @@ export function ResponsiveSection() {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        The frames below hold components at a fixed width, which is honest for components that size to their container. They
-        don&apos;t apply viewport rules: the breakpoints ({Object.entries(BREAKPOINTS).map(([k, v]) => `${k} ${v}`).join(", ")}) look at the
-        window, so to see a page layout change, resize the window or use device tools.
+        The frames below only hold components at a fixed width. The breakpoints (
+        {Object.entries(BREAKPOINTS).map(([k, v]) => `${k} ${v}`).join(", ")}) look at the window, so to see a page layout
+        change, use &quot;Preview sizes&quot; on a section.
       </p>
 
       <div className="space-y-6">

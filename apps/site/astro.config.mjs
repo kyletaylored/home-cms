@@ -5,6 +5,8 @@ import react from "@astrojs/react";
 import { satteri } from "@astrojs/markdown-satteri";
 import { fileURLToPath } from "node:url";
 import { DOCS_SECTIONS, REDIRECTS } from "./src/lib/docs-sections.mjs";
+import { componentDocs } from "./integrations/component-docs.mjs";
+import { leaveOutOfSitemap } from "./integrations/sitemap.mjs";
 import { designTokens } from "./integrations/design-tokens.mjs";
 
 // The design system page (src/pages/design.astro) renders the web app's real components, so "@/" points
@@ -78,9 +80,10 @@ export default defineConfig({
         { label: "Design system", link: "/design/" },
       ],
     }),
+    leaveOutOfSitemap(["design/preview/"]), // After Starlight, which adds the sitemap.
   ],
   vite: {
-    plugins: [designTokens(), tailwindcss()],
+    plugins: [componentDocs(), designTokens(), tailwindcss()],
     resolve: {
       alias: [
         { find: /^@\//, replacement: `${serverSrc}/` },

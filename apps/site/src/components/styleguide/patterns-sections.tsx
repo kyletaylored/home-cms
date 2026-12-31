@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/page-header";
 import { StarterPackPicker, type PackSelection } from "@/components/starter-pack-picker";
 import { EmptyState } from "@/components/empty-state";
 import { UserAvatar } from "@/components/user-avatar";
-import { Code, Section, Specimen } from "./specimen";
+import { Section, Specimen } from "./specimen";
 
 export function PatternsSection() {
   const [packs, setPacks] = useState<PackSelection>({
@@ -18,7 +18,6 @@ export function PatternsSection() {
       <div className="grid gap-6 md:grid-cols-2">
         <Specimen
           label="PageHeader"
-          isNew
           source="components/page-header.tsx"
           rule="Every page starts with one. Sentence-case title, one-line description, at most two actions."
           className="md:col-span-2"
@@ -37,7 +36,6 @@ export function PatternsSection() {
         </Specimen>
         <Specimen
           label="Breadcrumbs"
-          isNew
           source="components/breadcrumbs.tsx"
           rule="Any page below a main section passes parent to PageHeader. The arrow returns to where you were; the link goes to the section."
           className="md:col-span-2"
@@ -51,7 +49,6 @@ export function PatternsSection() {
         </Specimen>
         <Specimen
           label="StarterPackPicker"
-          isNew
           source="components/starter-pack-picker.tsx"
           rule="Offer ready-made content as whole packs, one row each. Single items sit behind the row, ticked by default. Never a wall of pills."
           className="md:col-span-2"
@@ -60,7 +57,6 @@ export function PatternsSection() {
         </Specimen>
         <Specimen
           label="EmptyState"
-          isNew
           source="components/empty-state.tsx"
           rule="Say what is empty and the next step, in plain words. One action at most."
         >
@@ -73,7 +69,6 @@ export function PatternsSection() {
         </Specimen>
         <Specimen
           label="MemberDot"
-          isNew
           source="components/member-dot.tsx"
           rule="8px, beside a name. Pass null for meals and unassigned items."
         >
@@ -208,90 +203,6 @@ export function DoDontSection() {
             </p>
           }
         />
-      </div>
-    </Section>
-  );
-}
-
-const INDEX: [string, string, string][] = [
-  ["Button", "components/ui/button.tsx", "Every action; one default per area; loading prop for in-flight saves"],
-  ["Badge", "components/ui/badge.tsx", "Short status labels"],
-  ["Card", "components/ui/card.tsx", "A titled group of content"],
-  ["Input, Textarea, Select, Checkbox, Switch, Slider", "components/ui/", "Form controls"],
-  ["Field", "components/ui/field.tsx", "Label, control, helper, error and counter for one form field"],
-  ["Tabs", "components/ui/tabs.tsx", "Switching views of the same data"],
-  ["Progress", "components/ui/progress.tsx", "Reporting how far along something is, with the value as text"],
-  ["Skeleton", "components/ui/skeleton.tsx", "Holding the shape of content while it loads"],
-  ["SearchInput", "components/ui/search-input.tsx", "Finding things in a list already on the page"],
-  ["Combobox", "components/ui/combobox.tsx", "Choosing one option from a long or searched list"],
-  ["ImageUpload", "components/ui/image-upload.tsx", "Picking a recipe photo or avatar"],
-  ["FilterChip, FilterChipGroup", "components/ui/filter-chip.tsx", "Narrowing a list by people or tags"],
-  ["AvatarGroup", "components/ui/avatar-group.tsx", "Several people at once, with a +N overflow"],
-  ["ListItem", "components/ui/list-item.tsx", "One row in a list, static or interactive"],
-  ["Table", "components/ui/table.tsx", "Comparing columns of the same kind of thing"],
-  ["Pagination", "components/ui/pagination.tsx", "Moving through a paged API list"],
-  ["Alert", "components/ui/alert.tsx", "A message that stays until it's dealt with"],
-  ["Toast", "components/ui/toast.tsx + use-toast.ts", "A short confirmation that leaves by itself"],
-  ["Dialog, AlertDialog, Sheet", "components/ui/", "Forms and choices; confirming what can't be undone"],
-  ["DropdownMenu, ContextMenu", "components/ui/", "Actions on an item"],
-  ["Tooltip, Popover", "components/ui/", "A label for an icon button; interactive content on click"],
-  ["InfoTooltip", "components/ui/info-tooltip.tsx", "A short explanation beside a field"],
-  ["ColorPicker", "components/ui/color-picker.tsx", "Choosing a member colour"],
-  ["IconPicker", "components/ui/icon-picker.tsx", "Choosing a member or reward icon"],
-  ["MemberDot", "components/member-dot.tsx", "Showing whose something is"],
-  ["PageHeader", "components/page-header.tsx", "The top of every page"],
-  ["PageBody", "components/page-body.tsx", "The width of a page: wide, reading or form"],
-  ["Breadcrumbs", "components/breadcrumbs.tsx", "Back button and parent link on pages below a main section"],
-  ["StarterPackPicker, StarterPacksDialog", "components/starter-pack-picker.tsx", "Adding ready-made chores, rewards and lists"],
-  ["EmptyState", "components/empty-state.tsx", "Nothing to show: first use, filtered, all done, unavailable, no permission"],
-  ["UserAvatar", "components/user-avatar.tsx", "A person's photo or initials"],
-  ["RecipeCard", "components/recipe-card.tsx", "A recipe in a grid or planner cell; favourite, selected, incomplete, in the planner, with a menu"],
-  ["RecipeCardSkeleton", "components/recipe-card.tsx", "The loading shape of a recipe card"],
-  ["RecipePhoto", "components/recipe-photo.tsx", "A recipe photo in a fixed frame, with no-photo and failed-load fallbacks"],
-  ["RecipeMeta", "components/recipe-meta.tsx", "Times, servings, rating, complexity, cuisine and who added it"],
-  ["RecipeSteps", "components/recipe-steps.tsx", "Numbered recipe instructions"],
-  ["RecipeIngredientGroup", "components/recipe-ingredient-group.tsx", "A collapsible ingredient list with a count"],
-  ["RecipeIngredientRow", "components/recipe-ingredient-row.tsx", "One ingredient in the recipe form: name, quantity, component"],
-  ["BrandMark", "components/brand-mark.tsx", "The logo mark: the rail, the top bar and signed-out cards"],
-  ["AppSidebar, AppHeader", "components/app-shell.tsx", "The signed-in frame: left rail and top bar"],
-  ["SidebarNavView, BottomNavView", "components/app-nav.tsx", "The rail's link groups; the phone bar with four tabs and More"],
-  ["AuthCard", "components/auth-card.tsx", "Sign in, password reset and setup"],
-  ["SettingsSection", "components/settings-section.tsx", "One titled card of related settings; tone=\"danger\" for resets"],
-  ["ErrorPanel", "components/error-panel.tsx", "RouteError and the not-found page"],
-  ["RouteError", "components/route-error.tsx", "Every error.tsx: plain words, the error code and Try again"],
-  ["KeepFresh", "components/keep-fresh.tsx", "In the signed-in layout: refreshes a page nobody has touched for a while, so a wall screen stays current"],
-  ["WidgetLink", "components/dashboard/widget-link.tsx", "The link at the foot of a dashboard widget"],
-  ["PageSkeleton", "components/page-skeleton.tsx", "A page's loading state in loading.tsx"],
-  ["ShoppingGroup", "components/shopping-group.tsx", "A group of tall, tickable shopping rows with a picked-up count"],
-  ["OwnedRow", "components/owned-row.tsx", "One thing someone has to do or go to, filled with their colour"],
-  ["memberFill", "components/member-fill.ts", "The same fill for any other shape"],
-  ["DayCard, DayHeader, DayAddButton", "components/day.tsx", "One day of a week; today is the solid card"],
-  ["ScrollToToday", "components/scroll-to-today.tsx", "Opens a stacked week at today on a phone"],
-  ["OverdueTag", "components/overdue-tag.tsx", "Overdue, in words, an icon and a solid fill"],
-  ["PlannerDayColumn, PlannerEntryCard", "components/planner-day.tsx", "One day of the weekly planner, and one planned meal"],
-  ["CalendarDayColumn", "components/calendar-day-column.tsx", "One day of the calendar's day and week views"],
-  ["SearchResults", "components/search-results.tsx", "Under a search field: count and query, results, no results, loading"],
-  ["ChoreCard, ChoreGroupHeader", "components/chore-card.tsx", "One chore as a 96px tap target; a person's group of chores"],
-  ["MemberAvatar", "components/member-avatar.tsx", "A member's round marker with their icon or initials"],
-  ["MemberBalanceCard", "components/member-balance-card.tsx", "Points and cash, with progress toward the next reward for kids"],
-  ["ConfirmDelete", "components/confirm-delete.tsx", "A delete button that confirms in a destructive AlertDialog first"],
-  ["ComplexityBadge", "components/complexity-badge.tsx", "How hard a recipe is"],
-  ["AvoidanceFlagList", "components/avoidance-flag.tsx", "Who can't or won't eat something"],
-];
-
-export function ComponentIndexSection() {
-  return (
-    <Section id="component-index" title="Component index" description="Reuse these before writing new markup.">
-      <div className="divide-y rounded-lg border bg-card">
-        {INDEX.map(([name, path, use]) => (
-          <div key={name} className="grid gap-1 p-3 md:grid-cols-[1.2fr_1.4fr_1.4fr] md:items-baseline md:gap-4">
-            <p className="min-w-0 break-words text-sm font-medium">{name}</p>
-            <div className="min-w-0">
-              <Code>{path}</Code>
-            </div>
-            <p className="text-sm text-muted-foreground">{use}</p>
-          </div>
-        ))}
       </div>
     </Section>
   );

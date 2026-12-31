@@ -95,8 +95,16 @@ export const STYLEGUIDE_GROUPS = [
       { id: "responsive", title: "Responsive" },
     ],
   },
-  { label: "Reference", items: [{ id: "component-index", title: "Component index" }] },
+  {
+    label: "Reference",
+    items: [
+      { id: "component-index", title: "Component index" },
+      { id: "changelog", title: "Changelog" },
+    ],
+  },
 ] as const;
+
+export type SectionId = (typeof STYLEGUIDE_GROUPS)[number]["items"][number]["id"];
 
 const ORDER: string[] = STYLEGUIDE_GROUPS.flatMap((g) => g.items.map((i) => i.id));
 
@@ -108,4 +116,8 @@ export function sectionNumber(id: string): string {
 /** { id: "colour", title: "Colour" } -> "01 Colour" */
 export function indexLabel(item: { id: string; title: string }): string {
   return `${sectionNumber(item.id)} ${item.title}`;
+}
+
+export function sectionTitle(id: string): string {
+  return STYLEGUIDE_GROUPS.flatMap((g) => [...g.items]).find((i) => i.id === id)?.title ?? id;
 }

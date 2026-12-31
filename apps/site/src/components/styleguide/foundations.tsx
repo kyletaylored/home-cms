@@ -93,7 +93,6 @@ export function ColourSection() {
       </p>
       <Specimen
         label="Themes"
-        isNew
         source="packages/shared/src/theme.ts"
         rule="Picked in Settings > Appearance. A theme is a background tone, an accent and corner sizes; the colours are worked out from them. Use token classes only, and every theme works."
       >
@@ -159,7 +158,6 @@ export function MemberColoursSection() {
       </div>
       <Specimen
         label="OwnedRow and memberFill"
-        isNew
         source="components/owned-row.tsx, components/member-fill.ts"
         rule="Whatever someone owns or has to do is filled with their colour, and always shows their avatar or name too. Text on a fill is foreground. Nobody owns it: plain, with a hairline. Done: no fill."
       >
@@ -173,7 +171,6 @@ export function MemberColoursSection() {
       </Specimen>
       <Specimen
         label="A task"
-        isNew
         source="components/owned-row.tsx, components/overdue-tag.tsx"
         rule="Avatar, title, when and whose, then a 32px box to tick. Something late says so in words, with the one solid warning fill in the app."
       >
@@ -194,7 +191,6 @@ export function MemberColoursSection() {
       </Specimen>
       <Specimen
         label="MemberDot"
-        isNew
         source="components/member-dot.tsx"
         rule="For places too small for a fill, such as a legend or a filter chip. Meals and unassigned items get the neutral dot, never a colour of their own."
       >

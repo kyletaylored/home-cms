@@ -110,7 +110,6 @@ export function SearchAndComboboxSection() {
       <div className="grid gap-6 md:grid-cols-2">
         <Specimen
           label="SearchInput"
-          isNew
           source="components/ui/search-input.tsx"
           rule="Always give it an aria-label. Esc or the clear button empties it, and the clear button returns focus to the field."
         >
@@ -118,7 +117,6 @@ export function SearchAndComboboxSection() {
         </Specimen>
         <Specimen
           label="Combobox"
-          isNew
           source="components/ui/combobox.tsx"
           rule="Use it past about 7 options; fewer belong in a Select. Pass Field's control props so the label and errors stay wired."
         >
@@ -126,7 +124,6 @@ export function SearchAndComboboxSection() {
         </Specimen>
         <Specimen
           label="Combobox, searching the server"
-          isNew
           className="md:col-span-2"
           rule="Give onSearchChange to turn off local filtering, debounce in the caller, and set loading while the request runs. The empty state says what to do next."
         >
@@ -150,13 +147,13 @@ export function DateAndTimeSection() {
       description="Native date and time inputs, styled like every other field. No custom calendar: the phone's own picker is the best one on a phone."
     >
       <div className="grid gap-6 md:grid-cols-3">
-        <Specimen label="type=&quot;date&quot;" isNew source="components/ui/input.tsx" rule="For a due date, a birthday or a meal day. Store and send YYYY-MM-DD.">
+        <Specimen label="type=&quot;date&quot;" source="components/ui/input.tsx" rule="For a due date, a birthday or a meal day. Store and send YYYY-MM-DD.">
           <Field label="Due date">{(c) => <Input {...c} type="date" value={day} onChange={(e) => setDay(e.target.value)} />}</Field>
         </Specimen>
-        <Specimen label="type=&quot;time&quot;" isNew rule="For a time of day with no date, such as dinner time. Add step to round to 5 minutes.">
+        <Specimen label="type=&quot;time&quot;" rule="For a time of day with no date, such as dinner time. Add step to round to 5 minutes.">
           <Field label="Dinner at">{(c) => <Input {...c} type="time" step={300} defaultValue="18:30" />}</Field>
         </Specimen>
-        <Specimen label="type=&quot;datetime-local&quot;" isNew rule="For an event start. It has no time zone, so convert on save and say which zone the calendar uses.">
+        <Specimen label="type=&quot;datetime-local&quot;" rule="For an event start. It has no time zone, so convert on save and say which zone the calendar uses.">
           <Field label="Starts">{(c) => <Input {...c} type="datetime-local" defaultValue="2026-12-15T18:30" />}</Field>
         </Specimen>
       </div>
@@ -226,7 +223,6 @@ export function ImageUploadSection() {
       <div className="grid gap-6 md:grid-cols-2">
         <Specimen
           label="Wide, live"
-          isNew
           source="components/ui/image-upload.tsx"
           rule="Try a photo, a file that isn't an image, or one over 5 MB. It checks type and size before calling onSelect. The upload here is fake."
         >
@@ -269,7 +265,7 @@ export function FilterChipsSection() {
       description="Toggles that narrow a list. Several can be on at once; Clear filters turns them all off."
     >
       <div className="grid gap-6 md:grid-cols-2">
-        <Specimen label="By member" isNew source="components/ui/filter-chip.tsx" rule="Member chips carry that person's MemberDot, because colour means a person. A pressed chip fills with the accent.">
+        <Specimen label="By member" source="components/ui/filter-chip.tsx" rule="Member chips carry that person's MemberDot, because colour means a person. A pressed chip fills with the accent.">
           <FilterChipGroup label="Filter by person" activeCount={people.length} onClear={() => setPeople([])}>
             {PEOPLE.map((p) => (
               <FilterChip key={p.id} memberColor={p.color} pressed={people.includes(p.id)} onPressedChange={(on) => toggle(people, setPeople, p.id, on)}>
@@ -278,7 +274,7 @@ export function FilterChipsSection() {
             ))}
           </FilterChipGroup>
         </Specimen>
-        <Specimen label="By tag, with counts" isNew rule="Tag chips have no dot. A count says how many items match, so an empty result is no surprise.">
+        <Specimen label="By tag, with counts" rule="Tag chips have no dot. A count says how many items match, so an empty result is no surprise.">
           <FilterChipGroup label="Filter by tag" activeCount={tags.length} onClear={() => setTags([])}>
             {TAGS.map((t, i) => (
               <FilterChip key={t} count={12 - i * 4} pressed={tags.includes(t)} onPressedChange={(on) => toggle(tags, setTags, t, on)}>
@@ -287,7 +283,7 @@ export function FilterChipsSection() {
             ))}
           </FilterChipGroup>
         </Specimen>
-        <Specimen label="Kiosk size" isNew className="md:col-span-2" rule="size=&quot;kiosk&quot; makes a 56px target for the wall display and Kids Mode.">
+        <Specimen label="Kiosk size" className="md:col-span-2" rule="size=&quot;kiosk&quot; makes a 56px target for the wall display and Kids Mode.">
           <FilterChipGroup label="Filter by person (kiosk)" size="kiosk" activeCount={people.length} onClear={() => setPeople([])}>
             {PEOPLE.map((p) => (
               <FilterChip key={p.id} size="kiosk" memberColor={p.color} pressed={people.includes(p.id)} onPressedChange={(on) => toggle(people, setPeople, p.id, on)}>

@@ -247,7 +247,6 @@ export function RecipeDetailSection() {
         <Specimen
           label="Nutrition coverage"
           source="components/dashboard/widgets/nutrition-widget.tsx"
-          isNew
           rule="A Home widget that people add if they want it, never above the week plan. One bar per food group with a goal, and the count is always written beside it."
           className="md:col-span-2"
         >
