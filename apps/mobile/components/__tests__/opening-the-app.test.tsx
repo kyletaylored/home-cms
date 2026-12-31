@@ -383,6 +383,7 @@ describe("opening the app", () => {
     await openApp("/settings");
     await press(screen.getByText("Disconnect"));
     expect(app.getPathname()).toBe("/connect");
+    expect(screen.getByPlaceholderText(/^http/).props.value).toBe(""); // not the server it has just left
     expect(mockStored.size).toBe(0);
     await expectNoWayPastSignIn();
     await signIn("right");

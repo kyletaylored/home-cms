@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { PinPad } from "@/components/pin-pad";
 import { apiClient } from "@/lib/api/client";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
-import { useDisconnect } from "@/lib/hooks/use-disconnect";
+import { disconnect } from "@/lib/disconnect";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 import { useResetTo } from "@/lib/hooks/use-reset-to";
@@ -21,7 +21,6 @@ function problemMessage(code: string): string {
 
 export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const resetTo = useResetTo();
-  const disconnect = useDisconnect();
   const ownLogin = useChildLogin((s) => s.member !== null);
   const clearKidSession = useKidSession((s) => s.clear);
   const leaveKidsMode = useKidsMode((s) => s.leave);
@@ -81,7 +80,14 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
   }
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
       <View className="flex-1 justify-end bg-scrim">
         <SafeAreaView edges={["bottom"]} className="rounded-t-lg border-t border-border bg-card">
           <View className="gap-4 p-6">

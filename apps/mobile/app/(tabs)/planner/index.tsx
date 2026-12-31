@@ -289,6 +289,8 @@ export default function PlannerScreen() {
         visible={addToPlanPick !== null}
         animationType="fade"
         transparent
+        statusBarTranslucent
+        navigationBarTranslucent
         onRequestClose={() => setAddToPlanPick(null)}
       >
         <View className="flex-1 items-center justify-center bg-scrim p-6">

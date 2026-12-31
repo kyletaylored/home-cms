@@ -27,7 +27,14 @@ export function RedeemPinSheet({
   onClose: () => void;
 }) {
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
       <View className="flex-1 justify-end bg-scrim">
         <SafeAreaView edges={["bottom"]} className="rounded-t-lg border-t border-border bg-card">
           <View className="gap-4 p-6">

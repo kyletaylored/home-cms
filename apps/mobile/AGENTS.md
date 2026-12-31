@@ -27,7 +27,7 @@ Colours come from the household's theme, so never use `THEME.light` or a fixed c
 `useTheme().colors` for a prop. Give React Native `#rrggbbaa`, not `rgb(0 0 0 / 0.1)`, which it draws as black.
 
 The app is drawn behind the status bar and Android's navigation bar. The tab bar and the headers keep clear of them; a sheet
-in a `Modal` needs `<SafeAreaView edges={["bottom"]}>`, and a full-screen one a plain `<SafeAreaView>`, both from
+in a `Modal` needs `statusBarTranslucent navigationBarTranslucent` and `<SafeAreaView edges={["bottom"]}>`, and a full-screen one a plain `<SafeAreaView>`, both from
 `react-native-safe-area-context`. A new layout for screens without a tab bar pads its `contentStyle` with
 `useSafeAreaInsets().bottom`, as `app/_layout.tsx` does. A `Modal` with a text field also needs `<KeyboardRoom>` around its
 content, or Android's keyboard covers the field.

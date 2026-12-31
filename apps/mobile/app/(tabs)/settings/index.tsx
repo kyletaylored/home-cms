@@ -5,10 +5,9 @@ import type { FamilyMember } from "@home-cms/shared";
 import { MemberDot } from "@/components/member-dot";
 import { NotificationChoices } from "@/components/notification-choices";
 import { apiClient, SECURE_STORE_KEYS } from "@/lib/api/client";
-import { useDisconnect } from "@/lib/hooks/use-disconnect";
+import { disconnect } from "@/lib/disconnect";
 
 export default function SettingsScreen() {
-  const disconnect = useDisconnect();
   const [serverUrl, setServerUrl] = useState<string | null>(null);
   const [members, setMembers] = useState<FamilyMember[]>([]);
 

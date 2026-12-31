@@ -105,7 +105,14 @@ export default function RecipeDetailScreen() {
         </Pressable>
       </View>
 
-      <Modal visible={ratingOpen} animationType="slide" transparent onRequestClose={() => setRatingOpen(false)}>
+      <Modal
+        visible={ratingOpen}
+        animationType="slide"
+        transparent
+        statusBarTranslucent
+        navigationBarTranslucent
+        onRequestClose={() => setRatingOpen(false)}
+      >
         <KeyboardRoom>
           <View className="flex-1 justify-end bg-scrim">
             <SafeAreaView edges={["bottom"]} className="rounded-t-lg border-t border-border bg-card">

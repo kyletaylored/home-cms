@@ -97,7 +97,7 @@ export function PlanWinnerSheet({
   };
   if (planned) {
     return (
-      <Modal visible animationType="slide" transparent onRequestClose={onClose}>
+      <Modal visible animationType="slide" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
         <View className="flex-1 justify-end bg-scrim">
           <SafeAreaView edges={["bottom"]} className="rounded-t-lg bg-card">
             <View className="gap-5 p-6">
@@ -122,7 +122,7 @@ export function PlanWinnerSheet({
     );
   }
   return (
-    <Modal visible animationType="slide" transparent onRequestClose={close}>
+    <Modal visible animationType="slide" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
       <View className="flex-1 justify-end bg-scrim">
         <SafeAreaView edges={["bottom"]} className="rounded-t-lg bg-card" style={{ maxHeight: "90%" }}>
           <ScrollView contentContainerClassName="gap-5 p-6">

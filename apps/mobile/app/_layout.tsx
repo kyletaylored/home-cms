@@ -104,9 +104,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider>
-        <KeyboardRoom>
-          <RootStack />
-        </KeyboardRoom>
+        <RootStack />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
@@ -115,28 +113,33 @@ export default function RootLayout() {
 function RootStack() {
   const { colors } = useTheme();
   const { bottom } = useSafeAreaInsets();
+  // On some phones the bottom inset grows with the keyboard, which makes room for it already. No system bar is this high.
+  const keyboardInInset = bottom > 100;
+  // The app is drawn behind Android's navigation bar and the iPhone's home bar. In the tabs, the tab bar keeps clear.
+  const aboveBar = { backgroundColor: colors.background, paddingBottom: bottom };
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="connect" />
-      <Stack.Screen name="(tabs)" />
-      {TOP_SCREENS.map(({ name, title }) => (
-        <Stack.Screen
-          key={name}
-          name={name}
-          options={{
-            title,
-            // The app is drawn behind Android's navigation bar and the iPhone's home bar. In the tabs, the tab bar keeps clear.
-            contentStyle: { backgroundColor: colors.background, paddingBottom: bottom },
-            headerShown: true,
-            headerBackButtonDisplayMode: "minimal",
-            headerStyle: { backgroundColor: colors.primaryStrong },
-            headerShadowVisible: false,
-            headerTintColor: colors.primaryStrongForeground,
-          }}
-        />
-      ))}
-      <Stack.Screen name="kids" options={{ presentation: "fullScreenModal" }} />
-    </Stack>
+    <KeyboardRoom enabled={!keyboardInInset}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="connect" options={{ contentStyle: aboveBar }} />
+        <Stack.Screen name="(tabs)" />
+        {TOP_SCREENS.map(({ name, title }) => (
+          <Stack.Screen
+            key={name}
+            name={name}
+            options={{
+              title,
+              contentStyle: aboveBar,
+              headerShown: true,
+              headerBackButtonDisplayMode: "minimal",
+              headerStyle: { backgroundColor: colors.primaryStrong },
+              headerShadowVisible: false,
+              headerTintColor: colors.primaryStrongForeground,
+            }}
+          />
+        ))}
+        <Stack.Screen name="kids" options={{ presentation: "fullScreenModal" }} />
+      </Stack>
+    </KeyboardRoom>
   );
 }
