@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { FamilyMember, Poll } from "@home-cms/shared";
+import { AvoidanceFlagList } from "@/components/avoidance-flag";
 import { ErrorMessage } from "@/components/error-message";
 import { MemberDot } from "@/components/member-dot";
 import { useTheme } from "@/components/theme-provider";
@@ -34,6 +35,7 @@ export function PollCard({
   onChange,
   onStale,
   actions,
+  winnerAction,
 }: {
   poll: Poll;
   members: FamilyMember[];
@@ -46,6 +48,8 @@ export function PollCard({
   onStale: () => void;
   /** Buttons for managers. */
   actions?: ReactNode;
+  /** A button for managers under each winning choice. */
+  winnerAction?: (option: Poll["options"][number]) => ReactNode;
 }) {
   const { colors } = useTheme();
   const own = poll.voters.some((voter) => voter.memberId === ownId) ? ownId : null;
@@ -104,7 +108,7 @@ export function PollCard({
   return (
     <View className="gap-3 rounded-lg bg-card p-4">
       <View className="gap-1">
-        <Text accessibilityRole="header" className={`${kids ? "text-xl" : "text-lg"} font-medium text-foreground`}>
+        <Text accessibilityRole="header" className={`${kids ? "text-xl" : "text-lg"} font-bold text-foreground`}>
           {poll.question}
         </Text>
         <Text className={note}>
@@ -154,8 +158,8 @@ export function PollCard({
           if (!poll.open) {
             const votes = option.votes ?? 0;
             return (
-              <View key={option.id} accessible className="gap-1.5">
-                <View className="flex-row items-baseline justify-between gap-3">
+              <View key={option.id} className="gap-1.5">
+                <View accessible className="flex-row items-baseline justify-between gap-3">
                   <Text className={`flex-1 ${text} text-foreground ${option.won ? "font-medium" : ""}`}>
                     {option.label}
                     {option.won && <Text className="text-primary-text">{winners > 1 ? " · Tie" : " · Winner"}</Text>}
@@ -170,27 +174,31 @@ export function PollCard({
                     style={{ width: `${votedCount ? (votes / votedCount) * 100 : 0}%` }}
                   />
                 </View>
+                {option.won && <AvoidanceFlagList flags={option.avoidanceFlags} large={kids} />}
+                {option.won && winnerAction?.(option)}
               </View>
             );
           }
           const mine = voterId !== null && voterId === own && poll.myOptionId === option.id;
           const disabled = !voterId || saving;
           return (
-            <Pressable
-              key={option.id}
-              onPress={() => vote(option.id)}
-              disabled={disabled}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: mine, disabled }}
-              accessibilityLabel={option.label}
-              className={`flex-row items-center justify-between gap-3 rounded-md border px-4 py-2 ${
-                mine ? "border-primary bg-primary-light" : "border-input bg-background"
-              } ${disabled ? "opacity-50" : ""}`}
-              style={{ minHeight: target }}
-            >
-              <Text className={`flex-1 ${text} ${mine ? "font-medium text-primary-text" : "text-foreground"}`}>{option.label}</Text>
-              {mine && <Ionicons name="checkmark" size={20} color={colors.primaryText} />}
-            </Pressable>
+            <View key={option.id} className="gap-1.5">
+              <Pressable
+                onPress={() => vote(option.id)}
+                disabled={disabled}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: mine, disabled }}
+                accessibilityLabel={option.label}
+                className={`flex-row items-center justify-between gap-3 rounded-md border px-4 py-2 ${
+                  mine ? "border-primary bg-primary-light" : "border-input bg-card"
+                } ${disabled ? "opacity-50" : ""}`}
+                style={{ minHeight: target }}
+              >
+                <Text className={`flex-1 ${text} ${mine ? "font-medium text-primary-text" : "text-foreground"}`}>{option.label}</Text>
+                {mine && <Ionicons name="checkmark" size={20} color={colors.primaryText} />}
+              </Pressable>
+              <AvoidanceFlagList flags={option.avoidanceFlags} large={kids} />
+            </View>
           );
         })}
       </View>

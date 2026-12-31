@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigation, useRouter } from "expo-router";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { CreatePollSchema, POLL_MAX_OPTIONS, type FamilyMember } from "@home-cms/shared";
+import { CreatePollSchema, POLL_MAX_OPTIONS, type FamilyMember, type Recipe } from "@home-cms/shared";
+import { AvoidanceFlagList } from "@/components/avoidance-flag";
 import { ErrorMessage } from "@/components/error-message";
 import { MemberDot } from "@/components/member-dot";
+import { RecipePicker } from "@/components/recipe-picker";
 import { useTheme } from "@/components/theme-provider";
 import { apiClient, ApiOfflineError } from "@/lib/api/client";
 import { OFFLINE_MESSAGE } from "@/lib/hooks/use-save-recipe";
@@ -18,6 +20,11 @@ const ENDS = [
   { label: "In 1 week", after: 7 * 24 * HOUR },
 ];
 
+interface Choice {
+  label: string;
+  recipe?: Recipe;
+}
+
 export default function NewPollScreen() {
   const { colors } = useTheme();
   const router = useRouter();
@@ -25,7 +32,8 @@ export default function NewPollScreen() {
   const [members, setMembers] = useState<FamilyMember[] | null>(null);
   const [leftOut, setLeftOut] = useState<string[]>([]);
   const [question, setQuestion] = useState("");
-  const [options, setOptions] = useState(["", ""]);
+  const [options, setOptions] = useState<Choice[]>([{ label: "" }, { label: "" }]);
+  const [picking, setPicking] = useState(false);
   const [after, setAfter] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -41,15 +49,37 @@ export default function NewPollScreen() {
     load();
   }, [load]);
 
+  const voters = (members ?? []).map((member) => member.id).filter((id) => !leftOut.includes(id));
+
+  /** In the first empty row, or a new one. */
+  function addRecipe(recipe: Recipe) {
+    setPicking(false);
+    setError(null);
+    setOptions((all) => {
+      const at = all.findIndex((option) => !option.label.trim());
+      const choice = { label: recipe.name, recipe };
+      return at < 0 ? [...all, choice] : all.map((option, i) => (i === at ? choice : option));
+    });
+  }
+
+  function removeChoice(index: number) {
+    setOptions((all) => (all.length > 2 ? all.filter((_, i) => i !== index) : all.map((o, i) => (i === index ? { label: "" } : o))));
+  }
+
   async function start() {
     const parsed = CreatePollSchema.safeParse({
       question,
-      options,
-      memberIds: (members ?? []).map((member) => member.id).filter((id) => !leftOut.includes(id)),
+      options: options.map(({ label, recipe }) => (recipe ? { recipeId: recipe.id } : label)),
+      memberIds: voters,
       ...(after !== null && { closesAt: new Date(Date.now() + after).toISOString() }),
     });
     if (!parsed.success) {
       setError(parsed.error.issues[0].message);
+      return;
+    }
+    // The server compares names too, so a typed choice can't repeat a recipe.
+    if (new Set(options.map(({ label }) => label.trim().toLowerCase())).size !== options.length) {
+      setError("Two choices are the same");
       return;
     }
     setSaving(true);
@@ -60,7 +90,9 @@ export default function NewPollScreen() {
         setError(
           res.error?.code === "FORBIDDEN"
             ? "Your account can't start polls. Ask a family manager to start it."
-            : "The poll wasn't started. Try again.",
+            : res.error?.code === "NOT_FOUND"
+              ? "A recipe or a person you picked isn't there any more. Open New poll again."
+              : "The poll wasn't started. Try again.",
         );
         return;
       }
@@ -104,19 +136,28 @@ export default function NewPollScreen() {
           <Text className="font-medium text-foreground">Choices</Text>
           {options.map((option, index) => (
             <View key={index} className="flex-row items-center gap-2">
-              <TextInput
-                className={`${input} flex-1`}
-                style={{ minHeight: 44 }}
-                placeholderTextColor={colors.mutedForeground}
-                placeholder={`Choice ${index + 1}`}
-                accessibilityLabel={`Choice ${index + 1}`}
-                maxLength={100}
-                value={option}
-                onChangeText={(value) => setOptions((all) => all.map((o, i) => (i === index ? value : o)))}
-              />
-              {options.length > 2 && (
+              {option.recipe ? (
+                <View className="flex-1 justify-center gap-1.5 rounded-md bg-card px-3 py-2" style={{ minHeight: 44 }}>
+                  <Text className="font-semibold text-foreground" accessibilityLabel={`Choice ${index + 1}, recipe: ${option.label}`}>
+                    {option.label}
+                  </Text>
+                  <AvoidanceFlagList flags={(option.recipe.avoidanceFlags ?? []).filter((flag) => voters.includes(flag.memberId))} />
+                </View>
+              ) : (
+                <TextInput
+                  className={`${input} flex-1`}
+                  style={{ minHeight: 44 }}
+                  placeholderTextColor={colors.mutedForeground}
+                  placeholder={`Choice ${index + 1}`}
+                  accessibilityLabel={`Choice ${index + 1}`}
+                  maxLength={100}
+                  value={option.label}
+                  onChangeText={(value) => setOptions((all) => all.map((o, i) => (i === index ? { label: value } : o)))}
+                />
+              )}
+              {(options.length > 2 || option.recipe) && (
                 <Pressable
-                  onPress={() => setOptions((all) => all.filter((_, i) => i !== index))}
+                  onPress={() => removeChoice(index)}
                   accessibilityRole="button"
                   accessibilityLabel={`Remove choice ${index + 1}`}
                   style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
@@ -128,13 +169,31 @@ export default function NewPollScreen() {
           ))}
           {options.length < POLL_MAX_OPTIONS && (
             <Pressable
-              onPress={() => setOptions((all) => [...all, ""])}
-              className="items-center justify-center rounded-md bg-secondary"
+              onPress={() => setOptions((all) => [...all, { label: "" }])}
+              className="items-center justify-center rounded-md border border-input bg-card"
               style={{ minHeight: 44 }}
               accessibilityRole="button"
             >
               <Text className="font-medium text-foreground">Add a choice</Text>
             </Pressable>
+          )}
+          {options.filter((option) => option.label.trim()).length < POLL_MAX_OPTIONS && (
+            <Pressable
+              onPress={() => setPicking(true)}
+              className="items-center justify-center rounded-md border border-input bg-card"
+              style={{ minHeight: 44 }}
+              accessibilityRole="button"
+            >
+              <Text className="font-medium text-foreground">Add a recipe</Text>
+            </Pressable>
+          )}
+          {picking && (
+            <RecipePicker
+              chosen={options.flatMap((option) => option.recipe?.id ?? [])}
+              voters={voters}
+              onPick={addRecipe}
+              onClose={() => setPicking(false)}
+            />
           )}
         </View>
 

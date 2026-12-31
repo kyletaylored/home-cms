@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MEAL_SLOTS, type MealPlan, type MealSlot, type Poll } from "@home-cms/shared";
+import { eventTimes, MEAL_SLOTS, weekAndDay, type MealPlan, type MealSlot, type Poll } from "@home-cms/shared";
 import { SLOT_LABELS } from "@/components/planner-day";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,6 @@ import { FilterChip } from "@/components/ui/filter-chip";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import { send } from "@/lib/send";
-import { eventTimes, weekAndDay } from "./plan-dates";
 
 export type PollOption = Poll["options"][number];
 

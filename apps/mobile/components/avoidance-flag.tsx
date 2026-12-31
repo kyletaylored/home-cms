@@ -2,7 +2,7 @@ import { memo } from "react";
 import { View, Text } from "react-native";
 import type { AvoidanceFlag } from "@home-cms/shared";
 
-function AvoidanceFlagListBase({ flags }: { flags: AvoidanceFlag[] }) {
+function AvoidanceFlagListBase({ flags, large = false }: { flags: AvoidanceFlag[]; /** For Kids Mode. */ large?: boolean }) {
   if (flags.length === 0) return null;
 
   return (
@@ -13,10 +13,11 @@ function AvoidanceFlagListBase({ flags }: { flags: AvoidanceFlag[] }) {
           className={`rounded-sm border px-2 py-0.5 ${
             flag.severity === "avoid" ? "border-destructive bg-card" : "border-border bg-secondary"
           }`}
+          accessible
           accessibilityLabel={`${flag.memberName} ${flag.severity}s ${flag.avoidanceValue}`}
         >
           <Text
-            className={`text-xs ${flag.severity === "avoid" ? "text-destructive" : "text-foreground"}`}
+            className={`${large ? "text-base" : "text-xs"} ${flag.severity === "avoid" ? "text-destructive" : "text-foreground"}`}
           >
             {flag.memberName}: {flag.avoidanceValue}
           </Text>

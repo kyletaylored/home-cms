@@ -310,12 +310,111 @@ describe("polls in Kids Mode", () => {
   });
 });
 
+const SHRIMP = { memberId: "robin", memberName: "Robin", avoidanceType: "ingredient", avoidanceValue: "shrimp", severity: "avoid" } as const;
+const recipeWon = () =>
+  poll({
+    open: false,
+    options: [
+      { id: "tacos", label: "Shrimp tacos", votes: 2, won: true, recipeId: "r1", avoidanceFlags: [SHRIMP] },
+      { id: "out", label: "Eat out", votes: 0, won: false, recipeId: null, avoidanceFlags: [] },
+    ],
+  });
+
+it("shows what voters avoid under an open choice", async () => {
+  polls = [poll({ options: poll().options.map((option) => (option.id === "tacos" ? { ...option, recipeId: "r1", avoidanceFlags: [SHRIMP] } : option)) })];
+  await open(<PollsScreen />);
+  expect(screen.getByLabelText("Robin avoids shrimp")).toBeTruthy();
+});
+
+describe("planning a winner", () => {
+  beforeEach(() => jest.useFakeTimers({ now: new Date("2026-12-31T17:00:00Z"), doNotFake: ["nextTick", "setImmediate", "queueMicrotask"] }));
+  afterEach(() => jest.useRealTimers());
+
+  it("puts a recipe in the meal plan of the week its day is in", async () => {
+    polls = [recipeWon()];
+    const answers = api.get.getMockImplementation()!;
+    api.get.mockImplementation(async (path: string, ...rest: unknown[]) =>
+      path === "/meal-plans" ? { data: { id: "plan" }, error: null } : answers(path, ...rest),
+    );
+    api.post.mockResolvedValue({ data: { id: "e" }, error: null });
+    await open(<PollsScreen />);
+    expect(screen.getByText("Robin: shrimp")).toBeTruthy();
+    expect(screen.queryByLabelText("Plan it: Eat out")).toBeNull();
+    await press(screen.getByLabelText("Plan it: Shrimp tacos"));
+    await press(screen.getByText("Mon, Jan 4"));
+    await press(screen.getByText("Lunch"));
+    await press(screen.getByText("Add to meal plan"));
+    expect(api.get).toHaveBeenCalledWith("/meal-plans", { query: { week_start: "2027-01-04" } });
+    expect(api.post).toHaveBeenCalledWith("/meal-plans/{planId}/entries", {
+      path: { planId: "plan" },
+      body: { dayOfWeek: 0, mealSlot: "lunch", entryKind: "recipe", recipeId: "r1" },
+    });
+    expect(screen.getByText("Mon, Jan 4, Lunch")).toBeTruthy();
+    await press(screen.getByText("Done"));
+    expect(screen.queryByText("Done")).toBeNull();
+  });
+
+  it("puts a plain choice on the calendar, and says when it may have been added", async () => {
+    polls = [ended(2, 0)];
+    await open(<PollsScreen />);
+    await press(screen.getByLabelText("Plan it: Pizza"));
+    await press(screen.getByText("Tomorrow"));
+    api.post.mockRejectedValueOnce(new ApiOfflineError("Request timed out", "timeout"));
+    await press(screen.getByText("Add to calendar"));
+    expect(screen.getByText(/It may have been added, so look in the calendar/)).toBeTruthy();
+    expect(api.post).toHaveBeenCalledWith("/calendar-events", {
+      body: { title: "Pizza", startAt: "2027-01-01T00:00:00", endAt: "2027-01-01T23:59:00", allDay: 1 },
+    });
+  });
+
+  it("is only for managers", async () => {
+    polls = [recipeWon()];
+    role = "household_member";
+    await open(<PollsScreen />);
+    expect(screen.queryByText("Plan it")).toBeNull();
+  });
+});
+
 describe("a new poll", () => {
+  it("takes recipes as choices, and shows what the voters avoid in them", async () => {
+    const answers = api.get.getMockImplementation()!;
+    api.get.mockImplementation(async (path: string, ...rest: unknown[]) =>
+      path === "/recipes" ? { data: { items: [{ id: "r1", name: "Shrimp tacos", avoidanceFlags: [SHRIMP] }] }, error: null } : answers(path, ...rest),
+    );
+    api.post.mockResolvedValue({ data: poll(), error: null });
+    await open(<NewPollScreen />);
+    fireEvent.changeText(screen.getByLabelText("Question"), "Friday dinner?");
+    fireEvent.changeText(screen.getByLabelText("Choice 1"), "Eat out");
+    await press(screen.getByText("Add a recipe"));
+    await press(await screen.findByLabelText("Add Shrimp tacos"));
+    expect(screen.getByLabelText("Choice 2, recipe: Shrimp tacos")).toBeTruthy();
+    expect(screen.getByText("Robin: shrimp")).toBeTruthy();
+    await press(screen.getByLabelText("Robin")); // left out, so what Robin avoids doesn't matter
+    expect(screen.queryByText("Robin: shrimp")).toBeNull();
+    await press(screen.getByText("Start poll"));
+    expect(api.post.mock.calls[0][1].body.options).toEqual(["Eat out", { recipeId: "r1" }]);
+  });
+
   async function fill() {
     fireEvent.changeText(screen.getByLabelText("Question"), " Friday dinner? ");
     fireEvent.changeText(screen.getByLabelText("Choice 1"), "Pizza");
     fireEvent.changeText(screen.getByLabelText("Choice 2"), "Tacos");
   }
+
+  it("doesn't take a recipe and a typed choice with the same name", async () => {
+    const answers = api.get.getMockImplementation()!;
+    api.get.mockImplementation(async (path: string, ...rest: unknown[]) =>
+      path === "/recipes" ? { data: { items: [{ id: "r1", name: "Tacos" }] }, error: null } : answers(path, ...rest),
+    );
+    await open(<NewPollScreen />);
+    fireEvent.changeText(screen.getByLabelText("Question"), "Friday dinner?");
+    fireEvent.changeText(screen.getByLabelText("Choice 1"), "tacos ");
+    await press(screen.getByText("Add a recipe"));
+    await press(await screen.findByLabelText("Add Tacos"));
+    await press(screen.getByText("Start poll"));
+    expect(screen.getByText("Two choices are the same")).toBeTruthy();
+    expect(api.post).not.toHaveBeenCalled();
+  });
 
   it("is for everyone until someone is left out, and can end by itself", async () => {
     api.post.mockResolvedValue({ data: poll(), error: null });
