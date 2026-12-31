@@ -193,7 +193,7 @@ The app updates its database when it starts, so there is nothing else to do. It 
 in `backups` in the dataset. If the update fails, the app stops and logs why, and your data is left as it was: see
 [Update errors](/self-hosting/docker-compose/#update-errors).
 
-During the beta each version has its own tag, such as `0.9.0-beta.7`. The
+During the beta each version has its own tag, such as `0.9.0-beta.8`. The
 [package page](https://github.com/kyletaylored/home-cms/pkgs/container/home-cms) lists them. After 1.0 you can use `:1`,
 which follows the 1.x releases. TrueNAS may then keep using the image it already has, so add `pull_policy: always` under
 `services.home-cms` to fetch the newest one each time you save the app.
