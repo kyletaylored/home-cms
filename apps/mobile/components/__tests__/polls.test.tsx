@@ -2,6 +2,7 @@ import React from "react";
 import { Alert, AppState } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { Poll } from "@home-cms/shared";
+import { withoutWaiting } from "@/test/without-waiting";
 import { apiClient, ApiOfflineError } from "@/lib/api/client";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
 import KidsPollsScreen from "../../app/kids/polls";
@@ -60,11 +61,11 @@ let role = "admin";
 let userId = "u-alex";
 
 async function open(screenToOpen: React.ReactElement) {
-  render(screenToOpen);
+  await render(screenToOpen);
   await act(async () => {});
 }
 async function press(element: Parameters<typeof fireEvent.press>[0]) {
-  fireEvent.press(element);
+  await withoutWaiting(() => fireEvent.press(element));
   await act(async () => {});
 }
 
@@ -383,8 +384,8 @@ describe("a new poll", () => {
     );
     api.post.mockResolvedValue({ data: poll(), error: null });
     await open(<NewPollScreen />);
-    fireEvent.changeText(screen.getByLabelText("Question"), "Friday dinner?");
-    fireEvent.changeText(screen.getByLabelText("Choice 1"), "Eat out");
+    await fireEvent.changeText(screen.getByLabelText("Question"), "Friday dinner?");
+    await fireEvent.changeText(screen.getByLabelText("Choice 1"), "Eat out");
     await press(screen.getByText("Add a recipe"));
     await press(await screen.findByLabelText("Add Shrimp tacos"));
     expect(screen.getByLabelText("Choice 2, recipe: Shrimp tacos")).toBeTruthy();
@@ -396,9 +397,9 @@ describe("a new poll", () => {
   });
 
   async function fill() {
-    fireEvent.changeText(screen.getByLabelText("Question"), " Friday dinner? ");
-    fireEvent.changeText(screen.getByLabelText("Choice 1"), "Pizza");
-    fireEvent.changeText(screen.getByLabelText("Choice 2"), "Tacos");
+    await fireEvent.changeText(screen.getByLabelText("Question"), " Friday dinner? ");
+    await fireEvent.changeText(screen.getByLabelText("Choice 1"), "Pizza");
+    await fireEvent.changeText(screen.getByLabelText("Choice 2"), "Tacos");
   }
 
   it("doesn't take a recipe and a typed choice with the same name", async () => {
@@ -407,8 +408,8 @@ describe("a new poll", () => {
       path === "/recipes" ? { data: { items: [{ id: "r1", name: "Tacos" }] }, error: null } : answers(path, ...rest),
     );
     await open(<NewPollScreen />);
-    fireEvent.changeText(screen.getByLabelText("Question"), "Friday dinner?");
-    fireEvent.changeText(screen.getByLabelText("Choice 1"), "tacos ");
+    await fireEvent.changeText(screen.getByLabelText("Question"), "Friday dinner?");
+    await fireEvent.changeText(screen.getByLabelText("Choice 1"), "tacos ");
     await press(screen.getByText("Add a recipe"));
     await press(await screen.findByLabelText("Add Tacos"));
     await press(screen.getByText("Start poll"));
@@ -443,7 +444,7 @@ describe("a new poll", () => {
     await press(screen.getByText("Start poll"));
     expect(screen.getByText("Write a question")).toBeTruthy();
     await fill();
-    fireEvent.changeText(screen.getByLabelText("Choice 2"), "pizza");
+    await fireEvent.changeText(screen.getByLabelText("Choice 2"), "pizza");
     await press(screen.getByText("Start poll"));
     expect(screen.getByText("Two choices are the same")).toBeTruthy();
     expect(api.post).not.toHaveBeenCalled();

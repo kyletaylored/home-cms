@@ -135,7 +135,7 @@ See [Deployment targets](#deployment-targets).
 
 ### Phase 5 (1.x): native app
 See [App strategy](#app-strategy).
-- [ ] Upgrade Expo SDK 51 → current. That puts mobile on React 19 and removes the mixed-React
+- [x] Upgrade Expo SDK 51 → current (58). That puts mobile on React 19 and removes the mixed-React
       `packageExtensions` workaround.
 - [ ] Build the native-only features first: push notifications, home-screen widgets, offline use, camera
       (recipe and receipt capture). These are what the app offers beyond the free web UI.

@@ -280,12 +280,12 @@ it. `eslint` is intentionally held at 9.x rather than the newest 10.x: `eslint-c
 
 | Layer          | Package                        | Version |
 | -------------- | ------------------------------ | ------- |
-| Framework      | `expo`                         | SDK 51  |
-| Router         | `expo-router`                  | v3      |
+| Framework      | `expo`                         | SDK 58  |
+| Router         | `expo-router`                  | SDK 58  |
 | UI             | `@gluestack-ui/themed`         | latest  |
 | Styling        | `nativewind`                   | v4      |
 | Calendar grid  | `react-native-calendars`       | latest  |
-| Animations     | `react-native-reanimated`      | v3      |
+| Animations     | `react-native-reanimated`      | v4      |
 | Gestures       | `react-native-gesture-handler` | latest  |
 | Local cache    | `expo-sqlite`                  | latest  |
 | Secure storage | `expo-secure-store`            | latest  |

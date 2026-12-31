@@ -96,7 +96,6 @@ export default function RecipesScreen() {
       <FlashList
         data={recipes}
         keyExtractor={(item) => item.id}
-        estimatedItemSize={96}
         contentContainerStyle={{ padding: 12 }}
         renderItem={({ item }) => (
           <View className="mb-2">

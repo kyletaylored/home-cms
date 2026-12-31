@@ -18,7 +18,7 @@ Tailwind palette colours like `text-gray-500` or `bg-amber-100`. Colour means a 
 do with `memberTint(color, colors.card, mode)`, with their name. Today is `bg-primary-strong`. The leaf green is the only accent; sentence case; no emoji as UI decoration.
 
 ## Tech context
-- Expo SDK 51, Expo Router v3 (file-based routing)
+- Expo SDK 58, with its Expo Router (file-based routing)
 - Plain React Native primitives styled with NativeWind v4 `className` utilities for all UI (not
   `@gluestack-ui/themed` — the installed version's TS types didn't expose its style-shorthand props)
 - react-native-calendars for weekly planner grid

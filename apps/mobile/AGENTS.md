@@ -1,6 +1,6 @@
 # apps/mobile
 
-Expo React Native app (SDK 51, Expo Router v3). Connects to a self-hosted Home CMS server by URL + credentials.
+Expo React Native app (SDK 58). Connects to a self-hosted Home CMS server by URL + credentials.
 
 ## Structure
 
@@ -25,6 +25,24 @@ instead of chasing exact Gluestack version pins.
 
 Colours come from the household's theme, so never use `THEME.light` or a fixed colour: use a class (`bg-card`), or
 `useTheme().colors` for a prop. Give React Native `#rrggbbaa`, not `rgb(0 0 0 / 0.1)`, which it draws as black.
+
+The app is drawn behind the status bar and Android's navigation bar. The tab bar and the headers keep clear of them; a sheet
+in a `Modal` needs `<SafeAreaView edges={["bottom"]}>`, and a full-screen one a plain `<SafeAreaView>`, both from
+`react-native-safe-area-context`. A new layout for screens without a tab bar pads its `contentStyle` with
+`useSafeAreaInsets().bottom`, as `app/_layout.tsx` does. A `Modal` with a text field also needs `<KeyboardRoom>` around its
+content, or Android's keyboard covers the field.
+
+## Upgrading Expo
+
+Expo Go only runs the newest SDK. Run `npx expo install expo@^<version> --fix`, set `react` in the root `package.json` to the same
+version as here, then run the tests: `opening-the-app.test.tsx` covers how the router starts and resets.
+
+- Open a section with `useResetTo()`, never `navigation.reset({ index, routes })`: the router ignores a partial state
+- Go back to a screen that is already open with `router.dismissTo()`; `router.navigate()` opens it a second time
+- Don't tell errors of `fetch` apart by name: Expo's own `fetch` names them differently
+- A layout with several screens names its first one in `unstable_settings.anchor`, or the first by name opens
+- In tests, `await` every `render`, `fireEvent` and `act`. `await fireEvent.press()` also waits for what the press started, so use
+  `withoutWaiting` (`test/without-waiting.ts`) when a request is left unanswered
 
 ## Rules
 

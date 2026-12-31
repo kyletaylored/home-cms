@@ -15,13 +15,13 @@ jest.mock("@/lib/api/client", () => ({ apiClient: { get: jest.fn(async () => ({ 
 jest.mock("@/lib/household-dates", () => ({
   getHouseholdDates: async () => ({ today: "2026-12-13", weekStart: "2026-12-07" }),
 }));
-jest.mock("react-native-gesture-handler", () => ({ Swipeable: () => null }));
+jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => () => null);
 
 describe("ways out of Kids Mode", () => {
   it("Done on My picks stays in Kids Mode", async () => {
-    render(<KidsPicksScreen />);
+    await render(<KidsPicksScreen />);
     await act(async () => {});
-    fireEvent.press(screen.getByText("Done"));
+    await fireEvent.press(screen.getByText("Done"));
     expect(mockRouter.push.mock.calls).toEqual([["/kids/browse"]]);
   });
 

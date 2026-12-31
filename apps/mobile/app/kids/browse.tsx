@@ -107,7 +107,6 @@ export default function KidsBrowseScreen() {
       <FlashList
         data={recipes}
         keyExtractor={(item) => item.id}
-        estimatedItemSize={220}
         contentContainerStyle={{ padding: 16 }}
         renderItem={({ item }) => (
           <View className="mb-4">

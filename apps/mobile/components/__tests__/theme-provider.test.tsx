@@ -72,10 +72,10 @@ describe("the household's theme", () => {
 });
 
 describe("ThemeProvider", () => {
-  it("redraws in a new theme", () => {
-    render(<ThemeProvider><Shown /></ThemeProvider>);
+  it("redraws in a new theme", async () => {
+    await render(<ThemeProvider><Shown /></ThemeProvider>);
     expect(screen.getByText(`light ${THEME.light.primary}`)).toBeTruthy();
-    act(() => useThemeSettings.setState({ settings: { ...HARBOR, mode: "dark" } }));
+    await act(() => useThemeSettings.setState({ settings: { ...HARBOR, mode: "dark" } }));
     expect(screen.getByText(`dark ${themeColors(HARBOR, "dark").primary}`)).toBeTruthy();
   });
 
@@ -83,10 +83,10 @@ describe("ThemeProvider", () => {
     ["auto", "dark", "dark"],
     ["auto", null, "light"],
     ["light", "dark", "light"],
-  ] as const)("with %s on a device set to %s is %s", (mode, device, expected) => {
+  ] as const)("with %s on a device set to %s is %s", async (mode, device, expected) => {
     mockDevice = device;
     useThemeSettings.setState({ settings: { ...HARBOR, mode } });
-    render(<ThemeProvider><Shown /></ThemeProvider>);
+    await render(<ThemeProvider><Shown /></ThemeProvider>);
     expect(screen.getByText(`${expected} ${themeColors(HARBOR, expected).primary}`)).toBeTruthy();
   });
 

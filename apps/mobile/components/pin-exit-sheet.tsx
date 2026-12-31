@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal, View, Text, Pressable } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { PinPad } from "@/components/pin-pad";
 import { apiClient } from "@/lib/api/client";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
@@ -82,28 +83,30 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-scrim">
-        <View className="gap-4 rounded-t-lg border-t border-border bg-card p-6">
-          <Text className="text-center text-xl font-bold text-foreground">Enter parent PIN</Text>
+        <SafeAreaView edges={["bottom"]} className="rounded-t-lg border-t border-border bg-card">
+          <View className="gap-4 p-6">
+            <Text className="text-center text-xl font-bold text-foreground">Enter parent PIN</Text>
 
-          <PinPad
-            onSubmit={submitPin}
-            locked={!!lockedUntil}
-            lockedMessage={`Try again in ${remainingLockSeconds}s`}
-          />
+            <PinPad
+              onSubmit={submitPin}
+              locked={!!lockedUntil}
+              lockedMessage={`Try again in ${remainingLockSeconds}s`}
+            />
 
-          <Pressable
-            onPress={signInInstead}
-            accessibilityRole="button"
-            className="items-center justify-center"
-            style={{ minHeight: 56 }}
-          >
-            <Text className="text-foreground">Sign in instead</Text>
-          </Pressable>
+            <Pressable
+              onPress={signInInstead}
+              accessibilityRole="button"
+              className="items-center justify-center"
+              style={{ minHeight: 56 }}
+            >
+              <Text className="text-foreground">Sign in instead</Text>
+            </Pressable>
 
-          <Pressable onPress={onClose} className="items-center py-2">
-            <Text className="text-muted-foreground">Cancel</Text>
-          </Pressable>
-        </View>
+            <Pressable onPress={onClose} className="items-center py-2">
+              <Text className="text-muted-foreground">Cancel</Text>
+            </Pressable>
+          </View>
+        </SafeAreaView>
       </View>
     </Modal>
   );

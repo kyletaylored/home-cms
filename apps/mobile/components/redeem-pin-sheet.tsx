@@ -1,4 +1,5 @@
 import { Modal, View, Text, Pressable } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { PinPad } from "@/components/pin-pad";
 
 /** Why a redemption was refused, in our own words: the server's text isn't meant for the screen. */
@@ -28,14 +29,16 @@ export function RedeemPinSheet({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-scrim">
-        <View className="gap-4 rounded-t-lg border-t border-border bg-card p-6">
-          <Text className="text-center text-xl font-bold text-foreground">{title}</Text>
-          <Text className="text-center text-sm text-muted-foreground">{hint}</Text>
-          <PinPad onSubmit={onSubmit} />
-          <Pressable onPress={onClose} className="items-center py-2" style={{ minHeight: 56, justifyContent: "center" }}>
-            <Text className="text-muted-foreground">Cancel</Text>
-          </Pressable>
-        </View>
+        <SafeAreaView edges={["bottom"]} className="rounded-t-lg border-t border-border bg-card">
+          <View className="gap-4 p-6">
+            <Text className="text-center text-xl font-bold text-foreground">{title}</Text>
+            <Text className="text-center text-sm text-muted-foreground">{hint}</Text>
+            <PinPad onSubmit={onSubmit} />
+            <Pressable onPress={onClose} className="items-center py-2" style={{ minHeight: 56, justifyContent: "center" }}>
+              <Text className="text-muted-foreground">Cancel</Text>
+            </Pressable>
+          </View>
+        </SafeAreaView>
       </View>
     </Modal>
   );

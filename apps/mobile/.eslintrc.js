@@ -6,6 +6,11 @@ module.exports = {
     // this rule; the workspace's hoisted (newer) version removed it in favor
     // of @typescript-eslint/no-empty-object-type and friends.
     "@typescript-eslint/ban-types": "off",
+    // Made for React Compiler, which this app doesn't use.
+    "react-hooks/immutability": "off",
+    "react-hooks/purity": "off",
+    "react-hooks/refs": "off",
+    "react-hooks/set-state-in-effect": "off",
   },
   overrides: [
     {

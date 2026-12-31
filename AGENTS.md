@@ -31,8 +31,7 @@ https://hearthdisplay.com/pages/features, https://myskylight.com/calendar for re
 on polish and at-a-glance clarity, not feature count. Monorepo with four apps:
 
 - `apps/server` — Next.js 16 (React 19), SQLite/Drizzle, shadcn/ui, Tailwind 4, REST API
-- `apps/mobile` — Expo SDK 51 React Native, NativeWind v4, React 18 — intentionally NOT on the
-  server's React 19, connects to server API
+- `apps/mobile` — Expo SDK 58 React Native, NativeWind v4, connects to server API
 - `apps/site` — Astro 7 + Starlight, marketing landing page + docs
 - `packages/shared` — Zod schemas, TypeScript types, constants (used by server + mobile)
 
@@ -215,21 +214,10 @@ pnpm turbo build
   length across rotations so "Remember me" doesn't quietly decay. Don't shorten `JWT_ACCESS_EXPIRY`
   as a way to force more frequent re-auth — since middleware refreshes it silently, that only adds
   DB writes, not security; use refresh-token revocation (delete the `refresh_tokens` row) for that.
-- **Mixed React majors across workspaces + pnpm hoisting**: `apps/server` is on React 19,
-  `apps/mobile` on React 18, sharing one pnpm store. Next's own internal type resolution (its
-  bundled styled-jsx types) doesn't declare a direct dependency on `@types/react`, so when it
-  can't find one in its own dependency subtree, pnpm's hoisting can hand it whichever workspace's
-  copy happens to occupy the shared slot — silently producing bogus "cannot be used as a JSX
-  component" errors if it's mobile's React 18 types. Fixed via `packageExtensions` in the root
-  `package.json`'s `"pnpm"` field, injecting `@types/react`/`@types/react-dom` as an explicit
-  dependency of `next` itself (version-ranged, so it survives Next patch/minor bumps) — scoped to
-  that one package, so it doesn't touch mobile's resolution. If a similar "works locally, breaks
-  in a clean install" React-types error resurfaces, check this mechanism actually ran (`grep
-  packageExtensionsChecksum pnpm-lock.yaml`) before assuming something else broke — and note the
-  Dockerfile pins pnpm via corepack (`packageManager` field) specifically because a newer pnpm
-  major silently stops reading this setting from `package.json` (moved to `pnpm-workspace.yaml`).
-  The root `package.json` also lists `react` 18.2.0 on purpose: `expo-router` and many other Expo packages
-  import React without declaring it, so without that entry each install could hand them either version.
+- **React versions**: every workspace is on React 19 and shares one version of `@types/react`. `apps/mobile` needs the exact
+  `react` version its React Native release was made for, which can differ from the server's by a minor version. The root
+  `package.json` lists that same version on purpose: many Expo packages import React without declaring it, and get the
+  copy at the root. Change both together, with the Expo SDK.
 
 ## Available specialist agents
 

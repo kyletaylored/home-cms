@@ -29,7 +29,7 @@ interface ChildLoginState {
 let latestCheck = 0;
 
 export const useChildLogin = create<ChildLoginState>((set, get) => {
-  const use = (member: ChildMember) => {
+  const signInAs = (member: ChildMember) => {
     set({ member });
     useKidSession.getState().select(member.id, member.name);
     useKidsMode.getState().enter();
@@ -40,7 +40,7 @@ export const useChildLogin = create<ChildLoginState>((set, get) => {
     restore: async () => {
       try {
         const stored = await SecureStore.getItemAsync(KEY);
-        if (stored) use(JSON.parse(stored) as ChildMember);
+        if (stored) signInAs(JSON.parse(stored) as ChildMember);
       } catch {
         // Not readable: check() finds out again.
       }
@@ -65,7 +65,7 @@ export const useChildLogin = create<ChildLoginState>((set, get) => {
       if (!own) throw new Error("This login has no family member");
       const member = { id: own.id, name: own.name };
       await SecureStore.setItemAsync(KEY, JSON.stringify(member));
-      use(member);
+      signInAs(member);
     },
     clear: async () => {
       latestCheck++;

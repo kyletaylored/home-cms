@@ -1,5 +1,6 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { withoutWaiting } from "@/test/without-waiting";
 import NewRecipeScreen from "../../app/recipes/new";
 import GenerateRecipeScreen from "../../app/recipes/generate";
 
@@ -33,13 +34,13 @@ const hang = () =>
   mockFetch.mockImplementationOnce(
     (_url, { signal }) =>
       new Promise((_resolve, reject) =>
-        signal.addEventListener("abort", () => reject(Object.assign(new Error("Aborted"), { name: "AbortError" }))),
+        signal.addEventListener("abort", () => reject(new Error("fetch failed: Fetch request has been canceled"))),
       ),
   );
 
 const wait = (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
 async function press(label: string) {
-  fireEvent.press(screen.getByText(label));
+  await withoutWaiting(() => fireEvent.press(screen.getByText(label)));
   await wait(0);
 }
 
@@ -54,15 +55,15 @@ const FORMS: [string, () => Promise<void>][] = [
   [
     "a new recipe",
     async () => {
-      render(<NewRecipeScreen />);
-      fireEvent.changeText(screen.getByPlaceholderText("Recipe name"), "Soup");
+      await render(<NewRecipeScreen />);
+      await fireEvent.changeText(screen.getByPlaceholderText("Recipe name"), "Soup");
     },
   ],
   [
     "a generated recipe",
     async () => {
-      render(<GenerateRecipeScreen />);
-      fireEvent.changeText(screen.getByPlaceholderText("Describe the meal you want"), "Soup");
+      await render(<GenerateRecipeScreen />);
+      await fireEvent.changeText(screen.getByPlaceholderText("Describe the meal you want"), "Soup");
       reply({ recipe: GENERATED });
       await press("Generate");
     },
@@ -116,16 +117,16 @@ describe.each(FORMS)("saving %s", (_name, fillIn) => {
     const before = mockFetch.mock.calls.length;
     hang();
     await press("Save recipe");
-    fireEvent.press(screen.getByText("Saving"));
+    await fireEvent.press(screen.getByText("Saving"));
     await wait(0);
     expect(mockFetch.mock.calls.length).toBe(before + 1);
   });
 });
 
 describe("generating a recipe", () => {
-  beforeEach(() => {
-    render(<GenerateRecipeScreen />);
-    fireEvent.changeText(screen.getByPlaceholderText("Describe the meal you want"), "Soup");
+  beforeEach(async () => {
+    await render(<GenerateRecipeScreen />);
+    await fireEvent.changeText(screen.getByPlaceholderText("Describe the meal you want"), "Soup");
   });
 
   it("says when it is offline, then generates on the next try", async () => {
@@ -164,30 +165,30 @@ describe("generating a recipe", () => {
 });
 
 it("keeps the newest ingredient results when an older search fails later", async () => {
-  render(<NewRecipeScreen />);
+  await render(<NewRecipeScreen />);
   const search = screen.getByPlaceholderText("Search ingredients");
   hang();
-  fireEvent.changeText(search, "e");
+  await withoutWaiting(() => fireEvent.changeText(search, "e"));
   await wait(1000);
   reply([{ id: "1", name: "Eggs" }]);
-  fireEvent.changeText(search, "eg");
+  await fireEvent.changeText(search, "eg");
   await wait(5000);
   expect(screen.getByText("Eggs")).toBeTruthy();
   expect(screen.queryByText(OFFLINE)).toBeNull();
 });
 
 it("says when the server can't generate, without blaming the connection", async () => {
-  render(<GenerateRecipeScreen />);
-  fireEvent.changeText(screen.getByPlaceholderText("Describe the meal you want"), "Soup");
+  await render(<GenerateRecipeScreen />);
+  await fireEvent.changeText(screen.getByPlaceholderText("Describe the meal you want"), "Soup");
   crash();
   await press("Generate");
   expect(screen.getByText("The server couldn't generate a recipe. Try again later.")).toBeTruthy();
 });
 
 it("says when the ingredient search is offline", async () => {
-  render(<NewRecipeScreen />);
+  await render(<NewRecipeScreen />);
   goOffline();
-  fireEvent.changeText(screen.getByPlaceholderText("Search ingredients"), "egg");
+  await fireEvent.changeText(screen.getByPlaceholderText("Search ingredients"), "egg");
   await wait(0);
   expect(screen.getByText(OFFLINE)).toBeTruthy();
 });

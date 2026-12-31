@@ -16,7 +16,7 @@ globalThis.fetch = jest.fn(
 const answer = (week: string) => act(async () => waiting.get(week)!({ id: week }));
 
 it("drops last week's plan when it arrives after the week changed", async () => {
-  const { result, rerender } = renderHook(
+  const { result, rerender } = await renderHook(
     ({ week }: { week: string }) => useApi("/meal-plans", { query: { week_start: week } }),
     { initialProps: { week: "2026-12-07" } },
   );
@@ -25,9 +25,9 @@ it("drops last week's plan when it arrives after the week changed", async () => 
   expect(result.current.data?.id).toBe("2026-12-07");
 
   // A refresh of the old week is still on its way when the new week starts.
-  act(() => void result.current.refetch());
+  await act(() => void result.current.refetch());
   await act(async () => {});
-  rerender({ week: "2026-12-14" });
+  await rerender({ week: "2026-12-14" });
   await act(async () => {});
   expect(result.current.data).toBeNull();
 

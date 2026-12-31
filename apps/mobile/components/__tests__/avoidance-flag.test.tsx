@@ -3,13 +3,13 @@ import { render, screen } from "@testing-library/react-native";
 import { AvoidanceFlagList } from "../avoidance-flag";
 
 describe("AvoidanceFlagList", () => {
-  it("renders nothing when there are no flags", () => {
-    const { toJSON } = render(<AvoidanceFlagList flags={[]} />);
+  it("renders nothing when there are no flags", async () => {
+    const { toJSON } = await render(<AvoidanceFlagList flags={[]} />);
     expect(toJSON()).toBeNull();
   });
 
-  it("renders a flag for each avoidance", () => {
-    render(
+  it("renders a flag for each avoidance", async () => {
+    await render(
       <AvoidanceFlagList
         flags={[
           { memberId: "1", memberName: "Kid 1", avoidanceValue: "shrimp", severity: "avoid" },

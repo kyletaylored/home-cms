@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { View, Text, Pressable } from "react-native";
-import { Swipeable } from "react-native-gesture-handler";
+import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import type { KidsPickWithRecipe } from "@home-cms/shared";
 import { apiClient } from "@/lib/api/client";
 import { getHouseholdDates } from "@/lib/household-dates";

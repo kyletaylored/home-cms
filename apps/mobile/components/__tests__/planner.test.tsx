@@ -25,7 +25,7 @@ jest.mock("@/lib/hooks/use-api", () => ({
 
 describe("planner", () => {
   it("shows each day's date, over the new year too, and marks today", async () => {
-    render(<PlannerScreen />);
+    await render(<PlannerScreen />);
     const day = (label: string) => within(screen.getByTestId(`day-${label}`));
     expect(day("Mon").getByText("28")).toBeTruthy();
     expect(day("Fri").getByText("1")).toBeTruthy();
@@ -38,7 +38,7 @@ describe("planner", () => {
   });
 
   it("loads the plan again when someone comes back to it", async () => {
-    render(<PlannerScreen />);
+    await render(<PlannerScreen />);
     await act(async () => {});
     expect(mockRefetch).not.toHaveBeenCalled();
     await act(async () => mockFocus());

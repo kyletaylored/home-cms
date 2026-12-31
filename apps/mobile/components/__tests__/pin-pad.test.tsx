@@ -9,14 +9,14 @@ jest.mock("@/lib/hooks/use-reset-to", () => ({ useResetTo: () => mockResetTo }))
 jest.mock("@/lib/api/client", () => ({ apiClient: { post: jest.fn() } }));
 const post = apiClient.post as unknown as jest.Mock;
 
-const enter = (pin: string) => {
-  for (const digit of pin) fireEvent.press(screen.getByLabelText(`Digit ${digit}`));
+const enter = async (pin: string) => {
+  for (const digit of pin) await fireEvent.press(screen.getByLabelText(`Digit ${digit}`));
 };
 const confirm = () => act(async () => fireEvent.press(screen.getByRole("button", { name: "Confirm" })));
 
 describe("PinPad", () => {
-  it("has three keys to a row, and no blank button", () => {
-    render(<PinPad onSubmit={jest.fn()} />);
+  it("has three keys to a row, and no blank button", async () => {
+    await render(<PinPad onSubmit={jest.fn()} />);
     const labels = screen.getAllByRole("button").map((button) => button.props.accessibilityLabel);
     const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((digit) => `Digit ${digit}`);
     expect(labels).toEqual([...digits, "Backspace", undefined]); // the last one is Confirm
@@ -25,8 +25,8 @@ describe("PinPad", () => {
 
   it.each(["1234", "12345", "123456"])("submits the whole PIN %s, once, on Confirm", async (pin) => {
     const onSubmit = jest.fn(async () => null);
-    render(<PinPad onSubmit={onSubmit} />);
-    enter(pin);
+    await render(<PinPad onSubmit={onSubmit} />);
+    await enter(pin);
     expect(onSubmit).not.toHaveBeenCalled();
     await confirm();
     expect(onSubmit.mock.calls).toEqual([[pin]]);
@@ -34,11 +34,11 @@ describe("PinPad", () => {
 
   it("does nothing on Confirm with fewer than 4 digits, and ignores a 7th digit", async () => {
     const onSubmit = jest.fn(async () => null);
-    render(<PinPad onSubmit={onSubmit} />);
-    enter("123");
+    await render(<PinPad onSubmit={onSubmit} />);
+    await enter("123");
     await confirm();
     expect(onSubmit).not.toHaveBeenCalled();
-    enter("4567");
+    await enter("4567");
     await confirm();
     expect(onSubmit.mock.calls).toEqual([["123456"]]);
   });
@@ -49,9 +49,9 @@ describe("PinPad", () => {
       .mockResolvedValueOnce("Incorrect PIN")
       .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValueOnce("Not enough balance");
-    render(<PinPad onSubmit={onSubmit} />);
+    await render(<PinPad onSubmit={onSubmit} />);
     for (const message of ["Incorrect PIN", "Can't reach the server. Try again.", "Not enough balance"]) {
-      enter("12345");
+      await enter("12345");
       expect(screen.queryByText(message)).toBeNull();
       await confirm();
       expect(screen.getByText(message)).toBeTruthy();
@@ -62,8 +62,8 @@ describe("PinPad", () => {
 
   it("takes no digits while locked", async () => {
     const onSubmit = jest.fn(async () => null);
-    render(<PinPad onSubmit={onSubmit} locked lockedMessage="Try again in 30s" />);
-    enter("1234");
+    await render(<PinPad onSubmit={onSubmit} locked lockedMessage="Try again in 30s" />);
+    await enter("1234");
     await confirm();
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByText("Try again in 30s")).toBeTruthy();
@@ -72,14 +72,14 @@ describe("PinPad", () => {
 
 describe("PinExitSheet", () => {
   const tryPin = async () => {
-    enter("123456");
+    await enter("123456");
     await confirm();
   };
 
   it("leaves Kids Mode with the right PIN", async () => {
     post.mockResolvedValueOnce({ data: { valid: true }, error: null });
     const onClose = jest.fn();
-    render(<PinExitSheet visible onClose={onClose} />);
+    await render(<PinExitSheet visible onClose={onClose} />);
     await tryPin();
     expect(post).toHaveBeenLastCalledWith("/auth/verify-pin", { body: { pin: "123456" } });
     expect(onClose).toHaveBeenCalled();
@@ -88,7 +88,7 @@ describe("PinExitSheet", () => {
 
   it("locks after three wrong PINs, but not for other problems", async () => {
     mockResetTo.mockClear();
-    render(<PinExitSheet visible onClose={jest.fn()} />);
+    await render(<PinExitSheet visible onClose={jest.fn()} />);
     for (let i = 0; i < 3; i++) {
       post.mockResolvedValueOnce({ data: null, error: { code: "UNAUTHORIZED", message: "Sign in again" } });
       await tryPin();

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { AccessibilityInfo, Modal, Pressable, SafeAreaView, ScrollView, Text, View } from "react-native";
+import { AccessibilityInfo, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { currentWeekStart, eventTimes, MEAL_SLOTS, todayInZone, weekAndDay, type MealSlot, type Poll } from "@home-cms/shared";
 import { ErrorMessage } from "@/components/error-message";
 import { apiClient, ApiOfflineError } from "@/lib/api/client";
@@ -91,12 +92,14 @@ export function PlanWinnerSheet({
     }
   }
 
-  const close = () => !saving && onClose();
+  const close = () => {
+    if (!saving) onClose();
+  };
   if (planned) {
     return (
       <Modal visible animationType="slide" transparent onRequestClose={onClose}>
         <View className="flex-1 justify-end bg-scrim">
-          <SafeAreaView className="rounded-t-lg bg-card">
+          <SafeAreaView edges={["bottom"]} className="rounded-t-lg bg-card">
             <View className="gap-5 p-6">
               <Text accessibilityRole="header" className="text-xl font-bold text-foreground">
                 {result}
@@ -121,7 +124,7 @@ export function PlanWinnerSheet({
   return (
     <Modal visible animationType="slide" transparent onRequestClose={close}>
       <View className="flex-1 justify-end bg-scrim">
-        <SafeAreaView className="rounded-t-lg bg-card" style={{ maxHeight: "90%" }}>
+        <SafeAreaView edges={["bottom"]} className="rounded-t-lg bg-card" style={{ maxHeight: "90%" }}>
           <ScrollView contentContainerClassName="gap-5 p-6">
             <Text accessibilityRole="header" className="text-xl font-bold text-foreground">
               Plan {option.label}
