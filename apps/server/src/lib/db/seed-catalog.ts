@@ -48,8 +48,10 @@ const PROTEIN: string[] = [
   "steak",
   "flank steak",
   "sirloin steak",
+  "beef chuck roast",
   "pork chops",
   "pork tenderloin",
+  "pork shoulder",
   "bacon",
   "sausage",
   "italian sausage",
@@ -306,22 +308,19 @@ function buildSeedItems(): CatalogSeedItem[] {
 }
 
 export async function seedCatalog() {
-  const existing = await db.select().from(ingredientCatalog).limit(1);
-  if (existing.length > 0) {
-    console.log("Ingredient catalog already seeded, skipping.");
-  } else {
-    const items = buildSeedItems();
-    for (const item of items) {
-      await db.insert(ingredientCatalog).values({
-        id: randomUUID(),
-        name: item.name,
-        nameNormalized: item.name.toLowerCase().trim(),
-        category: item.category,
-        isBuiltin: 1,
-      });
-    }
-    console.log(`Seeded ${items.length} ingredient catalog items.`);
+  // Only what's missing, so a home that already has a catalog also gets ingredients added in a later version.
+  const existing = await db.select({ name: ingredientCatalog.nameNormalized }).from(ingredientCatalog);
+  const have = new Set(existing.map((row) => row.name));
+  const missing = buildSeedItems()
+    .map((item) => ({ ...item, nameNormalized: item.name.toLowerCase().trim() }))
+    .filter((item) => !have.has(item.nameNormalized));
+  if (missing.length > 0) {
+    await db
+      .insert(ingredientCatalog)
+      .values(missing.map((item) => ({ id: randomUUID(), ...item, isBuiltin: 1 })))
+      .onConflictDoNothing();
   }
+  console.log(missing.length > 0 ? `Seeded ${missing.length} ingredient catalog items.` : "Ingredient catalog already seeded, skipping.");
 
   await seedIngredientGroups();
   await seedCatalogGroupMemberships();

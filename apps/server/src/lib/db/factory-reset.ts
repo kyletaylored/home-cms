@@ -47,6 +47,7 @@ import {
   DEFAULT_SETTINGS,
   SETTING_KEYS,
 } from "./schema";
+import { seedCatalog } from "./seed-catalog";
 import { backfillAdminFamilyMembers } from "./backfill";
 import { UPLOADS_DIR, AVATAR_UPLOADS_DIR, MEMBER_AVATAR_UPLOADS_DIR, PHOTO_UPLOADS_DIR } from "@/lib/images/uploads";
 import { clearJobRunnerAnchors } from "@/lib/jobs/runner";
@@ -158,4 +159,6 @@ export async function runFactoryReset(mode: FactoryResetMode): Promise<void> {
   } else {
     await factoryResetDataOnly();
   }
+  // The built-in ingredients are part of the app: without this they only come back at the next start.
+  await seedCatalog();
 }

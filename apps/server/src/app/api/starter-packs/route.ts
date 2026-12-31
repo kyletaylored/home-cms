@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     return err(ErrorCodes.VALIDATION_ERROR, parsed.error.message, 400);
   }
 
-  // Same rule as creating them one by one: anyone can make a list, chores and rewards need a manager.
+  // Same rule as creating them one by one: anyone can make a list, the rest needs a manager.
   const onlyLists = parsed.data.packs.every(
     ({ id }) => STARTER_PACKS.find((pack) => pack.id === id)?.kind === "lists",
   );

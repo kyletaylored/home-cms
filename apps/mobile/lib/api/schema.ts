@@ -1983,8 +1983,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Add ready-made sets of chores, rewards or lists
-         * @description The packs themselves are STARTER_PACKS in @home-cms/shared. Leave out `items` to add a whole pack. Anything the household already has under the same name is skipped, so repeating a request is safe. Chore and reward packs need family_manager or admin; list packs need only a signed-in user.
+         * Add ready-made sets of chores, rewards, lists or recipes
+         * @description The packs themselves are STARTER_PACKS in @home-cms/shared. Leave out `items` to add a whole pack. Anything the household already has under the same name is skipped, so repeating a request is safe. Chore, reward and recipe packs need family_manager or admin; list packs need only a signed-in user.
          */
         post: operations["postStarterPacks"];
         delete?: never;
@@ -2487,7 +2487,7 @@ export interface components {
         ApplyStarterPacks: {
             packs: {
                 /** @enum {string} */
-                id: "daily-basics" | "kitchen-helper" | "school-routine" | "bedroom-laundry" | "pet-care" | "outdoor" | "small-treats" | "big-goals" | "weekly-reset" | "weekend-trip" | "babysitter-notes";
+                id: "daily-basics" | "kitchen-helper" | "school-routine" | "bedroom-laundry" | "pet-care" | "outdoor" | "small-treats" | "big-goals" | "weekly-reset" | "weekend-trip" | "babysitter-notes" | "quick-weeknights" | "kid-favourites" | "vegetarian" | "slow-cooker" | "weekend-cooking";
                 items?: string[];
             }[];
         };
@@ -3797,6 +3797,7 @@ export interface components {
             chores: number;
             rewards: number;
             lists: number;
+            recipes: number;
         };
         Task: {
             id: string;
@@ -15514,7 +15515,7 @@ export interface operations {
                 "application/json": {
                     packs: {
                         /** @enum {string} */
-                        id: "daily-basics" | "kitchen-helper" | "school-routine" | "bedroom-laundry" | "pet-care" | "outdoor" | "small-treats" | "big-goals" | "weekly-reset" | "weekend-trip" | "babysitter-notes";
+                        id: "daily-basics" | "kitchen-helper" | "school-routine" | "bedroom-laundry" | "pet-care" | "outdoor" | "small-treats" | "big-goals" | "weekly-reset" | "weekend-trip" | "babysitter-notes" | "quick-weeknights" | "kid-favourites" | "vegetarian" | "slow-cooker" | "weekend-cooking";
                         items?: string[];
                     }[];
                 };
@@ -15532,6 +15533,7 @@ export interface operations {
                             chores: number;
                             rewards: number;
                             lists: number;
+                            recipes: number;
                         };
                         error: {
                             /** @example VALIDATION_ERROR */

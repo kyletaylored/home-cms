@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 /** Pack id → the names ticked in it. A pack with nothing ticked has no entry. */
 export type PackSelection = Record<string, string[]>;
 
+const duration = (minutes: number) => (minutes < 90 ? `${minutes} min` : `${Math.round(minutes / 30) / 2} hr`);
+
 const key = (name: string) => name.trim().toLowerCase();
 
 /** What a pack can still add: everything the household doesn't already have under the same name. */
@@ -144,7 +146,9 @@ export function StarterPackPicker({
                             ? `${item.pointsValue} pts`
                             : "cost" in item
                               ? `${item.cost} pts`
-                              : null}
+                              : "minutes" in item
+                                ? duration(item.minutes)
+                                : null}
                       </span>
                     </li>
                   );

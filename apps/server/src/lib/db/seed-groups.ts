@@ -144,7 +144,7 @@ export const BUILTIN_CATALOG_GROUPS: Record<string, string[]> = {
   tofu: ["soy"],
   tempeh: ["soy"],
   "hoisin sauce": ["soy", "gluten"],
-  gochujang: ["soy", "gluten"],
+  gochujang: ["soy", "gluten", "spicy"],
   // Sesame
   "sesame oil": ["sesame"],
   "sesame seeds": ["sesame"],
@@ -153,6 +153,7 @@ export const BUILTIN_CATALOG_GROUPS: Record<string, string[]> = {
   "ground pork": ["pork"],
   "pork chops": ["pork"],
   "pork tenderloin": ["pork"],
+  "pork shoulder": ["pork"],
   bacon: ["pork"],
   sausage: ["pork"],
   "italian sausage": ["pork"],
@@ -163,6 +164,7 @@ export const BUILTIN_CATALOG_GROUPS: Record<string, string[]> = {
   steak: ["beef"],
   "flank steak": ["beef"],
   "sirloin steak": ["beef"],
+  "beef chuck roast": ["beef"],
   "beef broth": ["beef"],
   // Poultry
   "chicken breast": ["poultry"],
@@ -183,6 +185,8 @@ export const BUILTIN_CATALOG_GROUPS: Record<string, string[]> = {
   sriracha: ["spicy"],
   "hot sauce": ["spicy"],
   "chili powder": ["spicy"],
+  "taco seasoning": ["spicy"],
+  salsa: ["spicy"],
 };
 
 /** Per-row idempotent seed for builtin allergen & dietary groups. */

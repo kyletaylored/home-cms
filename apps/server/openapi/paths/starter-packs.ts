@@ -7,11 +7,11 @@ export function registerStarterPackPaths(registry: OpenAPIRegistry) {
     method: "post",
     path: "/starter-packs",
     tags: ["Starter packs"],
-    summary: "Add ready-made sets of chores, rewards or lists",
+    summary: "Add ready-made sets of chores, rewards, lists or recipes",
     description:
       "The packs themselves are STARTER_PACKS in @home-cms/shared. Leave out `items` to add a whole pack. " +
       "Anything the household already has under the same name is skipped, so repeating a request is safe. " +
-      "Chore and reward packs need family_manager or admin; list packs need only a signed-in user.",
+      "Chore, reward and recipe packs need family_manager or admin; list packs need only a signed-in user.",
     security: bearerAuth,
     request: { body: jsonBody(ApplyStarterPacksSchema) },
     responses: {
