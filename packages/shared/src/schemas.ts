@@ -885,10 +885,76 @@ export const UpdateCalendarViewPreferenceSchema = z.object({
   filterChores: z.boolean().optional(),
 });
 
-// A persisted notification (chore_completed, reward_redeemed, ...) or a
-// synthesized, never-stored one (task_due — id prefixed "task-due:", see
-// synthesizeDueSoonNotifications) — GET /api/notifications returns both
-// merged, indistinguishable except by id shape.
+interface NotificationKind {
+  label: string;
+  description: string;
+  /** The lowest role that gets it. */
+  role: Role;
+  onByDefault: boolean;
+}
+
+/** Every kind of notification. People choose per kind; a new kind needs an entry here and nothing in the apps. */
+export const NOTIFICATION_KINDS = {
+  chore_completed: {
+    label: "Finished chores",
+    description: "When someone else finishes a chore",
+    role: "family_manager",
+    onByDefault: true,
+  },
+  reward_redeemed: {
+    label: "Your rewards",
+    description: "When you redeem a reward",
+    role: "child",
+    onByDefault: true,
+  },
+  task_due: {
+    label: "Due tasks",
+    description: "When one of your tasks is due within a day, until it's done",
+    role: "child",
+    onByDefault: true,
+  },
+  dinner_tonight: {
+    label: "Tonight's dinner",
+    description: "What's planned for dinner, from noon",
+    role: "child",
+    onByDefault: false,
+  },
+  backup_failed: {
+    label: "Failed backups",
+    description: "When a backup can't be made",
+    role: "admin",
+    onByDefault: true,
+  },
+  calendar_sync_failed: {
+    label: "Calendar sync problems",
+    description: "When Google Calendar sync stops working",
+    role: "admin",
+    onByDefault: true,
+  },
+  app_update: {
+    label: "Home CMS updates",
+    description: "When a new version is available or was installed",
+    role: "admin",
+    onByDefault: true,
+  },
+} as const satisfies Record<string, NotificationKind>;
+export type NotificationType = keyof typeof NOTIFICATION_KINDS;
+export const NOTIFICATION_TYPES = Object.keys(NOTIFICATION_KINDS) as [NotificationType, ...NotificationType[]];
+
+/** `type` is any text here, so that an older app still shows a kind that was added later. */
+export const NotificationChoiceSchema = z.object({
+  type: z.string(),
+  label: z.string(),
+  description: z.string(),
+  enabled: z.boolean(),
+});
+export type NotificationChoice = z.infer<typeof NotificationChoiceSchema>;
+
+export const UpdateNotificationChoiceSchema = z.object({
+  type: z.enum(NOTIFICATION_TYPES),
+  enabled: z.boolean(),
+});
+
 export const NotificationSchema = z.object({
   id: z.string(),
   memberId: z.string(),

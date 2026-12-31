@@ -255,16 +255,19 @@ a first-class design concern" section for the process to follow.
 
 ## Notifications
 
-- **`notifications`** — in-app bell-dropdown notifications only, no push infrastructure.
-  `memberId` is who the notification is **for**, not who triggered it. `type` is an open string
-  (not DB-constrained to an enum), matching the `lists.icon` precedent for extensibility as new
-  event types get added (currently `chore_completed`, `reward_redeemed`). `sourceType`/`sourceId`
-  is the same polymorphic-pointer pattern as `calendar_events` — no DB FK, app-layer only — used
-  purely so the UI can navigate to what the notification is about; nothing depends on it for
-  referential integrity the way `calendar_events`' materialization does. `readAt` nullable, null =
-  unread. Time-triggered notifications (task due, meal reminder) have no cron/scheduled-job
-  infrastructure to hook into yet, so they're **never persisted here** — `GET /api/notifications`
-  synthesizes them fresh on every request instead (see `lib/notifications/synthesizeDueSoon.ts`).
+- **`notifications`** — what the bell shows in the web and phone apps, no push or email. `memberId` is who the
+  notification is **for**, not who triggered it. `type` is a `NotificationType` (`NOTIFICATION_KINDS` in
+  `@home-cms/shared` has each kind's label, lowest role and default), not enforced by the database. `sourceType`/`sourceId`
+  say what it is about, with no FK: undoing a chore completion deletes its notifications in the same transaction. `readAt`
+  nullable, null = unread. Two ways to be written:
+  - Something happened (`emitNotification`, `notifyAllowed` in `lib/notifications/emit.ts`): chores, rewards, failed
+    backups, failed calendar sync, updates.
+  - Something is so now (`task_due`, `dinner_tonight` in `lib/notifications/current.ts`): brought in line with the tasks
+    and the meal plan each time the member's notifications are read, so a finished or deleted task has none.
+
+  The clean-up job deletes the first sort 30 days after they were read, or after 90 days unread.
+- **`notification_preferences`** — which kinds a member turned on or off. PK `(memberId, type)`, cascades with the member.
+  Without a row, the kind's default applies, so a new kind needs no backfill.
 - **`ui_preferences`** — per-member UI layout preferences, currently just `navOrientation`
   (`auto` default — follows viewport orientation via CSS, portrait = bottom bar, landscape =
   sidebar — or a forced `vertical`|`horizontal` override). `memberId` is both PK and FK (one row

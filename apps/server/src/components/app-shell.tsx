@@ -22,8 +22,7 @@ export function AppSidebar({ className, children }: { className?: string; childr
 
 /**
  * The top bar: household name on the left, then the profile link and log out. The phone bar is below
- * the md breakpoint and carries no bell; from md up the bar also shows `notifications`. `logout` and
- * `notifications` are slots because they talk to the API.
+ * the md breakpoint. `logout` and `notifications` are slots because they talk to the API.
  */
 export function AppHeader({
   householdName,
@@ -48,7 +47,8 @@ export function AppHeader({
         <p className="flex min-w-0 items-center gap-2 truncate font-medium">
           <BrandMark onStrong className="h-5 w-5 shrink-0" /> {householdName}
         </p>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1" data-on-strong="">
+          {notifications}
           {showProfile && (
             <Link
               href="/profile"

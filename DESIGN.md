@@ -534,10 +534,12 @@ screen.
 
 ### Notifications
 
-There is no notification centre. Pick by how long the message matters:
+Pick by how long the message matters:
 
 - **Toast:** the result of what you just did. It leaves after five seconds.
 - **Alert:** a condition on the page that stays until it's fixed.
+- **Bell:** something that happened while you were away, for one person. It never pops up. A new kind needs an entry in
+  `NOTIFICATION_KINDS` (`@home-cms/shared`), so people can turn it off. Leave it off by default unless someone has to act.
 - **Dashboard item:** something worth a glance, always on the home screen.
 - **Empty state or badge:** a quiet label that never interrupts.
 

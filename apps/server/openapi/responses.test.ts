@@ -319,7 +319,7 @@ describe("answers match the spec", () => {
 
     const task = await call("post", "/tasks", { body: { title: "Buy stamps", dueAt: `${today}T18:00` }, status: 201 });
     await call("patch", "/tasks/{id}", { params: { id: task.id }, body: { title: "Buy more stamps" } });
-    // A task that is due makes a notification that isn't stored, so it has to match the spec too.
+    // A task that is due makes a notification when they are read.
     const me = await call("get", "/auth/me");
     const own = (await db.query.familyMembers.findFirst({ where: eq(t.familyMembers.userId, me.id) }))!;
     await db.update(t.tasks).set({ assignedMemberId: own.id, dueAt: "2020-01-01T09:00" }).where(eq(t.tasks.id, task.id));
@@ -335,6 +335,8 @@ describe("answers match the spec", () => {
     const notifications = await call("get", "/notifications");
     await call("post", "/notifications/{id}/read", { params: { id: notifications[0].id } });
     await call("post", "/notifications/read-all");
+    await call("get", "/notifications/preferences");
+    await call("put", "/notifications/preferences", { body: { type: "task_due", enabled: false } });
   });
 
   it("settings, dashboard, kitchen screens and assistants", async () => {

@@ -235,7 +235,7 @@ describe("opening the app", () => {
     expect(useThemeSettings.getState().settings).toEqual(harbor);
 
     mockTheme = { ...harbor, mode: "dark" };
-    act(() => (AppState.addEventListener as jest.Mock).mock.calls.at(-1)[1]("active"));
+    act(() => (AppState.addEventListener as jest.Mock).mock.calls.forEach(([, listener]) => listener("active")));
     await settle();
     expect(useThemeSettings.getState().settings).toEqual(mockTheme);
 

@@ -10,6 +10,7 @@ import { useChildLogin } from "@/lib/hooks/use-child-login";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 import { useResetTo } from "@/lib/hooks/use-reset-to";
+import { useNotifications } from "@/lib/hooks/use-notifications";
 import { useSignedIn } from "@/lib/hooks/use-signed-in";
 import { useThemeSettings } from "@/lib/hooks/use-theme-settings";
 
@@ -57,6 +58,7 @@ export default function ConnectScreen() {
       }
       // Another household: its theme may not load right away, and the last one's is wrong here.
       if (serverUrl.replace(/\/$/, "") !== useSignedIn.getState().serverUrl) await useThemeSettings.getState().forget();
+      useNotifications.getState().forget(); // someone else's, after their session ended
       await useSignedIn.getState().refresh();
       if (useChildLogin.getState().member) {
         resetTo("kids");

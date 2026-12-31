@@ -11,7 +11,8 @@ import {
   UPDATE_CHECK_JOB_ID,
   UPDATE_CHECK_SCHEDULE,
 } from "@/lib/updates/update-check";
-import { NOTIFICATION_RETENTION_DAYS, runCleanupJob } from "./cleanup";
+import { clearSyncFailed, notifySyncFailed, notifyUpdateAvailable } from "@/lib/notifications/jobs";
+import { NOTIFICATION_RETENTION_DAYS, runCleanupJob, UNREAD_NOTIFICATION_RETENTION_DAYS } from "./cleanup";
 import type { JobDefinition } from "./types";
 
 /**
@@ -25,6 +26,7 @@ export const JOBS: readonly JobDefinition[] = [
     schedule: { kind: "interval", everyMinutes: 5 },
     run: async () => {
       const result = await runSyncCycle();
+      await clearSyncFailed(); // it works again, or is turned off
       if (!result.ran) {
         const summary =
           result.reason === "disabled"
@@ -36,11 +38,12 @@ export const JOBS: readonly JobDefinition[] = [
       }
       return { summary: result.reason };
     },
+    onRepeatedFailure: notifySyncFailed,
   },
   {
     id: "cleanup",
     name: "Database clean-up",
-    description: `Removes expired sessions, expired password reset links, read notifications older than ${NOTIFICATION_RETENTION_DAYS} days, and old entries in the AI assistant log`,
+    description: `Removes expired sessions, expired password reset links, read notifications older than ${NOTIFICATION_RETENTION_DAYS} days (${UNREAD_NOTIFICATION_RETENTION_DAYS} for unread ones), and old entries in the AI assistant log`,
     schedule: { kind: "daily", hour: 3, minute: 0 },
     run: async (ctx) => {
       const result = await runCleanupJob(ctx.now);
@@ -67,6 +70,9 @@ export const JOBS: readonly JobDefinition[] = [
     isEnabled: isUpdateCheckEnabled,
     run: async (ctx) => {
       const result = await checkForUpdates({ now: ctx.now });
+      if (result.outcome === "update_available" && result.status.latestVersion) {
+        await notifyUpdateAvailable(result.status.latestVersion);
+      }
       return { summary: result.summary };
     },
   },
