@@ -3,6 +3,7 @@ import { and, desc, eq, isNotNull, isNull, lt, or } from "drizzle-orm";
 import {
   DEVICE_PAIRING_CODE_LENGTH,
   DEVICE_PAIRING_TTL_MINUTES,
+  normalizePairingCode,
   type DeviceStatus,
 } from "@home-cms/shared";
 import { db } from "@/lib/db/client";
@@ -28,20 +29,6 @@ export function generatePairingCode(length = DEVICE_PAIRING_CODE_LENGTH): string
     code += CROCKFORD_ALPHABET[bytes[i]! % 32];
   }
   return code;
-}
-
-export function formatPairingCode(code: string): string {
-  const clean = normalizePairingCode(code);
-  if (clean.length === 6) return `${clean.slice(0, 3)}-${clean.slice(3)}`;
-  return clean;
-}
-
-export function normalizePairingCode(raw: string): string {
-  return raw
-    .toUpperCase()
-    .replace(/[\s-]+/g, "")
-    .replace(/O/g, "0")
-    .replace(/[IL]/g, "1");
 }
 
 export function generateOpaqueToken(): string {

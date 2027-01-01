@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { openWithFullLoad } from "@/lib/open-page";
+import { AskForApproval } from "./ask-for-approval";
 
 function subscribeToHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -26,6 +27,7 @@ function useLinkToken(): string {
 export function PairForm() {
   const token = useLinkToken();
   const [failedToken, setFailedToken] = useState("");
+  const [typing, setTyping] = useState(false);
   const [code, setCode] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +57,19 @@ export function PairForm() {
     setSaving(false);
   }
 
+  // A link that didn't work leads to the field for a code too, next to the reason.
+  if (!usesLink && !typing && !failedToken) {
+    return (
+      <div className="space-y-4">
+        <AskForApproval />
+        <Button type="button" variant="ghost" className="min-h-(--touch-target) w-full" onClick={() => setTyping(true)}>
+          Enter a setup code instead
+        </Button>
+        <SignInLink />
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={pair} className="space-y-4">
       {error && <Alert variant="error" title="Couldn't set up this screen">{error}</Alert>}
@@ -77,11 +92,17 @@ export function PairForm() {
       <Button type="submit" className="min-h-(--touch-target) w-full" loading={saving} disabled={!usesLink && !code.trim()}>
         Set up this screen
       </Button>
-      <p className="text-center text-sm text-muted-foreground">
-        <Link href="/login" className="text-primary-text underline">
-          Sign in instead
-        </Link>
-      </p>
+      <SignInLink />
     </form>
+  );
+}
+
+function SignInLink() {
+  return (
+    <p className="text-center text-sm text-muted-foreground">
+      <Link href="/login" className="text-primary-text underline">
+        Sign in instead
+      </Link>
+    </p>
   );
 }

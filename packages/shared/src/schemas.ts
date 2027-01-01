@@ -1311,6 +1311,25 @@ export const PairedDeviceSchema = z.object({
   device: z.object({ id: z.string(), name: z.string() }),
 });
 
+// A tablet that asks to become a kitchen screen, until a parent approves it
+export const DeviceRequestStartedSchema = z.object({
+  /** Shown on the tablet, and in its QR code. Useless without a login that may approve it. */
+  code: z.string(),
+  /** Stays on the tablet, which collects its access with it. */
+  secret: z.string(),
+  expiresAt: z.string(),
+});
+
+export const DeviceRequestSchema = z.object({
+  code: z.string(),
+  /** What the tablet says it is, such as "iPad" or "Android tablet". */
+  deviceLabel: z.string(),
+  expiresAt: z.string(),
+});
+
+export const ClaimDeviceRequestSchema = z.object({ secret: z.string().trim().min(1).max(256) });
+export const DeviceRequestClaimSchema = z.object({ status: z.enum(["waiting", "paired"]) });
+
 // AI assistant connections (MCP)
 export const McpConnectionSchema = z.object({
   id: z.string(),

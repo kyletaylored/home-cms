@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
+import { formatPairingCode } from "@home-cms/shared";
 
 const { db } = await import("@/lib/db/client");
 const {
@@ -16,11 +17,9 @@ const {
   createPendingDevice,
   deriveDeviceStatus,
   DEVICE_COOKIE_NAME,
-  formatPairingCode,
   generatePairingCode,
   hashDeviceSecret,
   listDevices,
-  normalizePairingCode,
   pairDevice,
   removeDevice,
 } = await import("./devices");
@@ -48,13 +47,11 @@ function requestWithDeviceCookie(url: string, rawToken: string, init?: RequestIn
 }
 
 describe("devices pairing & hashing", () => {
-  it("generates 6-char Crockford Base32 codes and normalizes ambiguous chars", () => {
+  it("generates 6-char Crockford Base32 codes", () => {
     for (let i = 0; i < 20; i++) {
       const code = generatePairingCode();
       expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{6}$/);
-      expect(formatPairingCode(code)).toMatch(/^[0-9A-HJKMNP-TV-Z]{3}-[0-9A-HJKMNP-TV-Z]{3}$/);
     }
-    expect(normalizePairingCode("o i-l 1 0 a")).toBe("01110A");
   });
 
   it("stores only SHA-256 hashes for pairing codes, link tokens, and device tokens", async () => {

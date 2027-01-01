@@ -4,7 +4,7 @@ Expo React Native app (SDK 58). Connects to a self-hosted Home CMS server by URL
 
 ## Structure
 
-- `app/` — file-based routes (Expo Router): `connect.tsx`, `(tabs)/**`, `recipes/**`, `polls/**`, `kids/**`. Every screen in
+- `app/` — file-based routes (Expo Router): `connect.tsx`, `(tabs)/**`, `recipes/**`, `polls/**`, `screens/**`, `kids/**`. Every screen in
   `(tabs)` gets a tab, so one that opens on top of them (`recipes/**`, `polls/**`) lives outside it, in the root stack
 - `lib/api/client.ts` — the only place fetch is called; injects auth, retries on 401, times out at 5s (55s for AI)
 - `lib/api/schema.ts` — types generated from the server's OpenAPI spec (`pnpm --filter server openapi:generate`); never edit it
@@ -13,7 +13,7 @@ Expo React Native app (SDK 58). Connects to a self-hosted Home CMS server by URL
 - `lib/hooks/**` — `use-api.ts`, `use-tablet-layout.ts`, `use-shopping-checks.ts`
 - `lib/hooks/use-theme-settings.ts` — the household's theme, from `GET /household`; asked for each time the app is opened
 - `components/theme-provider.tsx` — sets that theme's colours and corners, for classes and for `useTheme()`
-- `components/**` — RecipeCard, ComplexityBadge, AvoidanceFlag, ErrorMessage, MemberDot, Switch
+- `components/**` — RecipeCard, ComplexityBadge, AvoidanceFlag, ErrorMessage, MemberDot, Switch, QrScanner
 
 ## Styling
 
