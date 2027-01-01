@@ -11,10 +11,10 @@ const item = (done: boolean) => ({ done, chore: { name: "Make bed", icon: "ðŸ›ï
 const fill = () => StyleSheet.flatten(screen.getByRole("button").props.style).backgroundColor;
 
 describe("ChoreTile", () => {
-  it("is filled with its owner's colour until it is done", () => {
-    const { rerender } = render(<ChoreTile item={item(false)} color="#4c78a6" label="Make bed" onPress={jest.fn()} />);
+  it("is filled with its owner's colour until it is done", async () => {
+    const { rerender } = await render(<ChoreTile item={item(false)} color="#4c78a6" label="Make bed" onPress={jest.fn()} />);
     expect(fill()).toBe(memberTint("#4c78a6", THEME.light.card, "light"));
-    rerender(<ChoreTile item={item(true)} color="#4c78a6" label="Make bed" onPress={jest.fn()} />);
+    await rerender(<ChoreTile item={item(true)} color="#4c78a6" label="Make bed" onPress={jest.fn()} />);
     expect(fill()).toBeUndefined();
     expect(screen.getByLabelText("Make bed, done")).toBeTruthy();
   });

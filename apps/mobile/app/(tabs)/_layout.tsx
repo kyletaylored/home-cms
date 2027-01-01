@@ -1,8 +1,17 @@
+import type { ComponentProps } from "react";
 import { Tabs, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, View } from "react-native";
+import { Pressable, View, type ColorValue } from "react-native";
 import { NotificationBell } from "@/components/notification-bell";
 import { useTheme } from "@/components/theme-provider";
+
+// The tab to open first. Without it, that is the first one by name.
+export const unstable_settings = { anchor: "planner/index" };
+
+const tabIcon = (name: ComponentProps<typeof Ionicons>["name"]) =>
+  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+    return <Ionicons name={name} size={size} color={color as string} />;
+  };
 
 export default function TabsLayout() {
   const router = useRouter();
@@ -10,8 +19,9 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      sceneContainerStyle={{ backgroundColor: colors.background }}
+      backBehavior="initialRoute"
       screenOptions={{
+        sceneStyle: { backgroundColor: colors.background },
         tabBarActiveTintColor: colors.primaryText,
         tabBarLabelStyle: { fontWeight: "600" },
         headerTitleStyle: { fontWeight: "700" },
@@ -52,42 +62,42 @@ export default function TabsLayout() {
         name="planner/index"
         options={{
           title: "Planner",
-          tabBarIcon: ({ color, size }) => <Ionicons name="calendar" size={size} color={color} />,
+          tabBarIcon: tabIcon("calendar"),
         }}
       />
       <Tabs.Screen
         name="recipes/index"
         options={{
           title: "Recipes",
-          tabBarIcon: ({ color, size }) => <Ionicons name="book" size={size} color={color} />,
+          tabBarIcon: tabIcon("book"),
         }}
       />
       <Tabs.Screen
         name="shopping/index"
         options={{
           title: "Shopping",
-          tabBarIcon: ({ color, size }) => <Ionicons name="cart" size={size} color={color} />,
+          tabBarIcon: tabIcon("cart"),
         }}
       />
       <Tabs.Screen
         name="chores/index"
         options={{
           title: "Chores",
-          tabBarIcon: ({ color, size }) => <Ionicons name="checkbox" size={size} color={color} />,
+          tabBarIcon: tabIcon("checkbox"),
         }}
       />
       <Tabs.Screen
         name="rewards/index"
         options={{
           title: "Rewards",
-          tabBarIcon: ({ color, size }) => <Ionicons name="gift" size={size} color={color} />,
+          tabBarIcon: tabIcon("gift"),
         }}
       />
       <Tabs.Screen
         name="settings/index"
         options={{
           title: "Settings",
-          tabBarIcon: ({ color, size }) => <Ionicons name="settings" size={size} color={color} />,
+          tabBarIcon: tabIcon("settings"),
         }}
       />
     </Tabs>

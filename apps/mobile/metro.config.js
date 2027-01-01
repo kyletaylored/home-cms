@@ -3,10 +3,7 @@ const { withNativeWind } = require("nativewind/metro");
 
 const config = getDefaultConfig(__dirname);
 
-// pnpm hoists dependencies into the workspace root via symlinks; Metro needs
-// symlink resolution enabled (and the workspace root on its watch list) to
-// find them from apps/mobile's node_modules.
-config.resolver.unstable_enableSymlinks = true;
-config.watchFolders = [require("path").resolve(__dirname, "../..")];
+// expo-sqlite is WebAssembly in the web build, which CI makes to check that the app bundles.
+config.resolver.assetExts.push("wasm");
 
 module.exports = withNativeWind(config, { input: "./global.css" });

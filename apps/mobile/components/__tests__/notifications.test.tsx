@@ -7,7 +7,7 @@ import NotificationsScreen from "../../app/notifications/index";
 import { NotificationBell } from "../notification-bell";
 import { NotificationChoices } from "../notification-choices";
 
-const mockRouter = { push: jest.fn(), navigate: jest.fn() };
+const mockRouter = { push: jest.fn(), dismissTo: jest.fn() };
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
   useFocusEffect: (effect: () => void) => jest.requireActual<typeof import("react")>("react").useEffect(effect, [effect]),
@@ -30,7 +30,7 @@ const item = (changes = {}) => ({
 });
 
 async function open(element: React.ReactElement) {
-  render(element);
+  await render(element);
   await act(async () => {});
 }
 
@@ -46,9 +46,9 @@ describe("the bell", () => {
   it("says when something is unread", async () => {
     await open(<NotificationBell />);
     expect(screen.getByTestId("unread-dot")).toBeTruthy();
-    act(() => useNotifications.getState().markAllRead());
+    await act(() => useNotifications.getState().markAllRead());
     expect(screen.queryByTestId("unread-dot")).toBeNull();
-    fireEvent.press(screen.getByLabelText("Notifications"));
+    await fireEvent.press(screen.getByLabelText("Notifications"));
     expect(mockRouter.push).toHaveBeenCalledWith("/notifications");
   });
 });
@@ -57,11 +57,11 @@ describe("the list", () => {
   it("marks one as read and opens its screen, if the app has it", async () => {
     await open(<NotificationsScreen />);
     expect(screen.getAllByText("5 min ago")).toHaveLength(2);
-    fireEvent.press(screen.getByLabelText('Unread. Robin completed "Dishes"'));
+    await fireEvent.press(screen.getByLabelText('Unread. Robin completed "Dishes"'));
     expect(api.post).toHaveBeenCalledWith("/notifications/{id}/read", { path: { id: "n1" } });
-    expect(mockRouter.navigate).toHaveBeenCalledWith("/(tabs)/chores");
-    fireEvent.press(screen.getByLabelText("Unread. Backup failed"));
-    expect(mockRouter.navigate).toHaveBeenCalledTimes(1);
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/(tabs)/chores");
+    await fireEvent.press(screen.getByLabelText("Unread. Backup failed"));
+    expect(mockRouter.dismissTo).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Mark all read")).toBeNull();
   });
 
@@ -71,7 +71,7 @@ describe("the list", () => {
     api.get.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
     void useNotifications.getState().load();
     await act(async () => {});
-    fireEvent.press(screen.getByText("Mark all read"));
+    await fireEvent.press(screen.getByText("Mark all read"));
     await act(async () => answer({ data: [item()], error: null }));
     expect(screen.queryByText("Mark all read")).toBeNull();
   });
@@ -80,7 +80,7 @@ describe("the list", () => {
     await open(<NotificationsScreen />);
     let save!: (value: unknown) => void;
     api.post.mockReturnValueOnce(new Promise((resolve) => (save = resolve)));
-    fireEvent.press(screen.getByText("Mark all read"));
+    await fireEvent.press(screen.getByText("Mark all read"));
     api.get.mockClear();
     void useNotifications.getState().load();
     await act(async () => {});
@@ -93,7 +93,7 @@ describe("the list", () => {
     api.get.mockRejectedValueOnce(new Error("offline"));
     await open(<NotificationsScreen />);
     expect(screen.getByText("The notifications couldn't be loaded. Try again later.")).toBeTruthy();
-    fireEvent.press(screen.getByText("Try again"));
+    await fireEvent.press(screen.getByText("Try again"));
     await act(async () => {});
     expect(screen.getByText("Backup failed")).toBeTruthy();
   });
@@ -108,7 +108,7 @@ describe("the choices", () => {
     api.put.mockResolvedValueOnce({ data: [{ ...choice, enabled: false }], error: null });
     await open(<NotificationChoices />);
     const toggle = async (on: boolean) => {
-      fireEvent(screen.getByLabelText("Due tasks"), "valueChange", on);
+      await fireEvent(screen.getByLabelText("Due tasks"), "valueChange", on);
       await act(async () => {});
     };
     await toggle(false);

@@ -43,7 +43,8 @@ export default function NotificationsScreen() {
   function open(item: NotificationItem) {
     if (!item.readAt) markRead(item.id);
     const screen = screenFor(item.linkHref);
-    if (screen) router.navigate(screen);
+    // Back to the tabs that are already open. `navigate` would open them a second time, on top.
+    if (screen) router.dismissTo(screen);
   }
 
   return (

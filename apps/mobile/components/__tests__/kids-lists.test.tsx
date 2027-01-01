@@ -15,11 +15,11 @@ const item = (id: string, label: string, addedByMemberId: string) => ({ id, list
 const ok = { data: {}, error: null };
 
 async function open() {
-  render(<KidsListsScreen />);
+  await render(<KidsListsScreen />);
   await act(async () => {});
 }
 async function press(element: Parameters<typeof fireEvent.press>[0]) {
-  fireEvent.press(element);
+  await fireEvent.press(element);
   await act(async () => {});
 }
 
@@ -35,7 +35,7 @@ beforeEach(() => {
 describe("a child's lists", () => {
   it("adds, ticks, and removes only what they added", async () => {
     await open();
-    fireEvent.changeText(screen.getByPlaceholderText("Add to Groceries"), " Socks ");
+    await fireEvent.changeText(screen.getByPlaceholderText("Add to Groceries"), " Socks ");
     await press(screen.getByText("Add"));
     expect(api.post).toHaveBeenCalledWith("/lists/{id}/items", { path: { id: "l1" }, body: { label: "Socks" } });
     expect(screen.getByPlaceholderText("Add to Groceries").props.value).toBe("");
@@ -51,17 +51,17 @@ describe("a child's lists", () => {
   it("says so, and keeps the text, when something can't be added", async () => {
     api.post.mockRejectedValue(new Error("offline"));
     await open();
-    fireEvent.changeText(screen.getByPlaceholderText("Add to Groceries"), "Socks");
+    await fireEvent.changeText(screen.getByPlaceholderText("Add to Groceries"), "Socks");
     await press(screen.getByText("Add"));
     expect(screen.getByText(/may not have been added/)).toBeTruthy();
     expect(screen.getByPlaceholderText("Add to Groceries").props.value).toBe("Socks");
   });
 
-  it("are only offered on a child's own login", () => {
-    const { rerender } = render(<KidsTabs current="browse" />);
+  it("are only offered on a child's own login", async () => {
+    const { rerender } = await render(<KidsTabs current="browse" />);
     expect(screen.getByText("Lists")).toBeTruthy();
-    act(() => useChildLogin.setState({ member: null }));
-    rerender(<KidsTabs current="browse" />);
+    await act(() => useChildLogin.setState({ member: null }));
+    await rerender(<KidsTabs current="browse" />);
     expect(screen.queryByText("Lists")).toBeNull();
   });
 });

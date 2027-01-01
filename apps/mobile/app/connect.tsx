@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, Modal, StyleSheet } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SecureStore from "expo-secure-store";
 import { CameraView, useCameraPermissions } from "expo-camera";
@@ -156,7 +157,7 @@ export default function ConnectScreen() {
             setScannerOpen(false);
           }}
         />
-        <View className="absolute bottom-10 w-full items-center">
+        <SafeAreaView edges={["bottom"]} className="absolute bottom-10 w-full items-center">
           <Pressable
             onPress={() => setScannerOpen(false)}
             className="rounded-md bg-primary px-6 py-3"
@@ -164,7 +165,7 @@ export default function ConnectScreen() {
           >
             <Text className="font-medium text-primary-foreground">Cancel</Text>
           </Pressable>
-        </View>
+        </SafeAreaView>
       </Modal>
     </View>
   );

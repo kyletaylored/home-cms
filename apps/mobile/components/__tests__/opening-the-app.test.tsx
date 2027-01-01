@@ -2,18 +2,21 @@ import React from "react";
 import { AppState, BackHandler, Text } from "react-native";
 import { DEFAULT_THEME, type ThemeSettings } from "@home-cms/shared";
 import { act, fireEvent, renderRouter, screen, type RenderResult } from "expo-router/testing-library";
-import { router, SplashScreen } from "expo-router";
+import { router } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { apiClient, loginToServer } from "@/lib/api/client";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 import { useSignedIn } from "@/lib/hooks/use-signed-in";
 import { useThemeSettings } from "@/lib/hooks/use-theme-settings";
+import { withoutWaiting } from "@/test/without-waiting";
 import RootLayout from "../../app/_layout";
-import TabsLayout from "../../app/(tabs)/_layout";
-import KidsLayout from "../../app/kids/_layout";
+import * as tabsLayout from "../../app/(tabs)/_layout";
+import * as kidsLayout from "../../app/kids/_layout";
 import ConnectScreen from "../../app/connect";
 import RecipesScreen from "../../app/(tabs)/recipes/index";
+import NotificationsScreen from "../../app/notifications/index";
 import NewRecipeScreen from "../../app/recipes/new";
 import SettingsScreen from "../../app/(tabs)/settings/index";
 import StartScreen from "../../app/index";
@@ -23,6 +26,9 @@ let mockRole: string | null = "admin"; // null: the server can't be reached
 let mockTheme: ThemeSettings | null = null;
 const mockGet = async (path: string) => {
   if (path === "/household" && mockTheme) return { data: { timeZone: "UTC", currency: "USD", theme: mockTheme }, error: null };
+  if (path === "/notifications") {
+    return { data: [{ id: "n1", title: "Dishes are done", body: null, linkHref: "/chores", readAt: null, createdAt: null }], error: null };
+  }
   if (path === "/auth/me") {
     if (!mockRole) throw new Error("offline");
     return { data: { id: "user-1", role: mockRole }, error: null };
@@ -33,7 +39,11 @@ const mockGet = async (path: string) => {
   return { data: null, error: null };
 };
 jest.mock("expo-secure-store", () => ({
-  getItemAsync: jest.fn(async (key: string) => mockStored.get(key) ?? null),
+  // Takes a moment, as on a phone, so the app is on screen before it knows who is signed in.
+  getItemAsync: jest.fn(async (key: string) => {
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    return mockStored.get(key) ?? null;
+  }),
   setItemAsync: jest.fn(async (key: string, value: string) => void mockStored.set(key, value)),
   deleteItemAsync: jest.fn(async (key: string) => void mockStored.delete(key)),
 }));
@@ -55,6 +65,7 @@ jest.mock("@/lib/cache/local-cache", () => ({
   cacheTheme: jest.fn(async () => {}),
   getCachedTheme: jest.fn(async () => null),
 }));
+jest.mock("expo-splash-screen", () => ({ preventAutoHideAsync: jest.fn(), hideAsync: jest.fn() }));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock("react-native-gesture-handler", () => ({ GestureHandlerRootView: "View" }));
 jest.mock("../../global.css", () => ({}), { virtual: true });
@@ -75,18 +86,18 @@ function PlannerScreen() {
 
 /** Starts the app as if it had just been opened: what is stored stays, what was in memory is gone. */
 async function openApp(initialUrl = "/") {
-  app?.unmount();
+  await app?.unmount();
   useKidsMode.setState({ on: false });
   useSignedIn.setState({ signedIn: false });
   useChildLogin.setState({ member: null });
   useKidSession.setState({ memberId: null, memberName: null });
   useThemeSettings.setState({ settings: DEFAULT_THEME });
-  app = renderRouter(
+  app = await renderRouter(
     {
       _layout: RootLayout,
       index: StartScreen,
       connect: ConnectScreen,
-      "(tabs)/_layout": TabsLayout,
+      "(tabs)/_layout": tabsLayout,
       ...Object.fromEntries(TABS.map((tab) => [`(tabs)/${tab}/index`, page(tab)])),
       "(tabs)/planner/index": PlannerScreen,
       "(tabs)/settings/index": SettingsScreen,
@@ -96,7 +107,8 @@ async function openApp(initialUrl = "/") {
       "recipes/generate": page("generate"),
       "polls/index": page("the polls"),
       "polls/new": page("a new poll"),
-      "kids/_layout": KidsLayout,
+      "notifications/index": NotificationsScreen,
+      "kids/_layout": kidsLayout,
       ...Object.fromEntries(["browse", "picks", "chores", "lists", "rewards", "polls"].map((name) => [`kids/${name}`, page(`kids ${name}`)])),
     },
     { initialUrl },
@@ -105,14 +117,14 @@ async function openApp(initialUrl = "/") {
 }
 
 async function press(element: Parameters<typeof fireEvent.press>[0]) {
-  fireEvent.press(element);
+  await withoutWaiting(() => fireEvent.press(element));
   await settle();
 }
 
 async function signIn(password: string) {
-  fireEvent.changeText(screen.getByPlaceholderText(/^http/), "http://home");
-  fireEvent.changeText(screen.getByPlaceholderText("Username"), "parent");
-  fireEvent.changeText(screen.getByPlaceholderText("Password"), password);
+  await fireEvent.changeText(screen.getByPlaceholderText(/^http/), "http://home");
+  await fireEvent.changeText(screen.getByPlaceholderText("Username"), "parent");
+  await fireEvent.changeText(screen.getByPlaceholderText("Password"), password);
   await press(screen.getByText("Connect"));
 }
 
@@ -123,12 +135,12 @@ function RecipeScreen() {
 }
 
 async function fillInRecipe() {
-  fireEvent.changeText(screen.getByPlaceholderText("Recipe name"), "Soup");
+  await fireEvent.changeText(screen.getByPlaceholderText("Recipe name"), "Soup");
   await press(screen.getByText("Save recipe"));
 }
 
 async function goBack() {
-  act(() => router.back());
+  await act(() => router.back());
   await settle();
 }
 
@@ -137,7 +149,7 @@ async function openPinSheet() {
 }
 
 async function enterPin() {
-  for (const digit of "1234") fireEvent.press(screen.getByLabelText(`Digit ${digit}`));
+  for (const digit of "1234") await fireEvent.press(screen.getByLabelText(`Digit ${digit}`));
   await press(screen.getByText("Confirm"));
 }
 
@@ -152,7 +164,7 @@ async function expectOut() {
 async function expectNoWayPastSignIn() {
   expect(app.getPathname()).toBe("/connect");
   for (const link of ["/shopping", "/", "/kids/browse"] as const) {
-    act(() => router.push(link as "/shopping"));
+    await act(() => router.push(link as "/shopping"));
     await settle();
     expect(app.getPathname()).toBe("/connect");
   }
@@ -179,7 +191,7 @@ const WAYS_IN: [string, () => Promise<void>][] = [
     async () => {
       mockStored.set("KIDS_MODE", "1");
       await openApp();
-      act(() => router.push("/(tabs)/settings"));
+      await act(() => router.push("/(tabs)/settings"));
       await settle();
     },
   ],
@@ -235,7 +247,7 @@ describe("opening the app", () => {
     expect(useThemeSettings.getState().settings).toEqual(harbor);
 
     mockTheme = { ...harbor, mode: "dark" };
-    act(() => (AppState.addEventListener as jest.Mock).mock.calls.forEach(([, listener]) => listener("active")));
+    await act(() => (AppState.addEventListener as jest.Mock).mock.calls.forEach(([, listener]) => listener("active")));
     await settle();
     expect(useThemeSettings.getState().settings).toEqual(mockTheme);
 
@@ -251,11 +263,11 @@ describe("opening the app", () => {
     mockTheme = { ...DEFAULT_THEME, mode: "dark" };
     await openApp();
     mockTheme = null;
-    act(() => router.push("/connect"));
+    await act(() => router.push("/connect"));
     await settle();
-    fireEvent.changeText(screen.getByPlaceholderText(/^http/), url);
-    fireEvent.changeText(screen.getByPlaceholderText("Username"), "parent");
-    fireEvent.changeText(screen.getByPlaceholderText("Password"), "right");
+    await fireEvent.changeText(screen.getByPlaceholderText(/^http/), url);
+    await fireEvent.changeText(screen.getByPlaceholderText("Username"), "parent");
+    await fireEvent.changeText(screen.getByPlaceholderText("Password"), "right");
     await press(screen.getByText("Connect"));
     expect(app.getPathname()).toBe("/planner");
     expect(useThemeSettings.getState().settings).toEqual(expected);
@@ -270,7 +282,7 @@ describe("opening the app", () => {
   it("goes back from any number of recipes to the tab they were opened from", async () => {
     await openApp("/shopping");
     for (const id of ["1", "2"]) {
-      act(() => router.push(`/recipes/${id}`));
+      await act(() => router.push(`/recipes/${id}`));
       await settle();
       expect(app.getPathname()).toBe(`/recipes/${id}`);
     }
@@ -337,6 +349,21 @@ describe("opening the app", () => {
     expect(router.canGoBack()).toBe(false);
   });
 
+  it("opens a notification's screen in the tabs that are already open", async () => {
+    await openApp();
+    plannerOpened.mockClear();
+    for (let i = 0; i < 2; i++) {
+      await act(() => router.push("/notifications"));
+      await settle();
+      await press(screen.getByText("Dishes are done"));
+      expect(app.getPathname()).toBe("/chores");
+    }
+    await goBack();
+    expect(app.getPathname()).toBe("/planner");
+    expect(router.canGoBack()).toBe(false);
+    expect(plannerOpened).not.toHaveBeenCalled(); // a second set of tabs would open it again
+  });
+
   it("opens the generator from the recipes", async () => {
     await openApp("/recipes");
     await press(screen.getByText("Generate"));
@@ -356,6 +383,7 @@ describe("opening the app", () => {
     await openApp("/settings");
     await press(screen.getByText("Disconnect"));
     expect(app.getPathname()).toBe("/connect");
+    expect(screen.getByPlaceholderText(/^http/).props.value).toBe(""); // not the server it has just left
     expect(mockStored.size).toBe(0);
     await expectNoWayPastSignIn();
     await signIn("right");
@@ -367,25 +395,24 @@ describe("opening the app", () => {
     await openApp("/connect");
     await press(screen.getByText("Scan QR code"));
     expect(screen.getByText("Cancel")).toBeTruthy();
-    fireEvent(screen.getByText("Cancel"), "requestClose");
+    await fireEvent(screen.getByText("Cancel"), "requestClose");
     await settle();
     expect(screen.queryByText("Cancel")).toBeNull();
     expect(app.getPathname()).toBe("/connect");
   });
 
   it.each([
-    ["signed in", "/planner", () => {}],
-    ["signed out", "/connect", () => mockStored.clear()],
-    ["in Kids Mode", "/kids/browse", () => void mockStored.set("KIDS_MODE", "1")],
-  ])("keeps the splash screen up until the right screen shows, %s", async (_name, path, prepare) => {
-    const shown: string[] = [];
+    ["signed in", "planner", () => {}],
+    ["signed out", "Connect", () => mockStored.clear()],
+    ["in Kids Mode", "kids browse", () => void mockStored.set("KIDS_MODE", "1")],
+  ])("keeps the splash screen up until the right screen shows, %s", async (_name, screenText, prepare) => {
+    const shown: string[][] = [];
     const hide = jest.spyOn(SplashScreen, "hideAsync").mockImplementation(async () => {
-      shown.push(app.getPathname());
-      return true;
+      shown.push(["planner", "Connect", "kids browse"].filter((text) => screen.queryByText(text)));
     });
     prepare();
     await openApp();
-    expect(shown).toEqual([path]);
+    expect(shown).toEqual([[screenText]]);
     hide.mockRestore();
   });
 });
@@ -405,7 +432,7 @@ describe("Kids Mode across restarts", () => {
     await openApp("/settings");
     expect(app.getPathname()).toBe("/kids/browse");
 
-    act(() => router.push("/(tabs)/settings"));
+    await act(() => router.push("/(tabs)/settings"));
     await settle();
     expect(app.getPathname()).toBe("/kids/browse");
   });
@@ -471,7 +498,7 @@ describe("Kids Mode across restarts", () => {
     expect(screen.queryByText("Enter parent PIN")).toBeNull();
     // Android asks the newest listener first, and stops at one that returns true.
     const listeners = listen.mock.calls.filter(([event]) => event === "hardwareBackPress").map(([, onBack]) => onBack);
-    act(() => expect(listeners.reverse().some((onBack) => onBack())).toBe(true));
+    await act(() => expect(listeners.reverse().some((onBack) => onBack({} as never))).toBe(true));
     expect(screen.getByText("Enter parent PIN")).toBeTruthy();
     expect(app.getPathname()).toBe("/kids/browse");
     listen.mockRestore();

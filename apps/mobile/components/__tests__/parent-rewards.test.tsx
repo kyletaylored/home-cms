@@ -1,5 +1,6 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { withoutWaiting } from "@/test/without-waiting";
 import { apiClient } from "@/lib/api/client";
 import RewardsScreen from "../../app/(tabs)/rewards";
 
@@ -17,16 +18,16 @@ let points = 0;
 const redeemButton = "Redeem Movie night for Robin";
 
 async function open() {
-  render(<RewardsScreen />);
+  await render(<RewardsScreen />);
   await act(async () => {});
 }
 async function press(element: Parameters<typeof fireEvent.press>[0]) {
-  fireEvent.press(element);
+  await withoutWaiting(() => fireEvent.press(element));
   await act(async () => {});
 }
 async function redeemMovie() {
   await press(screen.getByLabelText(redeemButton));
-  for (const digit of "2468") fireEvent.press(screen.getByLabelText(`Digit ${digit}`));
+  for (const digit of "2468") await fireEvent.press(screen.getByLabelText(`Digit ${digit}`));
   await press(screen.getByText("Confirm"));
 }
 /** The server takes the points, but its answer never arrives. */

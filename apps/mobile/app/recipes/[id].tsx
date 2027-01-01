@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { ScrollView, View, Text, Pressable, Modal, TextInput } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import Markdown from "react-native-markdown-display";
 import { NEED_TO_BUY_CATEGORIES } from "@home-cms/shared";
+import { KeyboardRoom } from "@/components/keyboard-room";
 import { useTheme } from "@/components/theme-provider";
 import { ComplexityBadge } from "@/components/complexity-badge";
 import { AvoidanceFlagList } from "@/components/avoidance-flag";
@@ -103,35 +105,46 @@ export default function RecipeDetailScreen() {
         </Pressable>
       </View>
 
-      <Modal visible={ratingOpen} animationType="slide" transparent onRequestClose={() => setRatingOpen(false)}>
-        <View className="flex-1 justify-end bg-scrim">
-          <View className="gap-3 rounded-t-lg border-t border-border bg-card p-4">
-            <Text className="font-medium text-foreground">Rate {recipe.name}</Text>
-            <View className="flex-row gap-2">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Pressable
-                  key={n}
-                  onPress={() => setRating(n)}
-                  className={`rounded-md border px-3 py-1.5 ${
-                    rating === n ? "border-primary bg-primary" : "border-border bg-card"
-                  }`}
-                >
-                  <Text className={rating === n ? "font-medium text-primary-foreground" : "text-foreground"}>{n}★</Text>
+      <Modal
+        visible={ratingOpen}
+        animationType="slide"
+        transparent
+        statusBarTranslucent
+        navigationBarTranslucent
+        onRequestClose={() => setRatingOpen(false)}
+      >
+        <KeyboardRoom>
+          <View className="flex-1 justify-end bg-scrim">
+            <SafeAreaView edges={["bottom"]} className="rounded-t-lg border-t border-border bg-card">
+              <View className="gap-3 p-4">
+                <Text className="font-medium text-foreground">Rate {recipe.name}</Text>
+                <View className="flex-row gap-2">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Pressable
+                      key={n}
+                      onPress={() => setRating(n)}
+                      className={`rounded-md border px-3 py-1.5 ${
+                        rating === n ? "border-primary bg-primary" : "border-border bg-card"
+                      }`}
+                    >
+                      <Text className={rating === n ? "font-medium text-primary-foreground" : "text-foreground"}>{n}★</Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <TextInput
+                  className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
+                  placeholderTextColor={colors.mutedForeground}
+                  placeholder="Rated by"
+                  value={ratedBy}
+                  onChangeText={setRatedBy}
+                />
+                <Pressable onPress={submitRating} className="items-center rounded-md bg-primary py-3">
+                  <Text className="font-medium text-primary-foreground">Submit</Text>
                 </Pressable>
-              ))}
-            </View>
-            <TextInput
-              className="rounded-md border border-input bg-card px-3 py-2 text-foreground"
-              placeholderTextColor={colors.mutedForeground}
-              placeholder="Rated by"
-              value={ratedBy}
-              onChangeText={setRatedBy}
-            />
-            <Pressable onPress={submitRating} className="items-center rounded-md bg-primary py-3">
-              <Text className="font-medium text-primary-foreground">Submit</Text>
-            </Pressable>
+              </View>
+            </SafeAreaView>
           </View>
-        </View>
+        </KeyboardRoom>
       </Modal>
     </ScrollView>
   );

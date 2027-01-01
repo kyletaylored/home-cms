@@ -1,13 +1,18 @@
 import { useCallback, useState } from "react";
 import { Stack, useFocusEffect } from "expo-router";
 import { BackHandler, Pressable, Text } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PinExitSheet } from "@/components/pin-exit-sheet";
 import { useTheme } from "@/components/theme-provider";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 
+// The screen to open first. Without it, that is the first one by name.
+export const unstable_settings = { anchor: "browse" };
+
 export default function KidsLayout() {
   const { colors } = useTheme();
+  const { bottom } = useSafeAreaInsets();
   const [exitOpen, setExitOpen] = useState(false);
   const enter = useKidsMode((s) => s.enter);
   const ownLogin = useChildLogin((s) => s.member !== null);
@@ -32,7 +37,7 @@ export default function KidsLayout() {
           headerBackVisible: false,
           gestureEnabled: false,
           headerStyle: { backgroundColor: colors.primaryStrong },
-          contentStyle: { backgroundColor: colors.background },
+          contentStyle: { backgroundColor: colors.background, paddingBottom: bottom },
           headerShadowVisible: false,
           headerTintColor: colors.primaryStrongForeground,
           headerRight: () => (

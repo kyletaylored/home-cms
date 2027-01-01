@@ -144,10 +144,11 @@ async function request<T>(
 
     return (await res.json()) as ApiEnvelope<T>;
   } catch (e) {
-    if (e instanceof Error && e.name === "AbortError") {
+    if (e instanceof ApiOfflineError) throw e; // the token refresh couldn't reach the server
+    // Not told by the error: its name differs between versions of `fetch`.
+    if (controller.signal.aborted) {
       throw new ApiOfflineError("Request timed out", "timeout");
     }
-    if (e instanceof ApiOfflineError) throw e; // the token refresh couldn't reach the server
     throw answered ? new ApiOfflineError("Unreadable answer", "bad-answer") : new ApiOfflineError();
   } finally {
     clearTimeout(timeout);

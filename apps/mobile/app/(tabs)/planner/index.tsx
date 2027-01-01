@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, RefreshControl, View, Text, Pressable, Modal } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import type { Recipe, KidsPickWithRecipe } from "@home-cms/shared";
 import { RecipeCard } from "@/components/recipe-card";
@@ -270,22 +271,26 @@ export default function PlannerScreen() {
       </ScrollView>
 
       <Modal visible={pickerDay !== null} animationType="slide" onRequestClose={() => setPickerDay(null)}>
-        <ScrollView className="flex-1 bg-background p-3">
-          <Pressable onPress={() => setPickerDay(null)} className="mb-2 self-end">
-            <Text className="font-medium text-primary-text">Close</Text>
-          </Pressable>
-          <View className="gap-2">
-            {recipes.map((recipe) => (
-              <RecipeCard key={recipe.id} recipe={recipe} size="card" onPress={() => assignRecipe(recipe.id)} />
-            ))}
-          </View>
-        </ScrollView>
+        <SafeAreaView className="flex-1 bg-background">
+          <ScrollView className="flex-1 p-3">
+            <Pressable onPress={() => setPickerDay(null)} className="mb-2 self-end">
+              <Text className="font-medium text-primary-text">Close</Text>
+            </Pressable>
+            <View className="gap-2">
+              {recipes.map((recipe) => (
+                <RecipeCard key={recipe.id} recipe={recipe} size="card" onPress={() => assignRecipe(recipe.id)} />
+              ))}
+            </View>
+          </ScrollView>
+        </SafeAreaView>
       </Modal>
 
       <Modal
         visible={addToPlanPick !== null}
         animationType="fade"
         transparent
+        statusBarTranslucent
+        navigationBarTranslucent
         onRequestClose={() => setAddToPlanPick(null)}
       >
         <View className="flex-1 items-center justify-center bg-scrim p-6">

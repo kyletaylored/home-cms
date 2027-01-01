@@ -13,16 +13,16 @@ let points = 0;
 let rewards: unknown[] = [];
 
 async function open() {
-  render(<KidsRewardsScreen />);
+  await render(<KidsRewardsScreen />);
   await act(async () => {});
 }
 async function press(element: Parameters<typeof fireEvent.press>[0]) {
-  fireEvent.press(element);
+  await fireEvent.press(element);
   await act(async () => {});
 }
 async function redeemMovie() {
   await press(screen.getByLabelText("Get Movie night"));
-  for (const digit of "2468") fireEvent.press(screen.getByLabelText(`Digit ${digit}`));
+  for (const digit of "2468") await fireEvent.press(screen.getByLabelText(`Digit ${digit}`));
   await press(screen.getByText("Confirm"));
 }
 

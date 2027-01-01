@@ -50,7 +50,7 @@ it("follows the device when no zone was ever loaded", async () => {
 it("shows no week until the zone is known, so the wrong one never loads", async () => {
   let respond: (value: unknown) => void = () => {};
   mockFetch.mockReturnValue(new Promise((resolve) => (respond = resolve)));
-  render(<Week />);
+  await render(<Week />);
   await act(async () => void (await jest.advanceTimersByTimeAsync(0)));
   expect(screen.getByText("waiting")).toBeTruthy();
 
@@ -63,7 +63,7 @@ it("starts from the last known zone, then takes a changed one", async () => {
   mockCachedZone = "America/Chicago";
   let respond: (value: unknown) => void = () => {};
   mockFetch.mockReturnValue(new Promise((resolve) => (respond = resolve)));
-  render(<Week />);
+  await render(<Week />);
   await act(async () => void (await jest.advanceTimersByTimeAsync(0)));
   expect(screen.getByText("2026-12-07")).toBeTruthy();
 

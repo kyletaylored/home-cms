@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal, View, Text, Pressable } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { PinPad } from "@/components/pin-pad";
 import { apiClient } from "@/lib/api/client";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
-import { useDisconnect } from "@/lib/hooks/use-disconnect";
+import { disconnect } from "@/lib/disconnect";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
 import { useKidsMode } from "@/lib/hooks/use-kids-mode";
 import { useResetTo } from "@/lib/hooks/use-reset-to";
@@ -20,7 +21,6 @@ function problemMessage(code: string): string {
 
 export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const resetTo = useResetTo();
-  const disconnect = useDisconnect();
   const ownLogin = useChildLogin((s) => s.member !== null);
   const clearKidSession = useKidSession((s) => s.clear);
   const leaveKidsMode = useKidsMode((s) => s.leave);
@@ -80,30 +80,39 @@ export function PinExitSheet({ visible, onClose }: { visible: boolean; onClose: 
   }
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
       <View className="flex-1 justify-end bg-scrim">
-        <View className="gap-4 rounded-t-lg border-t border-border bg-card p-6">
-          <Text className="text-center text-xl font-bold text-foreground">Enter parent PIN</Text>
+        <SafeAreaView edges={["bottom"]} className="rounded-t-lg border-t border-border bg-card">
+          <View className="gap-4 p-6">
+            <Text className="text-center text-xl font-bold text-foreground">Enter parent PIN</Text>
 
-          <PinPad
-            onSubmit={submitPin}
-            locked={!!lockedUntil}
-            lockedMessage={`Try again in ${remainingLockSeconds}s`}
-          />
+            <PinPad
+              onSubmit={submitPin}
+              locked={!!lockedUntil}
+              lockedMessage={`Try again in ${remainingLockSeconds}s`}
+            />
 
-          <Pressable
-            onPress={signInInstead}
-            accessibilityRole="button"
-            className="items-center justify-center"
-            style={{ minHeight: 56 }}
-          >
-            <Text className="text-foreground">Sign in instead</Text>
-          </Pressable>
+            <Pressable
+              onPress={signInInstead}
+              accessibilityRole="button"
+              className="items-center justify-center"
+              style={{ minHeight: 56 }}
+            >
+              <Text className="text-foreground">Sign in instead</Text>
+            </Pressable>
 
-          <Pressable onPress={onClose} className="items-center py-2">
-            <Text className="text-muted-foreground">Cancel</Text>
-          </Pressable>
-        </View>
+            <Pressable onPress={onClose} className="items-center py-2">
+              <Text className="text-muted-foreground">Cancel</Text>
+            </Pressable>
+          </View>
+        </SafeAreaView>
       </View>
     </Modal>
   );
