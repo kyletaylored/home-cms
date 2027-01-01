@@ -83,6 +83,7 @@ test("a setup code typed on the tablet works, and a wrong one says so", async ({
   const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
   const tablet = await context.newPage();
   await tablet.goto("/pair");
+  await tablet.getByRole("button", { name: "Enter a setup code instead" }).click();
   await tablet.getByLabel("Setup code").fill("000-000");
   await tablet.getByRole("button", { name: "Set up this screen" }).click();
   await expect(tablet.getByRole("alert").filter({ hasText: "wrong, expired or already used" })).toBeVisible();
@@ -94,4 +95,40 @@ test("a setup code typed on the tablet works, and a wrong one says so", async ({
   await section.getByRole("button", { name: `Remove ${name}` }).click();
   await page.getByRole("button", { name: "Remove screen" }).click();
   await expect(section.getByText(name)).toHaveCount(0);
+});
+
+test("a tablet shows a code, and a parent approves it from their phone", async ({ page, browser, baseURL }, testInfo) => {
+  const name = `Asked ${testInfo.project.name} ${Date.now()}`;
+  const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] }, viewport: page.viewportSize() });
+  try {
+    const tablet = await context.newPage();
+    await tablet.goto("/pair");
+    await expect(tablet.getByRole("img", { name: "QR code for a parent's phone" })).toBeVisible();
+    const code = await tablet.getByTestId("approval-code").innerText();
+
+    // The address in the QR code. Signed out, it asks for a login.
+    const address = `/pair/approve?code=${code.replace("-", "")}`;
+    const stranger = await context.newPage();
+    await stranger.goto(address);
+    await expect(stranger.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(stranger.getByLabel("Screen name")).toHaveCount(0);
+
+    await page.goto(address);
+    await expect(page.getByText(code)).toBeVisible();
+    await page.waitForLoadState("networkidle"); // before that, React may still clear what is typed
+    await page.getByLabel("Screen name").fill(name);
+    await page.getByRole("button", { name: "Set up this screen" }).click();
+    await expect(page.getByText(`${name} is approved`)).toBeVisible();
+    await expect(tablet).toHaveURL(/\/dashboard$/, { timeout: 15_000 });
+
+    await page.goto(address);
+    await expect(page.getByText("No tablet is waiting with this code")).toBeVisible();
+    await page.goto("/settings#screens");
+    await page.getByRole("button", { name: `Remove ${name}` }).click();
+    await page.getByRole("button", { name: "Remove screen" }).click();
+    await tablet.goto("/dashboard");
+    await expect(tablet).toHaveURL(/\/login/);
+  } finally {
+    await context.close();
+  }
 });

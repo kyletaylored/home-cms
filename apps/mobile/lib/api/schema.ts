@@ -2223,6 +2223,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/devices/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask to become a kitchen screen
+         * @description Public, because a new tablet has no login. Show `code` on the tablet, for a Family manager or admin to approve within 10 minutes, and keep `secret` there. Only the newest 5 from each address wait at the same time, and 50 for the whole server.
+         */
+        post: operations["postDevicesRequests"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/requests/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn this browser into a kitchen screen once it is approved
+         * @description Public. Ask every few seconds with the `secret`. Once approved, the response says `paired`, sets the httpOnly `deviceToken` and `kiosk_mode` cookies and ends any login in this browser. The same secret gives the same answer for another minute, in case it got lost.
+         */
+        post: operations["postDevicesRequestsClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/requests/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * See which tablet is asking
+         * @description Family manager or admin. The code may be in lower case or have a dash. `deviceLabel` is what the tablet says it is.
+         */
+        get: operations["getDevicesRequestsByCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/requests/{code}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a tablet as a kitchen screen
+         * @description Family manager or admin. Adds the screen with this name. The tablet then collects its access with its secret.
+         */
+        post: operations["postDevicesRequestsByCodeApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/mcp": {
         parameters: {
             query?: never;
@@ -2847,6 +2927,9 @@ export interface components {
                 createdAt: string;
             }[];
         };
+        ClaimDeviceRequest: {
+            secret: string;
+        };
         CreateAvoidance: {
             catalogId?: string;
             groupId?: string;
@@ -3045,6 +3128,20 @@ export interface components {
             y: number;
             w: number;
             h: number;
+        };
+        DeviceRequestClaim: {
+            /** @enum {string} */
+            status: "waiting" | "paired";
+        };
+        DeviceRequest: {
+            code: string;
+            deviceLabel: string;
+            expiresAt: string;
+        };
+        DeviceRequestStarted: {
+            code: string;
+            secret: string;
+            expiresAt: string;
         };
         Device: {
             id: string;
@@ -16784,6 +16881,288 @@ export interface operations {
                         data: null;
                         error: {
                             /** @example RATE_LIMITED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postDevicesRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The code to show, and the secret to claim the screen with */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DeviceRequestStarted"];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Too many tablets are asking at once */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example RATE_LIMITED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postDevicesRequestsClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Request body */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimDeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description Still waiting, or now a kitchen screen */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DeviceRequestClaim"];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Validation failed — see error.message for the Zod issue */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description The request has expired, or its screen was removed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getDevicesRequestsByCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The tablet that is waiting with this code */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DeviceRequest"];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Authenticated, but the account's role doesn't permit this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description No resource exists with the given id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example NOT_FOUND */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postDevicesRequestsByCodeApprove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        /** @description Request body */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDevice"];
+            };
+        };
+        responses: {
+            /** @description The new screen, `pending` until the tablet has collected its access */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Device"];
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Validation failed — see error.message for the Zod issue */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example VALIDATION_ERROR */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, expired, or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example UNAUTHORIZED */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description Authenticated, but the account's role doesn't permit this action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example FORBIDDEN */
+                            code: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description No resource exists with the given id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        error: {
+                            /** @example NOT_FOUND */
                             code: string;
                             message: string;
                         };

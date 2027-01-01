@@ -73,7 +73,7 @@ test("an assistant is connected, changes a list, shows up in the log, and is dis
   }
 });
 
-test("a family manager can connect assistants and sees no other settings", async ({ page, browser, baseURL }) => {
+test("a family manager can connect assistants and set up screens, and sees no other settings", async ({ page, browser, baseURL }) => {
   const suffix = randomUUID().slice(0, 8);
   const login = { username: `manager-e2e-${suffix}`, password: randomBytes(18).toString("base64url") };
   const created = await page.request.post("/api/users", { data: { ...login, name: `Manager ${suffix}`, role: "family_manager" } });
@@ -90,7 +90,8 @@ test("a family manager can connect assistants and sees no other settings", async
     await manager.goto("/settings");
     await manager.waitForLoadState("networkidle");
     await expect(manager.locator("#assistants")).toBeVisible();
-    await expect(manager.locator("#danger-zone, #users, #backups, #screens")).toHaveCount(0);
+    await expect(manager.locator("#screens").getByRole("button", { name: "Add screen" })).toBeVisible();
+    await expect(manager.locator("#danger-zone, #users, #backups")).toHaveCount(0);
     await manager.locator("#assistants").getByRole("button", { name: "Connect an assistant" }).click();
     await expect(manager.getByRole("dialog").getByRole("switch", { name: "Allow deleting" })).toBeVisible();
   } finally {

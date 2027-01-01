@@ -60,7 +60,8 @@ a first-class design concern" section for the process to follow.
   shows this member's widgets), `lastSeenAt` and `createdAt`. Removing a screen deletes the row. `device_pairing_codes` stores short-lived (10-minute),
   single-use pairing credentials referencing `devices.id` (`ON DELETE CASCADE`) as SHA-256 hashes of
   the normalized 6-character Crockford Base32 code (`codeHash`) and random link token (`linkTokenHash`);
-  `consumedAt` is set atomically on first use. `requireAuth` refuses screens, so a route
+  `consumedAt` is set atomically on first use. A tablet can also ask first and be approved (`lib/auth/pair-requests.ts`): that
+  request lives in memory, and only an approval writes these two rows. `requireAuth` refuses screens, so a route
   only accepts one if it opts in with `requireAuthOrDevice`; `screen-access.test.ts` lists those routes.
   Cleared by `factoryResetFull()`.
 

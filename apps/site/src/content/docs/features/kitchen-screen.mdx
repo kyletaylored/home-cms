@@ -8,14 +8,33 @@ it can't open Settings. Nobody has to sign in on it.
 
 ![The Home screen on a tablet, with the day's plans, meals and chores](../../../assets/screens/kiosk-768.jpg)
 
-## Set it up with a link
+## Set it up with your phone
 
-You need an Admin login, on your phone or computer.
+You need a Family manager or Admin login, on your phone.
+
+1. On the tablet, open `/pair` on your server's own address, such as `http://192.168.1.50:4663/pair`. It shows a QR code and
+   a six-character code.
+2. Scan the QR code with your phone's camera, and open the page it leads to. If it asks you to sign in, do that and scan
+   again. In the Home CMS app, go to **Settings**, select **Set up or remove a screen** and then **Scan the code**.
+3. Check that your phone shows the same code as the tablet in front of you.
+4. Type a name, such as "Kitchen tablet", and select **Set up this screen**. The tablet opens Home a few seconds later.
+
+![A new tablet with a QR code, a six-character code and what to do with them](../../../assets/screens/pair-768.jpg)
+
+If you were signed in on the tablet, this signs you out there.
+
+The code works once, for 10 minutes. By itself it opens nothing: someone who is signed in has to approve it. Never approve a
+code that somebody sent you, because that would let their device in.
+
+## Set it up from Settings
+
+Use this if it's easier to start on a computer. You need a Family manager or Admin login.
 
 1. Open **Settings > Screens** at your server's own address, such as `http://192.168.1.50:4663`. Not at `localhost`, which
    the tablet can't open.
 2. Type a name, such as "Kitchen tablet", and select **Add screen**.
-3. On the tablet, scan the QR code with the camera. Or open `/pair` on your server's address and type the six-character code.
+3. On the tablet, scan the QR code with the camera. Or open `/pair` on your server's address, select **Enter a setup code
+   instead** and type the six-character code.
 4. Select **Set up this screen**.
 
 The code and the link work once, for 10 minutes. Anyone who has one can set up a screen with it, so don't post it anywhere.
@@ -43,7 +62,8 @@ is.
 
 ### Remove it
 
-In **Settings > Screens**, select the bin next to the screen. It stops working at once, which is what to do if the tablet
+In **Settings > Screens**, select the bin next to the screen. In the app, go to **Settings**, select **Set up or remove a
+screen**, and then **Remove**. It stops working at once, which is what to do if the tablet
 is lost or sold. To use the tablet again, add it as a new screen.
 
 A screen that you use at least once a year stays set up. After a year without use, set it up again. **Reset data** in Settings keeps your screens, and **Factory
@@ -60,7 +80,7 @@ A screen can also have its own login, which lets it do whatever that person can,
 2. Open `/kiosk` on your server's address, such as `http://192.168.1.50:4663/kiosk`.
 3. Bookmark the page, or [install Home CMS as an app](/features/install-app/) on an Android tablet.
 
-On an iPad, use a bookmark, also for a screen that you set up with a link. An app on its Home Screen keeps its own sign-in
+On an iPad, use a bookmark, also for a screen that works without a login. An app on its Home Screen keeps its own sign-in
 and doesn't start in this mode.
 
 That browser stays in this mode for a year, or until you open `/kiosk/exit`. Anyone can open that address, so what protects
@@ -71,7 +91,7 @@ points or money still needs [the parent PIN](/features/chores-and-rewards/#spend
 
 ## Choose what Home shows
 
-Everyone with a login arranges their own Home, except children. A screen that you set up with a link shows the Home of the person who added
+Everyone with a login arranges their own Home, except children. A screen without a login shows the Home of the person who added
 it. A screen with its own login shows that person's, so arrange it before you turn the mode on, because editing is hidden in it.
 
 1. On **Home**, select **Edit widgets**.

@@ -25,6 +25,7 @@ const TOP_SCREENS = [
   { name: "polls/index", title: "Polls" },
   { name: "polls/new", title: "New poll" },
   { name: "notifications/index", title: "Notifications" },
+  { name: "screens/index", title: "Kitchen screens" },
 ];
 
 /** The section to go to instead of the one on screen, or null to stay. */
@@ -86,7 +87,7 @@ export default function RootLayout() {
   // A link can open one of the TOP_SCREENS with nothing behind it to go back to. Not done with `initialRouteName`: that loads the
   // planner on every launch, before the sign-in and Kids Mode checks above.
   const loneScreen =
-    ready && !redirect && ["recipes", "polls", "notifications"].includes(section ?? "") && stack?.routes.length === 1
+    ready && !redirect && ["recipes", "polls", "notifications", "screens"].includes(section ?? "") && stack?.routes.length === 1
       ? stack.routes[0]
       : null;
   useEffect(() => {

@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth/session";
 import { hasRole } from "@/lib/auth/rbac";
+import { getSetting } from "@/lib/db/settings";
+import { householdTimeZone } from "@/lib/date-household";
 import { db } from "@/lib/db/client";
 import { settings as settingsTable, SETTING_KEYS, familyMembers, uiPreferences } from "@/lib/db/schema";
 import { getGoogleOAuthSource } from "@/lib/auth/google-oauth-settings";
@@ -44,11 +46,13 @@ const NEVER_SEND_TO_CLIENT: string[] = [
 export default async function SettingsPage() {
   const user = await requireUser();
   if (!hasRole(user, "family_manager")) redirect("/planner");
-  // Family managers can connect assistants, and that is all of Settings they get.
+  // Family managers can connect assistants and set up kitchen screens, and that is all of Settings they get.
   if (!hasRole(user, "admin")) {
+    const [screens, zone, format] = await Promise.all([listDevices(), householdTimeZone(), getSetting(SETTING_KEYS.TIME_FORMAT)]);
     return (
       <PageBody width="reading" className="space-y-8">
         <PageHeader title="Settings" description="Only an admin can change the other settings" />
+        <ScreensSection initialDevices={screens} timeZone={zone} hour12={format !== "24h"} />
         <AssistantsSettings user={user} />
       </PageBody>
     );

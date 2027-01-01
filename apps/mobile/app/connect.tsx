@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { View, Text, TextInput, Pressable, Modal, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View, Text, TextInput, Pressable } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SecureStore from "expo-secure-store";
-import { CameraView, useCameraPermissions } from "expo-camera";
+import { useCameraPermissions } from "expo-camera";
 import { useTheme } from "@/components/theme-provider";
 import { ErrorMessage } from "@/components/error-message";
+import { QrScanner } from "@/components/qr-scanner";
 import { checkServerHealth, loginToServer, SECURE_STORE_KEYS } from "@/lib/api/client";
 import { useChildLogin } from "@/lib/hooks/use-child-login";
 import { useKidSession } from "@/lib/hooks/use-kid-session";
@@ -148,25 +148,14 @@ export default function ConnectScreen() {
         )}
       </View>
 
-      <Modal visible={scannerOpen} animationType="slide" onRequestClose={() => setScannerOpen(false)}>
-        <CameraView
-          style={StyleSheet.absoluteFill}
-          barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
-          onBarcodeScanned={({ data }) => {
-            setServerUrl(data);
-            setScannerOpen(false);
-          }}
-        />
-        <SafeAreaView edges={["bottom"]} className="absolute bottom-10 w-full items-center">
-          <Pressable
-            onPress={() => setScannerOpen(false)}
-            className="rounded-md bg-primary px-6 py-3"
-            accessibilityRole="button"
-          >
-            <Text className="font-medium text-primary-foreground">Cancel</Text>
-          </Pressable>
-        </SafeAreaView>
-      </Modal>
+      <QrScanner
+        visible={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onScan={(text) => {
+          setServerUrl(text);
+          setScannerOpen(false);
+        }}
+      />
     </View>
   );
 }

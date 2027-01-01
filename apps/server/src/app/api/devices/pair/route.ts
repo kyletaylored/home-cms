@@ -1,8 +1,7 @@
 import { type NextRequest } from "next/server";
 import { PairDeviceSchema } from "@home-cms/shared";
-import { cookieOptions } from "@/lib/auth/cookie-secure";
-import { DEVICE_COOKIE_MAX_AGE_SECONDS, DEVICE_COOKIE_NAME, pairDevice } from "@/lib/auth/devices";
-import { endSession } from "@/lib/auth/jwt";
+import { pairDevice } from "@/lib/auth/devices";
+import { becomeScreen } from "@/lib/auth/become-screen";
 import { pairLockedFor, recordWrongPairCode } from "@/lib/auth/pair-limit";
 import { ok, err } from "@/lib/api/response";
 import { ErrorCodes } from "@/lib/api/errors";
@@ -40,15 +39,6 @@ export async function POST(request: NextRequest) {
   }
 
   const response = ok({ device: paired.device });
-  const attrs = cookieOptions(DEVICE_COOKIE_MAX_AGE_SECONDS, request);
-  response.cookies.set(DEVICE_COOKIE_NAME, paired.deviceToken, attrs);
-  response.cookies.set("kiosk_mode", "1", attrs);
-
-  // Whoever was signed in on this tablet is signed out of it. A login wins over the screen's cookie, so leaving it
-  // would keep that person's access on the kitchen wall.
-  const refreshToken = request.cookies.get("refreshToken")?.value;
-  if (refreshToken) await endSession(refreshToken);
-  response.cookies.delete("accessToken");
-  response.cookies.delete("refreshToken");
+  await becomeScreen(request, response, paired.deviceToken);
   return response;
 }

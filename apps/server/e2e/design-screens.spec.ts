@@ -277,6 +277,18 @@ test.describe("design screens", () => {
     await section.screenshot({ path: join(OUT_DIR, "screens-setup-1280.jpg"), type: "jpeg", quality: 85 });
   });
 
+  // What a new tablet shows until a parent approves it, always with the same code.
+  test("design screens pair", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium-desktop", "captured once, in chromium-desktop");
+    const json = { data: { code: "K7P2QF", secret: "demo", expiresAt: new Date(Date.now() + 600_000).toISOString() }, error: null };
+    await page.route("**/api/devices/requests", (route) => route.fulfill({ status: 201, json }));
+    await page.route("**/api/devices/requests/claim", (route) => route.fulfill({ json: { data: { status: "waiting" }, error: null } }));
+    await page.setViewportSize({ width: 768, height: 760 });
+    await page.goto("/pair");
+    await expect(page.getByText("K7P-2QF")).toBeVisible();
+    await page.screenshot({ path: join(OUT_DIR, "pair-768.jpg"), type: "jpeg", quality: 85 });
+  });
+
   // Settings > Appearance with a theme picked but not saved, so the other captures keep the default.
   test("design screens appearance", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium-desktop", "captured once, in chromium-desktop");

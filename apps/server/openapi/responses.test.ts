@@ -372,6 +372,10 @@ describe("answers match the spec", () => {
     const { device } = await call("post", "/devices/pair", { body: { code } });
     await call("get", "/devices");
     await call("delete", "/devices/{id}", { params: { id: device.id } });
+    const asked = await call("post", "/devices/requests", { status: 201 });
+    await call("get", "/devices/requests/{code}", { params: { code: asked.code } });
+    await call("post", "/devices/requests/{code}/approve", { params: { code: asked.code }, body: { name: "Hall" }, status: 201 });
+    await call("post", "/devices/requests/claim", { body: { secret: asked.secret } });
 
     const parent = (await db.query.familyMembers.findFirst({ where: eq(t.familyMembers.isKid, 0) }))!;
     const created = await call("post", "/mcp-connections", {
